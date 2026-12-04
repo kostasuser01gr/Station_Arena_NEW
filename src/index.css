@@ -266,3 +266,13 @@
 .question-card select, .lobby-card input { width:100%; min-height:44px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:12px; padding:10px 12px; margin:8px 0 16px; }
 .question-card select:focus-visible, .lobby-card input:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:0.01ms !important; scroll-behavior:auto !important; transition-duration:0.01ms !important; } }
+
+/* Narrow viewport: allow grid children and long localized labels to shrink. */
+@media (max-width: 760px) {
+  .entry-panel { min-width: 0; width: 100%; }
+  .entry-copy, .entry-form, .entry-form > *, .name-input { min-width: 0; max-width: 100%; }
+  .entry-copy h1, .entry-copy p, .privacy-note, .field-error { overflow-wrap: anywhere; }
+  .entry-form { grid-template-columns: minmax(0, 1fr); }
+  .name-input input { width: 0; }
+  .entry-form > .button { white-space: normal; height: auto; min-height: 56px; }
+}

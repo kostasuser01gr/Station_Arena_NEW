@@ -1,0 +1,16 @@
+CREATE TABLE IF NOT EXISTS players (id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN(0,1)));
+CREATE TABLE IF NOT EXISTS questions (id TEXT PRIMARY KEY, category TEXT NOT NULL, difficulty INTEGER NOT NULL CHECK(difficulty BETWEEN 1 AND 3), prompt TEXT NOT NULL, options TEXT NOT NULL, answer TEXT NOT NULL, explanation TEXT NOT NULL, source TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN(0,1)));
+CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id), expires INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_player ON sessions(player_id);
+CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, host TEXT NOT NULL REFERENCES players(id), status TEXT NOT NULL DEFAULT 'lobby' CHECK(status IN('lobby','active','finished')), round INTEGER NOT NULL DEFAULT 0, question_id TEXT REFERENCES questions(id), deadline INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS members (room_id TEXT NOT NULL REFERENCES rooms(id), player_id TEXT NOT NULL REFERENCES players(id), PRIMARY KEY(room_id,player_id));
+CREATE TABLE IF NOT EXISTS practice (id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id), question_id TEXT NOT NULL REFERENCES questions(id), started INTEGER NOT NULL, expires INTEGER NOT NULL, UNIQUE(player_id,question_id,id));
+CREATE INDEX IF NOT EXISTS practice_player ON practice(player_id,started);
+CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id), question_id TEXT NOT NULL REFERENCES questions(id), room_id TEXT REFERENCES rooms(id), round INTEGER, answer TEXT NOT NULL, correct INTEGER NOT NULL CHECK(correct IN(0,1)), points INTEGER NOT NULL CHECK(points BETWEEN 0 AND 200), created INTEGER NOT NULL, UNIQUE(room_id,round,player_id));
+CREATE INDEX IF NOT EXISTS attempts_player ON attempts(player_id,created);
+CREATE TABLE IF NOT EXISTS room_rounds (room_id TEXT NOT NULL REFERENCES rooms(id), round INTEGER NOT NULL, question_id TEXT NOT NULL REFERENCES questions(id), PRIMARY KEY(room_id,round), UNIQUE(room_id,question_id));
+CREATE TABLE IF NOT EXISTS daily_budget (player_id TEXT NOT NULL REFERENCES players(id), day TEXT NOT NULL, mutations INTEGER NOT NULL, PRIMARY KEY(player_id,day));
+CREATE TABLE IF NOT EXISTS exams (id TEXT PRIMARY KEY, player_id TEXT NOT NULL REFERENCES players(id), created INTEGER NOT NULL, expires INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN('active','finished')));
+CREATE INDEX IF NOT EXISTS exams_player ON exams(player_id,created);
+CREATE TABLE IF NOT EXISTS exam_items (exam_id TEXT NOT NULL REFERENCES exams(id), position INTEGER NOT NULL, question_id TEXT NOT NULL REFERENCES questions(id), PRIMARY KEY(exam_id,position), UNIQUE(exam_id,question_id));
+CREATE TABLE IF NOT EXISTS exam_answers (exam_id TEXT NOT NULL REFERENCES exams(id), position INTEGER NOT NULL, option_id TEXT NOT NULL, correct INTEGER NOT NULL, points INTEGER NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(exam_id,position), FOREIGN KEY(exam_id,position) REFERENCES exam_items(exam_id,position));

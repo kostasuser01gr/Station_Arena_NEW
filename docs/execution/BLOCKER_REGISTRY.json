@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "blockers": [
+    {
+      "id": "R15",
+      "scope": "Owner attested Free; independent subscription and usage endpoints returned 403; missing billing:read",
+      "depends_on": [],
+      "evidence": [
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ]
+    },
+    {
+      "id": "R17",
+      "scope": "No existing database reuse; only station-arena-new-db",
+      "depends_on": [
+        "R14",
+        "R15",
+        "R16"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "R18",
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused",
+      "depends_on": [
+        "R17",
+        "R16"
+      ],
+      "evidence": []
+    }
+  ],
+  "independent_work": [
+    "R02",
+    "R03",
+    "R04",
+    "R06"
+  ]
+}

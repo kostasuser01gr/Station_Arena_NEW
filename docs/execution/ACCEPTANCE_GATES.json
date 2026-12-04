@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "gates": [
+    {
+      "id": "R00",
+      "title": "Resource discovery",
+      "state": "VERIFIED",
+      "evidence": [
+        "Prior RC3 source inventory and acceptance checkpoint"
+      ],
+      "scope": "Input inventory, not full document coverage"
+    },
+    {
+      "id": "R01",
+      "title": "Manual native extraction",
+      "state": "VERIFIED",
+      "evidence": [
+        "Prior native extraction checkpoint: 1942 paragraphs; 56 heading segments"
+      ],
+      "scope": "Native text only"
+    },
+    {
+      "id": "R02",
+      "title": "Visual extraction and OCR",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Visual inventory 103 referenced images; full interpretation and OCR not verified"
+    },
+    {
+      "id": "R03",
+      "title": "Knowledge normalization and coverage",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Prior 50 candidate questions; 30/56 segments partially covered"
+    },
+    {
+      "id": "R04",
+      "title": "Source-grounded bank and content approval",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Private content must remain outside public GitHub"
+    },
+    {
+      "id": "R05",
+      "title": "Figma export integrated in actual frontend",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414",
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ],
+      "scope": "Export-based implementation; native Figma Make changes not claimed"
+    },
+    {
+      "id": "R06",
+      "title": "Complete feature parity and design acceptance",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Verify missions, campaign, achievements, analytics, all requested question types, accessibility and design quality"
+    },
+    {
+      "id": "R07",
+      "title": "GitHub canonical implementation and readback",
+      "state": "VERIFIED",
+      "evidence": [
+        "be5073e409cee993de9d8f60555a6e13e65b451d",
+        "3c503add089f6e8c6852f63e64698e56cb3d1195",
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ],
+      "scope": "Current source revision; no confidential bank"
+    },
+    {
+      "id": "R08",
+      "title": "GitHub Actions free standard-runner failover",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ],
+      "scope": "Public repository, ubuntu-latest"
+    },
+    {
+      "id": "R09",
+      "title": "Frozen dependencies, integrity and dependency audit",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ],
+      "scope": "40/40 manifest hashes; no known vulnerabilities reported"
+    },
+    {
+      "id": "R10",
+      "title": "Semantic typecheck and production frontend build",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ],
+      "scope": "Vite build, not live deployment"
+    },
+    {
+      "id": "R11",
+      "title": "Worker and SQLite-adapter regression",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ],
+      "scope": "15/15 backend tests"
+    },
+    {
+      "id": "R12",
+      "title": "Browser and responsive integration",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ],
+      "scope": "Chromium and WebKit; 8 widths; synthetic practice/exam/multiplayer/reconnect"
+    },
+    {
+      "id": "R13",
+      "title": "Synthetic 25-client HTTP capacity",
+      "state": "VERIFIED",
+      "evidence": [
+        "docs/sa-rc3-isolation-tests.txt",
+        "docs/REMOTE_CI.md"
+      ],
+      "scope": "Not a production capacity test"
+    },
+    {
+      "id": "R14",
+      "title": "Local isolation contract",
+      "state": "VERIFIED",
+      "evidence": [
+        "migrations/0000_isolation.sql",
+        "docs/ISOLATION_CONTRACT.md"
+      ],
+      "scope": "Runtime identity checks and fresh schema"
+    },
+    {
+      "id": "R15",
+      "title": "Cloudflare subscription and account-wide quota readback",
+      "state": "BLOCKED",
+      "evidence": [
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ],
+      "scope": "Owner attested Free; independent subscription and usage endpoints returned 403; missing billing:read"
+    },
+    {
+      "id": "R16",
+      "title": "Validate exact Cloudflare configuration and CI/CD deployment integration",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "No credentials or provider UUID fabricated"
+    },
+    {
+      "id": "R17",
+      "title": "Provision new isolated D1 and verify identity/migrations",
+      "state": "BLOCKED",
+      "evidence": [],
+      "scope": "No existing database reuse; only station-arena-new-db"
+    },
+    {
+      "id": "R18",
+      "title": "Provision new isolated Worker and static assets",
+      "state": "BLOCKED",
+      "evidence": [],
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused"
+    },
+    {
+      "id": "R19",
+      "title": "Bounded synthetic live runtime smoke test",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Real D1, HTTPS, API, asset routing and session isolation"
+    },
+    {
+      "id": "R20",
+      "title": "25 live concurrent active users and resource measurements",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery"
+    },
+    {
+      "id": "R21",
+      "title": "Secure private content import and real training acceptance",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "No public answer bank; no real user data in tests"
+    },
+    {
+      "id": "R22",
+      "title": "Security, privacy, accessibility and feature acceptance audit",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Separate dependency audit from complete security assessment"
+    },
+    {
+      "id": "R23",
+      "title": "Deployment traceability, rollback and zero-cost verification",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "Actual deployment and post-deployment checks"
+    },
+    {
+      "id": "R24",
+      "title": "Final production acceptance",
+      "state": "PENDING",
+      "evidence": [],
+      "scope": "All mandatory gates must pass; no production URL currently verified"
+    }
+  ],
+  "production_condition": "Every mandatory gate verified with appropriate evidence",
+  "final_gate": "R24"
+}

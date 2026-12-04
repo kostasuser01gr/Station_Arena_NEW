@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "events": [
+    {
+      "event": "remote_ci_pass",
+      "commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+      "evidence": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+    },
+    {
+      "event": "acceptance_record_persisted",
+      "commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+      "evidence": "docs/REMOTE_ACCEPTANCE_20261204.md"
+    },
+    {
+      "event": "execution_dag_validated",
+      "requirements": 25,
+      "counts": {
+        "PENDING": 11,
+        "RUNNING": 0,
+        "FAILED": 0,
+        "REPAIRING": 0,
+        "BLOCKED": 3,
+        "VERIFIED": 11
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "R00",
+      "state": "VERIFIED",
+      "evidence": [
+        "Prior RC3 source inventory and acceptance checkpoint"
+      ]
+    },
+    {
+      "id": "R01",
+      "state": "VERIFIED",
+      "evidence": [
+        "Prior native extraction checkpoint: 1942 paragraphs; 56 heading segments"
+      ]
+    },
+    {
+      "id": "R02",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R03",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R04",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R05",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414",
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ]
+    },
+    {
+      "id": "R06",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R07",
+      "state": "VERIFIED",
+      "evidence": [
+        "be5073e409cee993de9d8f60555a6e13e65b451d",
+        "3c503add089f6e8c6852f63e64698e56cb3d1195",
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ]
+    },
+    {
+      "id": "R08",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ]
+    },
+    {
+      "id": "R09",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ]
+    },
+    {
+      "id": "R10",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ]
+    },
+    {
+      "id": "R11",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ]
+    },
+    {
+      "id": "R12",
+      "state": "VERIFIED",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+      ]
+    },
+    {
+      "id": "R13",
+      "state": "VERIFIED",
+      "evidence": [
+        "docs/sa-rc3-isolation-tests.txt",
+        "docs/REMOTE_CI.md"
+      ]
+    },
+    {
+      "id": "R14",
+      "state": "VERIFIED",
+      "evidence": [
+        "migrations/0000_isolation.sql",
+        "docs/ISOLATION_CONTRACT.md"
+      ]
+    },
+    {
+      "id": "R15",
+      "state": "BLOCKED",
+      "evidence": [
+        "docs/REMOTE_ACCEPTANCE_20261204.md"
+      ]
+    },
+    {
+      "id": "R16",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R17",
+      "state": "BLOCKED",
+      "evidence": []
+    },
+    {
+      "id": "R18",
+      "state": "BLOCKED",
+      "evidence": []
+    },
+    {
+      "id": "R19",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R20",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R21",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R22",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R23",
+      "state": "PENDING",
+      "evidence": []
+    },
+    {
+      "id": "R24",
+      "state": "PENDING",
+      "evidence": []
+    }
+  ]
+}

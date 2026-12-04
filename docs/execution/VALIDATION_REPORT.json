@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "ci": {
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414",
+    "conclusion": "success",
+    "source_manifest": {
+      "verified": 40,
+      "total": 40
+    },
+    "backend": {
+      "passed": 15,
+      "total": 15
+    },
+    "dependency_audit": "no known vulnerabilities reported",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "browsers": [
+      "chromium",
+      "webkit"
+    ],
+    "widths": [
+      320,
+      375,
+      390,
+      430,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "synthetic": true
+  },
+  "live_cloudflare": "NOT_EXECUTED",
+  "ledger_checks": [
+    "unique IDs",
+    "dependency references",
+    "acyclic graph",
+    "verified prerequisite closure",
+    "evidence present"
+  ]
+}

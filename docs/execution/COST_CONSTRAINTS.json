@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "maximum_additional_eur": 0,
+  "allow_billing_activation": false,
+  "allow_paid_runners": false,
+  "allow_paid_overages": false,
+  "owner_attested_workers_free": true,
+  "independent_subscription_verified": false,
+  "account_usage_verified": false,
+  "last_billing_read_status": 403,
+  "financial_gate": "FAIL_CLOSED",
+  "github_ci": "Public repo standard hosted runner only"
+}

@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "project": "Station Arena",
+  "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
+  "branch": "main",
+  "verdict": "INTERRUPTED_RECOVERABLE",
+  "production_ready": false,
+  "counts": {
+    "PENDING": 11,
+    "RUNNING": 0,
+    "FAILED": 0,
+    "REPAIRING": 0,
+    "BLOCKED": 3,
+    "VERIFIED": 11
+  },
+  "scope": "Public implementation and sanitized evidence only",
+  "authority": "Owner permits reversible zero-cost work; financial and confidentiality gates remain mandatory"
+}

@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-04",
+  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "nodes": [
+    {
+      "id": "R00",
+      "title": "Resource discovery",
+      "depends_on": []
+    },
+    {
+      "id": "R01",
+      "title": "Manual native extraction",
+      "depends_on": [
+        "R00"
+      ]
+    },
+    {
+      "id": "R02",
+      "title": "Visual extraction and OCR",
+      "depends_on": [
+        "R01"
+      ]
+    },
+    {
+      "id": "R03",
+      "title": "Knowledge normalization and coverage",
+      "depends_on": [
+        "R01",
+        "R02"
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "Source-grounded bank and content approval",
+      "depends_on": [
+        "R03"
+      ]
+    },
+    {
+      "id": "R05",
+      "title": "Figma export integrated in actual frontend",
+      "depends_on": [
+        "R00"
+      ]
+    },
+    {
+      "id": "R06",
+      "title": "Complete feature parity and design acceptance",
+      "depends_on": [
+        "R05"
+      ]
+    },
+    {
+      "id": "R07",
+      "title": "GitHub canonical implementation and readback",
+      "depends_on": [
+        "R00"
+      ]
+    },
+    {
+      "id": "R08",
+      "title": "GitHub Actions free standard-runner failover",
+      "depends_on": [
+        "R07"
+      ]
+    },
+    {
+      "id": "R09",
+      "title": "Frozen dependencies, integrity and dependency audit",
+      "depends_on": [
+        "R08"
+      ]
+    },
+    {
+      "id": "R10",
+      "title": "Semantic typecheck and production frontend build",
+      "depends_on": [
+        "R09"
+      ]
+    },
+    {
+      "id": "R11",
+      "title": "Worker and SQLite-adapter regression",
+      "depends_on": [
+        "R07"
+      ]
+    },
+    {
+      "id": "R12",
+      "title": "Browser and responsive integration",
+      "depends_on": [
+        "R10",
+        "R11"
+      ]
+    },
+    {
+      "id": "R13",
+      "title": "Synthetic 25-client HTTP capacity",
+      "depends_on": [
+        "R11"
+      ]
+    },
+    {
+      "id": "R14",
+      "title": "Local isolation contract",
+      "depends_on": [
+        "R11"
+      ]
+    },
+    {
+      "id": "R15",
+      "title": "Cloudflare subscription and account-wide quota readback",
+      "depends_on": []
+    },
+    {
+      "id": "R16",
+      "title": "Validate exact Cloudflare configuration and CI/CD deployment integration",
+      "depends_on": [
+        "R10",
+        "R14",
+        "R15"
+      ]
+    },
+    {
+      "id": "R17",
+      "title": "Provision new isolated D1 and verify identity/migrations",
+      "depends_on": [
+        "R14",
+        "R15",
+        "R16"
+      ]
+    },
+    {
+      "id": "R18",
+      "title": "Provision new isolated Worker and static assets",
+      "depends_on": [
+        "R17",
+        "R16"
+      ]
+    },
+    {
+      "id": "R19",
+      "title": "Bounded synthetic live runtime smoke test",
+      "depends_on": [
+        "R18"
+      ]
+    },
+    {
+      "id": "R20",
+      "title": "25 live concurrent active users and resource measurements",
+      "depends_on": [
+        "R19"
+      ]
+    },
+    {
+      "id": "R21",
+      "title": "Secure private content import and real training acceptance",
+      "depends_on": [
+        "R04",
+        "R19"
+      ]
+    },
+    {
+      "id": "R22",
+      "title": "Security, privacy, accessibility and feature acceptance audit",
+      "depends_on": [
+        "R06",
+        "R12",
+        "R19",
+        "R21"
+      ]
+    },
+    {
+      "id": "R23",
+      "title": "Deployment traceability, rollback and zero-cost verification",
+      "depends_on": [
+        "R15",
+        "R18",
+        "R20",
+        "R21"
+      ]
+    },
+    {
+      "id": "R24",
+      "title": "Final production acceptance",
+      "depends_on": [
+        "R06",
+        "R04",
+        "R20",
+        "R21",
+        "R22",
+        "R23"
+      ]
+    }
+  ],
+  "acyclic_validated": true
+}

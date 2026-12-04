@@ -45,6 +45,25 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const p=await desktop.newPage(),q=await mobile.newPage();const errors=[];for(const page of [p,q]){page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(String(e)))}
     await p.goto(url);await p.locator('#player-name').waitFor();await responsive(p,name+' entry');await p.setViewportSize({width:1440,height:900});
     await login(p,url,0);await login(q,url,1);await responsive(p,name+' dashboard');await p.setViewportSize({width:1440,height:900});await noOverflow(q,name+' mobile dashboard');
+    const trigger=p.locator('.command-trigger');
+    await trigger.focus();await p.keyboard.press('Enter');
+    const palette=p.getByRole('dialog',{name:'Αναζήτηση εντολών',exact:true});
+    await palette.waitFor();
+    await palette.locator('input').waitFor();
+    assert.equal(await palette.locator('input').evaluate(el=>document.activeElement===el),true);
+    await p.keyboard.press('Shift+Tab');
+    assert.equal(await palette.locator('.palette-results button').last().evaluate(el=>document.activeElement===el),true);
+    await p.keyboard.press('Tab');
+    assert.equal(await palette.locator('input').evaluate(el=>document.activeElement===el),true);
+    await palette.locator('input').fill('zzzz-no-match');
+    await p.keyboard.press('Tab');
+    assert.equal(await palette.locator('.palette-close').evaluate(el=>document.activeElement===el),true);
+    await p.keyboard.press('Tab');
+    assert.equal(await palette.locator('input').evaluate(el=>document.activeElement===el),true);
+    await p.keyboard.press('Escape');
+    await palette.waitFor({state:'hidden'});
+    await p.waitForFunction(()=>document.activeElement===document.querySelector('.command-trigger'));
+    console.log(JSON.stringify({browser:name,keyboardDialog:'PASS',focusTrap:'PASS',focusRestored:'PASS'}));
     await nav(q,'Εξάσκηση');await button(q,'Έναρξη');await chooseA(q);await button(q,'Επιβεβαίωση');await q.locator('.explanation').waitFor();assert.match(await q.locator('.explanation').innerText(),/120 XP/);await noOverflow(q,name+' mobile practice');
     await q.locator('.segmented').getByRole('button',{name:'Εξέταση',exact:true}).click();await button(q,'Έναρξη / συνέχιση εξέτασης');
     for(let i=1;i<=5;i++){await q.locator('.question-card .eyebrow').filter({hasText:new RegExp('^'+i+'/5$')}).waitFor();await chooseA(q);await button(q,'Υποβολή')}

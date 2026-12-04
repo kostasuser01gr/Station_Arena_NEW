@@ -75,7 +75,7 @@ function Shell() {
     <div className="main-column">
       <header className="topbar">
         <button className="mobile-brand" onClick={() => setMobileMenu((v) => !v)} aria-label="Menu"><span className="brand-mark">S<span>A</span></span></button>
-        <button className="command-trigger" onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
+        <button className="command-trigger" aria-haspopup="dialog" aria-expanded={palette} onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
         <div className="top-actions"><span className="status-pill"><Icon name="wifi" size={15}/>{state.locale === "el" ? "Online" : "Online"}</span><button aria-label="Theme" onClick={() => dispatch({ type: "SET_THEME", theme: state.theme === "light" ? "dark" : "light" })}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
       </header>
       <div className="route-content">
@@ -157,14 +157,22 @@ function CommandPalette({ close, go }: { close: () => void; go: (route: RouteId)
   const { state } = useApp();
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.focus(), []);
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement;
+    input.current?.focus();
+    return () => {
+      if (previous instanceof HTMLElement && previous.isConnected && previous !== document.body) previous.focus();
+      else document.querySelector<HTMLElement>(".command-trigger")?.focus();
+    };
+  }, []);
   const items = useMemo(() => {
     const routes = nav.map(([route, icon]) => ({ id: route, route, icon, title: copy[state.locale][route] }));
     const paths = learningPaths.map((path) => ({ id: path.id, route: "learn" as RouteId, icon: "learn", title: path.title[state.locale] }));
     const q = normalizeSearch(query);
     return [...routes, ...paths].filter((item) => normalizeSearch(item.title).includes(q)).slice(0, 8);
   }, [query, state.locale]);
-  return <div className="modal-backdrop" onMouseDown={close}><div className="command-palette" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}><div className="palette-input"><Icon name="search"/><input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy[state.locale].search}/><kbd>ESC</kbd></div><div className="palette-results"><span>{state.locale === "el" ? "ΠΡΟΤΑΣΕΙΣ" : "SUGGESTIONS"}</span>{items.map((item) => <button key={item.id} onClick={() => { go(item.route); close(); }}><Icon name={item.icon}/><strong>{item.title}</strong><Icon name="arrow" size={16}/></button>)}</div></div></div>;
+  return <div className="modal-backdrop" onMouseDown={close}><div className="command-palette" ref={dialog} role="dialog" aria-modal="true" aria-label={state.locale === "el" ? "Αναζήτηση εντολών" : "Command palette"} onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key !== "Tab") return; const targets = Array.from(dialog.current?.querySelectorAll<HTMLElement>("input:not([disabled]), button:not([disabled])") ?? []); if (!targets.length) return; e.preventDefault(); const index = targets.indexOf(document.activeElement as HTMLElement); const next = index < 0 ? (e.shiftKey ? targets.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + targets.length) % targets.length; targets[next].focus(); }}><div className="palette-input"><Icon name="search"/><input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy[state.locale].search} aria-label={copy[state.locale].search}/><button type="button" className="palette-close" onClick={close} aria-label={state.locale === "el" ? "Κλείσιμο αναζήτησης" : "Close command palette"}><kbd>ESC</kbd></button></div><div className="palette-results"><span>{state.locale === "el" ? "ΠΡΟΤΑΣΕΙΣ" : "SUGGESTIONS"}</span>{items.map((item) => <button key={item.id} onClick={() => { go(item.route); close(); }}><Icon name={item.icon}/><strong>{item.title}</strong><Icon name="arrow" size={16}/></button>)}</div></div></div>;
 }
 
 function Application() {

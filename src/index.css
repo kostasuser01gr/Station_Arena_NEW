@@ -276,3 +276,8 @@
   .name-input input { width: 0; }
   .entry-form > .button { white-space: normal; height: auto; min-height: 56px; }
 }
+
+/* Keyboard-accessible command palette close control. */
+.palette-input .palette-close { flex:0 0 auto; border:0; background:transparent; color:inherit; padding:8px; min-width:44px; min-height:44px; cursor:pointer; }
+.palette-input input { min-width:0; }
+.palette-input input:focus-visible, .palette-input .palette-close:focus-visible, .palette-results button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }

@@ -1,0 +1,5 @@
+{
+  "check": "syntax transpile only, not semantic typecheck",
+  "files": 12,
+  "errors": []
+}

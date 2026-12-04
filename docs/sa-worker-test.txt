@@ -1,0 +1,49 @@
+TAP version 13
+# (node:1610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authentication, origin, cookie isolation, logout and revoked code
+ok 1 - authentication, origin, cookie isolation, logout and revoked code
+  ---
+  duration_ms: 56.617011
+  type: 'test'
+  ...
+# Subtest: practice protects keys, checks options, enforces ownership and idempotent XP
+ok 2 - practice protects keys, checks options, enforces ownership and idempotent XP
+  ---
+  duration_ms: 22.166383
+  type: 'test'
+  ...
+# Subtest: 25 authenticated concurrent clients: room cap, five rounds, duplicate submissions, recovery, authorization and exact scores
+ok 3 - 25 authenticated concurrent clients: room cap, five rounds, duplicate submissions, recovery, authorization and exact scores
+  ---
+  duration_ms: 409.659982
+  type: 'test'
+  ...
+# {"environment":"in-process worker handler + SQLite D1 adapter","clients":25,"rounds":5,"uniqueAnswers":125,"duplicateSubmissions":125,"requests":463,"elapsedMs":397}
+# Subtest: deadline and stale round reject late submissions
+ok 4 - deadline and stale round reject late submissions
+  ---
+  duration_ms: 10.265437
+  type: 'test'
+  ...
+# Subtest: exam: five items, no answer keys before completion, atomic result publication and replay protection
+ok 5 - exam: five items, no answer keys before completion, atomic result publication and replay protection
+  ---
+  duration_ms: 22.375868
+  type: 'test'
+  ...
+# Subtest: quota limit fails closed and expired rooms are rejected
+ok 6 - quota limit fails closed and expired rooms are rejected
+  ---
+  duration_ms: 6.317328
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 603.225493

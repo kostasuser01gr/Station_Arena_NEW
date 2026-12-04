@@ -1,0 +1,179 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AppProvider, useApp } from "./app/AppContext";
+import { Button, DemoBadge, EmptyState, Progress } from "./components/Ui";
+import { Icon } from "./design-system/Icon";
+import { learningPaths, missions } from "./data/content";
+import type { RouteId } from "./domain/models";
+import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
+import { CloudPractice, CloudArena } from "./features/CloudPlay";
+import { api, type ProfileData } from "./services/api";
+import { exportProgress } from "./services/storage";
+
+const copy = {
+  el: { home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
+  en: { home: "Home", learn: "Learn", practice: "Practice", arena: "Arena", manual: "Manual", analytics: "Insights", settings: "Settings", search: "Search or command…", greeting: "Good morning", station: "Heraklion Airport Station", goal: "Today’s goal", question: "questions", start: "Start practice" },
+};
+
+const nav: Array<[RouteId, string]> = [["home", "home"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
+
+function PlayerEntry() {
+  const { state, dispatch } = useApp();
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if(busy)return;setBusy(true);setError("");
+    try { await api('login',{code:name.trim()}); dispatch({type:'HYDRATE',data:await api<ProfileData>('me')}); } catch(e) {setError(e instanceof Error?e.message:'Sign in failed');} finally {setBusy(false);}
+
+  };
+  return <main className="entry">
+    <section className="entry-panel">
+      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
+      <div className="entry-copy">
+        <DemoBadge locale={state.locale}/>
+        <h1>{state.locale === "el" ? "Καλώς ήρθες στην αρένα γνώσης." : "Welcome to the knowledge arena."}</h1>
+        <p>{state.locale === "el" ? "Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού." : "Practice, scenarios and measurable progress for daily station operations."}</p>
+      </div>
+      <form onSubmit={submit} className="entry-form">
+        <label htmlFor="player-name">{state.locale === "el" ? "Ιδιωτικός κωδικός πρόσβασης" : "Private access code"}</label>
+        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="password" autoComplete="current-password" maxLength={64} placeholder={state.locale === "el" ? "Κωδικός πρόσβασης" : "Access code"} autoFocus/></div>
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <Button disabled={busy} type="submit" icon="arrow">{state.locale === "el" ? "Είσοδος στην πλατφόρμα" : "Enter the platform"}</Button>
+        <p className="privacy-note">{state.locale === "el" ? "Ο κωδικός παρέχεται ιδιωτικά από τον διαχειριστή." : "Your administrator provides a private access code."}</p>
+      </form>
+    </section>
+    <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
+  </main>;
+}
+
+function Shell() {
+  const { state, dispatch } = useApp();
+  const t = copy[state.locale];
+  const [palette, setPalette] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((v) => !v); }
+      if (e.key === "Escape") setPalette(false);
+    };
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+  const go = (route: RouteId) => { dispatch({ type: "SET_ROUTE", route }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  return <div className="app-shell">
+    <aside className={`sidebar ${mobileMenu ? "mobile-open" : ""}`}>
+      <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
+      <nav aria-label="Primary">
+        <span className="nav-label">{state.locale === "el" ? "ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ" : "WORKSPACE"}</span>
+        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i>LIVE</i>}</button>)}
+      </nav>
+      <div className="sidebar-spacer"/>
+      <div className="connection"><span/><div><strong>{state.locale === "el" ? "Συνδεδεμένος" : "Connected"}</strong><small>{state.locale === "el" ? "Συνεδρία διακομιστή" : "Server session"}</small></div></div>
+      <button className="profile-chip" onClick={() => go("settings")}><span>{state.profile?.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale === "el" ? "Μαθητευόμενος" : "Learner"}</small></div><Icon name="settings" size={17}/></button>
+    </aside>
+    <div className="main-column">
+      <header className="topbar">
+        <button className="mobile-brand" onClick={() => setMobileMenu((v) => !v)} aria-label="Menu"><span className="brand-mark">S<span>A</span></span></button>
+        <button className="command-trigger" onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
+        <div className="top-actions"><span className="status-pill"><Icon name="wifi" size={15}/>{state.locale === "el" ? "Online" : "Online"}</span><button aria-label="Theme" onClick={() => dispatch({ type: "SET_THEME", theme: state.theme === "light" ? "dark" : "light" })}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
+      </header>
+      <div className="route-content">
+        {state.route === "home" && <Dashboard go={go}/>}
+        {state.route === "learn" && <Learning go={go}/>}
+        {state.route === "practice" && <CloudPractice/>}
+        {state.route === "arena" && <CloudArena/>}
+        {state.route === "manual" && <Manual/>}
+        {state.route === "analytics" && <Analytics go={go}/>}
+        {state.route === "settings" && <Settings/>}
+      </div>
+    </div>
+    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.slice(0, 5).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
+    {palette && <CommandPalette close={() => setPalette(false)} go={go}/>}
+  </div>;
+}
+
+function Dashboard({ go }: { go: (route: RouteId) => void }) {
+  const { state } = useApp();
+  const t = copy[state.locale];
+  const xp = state.totals.xp;
+  const level = levelFromXp(xp);
+  const correct = state.totals.correct;
+  const todayAttempts=state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString()).length;
+  const accuracy = state.totals.attempts ? Math.round(correct / state.totals.attempts * 100) : null;
+  return <main>
+    <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div><DemoBadge locale={state.locale}/></div>
+    <section className="hero-grid">
+      <article className="continue-card">
+        <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> 5–7 min</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>
+        <div className="goal-ring" style={{ "--progress": `${Math.min(100, todayAttempts / state.dailyGoal * 100)}%` } as React.CSSProperties}><div><strong>{Math.min(todayAttempts, state.dailyGoal)}/{state.dailyGoal}</strong><span>{state.locale === "el" ? "σήμερα" : "today"}</span></div></div>
+      </article>
+      <article className="level-card"><div className="level-top"><span>{state.locale === "el" ? "ΕΠΙΠΕΔΟ" : "LEVEL"}</span><strong>{level.level}</strong></div><h3>{state.locale === "el" ? "Εξερευνητής Γνώσης" : "Knowledge Explorer"}</h3><Progress value={level.progress}/><div className="level-bottom"><span>{xp} XP</span><span>{level.next} XP</span></div></article>
+    </section>
+    <section className="stats-row">
+      <article><span className="stat-icon mint"><Icon name="check"/></span><div><small>{state.locale === "el" ? "Ακρίβεια" : "Accuracy"}</small><strong>{accuracy === null ? "—" : `${accuracy}%`}</strong><em>{accuracy === null ? (state.locale === "el" ? "Δεν υπάρχουν δεδομένα" : "No data yet") : `${correct}/${state.totals.attempts}`}</em></div></article>
+      <article><span className="stat-icon blue"><Icon name="learn"/></span><div><small>{state.locale === "el" ? "Απαντήσεις" : "Answers"}</small><strong>{state.totals.attempts}</strong><em>{state.locale === "el" ? "πραγματικές προσπάθειες" : "recorded attempts"}</em></div></article>
+      <article><span className="stat-icon amber"><Icon name="bolt"/></span><div><small>{state.locale === "el" ? "Συνολικά XP" : "Total XP"}</small><strong>{xp}</strong><em>{state.locale === "el" ? "από ολοκληρώσεις" : "from completions"}</em></div></article>
+    </section>
+    <div className="section-heading"><div><span className="eyebrow">{state.locale === "el" ? "ΣΗΜΕΡΙΝΗ ΕΣΤΙΑΣΗ" : "TODAY’S FOCUS"}</span><h2>{state.locale === "el" ? "Ενεργές αποστολές" : "Active missions"}</h2></div><button onClick={() => go("analytics")}>{state.locale === "el" ? "Όλες οι επιδόσεις" : "View insights"} <Icon name="arrow" size={16}/></button></div>
+    <section className="mission-grid">{missions.map((mission) => { const progress = missionProgress(mission, state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString())); return <article className="mission-card" key={mission.id}><div className="mission-icon"><Icon name={mission.type === "correct" ? "check" : mission.type === "categories" ? "learn" : "bolt"}/></div><div className="mission-body"><h3>{mission.title[state.locale]}</h3><p>{mission.description[state.locale]}</p><Progress value={progress / mission.target * 100} label={`${progress}/${mission.target}`}/></div><span className="xp-chip">{progress===mission.target?(state.locale==="el"?"Ολοκληρώθηκε":"Completed"):`${progress}/${mission.target}`}</span></article>; })}</section>
+  </main>;
+}
+
+function Learning({ go }: { go: (route: RouteId) => void }) {
+  const { state } = useApp();
+  return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "12 ΔΙΑΔΡΟΜΕΣ" : "12 LEARNING PATHS"}</p><h1>{state.locale === "el" ? "Βιβλιοθήκη μάθησης" : "Learning library"}</h1><p>{state.locale === "el" ? "Η δομή είναι έτοιμη για εγκεκριμένο περιεχόμενο. Τα διαθέσιμα παραδείγματα επισημαίνονται καθαρά." : "The structure is ready for approved content. Available examples are clearly labeled."}</p></div><Button onClick={() => go("practice")} icon="bolt">{state.locale === "el" ? "Γρήγορη εξάσκηση" : "Quick practice"}</Button></div>
+    <section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const available = state.counts.some((q) => q.category === path.id && q.n>0); return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0}/><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice")}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
+  </main>;
+}
+
+function Manual(){const {state}=useApp();return <main><EmptyState title={state.locale==='el'?'Εγχειρίδιο — προστατευμένο περιεχόμενο':'Manual — protected content'} body={state.locale==='el'?'Η δημοσίευση περιεχομένου εκκρεμεί έως την έγκριση.':'Content publication is pending approval.'}/></main>}
+
+function Analytics({ go }: { go: (route: RouteId) => void }) {
+  const { state } = useApp();
+  const total = state.totals.attempts;
+  const correct = state.totals.correct;
+  if (!total) return <main><div className="page-heading"><div><p className="eyebrow">LEARNING INTELLIGENCE</p><h1>{state.locale === "el" ? "Επιδόσεις & γνώση" : "Performance & mastery"}</h1></div></div><EmptyState icon="chart" title={state.locale === "el" ? "Χρειάζονται πραγματικά δεδομένα" : "Real data is needed"} body={state.locale === "el" ? "Ολοκλήρωσε μια εξάσκηση για να εμφανιστούν ακρίβεια, χρόνοι και κενά γνώσης." : "Complete a practice session to see accuracy, timing and knowledge gaps."} action={<Button onClick={() => go("practice")}>{state.locale === "el" ? "Έναρξη εξάσκησης" : "Start practice"}</Button>}/></main>;
+  const categories = learningPaths.map((path) => ({ path, value: masteryFor(path.id, state.attempts) })).filter((item) => item.value !== null);
+  const avgTime = "—";
+  return <main><div className="page-heading"><div><p className="eyebrow">LEARNING INTELLIGENCE</p><h1>{state.locale === "el" ? "Επιδόσεις & γνώση" : "Performance & mastery"}</h1><p>{state.locale === "el" ? "Οι δείκτες υπολογίζονται μόνο από τις δικές σου ολοκληρωμένες ενέργειες." : "Metrics are calculated only from your completed actions."}</p></div></div><section className="insight-kpis"><article><span>{state.locale === "el" ? "Συνολική ακρίβεια" : "Overall accuracy"}</span><strong>{Math.round(correct / total * 100)}%</strong><small>{correct} / {total}</small></article><article><span>{state.locale === "el" ? "Μέσος χρόνος" : "Average time"}</span><strong>{avgTime}</strong><small>{state.locale === "el" ? "ανά απάντηση" : "per answer"}</small></article><article><span>{state.locale === "el" ? "Κατηγορίες" : "Categories"}</span><strong>{categories.length}</strong><small>{state.locale === "el" ? "με δεδομένα" : "with data"}</small></article></section>
+    <section className="analytics-grid"><article className="analytics-card"><h2>{state.locale === "el" ? "Κατάκτηση ανά κατηγορία" : "Mastery by category"}</h2><div className="mastery-list">{categories.map(({ path, value }) => <div key={path.id}><div><span>{path.title[state.locale]}</span><strong>{value}%</strong></div><Progress value={value ?? 0} tone={(value ?? 0) >= 70 ? "mint" : "amber"}/></div>)}</div></article><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη δραστηριότητα" : "Recent activity"}</h2><div className="activity-list">{state.attempts.slice(-6).reverse().map((a) => <div key={a.id}><span className={a.correct ? "activity-ok" : "activity-no"}><Icon name={a.correct ? "check" : "close"} size={16}/></span><div><strong>{learningPaths.find((p) => p.id === a.categoryId)?.title[state.locale]}</strong><small>{new Intl.DateTimeFormat(state.locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(a.completedAt))}</small></div><em>+{a.points} XP</em></div>)}</div></article></section>
+  </main>;
+}
+
+function Settings() {
+  const { state, dispatch } = useApp();
+  
+  return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ" : "PERSONAL SPACE"}</p><h1>{state.locale === "el" ? "Ρυθμίσεις" : "Settings"}</h1></div></div><div className="settings-layout">
+    <section className="settings-card"><h2>{state.locale === "el" ? "Εμφάνιση" : "Appearance"}</h2><p>{state.locale === "el" ? "Επίλεξε θέμα με άμεση τοπική εφαρμογή." : "Choose a theme applied locally."}</p><div className="theme-grid">{(["light", "dark", "oled", "contrast"] as const).map((theme) => <button key={theme} onClick={() => dispatch({ type: "SET_THEME", theme })} className={state.theme === theme ? "active" : ""}><span className={`theme-preview ${theme}`}/><strong>{theme === "light" ? "Light" : theme === "dark" ? "Dark" : theme === "oled" ? "OLED" : "High contrast"}</strong>{state.theme === theme && <Icon name="check" size={16}/>}</button>)}</div></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Γλώσσα" : "Language"}</h2><p>{state.locale === "el" ? "Η επιλογή αποθηκεύεται σε αυτή τη συσκευή." : "Your choice is saved on this device."}</p><div className="segmented"><button className={state.locale === "el" ? "active" : ""} onClick={() => dispatch({ type: "SET_LOCALE", locale: "el" })}>Ελληνικά</button><button className={state.locale === "en" ? "active" : ""} onClick={() => dispatch({ type: "SET_LOCALE", locale: "en" })}>English</button></div></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
+    <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>ID {state.profile?.id.slice(0, 8)}…</small></div><Button variant="ghost" onClick={async () => {try{await api("logout",{});dispatch({type:"SET_PROFILE",profile:null});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
+  </div></main>;
+}
+
+function CommandPalette({ close, go }: { close: () => void; go: (route: RouteId) => void }) {
+  const { state } = useApp();
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
+  const items = useMemo(() => {
+    const routes = nav.map(([route, icon]) => ({ id: route, route, icon, title: copy[state.locale][route] }));
+    const paths = learningPaths.map((path) => ({ id: path.id, route: "learn" as RouteId, icon: "learn", title: path.title[state.locale] }));
+    const q = normalizeSearch(query);
+    return [...routes, ...paths].filter((item) => normalizeSearch(item.title).includes(q)).slice(0, 8);
+  }, [query, state.locale]);
+  return <div className="modal-backdrop" onMouseDown={close}><div className="command-palette" role="dialog" aria-modal="true" aria-label="Command palette" onMouseDown={(e) => e.stopPropagation()}><div className="palette-input"><Icon name="search"/><input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy[state.locale].search}/><kbd>ESC</kbd></div><div className="palette-results"><span>{state.locale === "el" ? "ΠΡΟΤΑΣΕΙΣ" : "SUGGESTIONS"}</span>{items.map((item) => <button key={item.id} onClick={() => { go(item.route); close(); }}><Icon name={item.icon}/><strong>{item.title}</strong><Icon name="arrow" size={16}/></button>)}</div></div></div>;
+}
+
+function Application() {
+  const { state,dispatch } = useApp();
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{let active=true;api<ProfileData>("me").then(data=>{if(active)dispatch({type:"HYDRATE",data})}).catch(()=>{}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[dispatch]);
+  return loading?<main role="status" className="entry">Loading…</main>:state.profile ? <Shell/> : <PlayerEntry/>;
+}
+
+export default function App() {
+  return <AppProvider><Application/></AppProvider>;
+}

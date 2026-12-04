@@ -16,7 +16,3 @@ The Figma Make React/TypeScript source export is the frontend baseline. This iso
 No approved private question bank or participant credentials are shipped in this source-only archive. Separately delivered candidate questions are Greek-language drafts, disabled until operational approval. The manual UI is intentionally unavailable. This is not a production-ready release.
 
 Before any remote resource creation or publishing: verify plan and account usage, confirm authorization to publish code, complete question review, build and test frontend, verify configuration in the actual Cloudflare tooling, stage with synthetic data, run real 25-client tests, validate access controls and resource consumption, then independently read back production. Do not enable billing or use existing unrelated resources.
-
-## Repository import status
-
-Import in progress: this initial checkpoint is not a complete source migration. RC3 archive SHA-256: `b35b0d929d149126843b150f6010ad88b9ff4a073ff0499dc890ccde133af963`. Production remains blocked until source integrity, CI, content, billing and live acceptance gates pass.

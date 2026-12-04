@@ -1,0 +1,5 @@
+{
+  "check": "TypeScript syntax transpile only",
+  "files": 11,
+  "errors": []
+}

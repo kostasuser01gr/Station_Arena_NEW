@@ -1,0 +1,62 @@
+import { createContext, useContext, useEffect, useMemo, useReducer } from "react";
+import type { AppState, Attempt, Locale, PlayerProfile, RouteId, Theme } from "../domain/models";
+import type {ProfileData} from "../services/api";
+import { loadState, saveState } from "../services/storage";
+
+type Action =
+  | {type:"HYDRATE";data:ProfileData}
+  | { type: "SET_PROFILE"; profile: PlayerProfile | null }
+  | { type: "SET_ROUTE"; route: RouteId }
+  | { type: "SET_LOCALE"; locale: Locale }
+  | { type: "SET_THEME"; theme: Theme }
+  | { type: "ADD_ATTEMPT"; attempt: Attempt }
+  | { type: "TOGGLE_BOOKMARK"; id: string }
+  | { type: "VIEW_ARTICLE"; id: string }
+  | { type: "RESET_PROGRESS" };
+
+const saved = loadState();
+const initialState: AppState = {
+  profile: null,
+  locale: saved.locale ?? "el",
+  theme: saved.theme ?? "dark",
+  route: "home",
+  attempts: [],
+  bookmarks: [],
+  recentArticles: [],
+  dailyGoal: saved.dailyGoal ?? 5,
+  counts: [],
+  totals: {attempts:0,correct:0,xp:0},
+};
+
+function reducer(state: AppState, action: Action): AppState {
+  switch (action.type) {
+    case "HYDRATE": return {...state,...action.data};
+    case "SET_PROFILE": return { ...state, profile: action.profile, attempts: [], counts: [], totals:{attempts:0,correct:0,xp:0}, bookmarks: [], recentArticles: [] };
+    case "SET_ROUTE": return { ...state, route: action.route };
+    case "SET_LOCALE": return { ...state, locale: action.locale };
+    case "SET_THEME": return { ...state, theme: action.theme };
+    case "ADD_ATTEMPT": return state.attempts.some(a=>a.id===action.attempt.id)?state:{ ...state, attempts: [...state.attempts, action.attempt].slice(-500), totals:{attempts:state.totals.attempts+1,correct:state.totals.correct+Number(action.attempt.correct),xp:state.totals.xp+action.attempt.points} };
+    case "TOGGLE_BOOKMARK": return { ...state, bookmarks: state.bookmarks.includes(action.id) ? state.bookmarks.filter((id) => id !== action.id) : [...state.bookmarks, action.id] };
+    case "VIEW_ARTICLE": return { ...state, recentArticles: [action.id, ...state.recentArticles.filter((id) => id !== action.id)].slice(0, 8) };
+    case "RESET_PROGRESS": return { ...state, attempts: [], bookmarks: [], recentArticles: [] };
+  }
+}
+
+const AppContext = createContext<{ state: AppState; dispatch: React.Dispatch<Action> } | null>(null);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  useEffect(() => saveState(state), [state]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = state.theme;
+    document.documentElement.lang = state.locale;
+  }, [state.theme, state.locale]);
+  const value = useMemo(() => ({ state, dispatch }), [state]);
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const value = useContext(AppContext);
+  if (!value) throw new Error("useApp must be used inside AppProvider");
+  return value;
+}

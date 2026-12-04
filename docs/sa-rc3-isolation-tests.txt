@@ -1,0 +1,104 @@
+TAP version 13
+# (node:3957) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: authentication, origin, cookie isolation, logout and revoked code
+ok 1 - authentication, origin, cookie isolation, logout and revoked code
+  ---
+  duration_ms: 29.982047
+  type: 'test'
+  ...
+# Subtest: practice protects keys, checks options, enforces ownership and idempotent XP
+ok 2 - practice protects keys, checks options, enforces ownership and idempotent XP
+  ---
+  duration_ms: 23.515162
+  type: 'test'
+  ...
+# Subtest: 25 authenticated concurrent clients: room cap, five rounds, duplicate submissions, recovery, authorization and exact scores
+ok 3 - 25 authenticated concurrent clients: room cap, five rounds, duplicate submissions, recovery, authorization and exact scores
+  ---
+  duration_ms: 397.666961
+  type: 'test'
+  ...
+# {"environment":"in-process worker handler + SQLite D1 adapter","clients":25,"rounds":5,"uniqueAnswers":125,"duplicateSubmissions":125,"requests":463,"elapsedMs":392}
+# Subtest: deadline and stale round reject late submissions
+ok 4 - deadline and stale round reject late submissions
+  ---
+  duration_ms: 9.003535
+  type: 'test'
+  ...
+# Subtest: exam: five items, no answer keys before completion, atomic result publication and replay protection
+ok 5 - exam: five items, no answer keys before completion, atomic result publication and replay protection
+  ---
+  duration_ms: 19.694641
+  type: 'test'
+  ...
+# Subtest: quota limit fails closed and expired rooms are rejected
+ok 6 - quota limit fails closed and expired rooms are rejected
+  ---
+  duration_ms: 6.701861
+  type: 'test'
+  ...
+# Subtest: bounded UTF-8 request body and strict media type
+ok 7 - bounded UTF-8 request body and strict media type
+  ---
+  duration_ms: 10.456012
+  type: 'test'
+  ...
+# Subtest: lifetime totals are not truncated by recent history; unfinished multiplayer XP excluded
+ok 8 - lifetime totals are not truncated by recent history; unfinished multiplayer XP excluded
+  ---
+  duration_ms: 16.661072
+  type: 'test'
+  ...
+# Subtest: resume only returns owned live sessions; expired lobby cannot gain members
+ok 9 - resume only returns owned live sessions; expired lobby cannot gain members
+  ---
+  duration_ms: 8.858747
+  type: 'test'
+  ...
+# Subtest: 25 simultaneous TCP/HTTP clients, five rounds, server authoritative results
+ok 10 - 25 simultaneous TCP/HTTP clients, five rounds, server authoritative results
+  ---
+  duration_ms: 634.352475
+  type: 'test'
+  ...
+# {"environment":"loopback TCP HTTP + Node Fetch + SQLite adapter","clients":25,"rounds":5,"requests":306,"elapsedMs":621}
+# Subtest: concurrent start retries produce one live exam and one set of five items
+ok 11 - concurrent start retries produce one live exam and one set of five items
+  ---
+  duration_ms: 20.684428
+  type: 'test'
+  ...
+# Subtest: active exam blocks practice answers and previously issued question keys
+ok 12 - active exam blocks practice answers and previously issued question keys
+  ---
+  duration_ms: 9.121969
+  type: 'test'
+  ...
+# Subtest: concurrent room create retries resume the same hosted room; expiry permits a fresh room
+ok 13 - concurrent room create retries resume the same hosted room; expiry permits a fresh room
+  ---
+  duration_ms: 13.146977
+  type: 'test'
+  ...
+# Subtest: isolated Worker rejects absent, foreign and uninitialized D1 before login or health
+ok 14 - isolated Worker rejects absent, foreign and uninitialized D1 before login or health
+  ---
+  duration_ms: 5.065197
+  type: 'test'
+  ...
+# Subtest: fresh identity migration rejects an occupied legacy database
+ok 15 - fresh identity migration rejects an occupied legacy database
+  ---
+  duration_ms: 1.005266
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1310.094648

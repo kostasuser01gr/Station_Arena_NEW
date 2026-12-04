@@ -43,7 +43,7 @@ export interface Attempt {
   questionId: string;
   categoryId: string;
   correct: boolean;
-  responseMs: number;
+  responseMs: number | null;
   points: number;
   completedAt: string;
 }

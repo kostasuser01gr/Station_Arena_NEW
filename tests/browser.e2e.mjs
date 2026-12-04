@@ -98,6 +98,13 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.match(await p.getByTestId('campaign-summary').innerText(),/0\/1/);
     await noOverflow(p,name+' campaign');
     console.log(JSON.stringify({browser:name,campaignMastery:'PASS',achievementPersistence:'PASS'}));
+    await nav(p,'Επιδόσεις');
+    assert.match(await p.getByTestId('average-response-time').innerText(),/\d+[,.]\d s/);
+    assert.match(await p.getByTestId('timed-sample').innerText(),/2\/2/);
+    await p.reload();await p.locator('.app-shell').waitFor();await nav(p,'Επιδόσεις');
+    assert.match(await p.getByTestId('average-response-time').innerText(),/\d+[,.]\d s/);
+    assert.match(await p.getByTestId('timed-sample').innerText(),/2\/2/);
+    console.log(JSON.stringify({browser:name,responseAnalytics:'PASS'}));
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
 }

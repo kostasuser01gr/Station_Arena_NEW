@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
-  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
   "requirements": [
     {
       "id": "R00",
@@ -65,7 +65,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "79 disabled bilingual candidates, 75 preserved; SQL roundtrip and integrity PASS; independent operational and translation approval remains pending.",
+      "scope": "79 disabled bilingual candidates, all IDs preserved; nine questions' option wording rebalanced against native sources; 14 locale-specific length-ratio flags reduced to 0; SQL roundtrip and integrity PASS. Independent operational/translation/assessment-quality approval remains pending.",
       "mandatory": true
     },
     {
@@ -76,7 +76,7 @@
         "R00"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
         "src/App.tsx"
       ],
       "scope": "Export-based implementation; native Figma Make changes not claimed",
@@ -90,14 +90,16 @@
         "R05"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
         "src/App.tsx",
-        "src/features/CloudPlay.tsx",
+        "src/app/AppContext.tsx",
+        "src/domain/models.ts",
+        "src/services/api.ts",
         "worker/index.mjs",
         "tests/browser.e2e.mjs",
         "tests/worker.test.mjs"
       ],
-      "scope": "Category-specific challenges and deterministic mistake revision over 500 recent completed attempts verified in both browsers. Keyboard dialog regression remains PASS. Mission cards and analytics present; comprehensive campaign, achievements, additional question formats, accessibility and design acceptance remain pending.",
+      "scope": "Campaign summary and category-stage mastery based on distinct enabled questions correctly answered at least once, plus four derived lifetime achievement milestones, implemented and browser-tested. Existing keyboard dialog, category challenges and mistake review remain PASS. Full question-format coverage, campaign UX acceptance, analytics completeness and broader accessibility/design review remain pending. No new XP rewards.",
       "mandatory": true
     },
     {
@@ -108,8 +110,8 @@
         "R00"
       ],
       "evidence": [
-        "12be46792e4fee50e9ff7234f6170019fb848e08",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "ef0cf4390ad20773fa595c0f72db810c6b237455",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
         "docs/REMOTE_ACCEPTANCE_20261204.md"
       ],
       "scope": "Current source revision; no confidential bank",
@@ -123,8 +125,8 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395829738"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47397845306"
       ],
       "scope": "Public repository, ubuntu-latest",
       "mandatory": true
@@ -137,7 +139,7 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ],
       "scope": "41/41 manifest hashes; frozen dependency installation and dependency audit passed; no known vulnerabilities reported.",
       "mandatory": true
@@ -150,7 +152,7 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -163,9 +165,9 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ],
-      "scope": "16/16 backend regression tests, including private mistake review and existing synthetic concurrency.",
+      "scope": "17/17 backend regression tests, including private lifetime distinct campaign mastery across the 500-attempt profile window; disabled questions and unfinished multiplayer excluded.",
       "mandatory": true
     },
     {
@@ -177,9 +179,9 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ],
-      "scope": "Chromium and WebKit: 8 responsive widths, synthetic practice, exam, two-browser multiplayer, reconnect, persisted XP, keyboard dialog trap and restoration, category challenge and mistake review; zero page errors.",
+      "scope": "Chromium and WebKit: 8 responsive widths, synthetic practice, exam, two-browser multiplayer, reconnect, persisted XP, keyboard dialog, category challenge, mistake review, campaign mastery and achievement persistence; zero page errors.",
       "mandatory": true
     },
     {

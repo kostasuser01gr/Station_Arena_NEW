@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
-  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
@@ -20,8 +20,8 @@
   "authority": "Owner permits reversible zero-cost work; financial and confidentiality gates remain mandatory",
   "private_content": {
     "questions": 79,
-    "previous_questions_preserved": 75,
-    "new_questions": 4,
+    "previous_questions_preserved": 79,
+    "new_questions": 0,
     "bilingual_drafts": 79,
     "segments_with_candidates": 52,
     "heading_only_segments": 4,
@@ -40,7 +40,19 @@
     "full_visual_text_extraction": "PENDING",
     "independent_operational_approval": "PENDING",
     "independent_translation_review": "PENDING",
-    "archive_sha256": "93a1fdc7325d10a7f253a2ebda55171661e6397647f8bf67a8a89e66e59117a2",
-    "archive_storage": "Private conversation artifact; not in public repository"
+    "archive_sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
+    "archive_storage": "Private conversation artifact; not in public repository",
+    "parent_archive_sha256": "93a1fdc7325d10a7f253a2ebda55171661e6397647f8bf67a8a89e66e59117a2",
+    "option_quality_audit": {
+      "questions_checked": 79,
+      "rebalanced_questions": 9,
+      "structural_errors_before": 0,
+      "structural_errors_after": 0,
+      "length_ratio_flags_before": 14,
+      "length_ratio_flags_after": 0,
+      "threshold": "correct option longer than twice longest distractor",
+      "all_question_ids_answer_ids_prompts_explanations_and_source_refs_preserved": true,
+      "independent_review": "PENDING"
+    }
   }
 }

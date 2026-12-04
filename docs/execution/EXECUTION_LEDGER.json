@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
-  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -82,6 +82,20 @@
       "event": "category_and_mistake_revision_verified",
       "commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
       "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+    },
+    {
+      "event": "prior_ledger_ci_pass",
+      "commit": "cdb00f88a69b8d2f0d455bdc972cb66f24536be8",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47397845306"
+    },
+    {
+      "event": "private_bank_option_quality_validated",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#private_content"
+    },
+    {
+      "event": "campaign_mastery_achievement_persistence_verified",
+      "commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
     }
   ],
   "tasks": [
@@ -124,7 +138,7 @@
       "id": "R05",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
         "src/App.tsx"
       ]
     },
@@ -132,9 +146,11 @@
       "id": "R06",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
         "src/App.tsx",
-        "src/features/CloudPlay.tsx",
+        "src/app/AppContext.tsx",
+        "src/domain/models.ts",
+        "src/services/api.ts",
         "worker/index.mjs",
         "tests/browser.e2e.mjs",
         "tests/worker.test.mjs"
@@ -144,8 +160,8 @@
       "id": "R07",
       "state": "VERIFIED",
       "evidence": [
-        "12be46792e4fee50e9ff7234f6170019fb848e08",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "ef0cf4390ad20773fa595c0f72db810c6b237455",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
         "docs/REMOTE_ACCEPTANCE_20261204.md"
       ]
     },
@@ -153,36 +169,36 @@
       "id": "R08",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395829738"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47397845306"
       ]
     },
     {
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ]
     },
     {
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ]
     },
     {
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ]
     },
     {
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ]
     },
     {

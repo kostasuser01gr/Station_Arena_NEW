@@ -7,8 +7,9 @@ import {performance} from 'node:perf_hooks';
 
 const packagePath=process.env.SA_MINIFLARE_MODULE;
 assert.ok(packagePath,'Set SA_MINIFLARE_MODULE to the isolated runner package entry');
-const {Miniflare}=await import(pathToFileURL(packagePath).href);
-const mf=new Miniflare({modules:true,scriptPath:resolve('worker/index.mjs'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false});
+const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(packagePath).href);
+assert.equal(typeof convertV4MiniflareOptions,'function');
+const mf=new Miniflare(convertV4MiniflareOptions({modules:true,scriptPath:resolve('worker/index.mjs'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false}));
 const base='http://station-arena.test';
 let requests=0;
 async function call(path,body,cookie){

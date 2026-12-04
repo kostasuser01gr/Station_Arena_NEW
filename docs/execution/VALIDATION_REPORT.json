@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
   "ci": {
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
     "conclusion": "success",
     "source_manifest": {
       "verified": 41,
       "total": 41
     },
     "backend": {
-      "passed": 15,
-      "total": 15
+      "passed": 16,
+      "total": 16
     },
     "dependency_audit": "no known vulnerabilities reported",
     "typecheck": "PASS",
@@ -38,6 +38,15 @@
       "focus_trap": "PASS",
       "focus_restored": "PASS"
     },
+    "category_challenge": {
+      "chromium": "PASS",
+      "webkit": "PASS"
+    },
+    "mistake_review": {
+      "chromium": "PASS",
+      "webkit": "PASS",
+      "scope": "500 latest completed attempts"
+    },
     "browser_page_errors": 0
   },
   "live_cloudflare": "NOT_EXECUTED",
@@ -49,10 +58,10 @@
     "evidence present"
   ],
   "private_content": {
-    "questions": 75,
-    "previous_questions_preserved": 72,
-    "new_questions": 3,
-    "bilingual_drafts": 75,
+    "questions": 79,
+    "previous_questions_preserved": 75,
+    "new_questions": 4,
+    "bilingual_drafts": 79,
     "segments_with_candidates": 52,
     "heading_only_segments": 4,
     "heading_segments_total": 56,
@@ -60,11 +69,17 @@
     "sqlite_integrity": "PASS",
     "foreign_key_check": "PASS",
     "json_to_sql_roundtrip": "PASS",
-    "visual_images_reviewed_this_cycle": 2,
-    "full_visual_review": "PENDING",
+    "visual_references_classified": 103,
+    "unique_media_hashes": 84,
+    "duplicate_reference_entries": 19,
+    "contact_sheets_inspected": 9,
+    "embedded_pdf_pages_rendered": 9,
+    "embedded_pdf_native_text_extraction": "PASS",
+    "embedded_pdf_sha256": "74a8efeab26c3c106c38d84e5f5e06896cda5c4e857838d72fc48f701f5efca9",
+    "full_visual_text_extraction": "PENDING",
     "independent_operational_approval": "PENDING",
     "independent_translation_review": "PENDING",
-    "archive_sha256": "aadb9e22c411119d6ae4b211569b8245bfbaee27c5c2d5cc1964cd65eaf39214",
+    "archive_sha256": "93a1fdc7325d10a7f253a2ebda55171661e6397647f8bf67a8a89e66e59117a2",
     "archive_storage": "Private conversation artifact; not in public repository"
   },
   "cloudflare_readback": {
@@ -79,16 +94,18 @@
     "alternative_analytics": "Empty dataset; cannot establish remaining quota"
   },
   "feature_inspection": {
-    "source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+    "source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
     "mission_cards": "present",
     "category_analytics": "present",
     "manual_view": "protected empty state",
     "complete_feature_acceptance": "PENDING",
-    "keyboard_dialog": "PASS (Chromium, WebKit)"
+    "keyboard_dialog": "PASS (Chromium, WebKit)",
+    "category_challenge": "PASS",
+    "mistake_review": "PASS"
   },
   "execution_ledger_ci": {
-    "source_commit": "f2f8fd3c74c3b13e97efc3751fdaadde4dfbbba6",
-    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670",
+    "source_commit": "a506fb3b0ff53b4358e901a5c36133505fe13d09",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395829738",
     "conclusion": "success",
     "validated_records": 10
   }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
   "requirements": [
     {
       "id": "R00",
@@ -38,7 +38,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "Two previously uncovered blank form images reviewed directly. Complete visual extraction and OCR remain unverified.",
+      "scope": "All 103 media references visually classified across 9 contact sheets, 84 byte-distinct objects, 19 duplicate entries. Recovered and inspected previously unreadable image and EMF; embedded 9-page PDF extracted and rendered. Fine-grained screenshot interpretation/full visual text extraction and linked-source completeness remain pending.",
       "mandatory": true
     },
     {
@@ -52,7 +52,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "52 heading segments with candidate questions; four heading-only segments linked to following sections. All 56 classified, not exhaustive coverage.",
+      "scope": "79 candidate questions; 52 heading segments with candidate questions; four heading-only segments linked to following sections. All 56 classified, not exhaustive coverage. Embedded policy source is a snapshot, not verified current policy.",
       "mandatory": true
     },
     {
@@ -65,7 +65,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "75 disabled bilingual candidates, 72 preserved, SQL roundtrip and integrity PASS; independent operational and translation approval remains pending.",
+      "scope": "79 disabled bilingual candidates, 75 preserved; SQL roundtrip and integrity PASS; independent operational and translation approval remains pending.",
       "mandatory": true
     },
     {
@@ -76,7 +76,7 @@
         "R00"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
         "src/App.tsx"
       ],
       "scope": "Export-based implementation; native Figma Make changes not claimed",
@@ -90,12 +90,14 @@
         "R05"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
         "src/App.tsx",
-        "src/index.css",
-        "tests/browser.e2e.mjs"
+        "src/features/CloudPlay.tsx",
+        "worker/index.mjs",
+        "tests/browser.e2e.mjs",
+        "tests/worker.test.mjs"
       ],
-      "scope": "Command palette keyboard focus trap, close control and focus restoration corrected and verified in Chromium and WebKit. Mission cards and analytics present; comprehensive campaign, achievements, question formats, accessibility and design acceptance remain pending.",
+      "scope": "Category-specific challenges and deterministic mistake revision over 500 recent completed attempts verified in both browsers. Keyboard dialog regression remains PASS. Mission cards and analytics present; comprehensive campaign, achievements, additional question formats, accessibility and design acceptance remain pending.",
       "mandatory": true
     },
     {
@@ -106,8 +108,8 @@
         "R00"
       ],
       "evidence": [
-        "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "12be46792e4fee50e9ff7234f6170019fb848e08",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
         "docs/REMOTE_ACCEPTANCE_20261204.md"
       ],
       "scope": "Current source revision; no confidential bank",
@@ -121,8 +123,8 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395829738"
       ],
       "scope": "Public repository, ubuntu-latest",
       "mandatory": true
@@ -135,7 +137,7 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ],
       "scope": "41/41 manifest hashes; frozen dependency installation and dependency audit passed; no known vulnerabilities reported.",
       "mandatory": true
@@ -148,7 +150,7 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -161,9 +163,9 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ],
-      "scope": "15/15 backend tests",
+      "scope": "16/16 backend regression tests, including private mistake review and existing synthetic concurrency.",
       "mandatory": true
     },
     {
@@ -175,9 +177,9 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ],
-      "scope": "Chromium and WebKit: 8 responsive widths, synthetic practice, exam, two-browser multiplayer, reconnect, persisted XP, keyboard dialog trap and restoration; zero page errors.",
+      "scope": "Chromium and WebKit: 8 responsive widths, synthetic practice, exam, two-browser multiplayer, reconnect, persisted XP, keyboard dialog trap and restoration, category challenge and mistake review; zero page errors.",
       "mandatory": true
     },
     {

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
   "parallel_independent_tasks": [
     "R02",
     "R06"
@@ -15,8 +15,8 @@
   "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub.",
   "no_local_user_execution": true,
   "private_content_recovery": {
-    "archive_name": "Station-Arena-private-content-reviewed-75.zip",
-    "sha256": "aadb9e22c411119d6ae4b211569b8245bfbaee27c5c2d5cc1964cd65eaf39214",
+    "archive_name": "Station-Arena-private-content-79.zip",
+    "sha256": "93a1fdc7325d10a7f253a2ebda55171661e6397647f8bf67a8a89e66e59117a2",
     "import_allowed": false,
     "reason": "Independent review and deployment admission gates remain pending"
   }

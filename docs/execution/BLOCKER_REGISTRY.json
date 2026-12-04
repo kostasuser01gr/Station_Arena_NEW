@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
   "blockers": [
     {
       "id": "R15",

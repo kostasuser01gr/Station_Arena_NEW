@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "tested_source_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+  "parent_checkpoint_commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -68,6 +68,20 @@
     {
       "event": "alternative_cloudflare_readback",
       "result": "Account metadata no plan; analytics empty; no proof of remaining quota"
+    },
+    {
+      "event": "prior_ledger_ci_pass",
+      "commit": "a506fb3b0ff53b4358e901a5c36133505fe13d09",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395829738"
+    },
+    {
+      "event": "private_bank_79_validated",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#private_content"
+    },
+    {
+      "event": "category_and_mistake_revision_verified",
+      "commit": "12be46792e4fee50e9ff7234f6170019fb848e08",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
     }
   ],
   "tasks": [
@@ -110,7 +124,7 @@
       "id": "R05",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
         "src/App.tsx"
       ]
     },
@@ -118,18 +132,20 @@
       "id": "R06",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
         "src/App.tsx",
-        "src/index.css",
-        "tests/browser.e2e.mjs"
+        "src/features/CloudPlay.tsx",
+        "worker/index.mjs",
+        "tests/browser.e2e.mjs",
+        "tests/worker.test.mjs"
       ]
     },
     {
       "id": "R07",
       "state": "VERIFIED",
       "evidence": [
-        "d9f05ebb180b867502f7b399a27b90ec47d61deb",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "12be46792e4fee50e9ff7234f6170019fb848e08",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
         "docs/REMOTE_ACCEPTANCE_20261204.md"
       ]
     },
@@ -137,36 +153,36 @@
       "id": "R08",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395829738"
       ]
     },
     {
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ]
     },
     {
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ]
     },
     {
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ]
     },
     {
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47396879745"
       ]
     },
     {

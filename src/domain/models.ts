@@ -73,6 +73,8 @@ export interface AppState {
   locale: Locale;
   theme: Theme;
   route: RouteId;
+  practiceCategory: string;
+  practiceReview: boolean;
   attempts: Attempt[];
   bookmarks: string[];
   recentArticles: string[];

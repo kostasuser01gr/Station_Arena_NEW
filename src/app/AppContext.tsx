@@ -6,7 +6,7 @@ import { loadState, saveState } from "../services/storage";
 type Action =
   | {type:"HYDRATE";data:ProfileData}
   | { type: "SET_PROFILE"; profile: PlayerProfile | null }
-  | { type: "SET_ROUTE"; route: RouteId }
+  | { type: "SET_ROUTE"; route: RouteId; category?: string; review?: boolean }
   | { type: "SET_LOCALE"; locale: Locale }
   | { type: "SET_THEME"; theme: Theme }
   | { type: "ADD_ATTEMPT"; attempt: Attempt }
@@ -20,6 +20,8 @@ const initialState: AppState = {
   locale: saved.locale ?? "el",
   theme: saved.theme ?? "dark",
   route: "home",
+  practiceCategory: "",
+  practiceReview: false,
   attempts: [],
   bookmarks: [],
   recentArticles: [],
@@ -31,8 +33,8 @@ const initialState: AppState = {
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "HYDRATE": return {...state,...action.data};
-    case "SET_PROFILE": return { ...state, profile: action.profile, attempts: [], counts: [], totals:{attempts:0,correct:0,xp:0}, bookmarks: [], recentArticles: [] };
-    case "SET_ROUTE": return { ...state, route: action.route };
+    case "SET_PROFILE": return { ...state, profile: action.profile, practiceCategory: "", practiceReview: false, attempts: [], counts: [], totals:{attempts:0,correct:0,xp:0}, bookmarks: [], recentArticles: [] };
+    case "SET_ROUTE": return { ...state, route: action.route, practiceCategory: action.category ?? "", practiceReview: action.review ?? false };
     case "SET_LOCALE": return { ...state, locale: action.locale };
     case "SET_THEME": return { ...state, theme: action.theme };
     case "ADD_ATTEMPT": return state.attempts.some(a=>a.id===action.attempt.id)?state:{ ...state, attempts: [...state.attempts, action.attempt].slice(-500), totals:{attempts:state.totals.attempts+1,correct:state.totals.correct+Number(action.attempt.correct),xp:state.totals.xp+action.attempt.points} };

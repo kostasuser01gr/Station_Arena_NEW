@@ -74,6 +74,22 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await p.locator('.player-list').getByText('Synthetic 1',{exact:true}).waitFor();await button(p,'Έναρξη');await Promise.all([p.locator('.answers').waitFor(),q.locator('.answers').waitFor()]);await Promise.all([chooseA(p),chooseA(q)]);await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);
     await q.reload();await q.locator('.app-shell').waitFor();await nav(q,'Αρένα');await button(q,'Συνέχιση ενεργού δωματίου');await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor();await noOverflow(q,name+' mobile room');
     assert.equal(db.prepare('SELECT COUNT(*) n FROM exam_answers').get().n,5);assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts').get().n,8);assert.deepEqual(errors,[]);
+    await nav(p,'Μάθηση');
+    const pathCard=p.locator('.path-card').filter({has:p.getByRole('heading',{name:'Κρατήσεις & κύκλος μίσθωσης',exact:true})});
+    await pathCard.getByRole('button',{name:'Άνοιγμα διαδρομής',exact:true}).click();
+    assert.equal(await p.locator('#category').inputValue(),'reservations');
+    await button(p,'Έναρξη');
+    const missedPrompt=await p.locator('.question-card h1').innerText();
+    await p.locator('.answers button').filter({has:p.locator('p').filter({hasText:/^B$/})}).click();
+    await button(p,'Επιβεβαίωση');await p.locator('.explanation').waitFor();
+    await nav(p,'Επιδόσεις');await button(p,'Επανάληψη λαθών');
+    assert.equal(await p.locator('#practice-mode').inputValue(),'review');
+    await button(p,'Έναρξη');
+    assert.equal(await p.locator('.question-card h1').innerText(),missedPrompt);
+    await chooseA(p);await button(p,'Επιβεβαίωση');await p.locator('.explanation').waitFor();
+    await button(p,'Συνέχεια');await p.getByRole('heading',{name:'Ολοκλήρωση 1 ερωτήσεων',exact:true}).waitFor();
+    assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({browser:name,categoryChallenge:'PASS',mistakeReview:'PASS'}));
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
 }

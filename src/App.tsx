@@ -60,7 +60,7 @@ function Shell() {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, []);
-  const go = (route: RouteId) => { dispatch({ type: "SET_ROUTE", route }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const go = (route: RouteId, category?: string, review?: boolean) => { dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu ? "mobile-open" : ""}`}>
       <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
@@ -120,16 +120,16 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
   </main>;
 }
 
-function Learning({ go }: { go: (route: RouteId) => void }) {
+function Learning({ go }: { go: (route: RouteId, category?: string) => void }) {
   const { state } = useApp();
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "12 ΔΙΑΔΡΟΜΕΣ" : "12 LEARNING PATHS"}</p><h1>{state.locale === "el" ? "Βιβλιοθήκη μάθησης" : "Learning library"}</h1><p>{state.locale === "el" ? "Η δομή είναι έτοιμη για εγκεκριμένο περιεχόμενο. Τα διαθέσιμα παραδείγματα επισημαίνονται καθαρά." : "The structure is ready for approved content. Available examples are clearly labeled."}</p></div><Button onClick={() => go("practice")} icon="bolt">{state.locale === "el" ? "Γρήγορη εξάσκηση" : "Quick practice"}</Button></div>
-    <section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const available = state.counts.some((q) => q.category === path.id && q.n>0); return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0}/><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice")}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
+    <section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const available = state.counts.some((q) => q.category === path.id && q.n>0); return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0}/><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice", path.id)}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
   </main>;
 }
 
 function Manual(){const {state}=useApp();return <main><EmptyState title={state.locale==='el'?'Εγχειρίδιο — προστατευμένο περιεχόμενο':'Manual — protected content'} body={state.locale==='el'?'Η δημοσίευση περιεχομένου εκκρεμεί έως την έγκριση.':'Content publication is pending approval.'}/></main>}
 
-function Analytics({ go }: { go: (route: RouteId) => void }) {
+function Analytics({ go }: { go: (route: RouteId, category?: string, review?: boolean) => void }) {
   const { state } = useApp();
   const total = state.totals.attempts;
   const correct = state.totals.correct;
@@ -137,6 +137,7 @@ function Analytics({ go }: { go: (route: RouteId) => void }) {
   const categories = learningPaths.map((path) => ({ path, value: masteryFor(path.id, state.attempts) })).filter((item) => item.value !== null);
   const avgTime = "—";
   return <main><div className="page-heading"><div><p className="eyebrow">LEARNING INTELLIGENCE</p><h1>{state.locale === "el" ? "Επιδόσεις & γνώση" : "Performance & mastery"}</h1><p>{state.locale === "el" ? "Οι δείκτες υπολογίζονται μόνο από τις δικές σου ολοκληρωμένες ενέργειες." : "Metrics are calculated only from your completed actions."}</p></div></div><section className="insight-kpis"><article><span>{state.locale === "el" ? "Συνολική ακρίβεια" : "Overall accuracy"}</span><strong>{Math.round(correct / total * 100)}%</strong><small>{correct} / {total}</small></article><article><span>{state.locale === "el" ? "Μέσος χρόνος" : "Average time"}</span><strong>{avgTime}</strong><small>{state.locale === "el" ? "ανά απάντηση" : "per answer"}</small></article><article><span>{state.locale === "el" ? "Κατηγορίες" : "Categories"}</span><strong>{categories.length}</strong><small>{state.locale === "el" ? "με δεδομένα" : "with data"}</small></article></section>
+    <div className="section-heading"><div><h2>{state.locale === "el" ? "Στοχευμένη επανάληψη" : "Targeted revision"}</h2><p>{state.locale === "el" ? "Επανάλαβε ενεργές ερωτήσεις των οποίων η τελευταία ολοκληρωμένη προσπάθεια ήταν λανθασμένη, στις 500 πιο πρόσφατες προσπάθειες." : "Review enabled questions whose latest completed attempt was incorrect, within the most recent 500 attempts."}</p></div><Button onClick={() => go("practice", "", true)}>{state.locale === "el" ? "Επανάληψη λαθών" : "Review mistakes"}</Button></div>
     <section className="analytics-grid"><article className="analytics-card"><h2>{state.locale === "el" ? "Κατάκτηση ανά κατηγορία" : "Mastery by category"}</h2><div className="mastery-list">{categories.map(({ path, value }) => <div key={path.id}><div><span>{path.title[state.locale]}</span><strong>{value}%</strong></div><Progress value={value ?? 0} tone={(value ?? 0) >= 70 ? "mint" : "amber"}/></div>)}</div></article><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη δραστηριότητα" : "Recent activity"}</h2><div className="activity-list">{state.attempts.slice(-6).reverse().map((a) => <div key={a.id}><span className={a.correct ? "activity-ok" : "activity-no"}><Icon name={a.correct ? "check" : "close"} size={16}/></span><div><strong>{learningPaths.find((p) => p.id === a.categoryId)?.title[state.locale]}</strong><small>{new Intl.DateTimeFormat(state.locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(a.completedAt))}</small></div><em>+{a.points} XP</em></div>)}</div></article></section>
   </main>;
 }

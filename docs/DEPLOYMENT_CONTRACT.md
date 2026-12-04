@@ -20,3 +20,5 @@ No paid services, AI API, R2, KV, Durable Objects, custom domain, scheduled clou
 Rollback: preserve the original Figma export and prior production; a new release must be separately deployed and validated before replacing anything. Record Git commit SHA, configuration and migration hashes, provider resource IDs, deployment URL, test results and recovery procedure; never treat this document as deployment evidence.
 
 Mandatory additional isolation contract: `docs/ISOLATION_CONTRACT.md`.
+
+Security routing requirement: configure the actual deployment so the Worker handles **all HTML navigations and `/api` plus `/api/*`**, not only API requests. Static assets may be served directly only if equivalent security headers are enforced. The supplied `public/_headers` is a defense-in-depth policy for Cloudflare static asset responses; Worker-generated responses enforce their own headers. HTML is no-store and hashed static assets retain provider cache behavior. `style-src 'unsafe-inline'` is intentionally limited to styles for the existing React inline layout values; scripts are same-origin only. Verify these headers on the real deployment before acceptance.

@@ -8,7 +8,9 @@ async function verifyDatabase(db) {
 const hex = b => Array.from(new Uint8Array(b), x => x.toString(16).padStart(2,'0')).join('');
 export const hash = async s => hex(await crypto.subtle.digest('SHA-256',encoder.encode(s)));
 const random = () => hex(crypto.getRandomValues(new Uint8Array(32)));
-const security = {'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
+const documentSecurity = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; worker-src 'self'; manifest-src 'self'",'Permissions-Policy':"camera=(), microphone=(), geolocation=(), payment=(), usb=()"};
+const security = {...documentSecurity,'Cache-Control':'no-store'};
+function protectAsset(response){const headers=new Headers(response.headers);for(const [key,value] of Object.entries(documentSecurity))headers.set(key,value);if(headers.get('content-type')?.toLowerCase().includes('text/html'))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
 const json = (body,status=200,headers={}) => new Response(JSON.stringify(body),{status,headers:{...security,'Content-Type':'application/json; charset=utf-8',...headers}});
 class HttpError extends Error {constructor(status,message){super(message);this.status=status;}}
 const fail=(s,m)=>{throw new HttpError(s,m)};
@@ -76,7 +78,8 @@ async function answer(db,q,p,id,option,room=null,round=null,started=now(),deadli
 async function examSnapshot(db,id,p){const e=await first(db,'SELECT * FROM exams WHERE id=? AND player_id=?',id,p.id);if(!e)fail(404,'Exam not found');if(e.status==='active'&&e.expires<now())fail(410,'Exam expired');const total=await first(db,'SELECT COUNT(*) n FROM exam_items WHERE exam_id=?',id);const answered=await first(db,'SELECT COUNT(*) n,COALESCE(SUM(correct),0) correct,COALESCE(SUM(points),0) points FROM exam_answers WHERE exam_id=?',id);if(e.status==='finished')return {id,status:e.status,total:total.n,answered:answered.n,correct:answered.correct,points:answered.points,question:null};const item=await first(db,`SELECT i.position,q.* FROM exam_items i JOIN questions q ON q.id=i.question_id WHERE i.exam_id=? AND NOT EXISTS(SELECT 1 FROM exam_answers a WHERE a.exam_id=i.exam_id AND a.position=i.position) ORDER BY i.position LIMIT 1`,id);if(!item)fail(409,'Exam state requires recovery');if(!item.enabled)fail(409,'Question withdrawn');return {id,status:e.status,total:total.n,answered:answered.n,position:item.position,question:publicQuestion(item,`${id}:${item.position}`),expires:e.expires};}
 export default {async fetch(r,env){try{
  const u=new URL(r.url), db=env.DB;
- if(!u.pathname.startsWith('/api/')){if(!env.ASSETS)return new Response('Not found',{status:404});return env.ASSETS.fetch(r)}
+ if(u.pathname==='/api')fail(404,'Not found');
+ if(!u.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(r.method))fail(405,'Method not allowed');if(!env.ASSETS)fail(404,'Not found');return protectAsset(await env.ASSETS.fetch(r))}
  await verifyDatabase(db);
  if(!['GET','POST'].includes(r.method))fail(405,'Method not allowed');
  if(r.method==='POST' && r.headers.get('Origin')!==u.origin)fail(403,'Origin rejected');

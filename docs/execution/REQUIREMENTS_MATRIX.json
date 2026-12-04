@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
-  "parent_checkpoint_commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
+  "tested_source_commit": "561b766004e4aa6f795f24326016430577c85c9d",
+  "parent_checkpoint_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
   "requirements": [
     {
       "id": "R00",
@@ -91,10 +91,9 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
-        "src/App.tsx",
-        "worker/index.mjs"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ],
-      "scope": "Prior campaign, achievements, mistake review and category challenges verified. New response-analytics candidate passes backend and build steps; browser outcome pending. Full feature acceptance remains pending.",
+      "scope": "Response analytics verified in Chromium and WebKit; measured recent practice/exam intervals, unknown historical and multiplayer values excluded. Campaign and other previously verified flows preserved. New document security candidate browser validation pending; full feature acceptance remains pending.",
       "mandatory": true
     },
     {
@@ -105,9 +104,10 @@
         "R00"
       ],
       "evidence": [
-        "ef0cf4390ad20773fa595c0f72db810c6b237455",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
-        "docs/REMOTE_ACCEPTANCE_20261204.md"
+        "561b766004e4aa6f795f24326016430577c85c9d",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+        "95667cde1a0f301adcebc8bced8e0f968aa73816",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ],
       "scope": "Current source revision; no confidential bank",
       "mandatory": true
@@ -120,8 +120,9 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47397845306"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401090691"
       ],
       "scope": "Public repository, ubuntu-latest",
       "mandatory": true
@@ -134,9 +135,10 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ],
-      "scope": "41/41 manifest hashes; frozen dependency installation and dependency audit passed; no known vulnerabilities reported.",
+      "scope": "41/41 hashes in last fully accepted application CI; new candidate source integrity and dependency audit steps passed, final browser result pending.",
       "mandatory": true
     },
     {
@@ -147,7 +149,8 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -161,9 +164,9 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ],
-      "scope": "Prior full CI verified 17/17 backend regression tests. New candidate backend step passed; count and full CI conclusion pending readback.",
+      "scope": "18/18 backend regression tests in fully verified analytics revision; new security candidate backend step passed.",
       "mandatory": true
     },
     {
@@ -175,9 +178,10 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ],
-      "scope": "Chromium and WebKit: 8 responsive widths, synthetic practice, exam, two-browser multiplayer, reconnect, persisted XP, keyboard dialog, category challenge, mistake review, campaign mastery and achievement persistence; zero page errors.",
+      "scope": "Chromium and WebKit pass analytics, campaign, achievements, mistake review, category challenges, responsive and existing flows with zero page errors. New security browser regression pending.",
       "mandatory": true
     },
     {
@@ -188,10 +192,10 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400810634",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512",
         "integration/workerd.mjs"
       ],
-      "scope": "25 concurrent synthetic clients verified in separate Miniflare/workerd D1 compatibility CI: five rounds, 125 unique answers, 125 duplicate submissions, 337 requests, 1478ms; not production.",
+      "scope": "New security candidate passes workerd D1 25-client synthetic benchmark: 5 rounds, 125 unique and 125 duplicate submissions, 337 requests, 1258ms; not production.",
       "mandatory": true
     },
     {
@@ -216,7 +220,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ],
-      "scope": "Owner attested Free; prior subscription and billing usage endpoints returned 403. Alternative account metadata read returned no subscription plan; account analytics query returned an empty dataset, not verified usage or zero consumption. Browser connection is read-only and open tab does not expose plan. No financial gate bypass.",
+      "scope": "Owner attested Free; repeated account subscription and billing usage queries returned HTTP 403 (billing:read absent). Alternative metadata/analytics routes cannot establish plan and remaining usage. No financial gate bypass.",
       "mandatory": true
     },
     {
@@ -228,8 +232,12 @@
         "R14",
         "R15"
       ],
-      "evidence": [],
-      "scope": "No credentials or provider UUID fabricated",
+      "evidence": [
+        "docs/DEPLOYMENT_CONTRACT.md",
+        "public/_headers",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+      ],
+      "scope": "Deployment contract expanded to require Worker handling HTML navigations and exact /api boundary. Defense-in-depth public/_headers created; actual configuration and routing verification pending. No fabricated provider UUID or credentials.",
       "mandatory": true
     },
     {
@@ -301,8 +309,11 @@
         "R19",
         "R21"
       ],
-      "evidence": [],
-      "scope": "Separate dependency audit from complete security assessment",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512"
+      ],
+      "scope": "Partial security remediation: CSP, framing, MIME sniffing, referrer and permissions policy; exact API routing and static method rejection. Backend and workerd tests passed; actual browser regression and live provider acceptance remain pending.",
       "mandatory": true
     },
     {

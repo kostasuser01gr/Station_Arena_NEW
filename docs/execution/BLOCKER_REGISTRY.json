@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
-  "parent_checkpoint_commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
+  "tested_source_commit": "561b766004e4aa6f795f24326016430577c85c9d",
+  "parent_checkpoint_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
   "blockers": [
     {
       "id": "R15",
-      "scope": "Owner attested Free; prior subscription and billing usage endpoints returned 403. Alternative account metadata read returned no subscription plan; account analytics query returned an empty dataset, not verified usage or zero consumption. Browser connection is read-only and open tab does not expose plan. No financial gate bypass.",
+      "scope": "Owner attested Free; repeated account subscription and billing usage queries returned HTTP 403 (billing:read absent). Alternative metadata/analytics routes cannot establish plan and remaining usage. No financial gate bypass.",
       "depends_on": [],
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"

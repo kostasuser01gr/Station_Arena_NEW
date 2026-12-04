@@ -27,8 +27,9 @@ jobs:
           node-version: '24'
       - name: Install isolated pinned test runtime
         run: |
-          npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@4.20260730.0
+          npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
           npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
       - name: Test real workerd simulator and D1 binding on synthetic fixtures
         run: |
-          SA_MINIFLARE_MODULE="$RUNNER_TEMP/sa-workerd/node_modules/miniflare/dist/src/index.js" node integration/workerd.mjs
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          node integration/workerd.mjs

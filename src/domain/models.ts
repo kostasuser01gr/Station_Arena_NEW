@@ -80,5 +80,6 @@ export interface AppState {
   recentArticles: string[];
   dailyGoal: number;
   counts: {category:string;n:number}[];
+  mastered: {id:string;category:string}[];
   totals: {attempts:number;correct:number;xp:number};
 }

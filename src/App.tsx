@@ -117,13 +117,42 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
     </section>
     <div className="section-heading"><div><span className="eyebrow">{state.locale === "el" ? "ΣΗΜΕΡΙΝΗ ΕΣΤΙΑΣΗ" : "TODAY’S FOCUS"}</span><h2>{state.locale === "el" ? "Ενεργές αποστολές" : "Active missions"}</h2></div><button onClick={() => go("analytics")}>{state.locale === "el" ? "Όλες οι επιδόσεις" : "View insights"} <Icon name="arrow" size={16}/></button></div>
     <section className="mission-grid">{missions.map((mission) => { const progress = missionProgress(mission, state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString())); return <article className="mission-card" key={mission.id}><div className="mission-icon"><Icon name={mission.type === "correct" ? "check" : mission.type === "categories" ? "learn" : "bolt"}/></div><div className="mission-body"><h3>{mission.title[state.locale]}</h3><p>{mission.description[state.locale]}</p><Progress value={progress / mission.target * 100} label={`${progress}/${mission.target}`}/></div><span className="xp-chip">{progress===mission.target?(state.locale==="el"?"Ολοκληρώθηκε":"Completed"):`${progress}/${mission.target}`}</span></article>; })}</section>
+    <Achievements/>
   </main>;
 }
 
+function CampaignSummary({ go }: { go: (route: RouteId, category?: string) => void }) {
+  const { state } = useApp();
+  const el=state.locale==="el";
+  const stages=learningPaths.map(path=>{
+    const total=state.counts.find(c=>c.category===path.id)?.n??0;
+    const mastered=Math.min(total,state.mastered.filter(q=>q.category===path.id).length);
+    return {path,total,mastered,complete:total>0&&mastered===total};
+  });
+  const available=stages.filter(s=>s.total>0);
+  const completed=available.filter(s=>s.complete).length;
+  const next=available.find(s=>!s.complete);
+  return <section className="analytics-card" aria-label={el?"Πρόοδος campaign":"Campaign progress"}>
+    <div className="section-heading"><div><span className="eyebrow">CAMPAIGN</span><h2>{el?"Επιχειρησιακή διαδρομή":"Operations campaign"}</h2><p>{el?"Κάθε στάδιο ολοκληρώνεται όταν απαντήσεις σωστά τουλάχιστον μία φορά σε κάθε ενεργή ερώτησή του. Η κάλυψη ανανεώνεται όταν αλλάζει το εγκεκριμένο περιεχόμενο.":"Complete a stage by answering every enabled question correctly at least once. Coverage updates as approved content changes."}</p></div></div>
+    <p data-testid="campaign-summary">{completed}/{available.length} {el?"διαθέσιμα στάδια":"available stages"}</p>
+    <Progress value={available.length?Math.round(completed/available.length*100):0} label={el?"Ολοκληρωμένα στάδια":"Completed stages"}/>
+    {next&&<Button onClick={()=>go("practice",next.path.id)}>{el?"Συνέχισε τη διαδρομή":"Continue campaign"}: {next.path.title[state.locale]}</Button>}
+  </section>;
+}
+function Achievements(){
+  const {state}=useApp();const el=state.locale==="el";
+  const earned=[
+    {id:"first-correct",title:el?"Πρώτη επιτυχία":"First success",value:state.totals.correct,target:1},
+    {id:"ten-answers",title:el?"Δέκα απαντήσεις":"Ten answers",value:state.totals.attempts,target:10},
+    {id:"hundred-answers",title:el?"Εκατό απαντήσεις":"One hundred answers",value:state.totals.attempts,target:100},
+    {id:"xp-1000",title:el?"1000 XP":"1000 XP",value:state.totals.xp,target:1000}
+  ];
+  return <section aria-label={el?"Επιτεύγματα":"Achievements"}><div className="section-heading"><div><span className="eyebrow">ACHIEVEMENTS</span><h2>{el?"Επιτεύγματα":"Achievements"}</h2></div></div><div className="mission-grid">{earned.map(a=><article key={a.id} className="mission-card" data-testid={a.id}><div className="mission-icon"><Icon name={a.value>=a.target?"check":"bolt"}/></div><div className="mission-body"><h3>{a.title}</h3><Progress value={Math.min(100,Math.round(a.value/a.target*100))} label={String(Math.min(a.value,a.target))+"/"+a.target}/></div><span className="xp-chip">{a.value>=a.target?(el?"Κατακτήθηκε":"Earned"):(el?"Σε εξέλιξη":"In progress")}</span></article>)}</div></section>;
+}
 function Learning({ go }: { go: (route: RouteId, category?: string) => void }) {
   const { state } = useApp();
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "12 ΔΙΑΔΡΟΜΕΣ" : "12 LEARNING PATHS"}</p><h1>{state.locale === "el" ? "Βιβλιοθήκη μάθησης" : "Learning library"}</h1><p>{state.locale === "el" ? "Η δομή είναι έτοιμη για εγκεκριμένο περιεχόμενο. Τα διαθέσιμα παραδείγματα επισημαίνονται καθαρά." : "The structure is ready for approved content. Available examples are clearly labeled."}</p></div><Button onClick={() => go("practice")} icon="bolt">{state.locale === "el" ? "Γρήγορη εξάσκηση" : "Quick practice"}</Button></div>
-    <section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const available = state.counts.some((q) => q.category === path.id && q.n>0); return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0}/><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice", path.id)}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
+    <CampaignSummary go={go}/><section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const total=state.counts.find(q=>q.category===path.id)?.n??0;const mastered=Math.min(total,state.mastered.filter(q=>q.category===path.id).length);const available=total>0; return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0}/><p data-testid={"campaign-"+path.id}>{mastered}/{total} {state.locale==="el"?"ερωτήσεις κατακτημένες":"questions mastered"}{total>0&&mastered===total?(state.locale==="el"?" · Ολοκληρώθηκε":" · Completed"):""}</p><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice", path.id)}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
   </main>;
 }
 

@@ -90,6 +90,14 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await button(p,'Συνέχεια');await p.getByRole('heading',{name:'Ολοκλήρωση 1 ερωτήσεων',exact:true}).waitFor();
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:name,categoryChallenge:'PASS',mistakeReview:'PASS'}));
+    await nav(p,'Αρχική');assert.match(await p.getByTestId('first-correct').innerText(),/Κατακτήθηκε/);
+    await nav(p,'Μάθηση');assert.match(await p.getByTestId('campaign-reservations').innerText(),/1\/8/);
+    await p.reload();await p.locator('.app-shell').waitFor();
+    assert.match(await p.getByTestId('first-correct').innerText(),/Κατακτήθηκε/);
+    await nav(p,'Μάθηση');assert.match(await p.getByTestId('campaign-reservations').innerText(),/1\/8/);
+    assert.match(await p.getByTestId('campaign-summary').innerText(),/0\/1/);
+    await noOverflow(p,name+' campaign');
+    console.log(JSON.stringify({browser:name,campaignMastery:'PASS',achievementPersistence:'PASS'}));
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
 }

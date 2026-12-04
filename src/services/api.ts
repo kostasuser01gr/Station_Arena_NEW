@@ -1,6 +1,6 @@
 import type { Attempt, AnswerOption, PlayerProfile } from '../domain/models';
 export type PublicQuestion={id:string;categoryId:string;difficulty:number;prompt:{el:string;en:string};options:AnswerOption[]};
-export type ProfileData={profile:PlayerProfile;attempts:Attempt[];counts:{category:string;n:number}[];totals:{attempts:number;correct:number;xp:number}};
+export type ProfileData={profile:PlayerProfile;attempts:Attempt[];counts:{category:string;n:number}[];mastered:{id:string;category:string}[];totals:{attempts:number;correct:number;xp:number}};
 export type PracticeRound={id:string;question:PublicQuestion};
 export type Result={attempt:Attempt;correctOptionId:string;explanation:{el:string;en:string};source:string};
 export type Room={id:string;status:'lobby'|'active'|'finished';round:number;deadline:number;host:boolean;players:{id:string;name:string;points:number;answered:number}[];question:PublicQuestion|null};

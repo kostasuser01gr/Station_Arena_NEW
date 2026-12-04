@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-04",
   "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
-  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
   "requirements": [
     {
       "id": "R00",
@@ -90,16 +90,11 @@
         "R05"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "src/App.tsx",
-        "src/app/AppContext.tsx",
-        "src/domain/models.ts",
-        "src/services/api.ts",
-        "worker/index.mjs",
-        "tests/browser.e2e.mjs",
-        "tests/worker.test.mjs"
+        "worker/index.mjs"
       ],
-      "scope": "Campaign summary and category-stage mastery based on distinct enabled questions correctly answered at least once, plus four derived lifetime achievement milestones, implemented and browser-tested. Existing keyboard dialog, category challenges and mistake review remain PASS. Full question-format coverage, campaign UX acceptance, analytics completeness and broader accessibility/design review remain pending. No new XP rewards.",
+      "scope": "Prior campaign, achievements, mistake review and category challenges verified. New response-analytics candidate passes backend and build steps; browser outcome pending. Full feature acceptance remains pending.",
       "mandatory": true
     },
     {
@@ -165,9 +160,10 @@
         "R07"
       ],
       "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805"
       ],
-      "scope": "17/17 backend regression tests, including private lifetime distinct campaign mastery across the 500-attempt profile window; disabled questions and unfinished multiplayer excluded.",
+      "scope": "Prior full CI verified 17/17 backend regression tests. New candidate backend step passed; count and full CI conclusion pending readback.",
       "mandatory": true
     },
     {
@@ -192,10 +188,10 @@
         "R11"
       ],
       "evidence": [
-        "docs/sa-rc3-isolation-tests.txt",
-        "docs/REMOTE_CI.md"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400810634",
+        "integration/workerd.mjs"
       ],
-      "scope": "Not a production capacity test",
+      "scope": "25 concurrent synthetic clients verified in separate Miniflare/workerd D1 compatibility CI: five rounds, 125 unique answers, 125 duplicate submissions, 337 requests, 1478ms; not production.",
       "mandatory": true
     },
     {
@@ -206,10 +202,10 @@
         "R11"
       ],
       "evidence": [
-        "migrations/0000_isolation.sql",
-        "docs/ISOLATION_CONTRACT.md"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400810634",
+        "migrations/0000_isolation.sql"
       ],
-      "scope": "Runtime identity checks and fresh schema",
+      "scope": "Existing isolation identity and migration guard; additional simulated D1 migrations and health identity test passed in workerd. No real D1 created.",
       "mandatory": true
     },
     {

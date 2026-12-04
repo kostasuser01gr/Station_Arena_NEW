@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-04",
   "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
-  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
   "parallel_independent_tasks": [
     "R02",
     "R06"
@@ -19,5 +19,38 @@
     "sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
     "import_allowed": false,
     "reason": "Independent review and deployment admission gates remain pending"
+  },
+  "active_workflow": {
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+    "commit": "561b766004e4aa6f795f24326016430577c85c9d",
+    "status": "IN_PROGRESS_AT_CHECKPOINT",
+    "next_action": "Read workflow result and job logs; diagnose failed browser assertions if any; advance tested_source_commit only after full CI success."
+  },
+  "workerd_result": {
+    "commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400810634",
+    "conclusion": "success",
+    "package": "miniflare@5.20261201.0-beta",
+    "package_scope": "isolated CI only, not production dependency",
+    "audit": "0 known vulnerabilities reported",
+    "compatibility_adapter": "convertV4MiniflareOptions",
+    "synthetic": true,
+    "production": false,
+    "clients": 25,
+    "rounds": 5,
+    "unique_answers": 125,
+    "duplicate_submissions": 125,
+    "requests": 337,
+    "elapsed_ms": 1478,
+    "failed_attempts": [
+      {
+        "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400436919",
+        "reason": "four high-severity dependency audit findings; runtime test not run"
+      },
+      {
+        "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400605041",
+        "reason": "v5 configuration schema changed; audit passed; constructor failed"
+      }
+    ]
   }
 }

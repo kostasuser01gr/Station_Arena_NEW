@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-04",
   "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
-  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
   "state": "NOT_DEPLOYED",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",

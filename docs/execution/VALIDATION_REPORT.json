@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-04",
   "tested_source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
-  "parent_checkpoint_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
+  "parent_checkpoint_commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399017805",
     "conclusion": "success",
@@ -128,9 +128,51 @@
     "achievement_persistence": "PASS (synthetic runtime)"
   },
   "execution_ledger_ci": {
-    "source_commit": "cdb00f88a69b8d2f0d455bdc972cb66f24536be8",
-    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47397845306",
+    "source_commit": "1be541f0c1c3c9976b181e2d47382362840589ef",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47399746769",
     "conclusion": "success",
     "validated_records": 10
+  },
+  "analytics_candidate": {
+    "commit": "561b766004e4aa6f795f24326016430577c85c9d",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
+    "status": "IN_PROGRESS_AT_CHECKPOINT",
+    "verified_steps": [
+      "Source integrity",
+      "Backend regression tests",
+      "Frozen dependency installation",
+      "Dependency audit",
+      "Semantic typecheck",
+      "Production build"
+    ],
+    "browser_integration": "PENDING",
+    "scope": "Server-derived response intervals for practice and exams; unknown and multiplayer history null; recent measured sample only. No schema migration."
+  },
+  "workerd_compatibility": {
+    "commit": "b2024f28e6a561fdf704f8ca39963afb24215d73",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400810634",
+    "conclusion": "success",
+    "package": "miniflare@5.20261201.0-beta",
+    "package_scope": "isolated CI only, not production dependency",
+    "audit": "0 known vulnerabilities reported",
+    "compatibility_adapter": "convertV4MiniflareOptions",
+    "synthetic": true,
+    "production": false,
+    "clients": 25,
+    "rounds": 5,
+    "unique_answers": 125,
+    "duplicate_submissions": 125,
+    "requests": 337,
+    "elapsed_ms": 1478,
+    "failed_attempts": [
+      {
+        "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400436919",
+        "reason": "four high-severity dependency audit findings; runtime test not run"
+      },
+      {
+        "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400605041",
+        "reason": "v5 configuration schema changed; audit passed; constructor failed"
+      }
+    ]
   }
 }

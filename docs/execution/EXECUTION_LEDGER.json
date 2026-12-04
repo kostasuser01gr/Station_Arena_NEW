@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
-  "parent_checkpoint_commit": "d483298567b1e09a52790645884694c9ecb0ff7b",
+  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -50,6 +50,24 @@
       "questions": 72,
       "enabled": 0,
       "evidence": "docs/execution/VALIDATION_REPORT.json#private_content"
+    },
+    {
+      "event": "prior_ledger_ci_pass",
+      "commit": "f2f8fd3c74c3b13e97efc3751fdaadde4dfbbba6",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670"
+    },
+    {
+      "event": "private_bank_75_validated",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#private_content"
+    },
+    {
+      "event": "keyboard_accessibility_patch_verified",
+      "commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
+    },
+    {
+      "event": "alternative_cloudflare_readback",
+      "result": "Account metadata no plan; analytics empty; no proof of remaining quota"
     }
   ],
   "tasks": [
@@ -70,7 +88,9 @@
     {
       "id": "R02",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ]
     },
     {
       "id": "R03",
@@ -90,25 +110,26 @@
       "id": "R05",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414",
-        "docs/REMOTE_ACCEPTANCE_20261204.md"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "src/App.tsx"
       ]
     },
     {
       "id": "R06",
       "state": "PENDING",
       "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
         "src/App.tsx",
-        "src/features/CloudPlay.tsx",
-        "worker/index.mjs"
+        "src/index.css",
+        "tests/browser.e2e.mjs"
       ]
     },
     {
       "id": "R07",
       "state": "VERIFIED",
       "evidence": [
-        "be5073e409cee993de9d8f60555a6e13e65b451d",
-        "3c503add089f6e8c6852f63e64698e56cb3d1195",
+        "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
         "docs/REMOTE_ACCEPTANCE_20261204.md"
       ]
     },
@@ -116,35 +137,36 @@
       "id": "R08",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670"
       ]
     },
     {
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ]
     },
     {
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ]
     },
     {
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ]
     },
     {
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ]
     },
     {
@@ -167,7 +189,6 @@
       "id": "R15",
       "state": "BLOCKED",
       "evidence": [
-        "docs/REMOTE_ACCEPTANCE_20261204.md",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ]
     },

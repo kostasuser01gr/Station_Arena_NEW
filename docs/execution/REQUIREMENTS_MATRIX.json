@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
-  "parent_checkpoint_commit": "d483298567b1e09a52790645884694c9ecb0ff7b",
+  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
   "requirements": [
     {
       "id": "R00",
@@ -35,8 +35,10 @@
       "depends_on": [
         "R01"
       ],
-      "evidence": [],
-      "scope": "Full visual extraction and OCR not verified. Native coverage is not visual coverage.",
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ],
+      "scope": "Two previously uncovered blank form images reviewed directly. Complete visual extraction and OCR remain unverified.",
       "mandatory": true
     },
     {
@@ -50,7 +52,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "72 private candidates; 50/56 heading segments partially represented; six remaining headings/visual segments need review. Candidate presence is not comprehensive knowledge coverage.",
+      "scope": "52 heading segments with candidate questions; four heading-only segments linked to following sections. All 56 classified, not exhaustive coverage.",
       "mandatory": true
     },
     {
@@ -63,7 +65,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "72 bilingual candidate questions passed SQL import with zero enabled; Greek wording and all answer IDs preserved during translation. Independent operational and translation approval and remaining scope pending.",
+      "scope": "75 disabled bilingual candidates, 72 preserved, SQL roundtrip and integrity PASS; independent operational and translation approval remains pending.",
       "mandatory": true
     },
     {
@@ -74,8 +76,8 @@
         "R00"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414",
-        "docs/REMOTE_ACCEPTANCE_20261204.md"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "src/App.tsx"
       ],
       "scope": "Export-based implementation; native Figma Make changes not claimed",
       "mandatory": true
@@ -88,11 +90,12 @@
         "R05"
       ],
       "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
         "src/App.tsx",
-        "src/features/CloudPlay.tsx",
-        "worker/index.mjs"
+        "src/index.css",
+        "tests/browser.e2e.mjs"
       ],
-      "scope": "Static source inspection confirms mission cards and category analytics are present; protected manual view is intentionally unavailable, full campaign/achievement and multi-answer/sequencing acceptance not demonstrated. Complete feature and accessibility validation remains pending.",
+      "scope": "Command palette keyboard focus trap, close control and focus restoration corrected and verified in Chromium and WebKit. Mission cards and analytics present; comprehensive campaign, achievements, question formats, accessibility and design acceptance remain pending.",
       "mandatory": true
     },
     {
@@ -103,8 +106,8 @@
         "R00"
       ],
       "evidence": [
-        "be5073e409cee993de9d8f60555a6e13e65b451d",
-        "3c503add089f6e8c6852f63e64698e56cb3d1195",
+        "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
         "docs/REMOTE_ACCEPTANCE_20261204.md"
       ],
       "scope": "Current source revision; no confidential bank",
@@ -118,7 +121,8 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670"
       ],
       "scope": "Public repository, ubuntu-latest",
       "mandatory": true
@@ -131,9 +135,9 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ],
-      "scope": "40/40 manifest hashes; no known vulnerabilities reported",
+      "scope": "41/41 manifest hashes; frozen dependency installation and dependency audit passed; no known vulnerabilities reported.",
       "mandatory": true
     },
     {
@@ -144,7 +148,7 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -157,7 +161,7 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ],
       "scope": "15/15 backend tests",
       "mandatory": true
@@ -171,9 +175,9 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714"
       ],
-      "scope": "Chromium and WebKit; 8 widths; synthetic practice/exam/multiplayer/reconnect",
+      "scope": "Chromium and WebKit: 8 responsive widths, synthetic practice, exam, two-browser multiplayer, reconnect, persisted XP, keyboard dialog trap and restoration; zero page errors.",
       "mandatory": true
     },
     {
@@ -210,10 +214,9 @@
       "state": "BLOCKED",
       "depends_on": [],
       "evidence": [
-        "docs/REMOTE_ACCEPTANCE_20261204.md",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ],
-      "scope": "Owner attested Free; repeated account subscription and usage read-only queries returned HTTP 403 (billing:read missing). No plan change permitted.",
+      "scope": "Owner attested Free; prior subscription and billing usage endpoints returned 403. Alternative account metadata read returned no subscription plan; account analytics query returned an empty dataset, not verified usage or zero consumption. Browser connection is read-only and open tab does not expose plan. No financial gate bypass.",
       "mandatory": true
     },
     {

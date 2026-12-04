@@ -1,15 +1,14 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
-  "parent_checkpoint_commit": "d483298567b1e09a52790645884694c9ecb0ff7b",
+  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
   "blockers": [
     {
       "id": "R15",
-      "scope": "Owner attested Free; repeated account subscription and usage read-only queries returned HTTP 403 (billing:read missing). No plan change permitted.",
+      "scope": "Owner attested Free; prior subscription and billing usage endpoints returned 403. Alternative account metadata read returned no subscription plan; account analytics query returned an empty dataset, not verified usage or zero consumption. Browser connection is read-only and open tab does not expose plan. No financial gate bypass.",
       "depends_on": [],
       "evidence": [
-        "docs/REMOTE_ACCEPTANCE_20261204.md",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ]
     },

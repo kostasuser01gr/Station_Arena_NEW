@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
-  "parent_checkpoint_commit": "d483298567b1e09a52790645884694c9ecb0ff7b",
+  "tested_source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
+  "parent_checkpoint_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
   "ci": {
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47392246414",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47395398714",
     "conclusion": "success",
     "source_manifest": {
-      "verified": 40,
-      "total": 40
+      "verified": 41,
+      "total": 41
     },
     "backend": {
       "passed": 15,
@@ -31,7 +31,14 @@
       1440,
       1920
     ],
-    "synthetic": true
+    "synthetic": true,
+    "keyboard_dialog": {
+      "chromium": "PASS",
+      "webkit": "PASS",
+      "focus_trap": "PASS",
+      "focus_restored": "PASS"
+    },
+    "browser_page_errors": 0
   },
   "live_cloudflare": "NOT_EXECUTED",
   "ledger_checks": [
@@ -42,22 +49,22 @@
     "evidence present"
   ],
   "private_content": {
-    "questions": 72,
-    "previous_questions": 50,
-    "added": 22,
-    "segments_with_candidates": 50,
-    "segments_total": 56,
-    "bilingual_drafts": 72,
-    "greek_only_fallback": 0,
-    "new_english_translations": 35,
+    "questions": 75,
+    "previous_questions_preserved": 72,
+    "new_questions": 3,
+    "bilingual_drafts": 75,
+    "segments_with_candidates": 52,
+    "heading_only_segments": 4,
+    "heading_segments_total": 56,
     "all_disabled": true,
     "sqlite_integrity": "PASS",
     "foreign_key_check": "PASS",
-    "greek_wording_and_answer_ids_preserved": true,
-    "archive_sha256": "17ede977dff059a983140b748d179bc36c1928147164c3b41f25d818a1570b30",
+    "json_to_sql_roundtrip": "PASS",
+    "visual_images_reviewed_this_cycle": 2,
+    "full_visual_review": "PENDING",
     "independent_operational_approval": "PENDING",
     "independent_translation_review": "PENDING",
-    "full_visual_review": "PENDING",
+    "archive_sha256": "aadb9e22c411119d6ae4b211569b8245bfbaee27c5c2d5cc1964cd65eaf39214",
     "archive_storage": "Private conversation artifact; not in public repository"
   },
   "cloudflare_readback": {
@@ -67,18 +74,21 @@
     "existing_d1": 5,
     "new_worker_exists": false,
     "new_d1_exists": false,
-    "cloud_writes": 0
+    "cloud_writes": 0,
+    "alternative_account_metadata": "No subscription plan field",
+    "alternative_analytics": "Empty dataset; cannot establish remaining quota"
   },
   "feature_inspection": {
-    "source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
+    "source_commit": "d9f05ebb180b867502f7b399a27b90ec47d61deb",
     "mission_cards": "present",
     "category_analytics": "present",
     "manual_view": "protected empty state",
-    "complete_feature_acceptance": "PENDING"
+    "complete_feature_acceptance": "PENDING",
+    "keyboard_dialog": "PASS (Chromium, WebKit)"
   },
   "execution_ledger_ci": {
-    "source_commit": "d483298567b1e09a52790645884694c9ecb0ff7b",
-    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394222229",
+    "source_commit": "f2f8fd3c74c3b13e97efc3751fdaadde4dfbbba6",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47394566670",
     "conclusion": "success",
     "validated_records": 10
   }

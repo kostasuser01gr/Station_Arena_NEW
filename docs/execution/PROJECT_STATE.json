@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "561b766004e4aa6f795f24326016430577c85c9d",
-  "parent_checkpoint_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
+  "tested_source_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
+  "parent_checkpoint_commit": "cf2be4e62e5c67b18f4f205714d6af5a281ea8c4",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
@@ -58,7 +58,7 @@
   "candidate_source": {
     "commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
     "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676",
-    "status": "IN_PROGRESS_AT_CHECKPOINT",
+    "status": "VERIFIED_IN_CI",
     "verified_steps": [
       "Source integrity",
       "Backend regression tests",
@@ -68,7 +68,7 @@
       "Production build",
       "Independent workerd D1 compatibility"
     ],
-    "browser_integration": "PENDING",
+    "browser_integration": "PASS",
     "scope": "Document and API security headers, same-origin script CSP, inline scripts prohibited, static GET/HEAD only, exact /api path boundary. Styles retain inline allowance. Real provider routing and header verification pending."
   },
   "workerd_compatibility": {

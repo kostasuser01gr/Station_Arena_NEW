@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-04",
-  "tested_source_commit": "561b766004e4aa6f795f24326016430577c85c9d",
-  "parent_checkpoint_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
+  "tested_source_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
+  "parent_checkpoint_commit": "cf2be4e62e5c67b18f4f205714d6af5a281ea8c4",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -179,6 +179,18 @@
     {
       "event": "cloudflare_financial_recheck",
       "result": "403 on both billing reads; target names unused; no cloud writes"
+    },
+    {
+      "event": "security_application_ci_verified",
+      "commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676",
+      "backend_tests": 19,
+      "manifest_hashes": 42,
+      "browsers": [
+        "chromium",
+        "webkit"
+      ],
+      "inline_script_blocked": true
     }
   ],
   "tasks": [
@@ -229,7 +241,6 @@
       "id": "R06",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ]
     },
@@ -237,8 +248,6 @@
       "id": "R07",
       "state": "VERIFIED",
       "evidence": [
-        "561b766004e4aa6f795f24326016430577c85c9d",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "95667cde1a0f301adcebc8bced8e0f968aa73816",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ]
@@ -256,7 +265,6 @@
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ]
     },
@@ -264,7 +272,6 @@
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ]
     },
@@ -272,7 +279,6 @@
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ]
     },
@@ -280,7 +286,6 @@
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400158611",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
       ]
     },

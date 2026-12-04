@@ -71,5 +71,14 @@ jobs:
         run: |
           npx --yes pnpm@10.11.0 run build
           test -s dist/index.html
+      - name: Browser integration on synthetic data
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sa-browser"
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/sa-test.key" -out "$RUNNER_TEMP/sa-test.crt"
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt" node tests/browser.e2e.mjs
       - name: Record acceptance boundary
         run: echo "CI validation only. Production deployment is disabled pending separate content, account, isolation, browser and live Cloudflare acceptance."

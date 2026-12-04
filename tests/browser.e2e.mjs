@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,readdirSync,statSync} from 'node:fs';
+import {createServer} from 'node:https';
+import {Readable} from 'node:stream';
+import {resolve,extname,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import worker,{hash} from '../worker/index.mjs';
+
+const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const root=resolve('dist');
+const tls={key:readFileSync(process.env.SA_TEST_TLS_KEY),cert:readFileSync(process.env.SA_TEST_TLS_CERT)};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
+function adapter(sqlite){
+  function statement(sql,args=[]){return {bind:(...p)=>statement(sql,p),first:async()=>sqlite.prepare(sql).get(...args)??null,all:async()=>({results:sqlite.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),execute:()=>sqlite.prepare(sql).run(...args)}}
+  return {prepare:sql=>statement(sql),batch:async stmts=>{sqlite.exec('BEGIN');try{const result=stmts.map(s=>s.execute());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}};
+}
+async function fixture(){
+  const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
+  for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync('migrations/'+name,'utf8'));
+  for(let i=0;i<2;i++)db.prepare('INSERT INTO players(id,name,token_hash) VALUES(?,?,?)').run('p'+i,'Synthetic '+i,await hash((i+1).toString(16).padStart(64,'0')));
+  for(let i=0;i<8;i++){const t={el:'Synthetic question '+i,en:'Synthetic question '+i};const opts=[{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}];db.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'reservations',1,JSON.stringify(t),JSON.stringify(opts),'a',JSON.stringify({el:'Synthetic explanation',en:'Synthetic explanation'}),'SYNTHETIC',1);}
+  const env={DB:adapter(db),ASSETS:{async fetch(req){let pathname=decodeURIComponent(new URL(req.url).pathname);let file=resolve(root,'.'+pathname);if(file!==root&&!file.startsWith(root+sep))return new Response('Forbidden',{status:403});try{if(!statSync(file).isFile())file=resolve(root,'index.html')}catch{if(extname(file))return new Response('Not found',{status:404});file=resolve(root,'index.html')}return new Response(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]||'application/octet-stream'}})}}};
+  const server=createServer(tls,async(req,res)=>{try{const r=new Request('https://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})});const result=await worker.fetch(r,env);res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));}catch(e){res.writeHead(500);res.end('Test server failure');console.error(e)}});
+  await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok)});
+  return {db,server,url:'https://127.0.0.1:'+server.address().port};
+}
+const widths=[320,375,390,430,768,1024,1440,1920];
+async function noOverflow(page,label){
+  const v=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));
+  assert.ok(v.scroll<=v.width+1,label+' horizontal overflow '+JSON.stringify(v));
+}
+async function responsive(page,label){for(const width of widths){await page.setViewportSize({width,height:900});await noOverflow(page,label+' '+width)}}
+async function login(page,url,i){await page.goto(url);await page.locator('#player-name').fill((i+1).toString(16).padStart(64,'0'));await page.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();await page.locator('.app-shell').waitFor({timeout:15000});}
+async function nav(page,name){const width=page.viewportSize().width;const n=width<=760?'Mobile navigation':'Primary';await page.getByRole('navigation',{name:n,exact:true}).getByRole('button',{name,exact:name!=='Αρένα'}).click()}
+async function chooseA(page){await page.locator('.answers button').filter({has:page.locator('p').filter({hasText:/^A$/})}).click()}
+async function button(page,name){await page.getByRole('button',{name,exact:true}).click()}
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+  const {db,server,url}=await fixture();let browser;
+  try{
+    browser=await engine.launch({headless:true});
+    const desktop=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    const mobile=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
+    for(const ctx of [desktop,mobile])await ctx.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
+    const p=await desktop.newPage(),q=await mobile.newPage();const errors=[];for(const page of [p,q]){page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(String(e)))}
+    await p.goto(url);await p.locator('#player-name').waitFor();await responsive(p,name+' entry');await p.setViewportSize({width:1440,height:900});
+    await login(p,url,0);await login(q,url,1);await responsive(p,name+' dashboard');await p.setViewportSize({width:1440,height:900});await noOverflow(q,name+' mobile dashboard');
+    await nav(q,'Εξάσκηση');await button(q,'Έναρξη');await chooseA(q);await button(q,'Επιβεβαίωση');await q.locator('.explanation').waitFor();assert.match(await q.locator('.explanation').innerText(),/120 XP/);await noOverflow(q,name+' mobile practice');
+    await q.locator('.segmented').getByRole('button',{name:'Εξέταση',exact:true}).click();await button(q,'Έναρξη / συνέχιση εξέτασης');
+    for(let i=1;i<=5;i++){await q.locator('.question-card .eyebrow').filter({hasText:new RegExp('^'+i+'/5$')}).waitFor();await chooseA(q);await button(q,'Υποβολή')}
+    await q.getByRole('heading',{name:'Αποτέλεσμα εξέτασης'}).waitFor();assert.match(await q.locator('.completion-card').innerText(),/5\/5/);assert.match(await q.locator('.completion-card').innerText(),/600 XP/);await noOverflow(q,name+' mobile exam');
+    await q.reload();await q.locator('.app-shell').waitFor();assert.match(await q.locator('.level-bottom').innerText(),/720 XP/);
+    await nav(p,'Αρένα');await button(p,'Νέο δωμάτιο');await p.locator('.room-code').waitFor();const code=(await p.locator('.room-code').innerText()).trim();
+    await nav(q,'Αρένα');await q.locator('#room-code').fill(code);await button(q,'Συμμετοχή / επανασύνδεση');await q.locator('.room-code').waitFor();
+    await p.locator('.player-list').getByText('Synthetic 1',{exact:true}).waitFor();await button(p,'Έναρξη');await Promise.all([p.locator('.answers').waitFor(),q.locator('.answers').waitFor()]);await Promise.all([chooseA(p),chooseA(q)]);await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);
+    await q.reload();await q.locator('.app-shell').waitFor();await nav(q,'Αρένα');await button(q,'Συνέχιση ενεργού δωματίου');await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor();await noOverflow(q,name+' mobile room');
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM exam_answers').get().n,5);assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts').get().n,8);assert.deepEqual(errors,[]);
+    console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
+  }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
+}

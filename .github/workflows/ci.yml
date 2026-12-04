@@ -1,0 +1,75 @@
+name: Station Arena validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ci.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'src/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-ci-main
+  cancel-in-progress: true
+jobs:
+  validate:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Remote runtime preflight
+        run: |
+          node --version
+          npm --version
+          npm view pnpm@10.11.0 version --fetch-retries=1 --fetch-timeout=15000
+      - name: Require authoritative source and verify hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          for p in package.json pnpm-lock.yaml index.html src/App.tsx worker/index.mjs migrations/0000_isolation.sql migrations/0001.sql migrations/0002.sql tests/worker.test.mjs docs/SOURCE_MANIFEST.json; do
+            test -f "$p" || { echo "::error::Missing canonical source: $p"; exit 1; }
+          done
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import path from 'node:path';
+          const manifest = JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json','utf8'));
+          if (Object.keys(manifest).length < 20) throw new Error('Incomplete source manifest');
+          for (const [file, hash] of Object.entries(manifest)) {
+            if (path.isAbsolute(file) || file.split('/').includes('..')) throw new Error('Invalid manifest path');
+            const actual = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+            if(actual !== hash) throw new Error('Source hash mismatch: ' + file);
+          }
+          console.log('Verified source files:', Object.keys(manifest).length);
+          JS
+      - name: Backend regression tests
+        run: node --test tests/*.test.mjs
+      - name: Reproducible dependency installation
+        run: npx --yes pnpm@10.11.0 install --frozen-lockfile
+      - name: Dependency audit
+        run: npx --yes pnpm@10.11.0 audit --audit-level high
+      - name: Semantic typecheck
+        run: npx --yes pnpm@10.11.0 run typecheck
+      - name: Production build
+        run: |
+          npx --yes pnpm@10.11.0 run build
+          test -s dist/index.html
+      - name: Record acceptance boundary
+        run: echo "CI validation only. Production deployment is disabled pending separate content, account, isolation, browser and live Cloudflare acceptance."

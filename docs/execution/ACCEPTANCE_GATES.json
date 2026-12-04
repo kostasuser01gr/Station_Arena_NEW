@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-04",
   "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
-  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "parent_checkpoint_commit": "ef9b607eee40cf75ad7cfb4029618b7b49f7e041",
   "gates": [
     {
       "id": "R00",
@@ -27,21 +27,25 @@
       "title": "Visual extraction and OCR",
       "state": "PENDING",
       "evidence": [],
-      "scope": "Visual inventory 103 referenced images; full interpretation and OCR not verified"
+      "scope": "Full visual extraction and OCR not verified. Native coverage is not visual coverage."
     },
     {
       "id": "R03",
       "title": "Knowledge normalization and coverage",
       "state": "PENDING",
-      "evidence": [],
-      "scope": "Prior 50 candidate questions; 30/56 segments partially covered"
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ],
+      "scope": "72 private candidates; 50/56 heading segments partially represented; six remaining headings/visual segments need review. Candidate presence is not comprehensive knowledge coverage."
     },
     {
       "id": "R04",
       "title": "Source-grounded bank and content approval",
       "state": "PENDING",
-      "evidence": [],
-      "scope": "Private content must remain outside public GitHub"
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ],
+      "scope": "72 candidate questions passed SQL import with zero enabled; 37 bilingual drafts; 35 Greek-only with English fallback. Independent operational approval and remaining scope pending."
     },
     {
       "id": "R05",
@@ -57,8 +61,12 @@
       "id": "R06",
       "title": "Complete feature parity and design acceptance",
       "state": "PENDING",
-      "evidence": [],
-      "scope": "Verify missions, campaign, achievements, analytics, all requested question types, accessibility and design quality"
+      "evidence": [
+        "src/App.tsx",
+        "src/features/CloudPlay.tsx",
+        "worker/index.mjs"
+      ],
+      "scope": "Static source inspection confirms mission cards and category analytics are present; protected manual view is intentionally unavailable, full campaign/achievement and multi-answer/sequencing acceptance not demonstrated. Complete feature and accessibility validation remains pending."
     },
     {
       "id": "R07",
@@ -141,9 +149,10 @@
       "title": "Cloudflare subscription and account-wide quota readback",
       "state": "BLOCKED",
       "evidence": [
-        "docs/REMOTE_ACCEPTANCE_20261204.md"
+        "docs/REMOTE_ACCEPTANCE_20261204.md",
+        "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ],
-      "scope": "Owner attested Free; independent subscription and usage endpoints returned 403; missing billing:read"
+      "scope": "Owner attested Free; repeated account subscription and usage read-only queries returned HTTP 403 (billing:read missing). No plan change permitted."
     },
     {
       "id": "R16",

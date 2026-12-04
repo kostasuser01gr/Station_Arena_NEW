@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-04",
   "tested_source_commit": "be5073e409cee993de9d8f60555a6e13e65b451d",
-  "parent_checkpoint_commit": "3c503add089f6e8c6852f63e64698e56cb3d1195",
+  "parent_checkpoint_commit": "ef9b607eee40cf75ad7cfb4029618b7b49f7e041",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -25,6 +25,20 @@
         "BLOCKED": 3,
         "VERIFIED": 11
       }
+    },
+    {
+      "event": "private_content_candidate_expanded_and_sql_validated",
+      "evidence": "docs/execution/VALIDATION_REPORT.json",
+      "questions": 72,
+      "segments_with_candidates": 50
+    },
+    {
+      "event": "cloudflare_financial_readback_repeated",
+      "result": "HTTP 403 on subscription and usage; no cloud writes"
+    },
+    {
+      "event": "feature_scope_inspected",
+      "result": "Partial features; complete acceptance not verified"
     }
   ],
   "tasks": [
@@ -50,12 +64,16 @@
     {
       "id": "R03",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ]
     },
     {
       "id": "R04",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ]
     },
     {
       "id": "R05",
@@ -68,7 +86,11 @@
     {
       "id": "R06",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "src/App.tsx",
+        "src/features/CloudPlay.tsx",
+        "worker/index.mjs"
+      ]
     },
     {
       "id": "R07",
@@ -134,7 +156,8 @@
       "id": "R15",
       "state": "BLOCKED",
       "evidence": [
-        "docs/REMOTE_ACCEPTANCE_20261204.md"
+        "docs/REMOTE_ACCEPTANCE_20261204.md",
+        "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ]
     },
     {

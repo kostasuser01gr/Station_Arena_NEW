@@ -1037,9 +1037,93 @@
       "production": false
     },
     "limitations": [
-      "Actual provider UUID, financial readback, deployment toolchain transitive lock, release promotion and deployed version readback remain pending.",
+      "Actual provider UUID, financial readback, release promotion and deployed version readback remain pending.",
       "Synthetic build config hash includes a test UUID; never deploy this output."
-    ]
+    ],
+    "frozen_toolchain": {
+      "status": "CI_VERIFIED",
+      "commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47525704743",
+      "job": 145691667694,
+      "application_lockfile_unchanged": true,
+      "exact_application_direct_resolution_parity": true,
+      "frozen_install": "PASS",
+      "resolution_skipped": true,
+      "security_audit": "PASS",
+      "input_integrity": "PASS",
+      "build_output": {
+        "result": "PASS",
+        "scope": "synthetic dry-run build evidence only",
+        "sourceCommit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
+        "dependencyInputs": [
+          {
+            "path": "deployment/package.json",
+            "sha256": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2"
+          },
+          {
+            "path": "deployment/pnpm-lock.yaml",
+            "sha256": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab"
+          }
+        ],
+        "files": [
+          {
+            "path": ".cloudflare/output/v1/config.json",
+            "sha256": "d729a2ace1a6dc196821baa7ee185c0841b59f4010de7ca6579836e59c3ef31d",
+            "bytes": 125
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/_headers",
+            "sha256": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
+            "bytes": 465
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/assets/index-C-IyqnHJ.js",
+            "sha256": "40eeee25f9231a01b07fe12ae75aa728bab4afceefa87292e4bbac0362293893",
+            "bytes": 242296
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/assets/index-rmhwaS4J.css",
+            "sha256": "87461268ad88d0ae2c5e12aa2f5611481276d350de1dd30340f3cc4734722c4c",
+            "bytes": 42249
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/favicon.png",
+            "sha256": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
+            "bytes": 2410
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/index.html",
+            "sha256": "b646b62353b23c81b39f3b88742b250cd9d28f5dd15bc5218e8b97e6e2552b83",
+            "bytes": 527
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/bundle/index.js",
+            "sha256": "4ccf908c8dcc9e6dd3b81e5ab60851f7d9013ca94b9a12d0edb274ca1e8fcf08",
+            "bytes": 27537
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/worker.config.json",
+            "sha256": "840ce7e37411b3131e3121e2e6d8f1cfeae56444a6d35d0cf9555185423e7794",
+            "bytes": 372
+          }
+        ],
+        "migrations": [
+          {
+            "path": "migrations/0000_isolation.sql",
+            "sha256": "51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa"
+          },
+          {
+            "path": "migrations/0001.sql",
+            "sha256": "8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0"
+          },
+          {
+            "path": "migrations/0002.sql",
+            "sha256": "5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16"
+          }
+        ],
+        "production": false
+      }
+    }
   },
   "content_ingestion": {
     "requirement": "R21/R23 private content versioning, import and rollback",

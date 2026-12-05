@@ -236,9 +236,13 @@
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
         "cloudflare.config.ts",
-        ".github/workflows/deployment-preflight.yml"
+        ".github/workflows/deployment-preflight.yml",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47525704743",
+        "deployment/package.json",
+        "deployment/pnpm-lock.yaml",
+        "docs/execution/VALIDATION_REPORT.json#deployment_preflight"
       ],
-      "scope": "Cloudflare native cf dry-run, Worker/asset bundle, DB and ASSETS bindings, isolated GitHub preflight, dependency repair and build/migration SHA256 evidence verified on synthetic UUID. Actual provider identity, financially gated deployment/promotion and final release toolchain lock pending.",
+      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending.",
       "mandatory": true
     },
     {

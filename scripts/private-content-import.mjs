@@ -44,13 +44,17 @@ export function prepareContentVersion(bankText,indexText,pin){
 const fields=['category','difficulty','prompt','options','answer','explanation','source'];
 const same=(a,b)=>fields.map(f=>a+'.'+f+'='+b+'.'+f).join(' AND ');
 const expectedCTE='WITH expected AS (SELECT json_extract(value,\'$.id\') id,'+fields.map(f=>"json_extract(value,'$."+f+"') "+f).join(',')+' FROM json_each(?)) ';
+const identitySQL='SELECT deployment_id FROM sa_new_identity WHERE singleton=1';
+const inspectSQL=expectedCTE+'SELECT COUNT(*) total, COALESCE(SUM(CASE WHEN '+same('q','e')+' THEN 1 ELSE 0 END),0) matching, COALESCE(SUM(CASE WHEN '+same('q','e')+' AND q.enabled=1 THEN 1 ELSE 0 END),0) enabled FROM expected e JOIN questions q ON q.id=e.id';
+const stageSQL='INSERT INTO questions(id,'+fields.join(',')+',enabled) VALUES(?,?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET enabled=CASE WHEN '+same('questions','excluded')+' THEN questions.enabled ELSE -1 END';
+const enableSQL=expectedCTE+'UPDATE questions SET enabled=? WHERE id IN (SELECT id FROM expected) AND (SELECT COUNT(*) FROM expected e JOIN questions q ON q.id=e.id WHERE '+same('q','e')+')=?';
 async function checkDB(db,plan){
  requireCondition(minted.has(plan),'Unvalidated content version');
- const row=await db.prepare('SELECT deployment_id FROM sa_new_identity WHERE singleton=1').first();
+ const row=await db.prepare(identitySQL).first();
  requireCondition(row?.deployment_id===identity,'Wrong database identity');
 }
 async function inspect(db,plan){
- const r=await db.prepare(expectedCTE+'SELECT COUNT(*) total, COALESCE(SUM(CASE WHEN '+same('q','e')+' THEN 1 ELSE 0 END),0) matching, COALESCE(SUM(CASE WHEN '+same('q','e')+' AND q.enabled=1 THEN 1 ELSE 0 END),0) enabled FROM expected e JOIN questions q ON q.id=e.id').bind(JSON.stringify(plan.rows)).first();
+ const r=await db.prepare(inspectSQL).bind(JSON.stringify(plan.rows)).first();
  return {total:Number(r.total),matching:Number(r.matching),enabled:Number(r.enabled)};
 }
 // Each chunk is atomic and disabled on insertion. Existing identical rows are preserved;
@@ -60,7 +64,7 @@ export async function stageContent(db,plan){
  await checkDB(db,plan);
  const before=await inspect(db,plan);
  requireCondition(before.total===before.matching,'Existing question ID conflict');
- const sql='INSERT INTO questions(id,'+fields.join(',')+',enabled) VALUES(?,?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET enabled=CASE WHEN '+same('questions','excluded')+' THEN questions.enabled ELSE -1 END';
+ const sql=stageSQL;
  for(let i=0;i<plan.rows.length;i+=20){
   await db.batch(plan.rows.slice(i,i+20).map(q=>db.prepare(sql).bind(q.id,...fields.map(f=>q[f]))));
  }
@@ -74,7 +78,7 @@ function approvalMatches(plan,approval){
 async function setEnabled(db,plan,enabled){
  await checkDB(db,plan);
  // One guarded SQL statement: all expected immutable rows must match, or none change.
- const sql=expectedCTE+'UPDATE questions SET enabled=? WHERE id IN (SELECT id FROM expected) AND (SELECT COUNT(*) FROM expected e JOIN questions q ON q.id=e.id WHERE '+same('q','e')+')=?';
+ const sql=enableSQL;
  await db.prepare(sql).bind(JSON.stringify(plan.rows),enabled,plan.count).run();
  const result=await inspect(db,plan);
  requireCondition(result.total===plan.count&&result.matching===plan.count&&result.enabled===(enabled?plan.count:0),'Version operation did not verify');
@@ -88,3 +92,56 @@ export async function activateContent(db,plan,approval){
 }
 // Non-destructive rollback: disable the exact version, retain questions and attempts.
 export async function disableContent(db,plan){return setEnabled(db,plan,0)}
+
+// Private operator transport. request must be the authorized Cloudflare host adapter
+// returning its API envelope; no token, network client, CLI or public endpoint here.
+// The host's admission callback is mandatory for each write and must enforce the
+// existing financial, approval and target-resource gates, not trust bank fields.
+export async function createCloudflareContentDatabase({accountId,databaseId,request,admitWrite}){
+ requireCondition(typeof accountId==='string'&&/^[a-f0-9]{32}$/i.test(accountId)&&typeof databaseId==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(databaseId)&&typeof request==='function'&&typeof admitWrite==='function','Missing trusted Cloudflare operator context');
+ const base='/accounts/'+accountId+'/d1/database/'+databaseId;
+ async function invoke(args){
+  let r;
+  // Never log provider errors, parameters or the private query payload.
+  try{r=await request(args)}catch{throw Error('Cloudflare D1 operator request failed')}
+  requireCondition(r?.success===true&&Object.hasOwn(r,'result'),'Cloudflare D1 operator response failed');
+  return r.result;
+ }
+ async function verifyTarget(){
+  const target=await invoke({method:'GET',path:base});
+  requireCondition(target?.uuid===databaseId&&target?.name==='station-arena-new-db','Cloudflare D1 target mismatch');
+ }
+ const allowed=new Map([[identitySQL,{count:0,write:false}],[inspectSQL,{count:1,write:false}],[stageSQL,{count:8,write:true}],[enableSQL,{count:3,write:true}]]);
+ const statements=new WeakMap();
+ function prepare(sql){
+  requireCondition(allowed.has(sql),'SQL outside private content operator scope');
+  function statement(params=[]){
+   const spec=allowed.get(sql);
+   const item=Object.freeze({
+    bind(...args){requireCondition(args.length===spec.count&&args.every(x=>typeof x==='string'||typeof x==='number'&&Number.isFinite(x)),'Invalid operator query parameters');return statement(args.map(String))},
+    async first(){requireCondition(!spec.write,'Read-only statement required');return (await execute([item]))[0].results[0]??null},
+    async run(){requireCondition(spec.write,'Write statement required');return (await execute([item]))[0]}
+   });
+   statements.set(item,{sql,params:[...params],spec});return item;
+  }
+  return statement();
+ }
+ async function execute(items){
+  requireCondition(Array.isArray(items)&&items.length>=1&&items.length<=20&&items.every(x=>statements.has(x)),'Invalid private content batch');
+  const qs=items.map(x=>statements.get(x));
+  requireCondition(qs.every(q=>q.params.length===q.spec.count),'Unbound operator query');
+  const writes=qs.some(q=>q.spec.write);
+  if(writes){
+   requireCondition(qs.every(q=>q.spec.write),'Mixed operator batch forbidden');
+   // The host explicitly grants admission for this bounded operation.
+   requireCondition(await admitWrite(Object.freeze({accountId,databaseId,operation:qs[0].sql===stageSQL?'stage':'set-enabled',statements:qs.length}))===true,'Live content write not authorized');
+   await verifyTarget();
+  }
+  const queries=qs.map(({sql,params})=>({sql,params}));
+  const result=await invoke({method:'POST',path:base+'/query',body:queries.length===1?queries[0]:{batch:queries}});
+  requireCondition(Array.isArray(result)&&result.length===queries.length&&result.every(x=>x?.success===true&&Array.isArray(x.results)),'Cloudflare D1 query did not verify');
+  return result;
+ }
+ await verifyTarget();
+ return Object.freeze({prepare,batch:execute});
+}

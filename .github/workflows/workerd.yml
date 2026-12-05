@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'integration/workerd.mjs'
+      - 'scripts/private-content-import.mjs'
       - '.github/workflows/workerd.yml'
       - 'worker/**'
       - 'migrations/**'

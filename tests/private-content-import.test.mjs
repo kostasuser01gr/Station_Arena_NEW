@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {prepareContentVersion,stageContent,activateContent,disableContent} from '../scripts/private-content-import.mjs';
+import {prepareContentVersion,stageContent,activateContent,disableContent,createCloudflareContentDatabase} from '../scripts/private-content-import.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const sourceHash='a'.repeat(64);
 function fixture(n=3){
@@ -65,5 +65,35 @@ test('content operations reject a foreign database before mutation',async()=>{
  const {db,sql}=database(),p=fixture().plan();
  try{sql.exec('DROP TABLE sa_new_identity; CREATE TABLE sa_new_identity(singleton INTEGER,deployment_id TEXT); INSERT INTO sa_new_identity VALUES(1,\'foreign\')');
  await assert.rejects(stageContent(db,p),/Wrong database/);assert.equal(sql.prepare('SELECT COUNT(*) n FROM questions').get().n,0);
+ }finally{sql.close()}
+});
+
+test('Cloudflare content operator uses only the verified isolated target and scoped parameterized API batches',async()=>{
+ const {sql}=database(),p=fixture(25).plan(),accountId='a'.repeat(32),databaseId='11111111-2222-4333-8444-555555555555',base='/accounts/'+accountId+'/d1/database/'+databaseId;
+ const calls=[];let admitted=false;let mismatch=false;let admissionChecks=0;
+ const request=async args=>{
+  calls.push({method:args.method,path:args.path,body:args.body});
+  assert.ok([base,base+'/query'].includes(args.path));
+  if(args.method==='GET')return {success:true,result:{uuid:databaseId,name:mismatch?'other-db':'station-arena-new-db'}};
+  const items=args.body.batch??[args.body],results=[];
+  sql.exec('BEGIN');try{
+   for(const q of items){assert.ok(Array.isArray(q.params));const stmt=sql.prepare(q.sql);const r=q.sql.startsWith('SELECT')||q.sql.includes('SELECT COUNT(*) total')?stmt.all(...q.params):(stmt.run(...q.params),[]);results.push({success:true,results:r,meta:{}})}
+   sql.exec('COMMIT');return {success:true,result:results};
+  }catch{sql.exec('ROLLBACK');return {success:false,result:[]}}
+ };
+ try{
+  const db=await createCloudflareContentDatabase({accountId,databaseId,request,admitWrite:async target=>{admissionChecks++;assert.equal(target.databaseId,databaseId);return admitted}});
+  assert.throws(()=>db.prepare('DELETE FROM questions'),/scope/);
+  await assert.rejects(stageContent(db,p),/not authorized/);
+  assert.equal(sql.prepare('SELECT COUNT(*) n FROM questions').get().n,0);
+  admitted=true;mismatch=true;await assert.rejects(stageContent(db,p),/target mismatch/);
+  assert.equal(sql.prepare('SELECT COUNT(*) n FROM questions').get().n,0);
+  mismatch=false;await stageContent(db,p);
+  assert.equal(sql.prepare('SELECT COUNT(*) n FROM questions').get().n,25);
+  assert.equal((await activateContent(db,p,approve(p))).enabled,25);
+  assert.equal((await disableContent(db,p)).enabled,0);
+  assert.ok(admissionChecks>=6);
+  assert.ok(calls.filter(x=>x.body?.batch).every(x=>x.body.batch.length<=20));
+  assert.ok(calls.filter(x=>x.method==='GET').length>=5);
  }finally{sql.close()}
 });

@@ -6,7 +6,7 @@ import { learningPaths, missions } from "./data/content";
 import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
 import { CloudPractice, CloudArena } from "./features/CloudPlay";
-import { api, type ProfileData } from "./services/api";
+import { api, ApiError, type ProfileData } from "./services/api";
 import { exportProgress } from "./services/storage";
 
 const copy = {
@@ -16,15 +16,15 @@ const copy = {
 
 const nav: Array<[RouteId, string]> = [["home", "home"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
-function PlayerEntry() {
-  const { state, dispatch } = useApp();
+function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
+  const { state } = useApp();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if(busy||!name.trim())return;setBusy(true);setError("");
-    try { await api('login',{name:name.trim()}); const profile=await api<ProfileData>('me');dispatch({type:'HYDRATE',data:profile}); } catch(e) {setError(e instanceof Error?e.message:(state.locale==='el'?'Η εγγραφή απέτυχε.':'Registration failed.'));} finally {setBusy(false);}
+    try { await api('login',{name:name.trim()}); onSessionCreated(); } catch(e) {setError(e instanceof Error?e.message:(state.locale==='el'?'Η εγγραφή απέτυχε.':'Registration failed.'));} finally {setBusy(false);}
 
   };
   return <main className="entry">
@@ -208,9 +208,25 @@ function CommandPalette({ close, go }: { close: () => void; go: (route: RouteId)
 
 function Application() {
   const { state,dispatch } = useApp();
-  const [loading,setLoading]=useState(true);
-  useEffect(()=>{let active=true;api<ProfileData>("me").then(data=>{if(active)dispatch({type:"HYDRATE",data})}).catch(()=>{}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[dispatch]);
-  return loading?<main role="status" className="entry">Loading…</main>:state.profile ? <Shell/> : <PlayerEntry/>;
+  const [phase,setPhase]=useState<"loading"|"ready"|"retry">("loading");
+  const [revision,setRevision]=useState(0);
+  const retry=()=>{setPhase("loading");setRevision(v=>v+1)};
+  useEffect(()=>{
+    let active=true;
+    api<ProfileData>("me").then(data=>{
+      if(!active)return;
+      if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
+      dispatch({type:"HYDRATE",data});setPhase("ready");
+    }).catch(error=>{
+      if(!active)return;
+      if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}
+      else setPhase("retry");
+    });
+    return()=>{active=false};
+  },[dispatch,revision]);
+  if(phase==="loading")return <main role="status" className="entry">{state.locale==="el"?"Φόρτωση συνεδρίας…":"Loading session…"}</main>;
+  if(phase==="retry")return <main className="entry"><section className="entry-panel"><p role="alert">{state.locale==="el"?"Η συνεδρία δεν είναι προσωρινά διαθέσιμη. Δοκίμασε ξανά χωρίς νέα εγγραφή.":"Your session is temporarily unavailable. Retry without registering again."}</p><Button onClick={retry}>{state.locale==="el"?"Επανάληψη σύνδεσης":"Retry connection"}</Button></section></main>;
+  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry}/>;
 }
 
 export default function App() {

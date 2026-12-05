@@ -181,16 +181,16 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
-    "latest_candidate": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
+    "commit": "da1daaed41d17744832c4760a97aeee70da04bc5",
+    "latest_candidate": "da1daaed41d17744832c4760a97aeee70da04bc5",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
     "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
     "workerd_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494024",
-    "preflight_commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
-    "backend_tests": 40,
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388515",
+    "preflight_commit": "da1daaed41d17744832c4760a97aeee70da04bc5",
+    "backend_tests": 43,
     "source_manifest_hashes": 54,
     "synthetic_clients": 25,
     "production": false,
@@ -208,7 +208,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Complete remaining approved R06 feature/design acceptance and provider-independent promotion safeguards. Obtain independent operational/translation/assessment/source and name-only distribution approval for exact private reconstructed content. R15 independent Billing Read and quota evidence required before any Cloudflare mutation.",
+    "exact_next": "Obtain independent R15 Billing Read and account-wide quota readback, verify R02 missing source completeness and approve exact reconstructed version (operational/translation/assessment/current policy/name-only distribution). Complete remaining approved R06 feature/design acceptance and protected educational integration after clearance; calibrate AUTH-02 with quota evidence. Then follow R16/R17/R18 isolation and deployment gates; read back provider receipt and run live smoke, bounded 25-user concurrency and import acceptance. No Cloudflare writes before admission.",
     "blocking_dependencies": [
       "R02 three missing workbook payloads, relevant linked-source completeness and outstanding extraction/approval",
       "R04 new version independent content, translation, assessment, source completeness and name-only distribution clearance; 196 disabled; old archive unavailable",

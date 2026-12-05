@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "bc8a54876701c065421263b9f50a238c971b7dc9",
+  "parent_checkpoint_commit": "b92361bc64bbc9d766e3fe5fefd4f25a3c9b67d9",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -284,6 +284,27 @@
     {
       "event": "financial_readback_repeated",
       "result": "Subscription and usage HTTP 403; no cloud writes"
+    },
+    {
+      "event": "approved_concurrent_exam_and_mobile_network_recovery_acceptance_tests_verified",
+      "evidence": "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+      "commit": "b92361bc64bbc9d766e3fe5fefd4f25a3c9b67d9",
+      "conclusion": "CI_VERIFIED_TEST_ONLY",
+      "canonical_promotion": false,
+      "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
+      "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089",
+      "workerd_commit": "4ca14d2c6e78a6963e4c989e49f1e0a54c039ff4",
+      "backend_tests": 29,
+      "source_manifest_hashes": 45,
+      "synthetic_clients": 25,
+      "production": false
+    },
+    {
+      "event": "dependency_graph_revalidated",
+      "evidence": "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+      "nodes": 25,
+      "edges": 42,
+      "acyclic": true
     }
   ],
   "tasks": [
@@ -335,10 +356,9 @@
       "id": "R06",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47487877748",
-        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
+        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
       ]
     },
     {
@@ -362,35 +382,35 @@
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ]
     },
     {
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ]
     },
     {
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ]
     },
     {
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ]
     },
     {
       "id": "R13",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089",
         "integration/workerd.mjs"
       ]
     },
@@ -448,9 +468,9 @@
       "id": "R22",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664"
+        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
       ]
     },
     {

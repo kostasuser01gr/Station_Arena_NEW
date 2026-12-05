@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "bc8a54876701c065421263b9f50a238c971b7dc9",
+  "parent_checkpoint_commit": "b92361bc64bbc9d766e3fe5fefd4f25a3c9b67d9",
   "gates": [
     {
       "id": "R00",
@@ -65,12 +65,11 @@
       "title": "Complete feature parity and design acceptance",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47487877748",
-        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
+        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
       ],
-      "scope": "Existing accessible answer selection, out-of-order room UI recovery and nested public-question privacy boundary verified. Full feature parity and material question-format contract remain pending. Roster activation and identity lifecycle hold preserved."
+      "scope": "Existing feature regressions preserved; 25 independent exam completions and browser mobile offline recovery verified in synthetic tests. Complete feature/design acceptance, material question formats, roster activation and identity lifecycle remain pending."
     },
     {
       "id": "R07",
@@ -98,16 +97,16 @@
       "title": "Frozen dependencies, integrity and dependency audit",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ],
-      "scope": "45/45 source manifest hashes and dependency audit passed in latest technical revision."
+      "scope": "45/45 source manifest hashes; frozen install and dependency audit passed in latest application CI."
     },
     {
       "id": "R10",
       "title": "Semantic typecheck and production frontend build",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ],
       "scope": "Vite build, not live deployment"
     },
@@ -116,28 +115,28 @@
       "title": "Worker and SQLite-adapter regression",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ],
-      "scope": "29/29 backend tests pass, including nested private bank metadata exclusion and prior regressions."
+      "scope": "29/29 backend tests passed; no production source change in this cycle."
     },
     {
       "id": "R12",
       "title": "Browser and responsive integration",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
       ],
-      "scope": "Chromium and WebKit pass on eight viewport widths, including delayed response after leaving room and explicit reconnection; zero page errors."
+      "scope": "Chromium and WebKit pass eight widths and mobile offline emulation with recovery to current round, preserved identity, no duplicate attempts and zero page errors."
     },
     {
       "id": "R13",
       "title": "Synthetic 25-client HTTP capacity",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089",
         "integration/workerd.mjs"
       ],
-      "scope": "25 concurrent synthetic clients in workerd/D1; 125 unique answers and 125 duplicate submissions over five rounds, 337 requests, 1122ms. Not live production."
+      "scope": "25 concurrent synthetic clients in workerd/D1 multiplayer (337 requests, 929ms), followed by 25 independent concurrent exams (725 requests, 1650ms), including duplicate starts, duplicate answers, atomic result publication and 50 rejected cross-participant accesses. No live production."
     },
     {
       "id": "R14",
@@ -210,11 +209,11 @@
       "title": "Security, privacy, accessibility and feature acceptance audit",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664"
+        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
       ],
-      "scope": "Public question DTO excludes unexpected nested metadata in practice, exam and room snapshots. Existing admission and real content privacy holds remain. Final live acceptance pending."
+      "scope": "Synthetic examination authorization and result isolation under simultaneous load passed; real content, participant admission and live security acceptance remain pending."
     },
     {
       "id": "R23",

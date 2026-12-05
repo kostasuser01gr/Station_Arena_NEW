@@ -2,7 +2,7 @@
   ".gitignore": "bf1efbe7f640ca7c395753d42e355c6801edd855294d57c3c42b8c84a90fd4e2",
   "DESIGN_SYSTEM.md": "5ee2b1da19b0ad8a7b9d97eaa9fc0dd4f0a692f93bd5db9a48b9ddca2bb3d40c",
   "README.md": "ba7817aa021034fc6af1fbff0c94803ec040ce601fa9cc537626ea9ea4e7d347",
-  "docs/DEPLOYMENT_CONTRACT.md": "6b67e13b0aacfca021e04be04e4d589e4a1ae0da6e7d50cd1ce887ae035b83cc",
+  "docs/DEPLOYMENT_CONTRACT.md": "10619f484671b13f95aea9782693dd1e7ec9a1b9a68da189d76131bfff93d1bf",
   "docs/ISOLATION_CONTRACT.md": "ec7e621dadc0e94b829a221b10b6d0bae17d0240941e5b43b02f357dac5f5634",
   "docs/RC2_ACCEPTANCE.md": "363ea9eaccfacde064708e4071cd425209f7a0a0e730873e919b46916a231554",
   "docs/RELEASE_STATUS.md": "7ab7c384d8b070d6553a74e6f63b2e7276bfef29187bd5449443df8182b5cfed",
@@ -50,5 +50,7 @@
   "tests/private-content-import.test.mjs": "ab6c61bd9ee34d17e70334493733358e23f58f587ee75204572300c2ff4e6ce2",
   "cloudflare.config.ts": "e955b7f5ee71f99e565e8181e7f4cc80578b8a0a05c79f07cac87918f016ac9a",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
-  ".github/workflows/deployment-preflight.yml": "67f19b0bc95ffabaa8b55ab91ae6b67b3b56d7dad4a604ff1c8c340210cbbbe7"
+  ".github/workflows/deployment-preflight.yml": "d99c972e634ac8ab4691b0ebb5f71a2e39d9b94b94af56df024a11392069ffc8",
+  "deployment/package.json": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2",
+  "deployment/pnpm-lock.yaml": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab"
 }

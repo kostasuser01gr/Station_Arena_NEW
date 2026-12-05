@@ -41,7 +41,7 @@
   "worker/index.mjs": "4de99e061980bfc9dfae0f8fb1224736f9ef183c57ba0191685374c457796573",
   "tests/browser.e2e.mjs": "5f34388e3b31631d4395222e6a5ec8682bcbb72dd79c99e978b2317ac368930d",
   "public/_headers": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
-  "integration/workerd.mjs": "3bf54bfc3e6cedce0e14693fbd1e5e90f68aa133e544ac8e0d2dd291a083a1a9",
+  "integration/workerd.mjs": "4730a4e84df3f88c4dba5355515f854b7c565f44f57ec094a5aa08ef777d7024",
   "worker/participant-names.mjs": "bcc11a2de973385b671ee8eb3c1a773c66d8ded381fa542fba22b36458efa954",
   "tests/participant-names.test.mjs": "701962849cc75b1829c47f836881538432b475c7e59676f333af5201ca934f0c"
 }

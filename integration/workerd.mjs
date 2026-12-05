@@ -55,4 +55,68 @@ try{
  profiles.forEach(r=>{const p=eq(r,200);assert.deepEqual(p.totals,{attempts:5,correct:5,xp:600});assert.equal(p.mastered.length,5)});
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(room.id).first()).n,125);
  console.log(JSON.stringify({result:'PASS',runtime:'Miniflare/workerd D1 simulator',clients:25,rounds:5,uniqueAnswers:125,duplicateSubmissions:125,requests,elapsedMs:Math.round(performance.now()-start),production:false}));
+
+ // R20 synthetic preflight: independent exams under simultaneous active clients.
+ // Reuse the same 25 sessions after the verified multiplayer round, not new accounts.
+ const active=cookies.slice(0,25),examStart=performance.now(),beforeExamRequests=requests;
+ const starting=await Promise.all(active.map(async cookie=>{
+   const [first,retry]=await Promise.all([call('exams/start',{},cookie),call('exams/start',{},cookie)]);
+   const a=eq(first,200),b=eq(retry,200);
+   assert.equal(a.id,b.id);assert.equal(a.position,1);assert.deepEqual(a.question,b.question);publicOnly(a.question);
+   return a.id;
+ }));
+ assert.equal(new Set(starting).size,25);
+ assert.equal((await db.prepare("SELECT COUNT(*) n FROM exams WHERE status='active'").first()).n,25);
+ const denied=await Promise.all(active.map((cookie,i)=>call('exams/'+starting[(i+1)%25],undefined,cookie)));
+ denied.forEach(r=>eq(r,404));
+ const before=await Promise.all(active.map(cookie=>call('me',undefined,cookie)));
+ before.forEach(r=>assert.deepEqual(eq(r,200).totals,{attempts:5,correct:5,xp:600}));
+ const seenPerExam=active.map(()=>new Set());
+ for(let position=1;position<=5;position++){
+   // Read state in parallel and simulate re-entry using the existing session.
+   const views=await Promise.all(active.map((cookie,i)=>call('exams/'+starting[i],undefined,cookie)));
+   views.forEach((r,i)=>{
+     const v=eq(r,200);assert.equal(v.position,position);assert.equal(v.answered,position-1);
+     assert.equal(Object.hasOwn(v,'points'),false);assert.equal(Object.hasOwn(v,'correct'),false);publicOnly(v.question);
+     assert.equal(seenPerExam[i].has(v.question.id),false);seenPerExam[i].add(v.question.id);
+   });
+   if(position===3){
+     const recovered=await Promise.all(active.map(cookie=>call('resume',undefined,cookie)));
+     recovered.forEach((r,i)=>assert.deepEqual(eq(r,200),{examId:starting[i],roomId:null}));
+   }
+   if(position===1){
+     const future=await Promise.all(active.map((cookie,i)=>call('exams/'+starting[i]+'/answer',{position:2,option:'a'},cookie)));
+     future.forEach(r=>eq(r,409));
+   }
+   // Submit each position twice simultaneously, without assuming request order.
+   // Identical retries must never award additional XP or create duplicate rows.
+   const answers=await Promise.all(active.map(async(cookie,i)=>{
+     const payload={position,option:'a'};
+     return Promise.all([call('exams/'+starting[i]+'/answer',payload,cookie),call('exams/'+starting[i]+'/answer',payload,cookie)]);
+   }));
+   answers.forEach(pair=>pair.forEach(r=>{
+     const v=eq(r,200);
+     if(position<5){assert.equal(v.status,'active');assert.equal(v.position,position+1);assert.equal(Object.hasOwn(v,'points'),false);publicOnly(v.question);}
+     else{assert.equal(v.status,'finished');assert.equal(v.correct,5);assert.equal(v.points,600);assert.equal(v.question,null);}
+   }));
+   assert.equal((await db.prepare('SELECT COUNT(*) n FROM exam_answers').first()).n,position*25);
+   if(position<5){
+     assert.equal((await db.prepare("SELECT COUNT(*) n FROM attempts WHERE id LIKE 'exam:%'").first()).n,0);
+     const incomplete=await Promise.all(active.map(cookie=>call('me',undefined,cookie)));
+     incomplete.forEach(r=>assert.deepEqual(eq(r,200).totals,{attempts:5,correct:5,xp:600}));
+   }
+ }
+ const completed=await Promise.all(active.map((cookie,i)=>call('exams/'+starting[i]+'/answer',{position:5,option:'b'},cookie)));
+ completed.forEach(r=>{const v=eq(r,200);assert.equal(v.correct,5);assert.equal(v.points,600);});
+ const finalProfiles=await Promise.all(active.map(cookie=>call('me',undefined,cookie)));
+ finalProfiles.forEach(r=>assert.deepEqual(eq(r,200).totals,{attempts:10,correct:10,xp:1200}));
+ assert.equal((await db.prepare("SELECT COUNT(*) n FROM exams WHERE status='finished'").first()).n,25);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM exam_answers').first()).n,125);
+ assert.equal((await db.prepare("SELECT COUNT(*) n FROM attempts WHERE id LIKE 'exam:%'").first()).n,125);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts').first()).n,250);
+ const foreign=await Promise.all(starting.map(id=>call('exams/'+id,undefined,cookies[25])));
+ foreign.forEach(r=>eq(r,404));
+ const resumed=await Promise.all(active.map(cookie=>call('resume',undefined,cookie)));
+ resumed.forEach(r=>assert.deepEqual(eq(r,200),{examId:null,roomId:null}));
+ console.log(JSON.stringify({result:'PASS',runtime:'Miniflare/workerd D1 simulator',scenario:'concurrent-independent-exams',clients:25,completedExams:25,uniqueAnswers:125,duplicateSubmissions:125,postCompletionReplays:25,duplicateStarts:25,outOfOrderRejected:25,crossParticipantAccessRejected:50,preCompletionResultsHidden:true,atomicPublication:true,perParticipantLifetimeXp:1200,requests:requests-beforeExamRequests,elapsedMs:Math.round(performance.now()-examStart),production:false}));
 }finally{await mf.dispose()}

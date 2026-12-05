@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-05",
+  "source_authority": "Direct user instruction accompanying supplied roster image",
+  "previous_audit": "docs/execution/AUTHORIZATION_AUDIT_20261205.json",
+  "authorized_requirements": {
+    "registration": "full-name only",
+    "participant_eligibility": "closed user-supplied roster",
+    "name_variants": "Greek and Latin scripts, case, accents, order, reasonable reviewed transliterations",
+    "no_duplicate_canonical_profiles": true,
+    "persistent_individual_progress": true,
+    "multiple_device_and_browser_compatibility": true,
+    "simultaneous_active_users": 25,
+    "private_history_isolation": true,
+    "extra_participant_authentication": false,
+    "architecture_changes": false,
+    "additional_unapproved_restrictions": false
+  },
+  "roster_source": {
+    "visible_rows": 19,
+    "fully_readable_rows": 16,
+    "clipped_rows": 3,
+    "partial_bottom_row_excluded": true,
+    "source_retained_in_private_conversation": true,
+    "names_employee_numbers_or_alias_hashes_published": false,
+    "production_roster_imported": false,
+    "activation": "Pending full readable roster and secure admission design."
+  },
+  "authorization_resolution": {
+    "AUTH_04": "CLOSED_ROSTER_EXPLICITLY_APPROVED; activation pending",
+    "AUTH_03": "LONG_TERM_CONTINUITY_EXPLICITLY_REQUIRED; conflict remains for cross-device identity proof without extra factors",
+    "AUTH_02": "Avoid unnecessary restrictions; existing disputed global 250-entry admission policy unchanged pending scope and cost validation."
+  },
+  "candidate": {
+    "commit": "863125e02048e185665cae902dc88df625264e9b",
+    "files": [
+      "worker/participant-names.mjs",
+      "tests/participant-names.test.mjs",
+      "docs/SOURCE_MANIFEST.json"
+    ],
+    "scope": "Isolated server-side eligibility resolution only, synthetic fixtures, no real roster or runtime import.",
+    "application_login_changed": false,
+    "canonical_promotion": false,
+    "identity_or_history_authorization": false,
+    "normalization": "Case, accents, whitespace, token order, deterministic Greek transliteration and reviewed explicit aliases; ambiguous full-name keys fail closed; no fuzzy/partial matching.",
+    "limitations": "Matcher is not connected to the active login and cannot enforce the closed roster yet. Stable roster reference is not a participant session or deduplicated database account."
+  },
+  "evidence": {
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601069",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601029",
+    "conclusions": [
+      "success",
+      "success"
+    ],
+    "backend_tests": {
+      "passed": 28,
+      "total": 28,
+      "matcher_tests": 7,
+      "previous_regression_tests": 21
+    },
+    "manifest_hashes": 45,
+    "browser_engines": [
+      "chromium",
+      "webkit"
+    ],
+    "browser_page_errors": 0,
+    "synthetic_workerd": {
+      "clients": 25,
+      "rounds": 5,
+      "unique_answers": 125,
+      "duplicate_submissions": 125,
+      "requests": 337,
+      "elapsed_ms": 1283
+    },
+    "production": false
+  },
+  "unresolved": {
+    "identity_conflict": "An approved name is a membership label, not evidence that the entrant is that person. A new browser with no previously issued credential cannot safely obtain the same private profile based solely on a name. Do not silently merge or create duplicate canonical profiles; do not activate unsafe identity resolution.",
+    "roster_crop": "Three visible records are clipped; do not infer missing letters or add the partial bottom row.",
+    "financial_gate": "R15 unchanged; no Cloudflare provisioning or billing changes."
+  },
+  "scope_hold": {
+    "active_admission": true,
+    "history_lifecycle": true,
+    "real_roster_import": true,
+    "production": true
+  },
+  "independent_work_complete": "Matcher implementation and synthetic regression only; no claim of live roster enforcement, cross-device continuity or completed account acceptance."
+}

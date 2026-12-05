@@ -59,11 +59,20 @@
     "unresolved_findings": [
       "AUTH-02",
       "AUTH-03",
-      "AUTH-04"
+      "AUTH-04_ACTIVATION"
     ],
     "independent_allowed": [
       "R02 source inspection",
       "R06 read-only requirement-to-code validation"
+    ],
+    "latest_decision": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
+    "resolved_policy": [
+      "AUTH-04_CLOSED_ROSTER"
     ]
+  },
+  "participant_admission_decision": {
+    "evidence": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
+    "match_engine": "CI_VERIFIED_NOT_ACTIVATED",
+    "required": "Resolve secure cross-device identity continuity without unapproved factors; confirm full clipped roster entries privately; retain financial gate."
   }
 }

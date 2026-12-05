@@ -225,6 +225,13 @@
         "AUTH-04"
       ],
       "independent_visual_pages_reviewed": 22
+    },
+    {
+      "event": "closed_roster_explicitly_authorized_and_isolated_matcher_verified",
+      "commit": "863125e02048e185665cae902dc88df625264e9b",
+      "evidence": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
+      "canonical_promotion": false,
+      "active_login_changed": false
     }
   ],
   "tasks": [

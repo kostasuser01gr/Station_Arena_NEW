@@ -282,5 +282,38 @@
       "publication_boundary": "Only sanitized page-range evidence is persisted. No screenshots, raw operational text, identifiers, payment details, personal data or answer keys published.",
       "full_visual_extraction": "PENDING"
     }
+  },
+  "participant_name_matcher": {
+    "evidence": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601069",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601029",
+    "conclusions": [
+      "success",
+      "success"
+    ],
+    "backend_tests": {
+      "passed": 28,
+      "total": 28,
+      "matcher_tests": 7,
+      "previous_regression_tests": 21
+    },
+    "manifest_hashes": 45,
+    "browser_engines": [
+      "chromium",
+      "webkit"
+    ],
+    "browser_page_errors": 0,
+    "synthetic_workerd": {
+      "clients": 25,
+      "rounds": 5,
+      "unique_answers": 125,
+      "duplicate_submissions": 125,
+      "requests": 337,
+      "elapsed_ms": 1283
+    },
+    "production": false,
+    "active_login_changed": false,
+    "private_history_authorization": false,
+    "canonical_promotion": false
   }
 }

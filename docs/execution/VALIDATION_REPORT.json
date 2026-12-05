@@ -202,7 +202,51 @@
       "original_ids_preserved": false,
       "legacy_flags_reconciled": false,
       "approval": "PENDING",
-      "qualification": "New source-referenced draft reconstructed from exact manual after unsuccessful authorized archive recovery. No claim of exhaustive source coverage, independent operational, translation, legal, assessment or distribution approval. Missing workbooks and linked-source completeness remain pending. Current-policy confirmation required. No live import."
+      "qualification": "New source-referenced draft reconstructed from exact manual after unsuccessful authorized archive recovery. No claim of exhaustive source coverage, independent operational, translation, legal, assessment or distribution approval. Missing workbooks and linked-source completeness remain pending. Current-policy confirmation required. No live import.",
+      "reviewed_revision": {
+        "archive_name": "Station-Arena-Reconstructed-Private-196-20261205-Reviewed.zip",
+        "archive_sha256": "e5f66bb9bfa68b0d0680e7cb239706d8f0cf6405551e40c2d4bfea3b50d0648a",
+        "archive_bytes": 149524,
+        "parent_archive_sha256": "53e5eaa57f6649937a491dbb8578152de2a4b8fdffab6b68955668aa3fe7ed53",
+        "parent_content_version": "8faaaf93d094b29fc38bc8fe0a527eb105d4fa71a39f7ff07214137dfbceb3b6",
+        "content_version": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+        "bank_sha256": "f8d7a6cc33dcea9820c158c8efa73a4e84adbd3d4d053d9e23ed90569ef1b849",
+        "index_sha256": "016f9155b3ba1c734545d6adc09322dc4f793ad1a85f87d76812c8c21ca3a97c",
+        "sql_sha256": "27a1a126e668b4478c597101cd2961148ae5008ea26e339382e4e8124fcf1c80",
+        "source_sha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+        "source_paragraphs": 1942,
+        "questions": 196,
+        "bilingual": 196,
+        "model_text_review": 196,
+        "corrected_rows": 73,
+        "unchanged_rows": 123,
+        "ids_preserved": 196,
+        "answer_keys_preserved": 196,
+        "options_preserved": 621,
+        "format_counts": {
+          "single": 158,
+          "binary": 2,
+          "multiple": 28,
+          "sequence": 8
+        },
+        "source_locator_checks": 196,
+        "exact_normalized_prompt_duplicates": 0,
+        "duplicate_options": 0,
+        "sqlite_integrity": "PASS",
+        "json_to_sql_roundtrip": "PASS",
+        "private_library_byte_readback": "PASS",
+        "storage": "Private Library only; no educational content or private retrieval credentials in GitHub",
+        "activated_questions": 0,
+        "current_policy_confirmation_flags": 75,
+        "approval": {
+          "operational": false,
+          "translation": false,
+          "assessment": false,
+          "sourceCompleteness": false,
+          "nameOnlyDistributionCleared": false
+        },
+        "scope": "Revision of the existing reconstructed bank, not a third independent bank. Owner explicitly defines intended scope as Operations Manual; unavailable external workbooks are not blanket prerequisites when the cited manual establishes the material. Text-grounded model review complete for 196 rows; no independent approval, exhaustive image coverage or current policy verification claimed. Original archive raw bytes not obtained; original legacy flags cannot be mapped."
+      }
     },
     "archive_recovery_status": "ORIGINAL_ARCHIVE_NOT_RECOVERED; prior original evidence preserved; new disabled version persisted privately"
   },
@@ -1265,5 +1309,11 @@
     "readback_guard": "PASS_SYNTHETIC",
     "scope": "Read-only exact isolated Worker/D1/provider upload receipt/active version/hostname verification, rejects unexpected bindings, preview, mixed deployment, wrong ETag, wrong resource, invalid receipt and provider failure. No live provider access. Receipt ETag match is not independent asset content proof.",
     "production": false
+  },
+  "session_bootstrap_recovery": {
+    "commit": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
+    "ci_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
+    "status": "CI_IN_PROGRESS",
+    "scope": "Only HTTP 401 opens first-name registration; transient session lookup failures display retry without registration. Successful login uses the same guarded bootstrap. Added browser regression for 503 recovery with unchanged profile, XP and player count."
   }
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+  "parent_checkpoint_commit": "bc8a54876701c065421263b9f50a238c971b7dc9",
   "requirements": [
     {
       "id": "R00",
@@ -36,10 +36,10 @@
         "R01"
       ],
       "evidence": [
-        "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "docs/execution/RESUME_REGRESSION_20261205.json",
+        "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json"
       ],
-      "scope": "All 103 rendered pages reviewed (22 previous +81 new); native DOCX package integrity PASS; 103 image relationships/84 distinct media hashes from prior inventory. One OLE PDF payload, no workbook payload despite three visible spreadsheet appendix indicators. 107 external relationships (98 distinct targets). Fine-grained OCR/extraction, missing appendix recovery and linked-source completeness remain pending.",
+      "scope": "103/103 pages visually reviewed in prior checkpoint. Missing spreadsheet appendix search extended to connected Drive and referenced SharePoint index; zero matching workbooks returned. Fine-grained OCR/extraction and linked-source completeness remain pending.",
       "mandatory": true
     },
     {
@@ -91,12 +91,12 @@
         "R05"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47486556929",
-        "src/features/CloudPlay.tsx",
-        "tests/browser.e2e.mjs",
+        "docs/execution/RESUME_REGRESSION_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47487877748",
         "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
       ],
-      "scope": "Behavior-preserving answer-button accessibility fix verified in Chromium and WebKit using keyboard selection and programmatic pressed state. Existing visual design, scoring, login and API unchanged. Full feature acceptance and material question-format contract remain pending; roster activation and identity lifecycle hold preserved.",
+      "scope": "Existing accessible answer selection, out-of-order room UI recovery and nested public-question privacy boundary verified. Full feature parity and material question-format contract remain pending. Roster activation and identity lifecycle hold preserved.",
       "mandatory": true
     },
     {
@@ -136,9 +136,9 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
       ],
-      "scope": "43/43 source manifest hashes and dependency audit passed in fully verified revision.",
+      "scope": "45/45 source manifest hashes and dependency audit passed in latest technical revision.",
       "mandatory": true
     },
     {
@@ -149,7 +149,7 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -162,9 +162,9 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
       ],
-      "scope": "21/21 backend tests pass including name-only registration, same-name record isolation, extra-field rejection and daily admission bound.",
+      "scope": "29/29 backend tests pass, including nested private bank metadata exclusion and prior regressions.",
       "mandatory": true
     },
     {
@@ -176,9 +176,9 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637"
       ],
-      "scope": "Chromium and WebKit passed name-only registration, same-name isolation, and prior security, responsive, analytics, campaign and multiplayer tests.",
+      "scope": "Chromium and WebKit pass on eight viewport widths, including delayed response after leaving room and explicit reconnection; zero page errors.",
       "mandatory": true
     },
     {
@@ -189,10 +189,10 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664",
         "integration/workerd.mjs"
       ],
-      "scope": "25 concurrent name-only synthetic clients in workerd/D1; 125 unique answers and 125 duplicate submissions over five rounds, 337 requests, 1451ms. Not live production.",
+      "scope": "25 concurrent synthetic clients in workerd/D1; 125 unique answers and 125 duplicate submissions over five rounds, 337 requests, 1122ms. Not live production.",
       "mandatory": true
     },
     {
@@ -215,9 +215,10 @@
       "state": "BLOCKED",
       "depends_on": [],
       "evidence": [
+        "docs/execution/RESUME_REGRESSION_20261205.json",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ],
-      "scope": "Owner attested Free; independent subscription and account usage reads on 2026-12-05 again HTTP 403 (billing:read missing). Existing target Worker/D1 names absent. No provisioning or billing changes permitted.",
+      "scope": "Owner attested Free; independent subscription and account usage reads again HTTP 403 (billing:read missing). No provisioning or billing changes permitted.",
       "mandatory": true
     },
     {
@@ -307,10 +308,11 @@
         "R21"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633"
+        "docs/execution/RESUME_REGRESSION_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664"
       ],
-      "scope": "Name-only entry does not confer administrative access or recover another participant's history; real content privacy and live deployment acceptance remain pending.",
+      "scope": "Public question DTO excludes unexpected nested metadata in practice, exam and room snapshots. Existing admission and real content privacy holds remain. Final live acceptance pending.",
       "mandatory": true
     },
     {

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+  "parent_checkpoint_commit": "bc8a54876701c065421263b9f50a238c971b7dc9",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
@@ -158,5 +158,17 @@
     "workerd_previous_revision": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601029",
     "workerd_not_rerun_reason": "No worker or migration change; existing workerd workflow path filter did not trigger.",
     "canonical_promotion": false
+  },
+  "latest_technical_revision": {
+    "evidence": "docs/execution/RESUME_REGRESSION_20261205.json",
+    "commit": "bc8a54876701c065421263b9f50a238c971b7dc9",
+    "conclusion": "CI_VERIFIED",
+    "canonical_promotion": false,
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664",
+    "backend_tests": 29,
+    "source_manifest_hashes": 45,
+    "synthetic_clients": 25,
+    "production": false
   }
 }

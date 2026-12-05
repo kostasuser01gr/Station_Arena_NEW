@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-05",
+  "prior_checkpoint": "2141a6c70e467a05b614db95661ca3710059c96d",
+  "tested_source_revision": "bc8a54876701c065421263b9f50a238c971b7dc9",
+  "canonical_promotion": false,
+  "authorized_scope": "Existing approved out-of-order event recovery, concurrent room reconnection, public answer-key protection and source recovery; no material admission or question-format changes",
+  "repairs": [
+    {
+      "requirement": "R06/R13: out-of-order multiplayer UI responses",
+      "commit": "2b83b3fa197da15432e8c35d7ac74bb6777d8b4b",
+      "ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47487877748",
+      "files": [
+        "src/features/CloudPlay.tsx",
+        "tests/browser.e2e.mjs",
+        "docs/SOURCE_MANIFEST.json"
+      ],
+      "implementation": "Reuses existing monotonic room reconciliation for already-open room mutation responses. A late response cannot reopen a view after Back. Selection also resets when room identity changes. Existing server membership and scoring remain unchanged.",
+      "verification": {
+        "chromium": "PASS",
+        "webkit": "PASS",
+        "lateResponseAfterBack": "PASS",
+        "explicitResumeAfterBack": "PASS"
+      }
+    },
+    {
+      "requirement": "R06/R22: prevent answer-key exposure",
+      "commit": "bc8a54876701c065421263b9f50a238c971b7dc9",
+      "ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
+      "files": [
+        "worker/index.mjs",
+        "tests/worker.test.mjs",
+        "docs/SOURCE_MANIFEST.json"
+      ],
+      "implementation": "Projects public question and nested option text to the existing public DTO fields. Drops arbitrary private metadata; malformed localized text fails closed. Does not change scoring, schema, registration or valid public question format.",
+      "verification": {
+        "practice": "PASS",
+        "exam": "PASS",
+        "room": "PASS",
+        "stable_option_order": "PASS",
+        "unchanged_correct_answer_xp": "PASS",
+        "synthetic_only": true
+      }
+    }
+  ],
+  "final_ci": {
+    "application": {
+      "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189637",
+      "conclusion": "success",
+      "backend_tests": {
+        "passed": 29,
+        "total": 29
+      },
+      "manifest_hashes": {
+        "verified": 45,
+        "total": 45
+      },
+      "dependency_audit": "No known vulnerabilities reported",
+      "typecheck": "PASS",
+      "build": "PASS",
+      "browser_engines": [
+        "chromium",
+        "webkit"
+      ],
+      "widths": [
+        320,
+        375,
+        390,
+        430,
+        768,
+        1024,
+        1440,
+        1920
+      ],
+      "page_errors": 0
+    },
+    "workerd": {
+      "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47488189664",
+      "conclusion": "success",
+      "clients": 25,
+      "rounds": 5,
+      "unique_answers": 125,
+      "duplicate_submissions": 125,
+      "requests": 337,
+      "elapsed_ms": 1122,
+      "synthetic": true,
+      "production": false
+    }
+  },
+  "source_recovery": {
+    "gate": "R02",
+    "previous_page_review": 103,
+    "google_drive": {
+      "query": "Targeted filename fragments for the three missing workbook appendices",
+      "matching_results": 0
+    },
+    "sharepoint": {
+      "queries": 3,
+      "matching_spreadsheets": 0,
+      "coverage": "all_pages for the queried index"
+    },
+    "limitation": "No indexed matches do not establish absence from other locations. No workbook substituted, imported or published. Detailed visual extraction and source completeness remain pending."
+  },
+  "financial_readback": {
+    "gate": "R15",
+    "subscription_http_status": 403,
+    "usage_http_status": 403,
+    "missing_scope": "billing:read",
+    "cloud_mutations": 0,
+    "billing_changes": 0,
+    "account_wide_cost_independently_verified": false
+  },
+  "scope_diff": {
+    "only_files": [
+      "src/features/CloudPlay.tsx",
+      "tests/browser.e2e.mjs",
+      "worker/index.mjs",
+      "tests/worker.test.mjs",
+      "docs/SOURCE_MANIFEST.json"
+    ],
+    "no_new_dependencies": true,
+    "no_schema_changes": true,
+    "no_registration_changes": true,
+    "no_private_data_published": true
+  },
+  "unresolved": [
+    "R02 source completeness and detailed extraction",
+    "R03/R04 dependent knowledge and approved content",
+    "R06 full feature parity and material multi-answer/sequence contract",
+    "AUTH-02 shared admission bound",
+    "AUTH-03 private cross-device continuity without identity proof",
+    "AUTH-04 real roster activation",
+    "R15 billing readback",
+    "R16–R24 dependent deployment and acceptance"
+  ],
+  "status": "INTERRUPTED_RECOVERABLE",
+  "remaining_independent_work_not_exhausted": true
+}

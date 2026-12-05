@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-04",
-  "tested_source_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
-  "parent_checkpoint_commit": "cf2be4e62e5c67b18f4f205714d6af5a281ea8c4",
+  "recorded_date": "2026-12-05",
+  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
   "ci": {
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
     "source_manifest": {
-      "verified": 42,
-      "total": 42
+      "verified": 43,
+      "total": 43
     },
     "backend": {
-      "passed": 19,
-      "total": 19
+      "passed": 21,
+      "total": 21
     },
     "dependency_audit": "no known vulnerabilities reported",
     "typecheck": "PASS",
@@ -66,6 +66,13 @@
       "chromium": "PASS",
       "webkit": "PASS",
       "inline_script_blocked": true
+    },
+    "name_only_registration": {
+      "chromium": "PASS",
+      "webkit": "PASS",
+      "single_field": true,
+      "same_name_isolation": true,
+      "secret_storage": "ABSENT"
     }
   },
   "live_cloudflare": "NOT_EXECUTED",
@@ -158,8 +165,8 @@
     "scope": "Server-derived response intervals for practice and exams; unknown and multiplayer history null; recent measured sample only. No schema migration."
   },
   "workerd_compatibility": {
-    "commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
-    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512",
+    "commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
     "conclusion": "success",
     "package": "miniflare@5.20261201.0-beta",
     "package_scope": "isolated CI only, not production dependency",
@@ -172,7 +179,7 @@
     "unique_answers": 125,
     "duplicate_submissions": 125,
     "requests": 337,
-    "elapsed_ms": 1258,
+    "elapsed_ms": 1451,
     "failed_attempts": [
       {
         "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400436919",
@@ -182,7 +189,8 @@
         "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400605041",
         "reason": "v5 configuration schema changed; audit passed; constructor failed"
       }
-    ]
+    ],
+    "registration": "name-only"
   },
   "security_candidate": {
     "commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
@@ -199,5 +207,25 @@
     ],
     "browser_integration": "PASS",
     "scope": "Document and API security headers, same-origin script CSP, inline scripts prohibited, static GET/HEAD only, exact /api path boundary. Styles retain inline allowance. Real provider routing and header verification pending."
+  },
+  "registration_correction": {
+    "rejected_revision": "0a792e1ac5998afe95622fb8b126f7f0a46a1d99",
+    "correction_revision": "cfb28703f6904cca9c90cb054402dbb7577e3b85",
+    "cleanup_revision": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+    "requirement": "Exactly one name input; no invitation, access code, password, PIN, email, OTP, OAuth or external account",
+    "status": "VERIFIED_IN_CI",
+    "ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
+    "workerd": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
+    "scope": "Participant entry and internal session isolation only",
+    "same_name_isolation": true,
+    "legacy_records_preserved": true,
+    "alias_migration_removed_from_active_tree": true,
+    "alias_migration_preserved_in_git_history": true,
+    "live_resources_created": false,
+    "session_lifetime_hours": 24,
+    "cross_browser_name_recovery": false,
+    "admission_guard": "Existing daily activity table, maximum 250 distinct daily entries; internal quota guard, not provider usage evidence",
+    "confidential_content": "No private data or existing history recovered by name. Content activation still requires explicit approval for name-only access.",
+    "cleanup_application_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
   }
 }

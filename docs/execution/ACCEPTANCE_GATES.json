@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-04",
-  "tested_source_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
-  "parent_checkpoint_commit": "cf2be4e62e5c67b18f4f205714d6af5a281ea8c4",
+  "recorded_date": "2026-12-05",
+  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
   "gates": [
     {
       "id": "R00",
@@ -64,17 +64,17 @@
       "title": "Complete feature parity and design acceptance",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
       ],
-      "scope": "Response analytics and document security regression passed in Chromium and WebKit; prior verified flows preserved. Full feature acceptance pending."
+      "scope": "Name-only participant registration restored and verified in Chromium and WebKit. No extra entry factor. Previous feature requirements and full feature/design gate unchanged."
     },
     {
       "id": "R07",
       "title": "GitHub canonical implementation and readback",
       "state": "VERIFIED",
       "evidence": [
-        "95667cde1a0f301adcebc8bced8e0f968aa73816",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
       ],
       "scope": "Current source revision; no confidential bank"
     },
@@ -94,16 +94,16 @@
       "title": "Frozen dependencies, integrity and dependency audit",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
       ],
-      "scope": "42/42 hashes, frozen dependency installation and dependency audit passed."
+      "scope": "43/43 source manifest hashes and dependency audit passed in fully verified revision."
     },
     {
       "id": "R10",
       "title": "Semantic typecheck and production frontend build",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
       ],
       "scope": "Vite build, not live deployment"
     },
@@ -112,38 +112,38 @@
       "title": "Worker and SQLite-adapter regression",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
       ],
-      "scope": "19/19 backend regression tests passed, including security headers and API routing."
+      "scope": "21/21 backend tests pass including name-only registration, same-name record isolation, extra-field rejection and daily admission bound."
     },
     {
       "id": "R12",
       "title": "Browser and responsive integration",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
       ],
-      "scope": "Chromium and WebKit passed document CSP, blocked inline scripts, responsive layouts, analytics, campaign, achievements, practice, exams, multiplayer, reconnect and previous flows; zero page errors."
+      "scope": "Chromium and WebKit passed name-only registration, same-name isolation, and prior security, responsive, analytics, campaign and multiplayer tests."
     },
     {
       "id": "R13",
       "title": "Synthetic 25-client HTTP capacity",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
         "integration/workerd.mjs"
       ],
-      "scope": "New security candidate passes workerd D1 25-client synthetic benchmark: 5 rounds, 125 unique and 125 duplicate submissions, 337 requests, 1258ms; not production."
+      "scope": "25 concurrent name-only synthetic clients in workerd/D1; 125 unique answers and 125 duplicate submissions over five rounds, 337 requests, 1451ms. Not live production."
     },
     {
       "id": "R14",
       "title": "Local isolation contract",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400810634",
-        "migrations/0000_isolation.sql"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
+        "docs/DEPLOYMENT_CONTRACT.md"
       ],
-      "scope": "Existing isolation identity and migration guard; additional simulated D1 migrations and health identity test passed in workerd. No real D1 created."
+      "scope": "Original isolated schema baseline 0000–0002 restored; alias migration excluded after verifying target D1 is absent. New workerd migration simulation passed."
     },
     {
       "id": "R15",
@@ -205,10 +205,10 @@
       "title": "Security, privacy, accessibility and feature acceptance audit",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633"
       ],
-      "scope": "Partial security remediation verified in backend, Chromium, WebKit and synthetic workerd. Full live provider security acceptance and independent feature/content approval remain pending."
+      "scope": "Name-only entry does not confer administrative access or recover another participant's history; real content privacy and live deployment acceptance remain pending."
     },
     {
       "id": "R23",

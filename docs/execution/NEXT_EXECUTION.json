@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-04",
-  "tested_source_commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
-  "parent_checkpoint_commit": "cf2be4e62e5c67b18f4f205714d6af5a281ea8c4",
+  "recorded_date": "2026-12-05",
+  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
   "parallel_independent_tasks": [
     "R02",
     "R06"
@@ -12,7 +12,7 @@
     "R06"
   ],
   "blocked_admission": "R15",
-  "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub.",
+  "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope.",
   "no_local_user_execution": true,
   "private_content_recovery": {
     "archive_name": "Station-Arena-private-content-quality-79.zip",
@@ -22,8 +22,8 @@
   },
   "active_workflow": null,
   "workerd_result": {
-    "commit": "95667cde1a0f301adcebc8bced8e0f968aa73816",
-    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814512",
+    "commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
     "conclusion": "success",
     "package": "miniflare@5.20261201.0-beta",
     "package_scope": "isolated CI only, not production dependency",
@@ -36,7 +36,7 @@
     "unique_answers": 125,
     "duplicate_submissions": 125,
     "requests": 337,
-    "elapsed_ms": 1258,
+    "elapsed_ms": 1451,
     "failed_attempts": [
       {
         "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400436919",
@@ -46,6 +46,8 @@
         "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47400605041",
         "reason": "v5 configuration schema changed; audit passed; constructor failed"
       }
-    ]
-  }
+    ],
+    "registration": "name-only"
+  },
+  "registration_lock": "Exactly one name input; no invitation, access code, password, PIN, email, OTP, OAuth or external account"
 }

@@ -36,11 +36,11 @@ function PlayerEntry() {
         <p>{state.locale === "el" ? "Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού." : "Practice, scenarios and measurable progress for daily station operations."}</p>
       </div>
       <form onSubmit={submit} className="entry-form">
-        <label htmlFor="player-name">{state.locale === "el" ? "Ονοματεπώνυμο" : "Full name"}</label>
-        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="name" maxLength={96} required placeholder={state.locale === "el" ? "Το ονοματεπώνυμό σου" : "Your full name"} autoFocus/></div>
+        <label htmlFor="player-name">{state.locale === "el" ? "Όνομα" : "First name"}</label>
+        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={state.locale === "el" ? "Το μικρό σου όνομα" : "Your first name"} autoFocus/></div>
         {error && <p className="field-error" role="alert">{error}</p>}
         <Button disabled={busy||!name.trim()} type="submit" icon="arrow">{state.locale === "el" ? "Είσοδος στην πλατφόρμα" : "Enter the platform"}</Button>
-        <p className="privacy-note">{state.locale==="el"?"Μόνο το όνομά σου. Η συνεδρία διατηρείται αυτόματα σε αυτόν τον browser.":"Only your name is required. Your session is managed automatically in this browser."}</p>
+        <p className="privacy-note">{state.locale==="el"?"Μόνο το μικρό σου όνομα. Η πρόοδός σου συνδέεται με την ενεργή συνεδρία σε αυτόν τον browser. Σε νέα συσκευή ξεκινάς ξεχωριστή συνεδρία.":"Only your first name is required. Your progress belongs to the active session in this browser. A new device starts a separate session."}</p>
       </form>
     </section>
     <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>

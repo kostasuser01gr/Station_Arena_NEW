@@ -128,6 +128,33 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       await p.locator('.question-card .eyebrow').filter({hasText:'ROUND 2/5'}).waitFor();
       console.log(JSON.stringify({browser:name,lateResponseAfterBack:'PASS',explicitResumeAfterBack:'PASS'}));
     }finally{release();await p.unroute(pattern,intercept)}
+    // Real browser offline emulation, after the earlier successful rejoin.
+    // The host advances while the mobile participant has no network connection.
+    await q.locator('.question-card .eyebrow').filter({hasText:'ROUND 2/5'}).waitFor();
+    await Promise.all([chooseA(p),chooseA(q)]);
+    await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);
+    await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);
+    const mobileIdentity=await q.evaluate(async()=>{const r=await fetch('/api/me');return (await r.json()).profile.id});
+    const beforeOffline=db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND player_id=?').get(code,mobileIdentity).n;
+    assert.equal(beforeOffline,2);
+    const offlineFailed=q.waitForEvent('requestfailed',{predicate:r=>r.url().includes('/api/rooms/'+code),timeout:20000});
+    await mobile.setOffline(true);
+    try{
+      await offlineFailed;
+      await q.getByRole('button',{name:'Συνέχιση συγχρονισμού',exact:true}).waitFor({timeout:20000});
+      await button(p,'Επόμενος γύρος');
+      await p.locator('.question-card .eyebrow').filter({hasText:'ROUND 3/5'}).waitFor();
+      assert.match(await q.locator('.question-card .eyebrow').innerText(),/ROUND 2\/5/);
+    }finally{await mobile.setOffline(false)}
+    await button(q,'Συνέχιση συγχρονισμού');
+    await q.locator('.question-card .eyebrow').filter({hasText:'ROUND 3/5'}).waitFor({timeout:20000});
+    assert.equal(await q.locator('.field-error').count(),0);
+    assert.equal(await q.locator('.answers button[aria-pressed="true"]').count(),0);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND player_id=?').get(code,mobileIdentity).n,beforeOffline);
+    const recoveredProfile=await q.evaluate(async()=>await (await fetch('/api/me')).json());
+    assert.equal(recoveredProfile.profile.id,mobileIdentity);
+    assert.equal(recoveredProfile.totals.xp,720);
+    console.log(JSON.stringify({browser:name,mobileNetworkInterruption:'PASS',offlineRequestFailed:true,recoveredRound:3,identityPreserved:true,noDuplicateAttempts:true,persistentXp:720}));
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker/index.mjs';
-import {approvedOrigin,productionSmoke} from '../scripts/production-smoke.mjs';
+import {approvedOrigin,productionSmoke,verifyReleaseReadback} from '../scripts/production-smoke.mjs';
 
 const host='station-arena-new.synthetic-test.workers.dev',origin='https://'+host;
 function fixture(){
@@ -36,5 +36,36 @@ test('smoke harness fails closed on missing security headers, wrong app identity
    return response;
   };
   await assert.rejects(productionSmoke({origin,expectedHost:host,fetcher:bad}));
+ }
+});
+
+function releaseFixture(){
+ const receipt={accountId:'a'.repeat(32),databaseId:'11111111-1111-4111-8111-111111111111',versionId:'22222222-2222-4222-8222-222222222222',deploymentId:'33333333-3333-4333-8333-333333333333',sourceCommit:'b'.repeat(40),bundleSha256:'c'.repeat(64),providerEtag:'synthetic-upload-etag',origin,expectedHost:host};
+ const base='/accounts/'+receipt.accountId,worker=base+'/workers/scripts/station-arena-new';
+ const data=new Map([[base+'/d1/database/'+receipt.databaseId,{name:'station-arena-new-db',uuid:receipt.databaseId}],[base+'/workers/subdomain',{subdomain:'synthetic-test'}],[worker+'/subdomain',{enabled:true,previews_enabled:false}],[worker+'/deployments',{deployments:[{id:receipt.deploymentId,versions:[{version_id:receipt.versionId,percentage:100}]}]}],[worker+'/versions/'+receipt.versionId,{id:receipt.versionId,resources:{script:{etag:receipt.providerEtag},bindings:[{name:'DB',type:'d1',database_id:receipt.databaseId},{name:'ASSETS',type:'assets'}]}}]]);
+ const calls=[];
+ return {receipt,data,base,worker,calls,request:async({method,path})=>{assert.equal(method,'GET');assert.ok(data.has(path));calls.push(path);return {success:true,result:data.get(path)}}};
+}
+test('release readback binds active version, isolated DB and hostname to trusted receipt without writes',async()=>{
+ const f=releaseFixture(),r=await verifyReleaseReadback(f);
+ assert.equal(r.result,'PASS');assert.equal(r.requests,5);assert.equal(r.origin,origin);assert.equal(r.sourceCommit,f.receipt.sourceCommit);assert.equal(f.calls.length,5);
+});
+test('release readback rejects wrong DB, account hostname, preview, mixed deployment, wrong ETag and unexpected bindings',async()=>{
+ for(const failure of ['database','host','preview','deployment','etag','binding','extra','provider']){
+  const f=releaseFixture(),v=f.data.get(f.worker+'/versions/'+f.receipt.versionId);
+  if(failure==='database')f.data.get(f.base+'/d1/database/'+f.receipt.databaseId).name='unrelated';
+  if(failure==='host')f.data.get(f.base+'/workers/subdomain').subdomain='unrelated';
+  if(failure==='preview')f.data.get(f.worker+'/subdomain').previews_enabled=true;
+  if(failure==='deployment')f.data.get(f.worker+'/deployments').deployments[0].versions[0].percentage=50;
+  if(failure==='etag')v.resources.script.etag='wrong';
+  if(failure==='binding')v.resources.bindings[0].database_id='other';
+  if(failure==='extra')v.resources.bindings.push({name:'EXTRA',type:'kv_namespace'});
+  if(failure==='provider')f.request=async()=>({success:false,result:{}});
+  await assert.rejects(verifyReleaseReadback(f),undefined,failure);
+ }
+});
+test('release readback refuses malformed or unrelated receipts before network access',async()=>{
+ for(const bad of [{accountId:'invalid'},{origin:'https://unrelated.example'},{bundleSha256:'invalid'},{deploymentId:'invalid'}]){
+  const f=releaseFixture();Object.assign(f.receipt,bad);await assert.rejects(verifyReleaseReadback(f));assert.equal(f.calls.length,0);
  }
 });

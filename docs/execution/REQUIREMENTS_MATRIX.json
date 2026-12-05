@@ -56,7 +56,7 @@
         "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "Existing reconstructed bank reviewed against the exact Manual: 196/196 source-located bilingual questions, 73 corrected, all reconstructed IDs, answer keys and 621 options preserved. Private reviewed revision byte-readback PASS. Owner-defined Manual scope accepted; relevant visual coverage and independent source-completeness approval remain pending.",
+      "scope": "Existing reconstructed bank reviewed against the exact Manual: 196/196 source-located bilingual questions, 73 corrected, all reconstructed IDs, answer keys and 621 options preserved. Private reviewed revision byte-readback PASS. Owner-defined Manual scope accepted; relevant visual coverage and independent source-completeness approval remain pending. All 196 locators in reviewed version refer to native XML paragraphs; no question relies on a visual/PDF locator. Pinned importer preparation excerpt PASS.",
       "mandatory": true
     },
     {
@@ -71,7 +71,7 @@
         "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "Reviewed revision of reconstructed 196-row bank stored privately, all disabled; source locator and SQLite roundtrip PASS. 75 rows flagged for current-policy confirmation. Independent operational/translation/assessment/source-completeness and name-only distribution approval of exact content version pending; legacy archive flags cannot be reconciled without original bytes.",
+      "scope": "Reviewed revision of reconstructed 196-row bank stored privately, all disabled; source locator and SQLite roundtrip PASS. 75 rows flagged for current-policy confirmation. Independent operational/translation/assessment/source-completeness and name-only distribution approval of exact content version pending; legacy archive flags cannot be reconciled without original bytes. Exact reviewed version preparation PASS; altered checksum rejected.",
       "mandatory": true
     },
     {
@@ -104,9 +104,10 @@
         "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
         "docs/execution/VALIDATION_REPORT.json#first_name_entry",
-        "docs/execution/VALIDATION_REPORT.json#session_bootstrap_recovery"
+        "docs/execution/VALIDATION_REPORT.json#session_bootstrap_recovery",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
       ],
-      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery fix committed; browser test introduced, CI pending.",
+      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery verified in Chromium and WebKit: 503 retry preserves identity, XP, player count. Category challenge, mistake review, mastery, achievement persistence, analytics, solo/exams, multiplayer reconnect and network interruption, answer formats, keyboard dialog and eight viewports passed; final exact Figma visual/design acceptance and protected educational distribution remain pending.",
       "mandatory": true
     },
     {
@@ -147,9 +148,10 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
       ],
-      "scope": "52/52 source hashes and application dependency audit passed in latest fully verified application CI; Cloudflare dry-run toolchain audited separately.",
+      "scope": "54/54 source hashes and dependency audit verified in latest application CI; frozen deployment preflight separately successful.",
       "mandatory": true
     },
     {
@@ -160,9 +162,10 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
       ],
-      "scope": "Vite build, not live deployment",
+      "scope": "Semantic typecheck and production frontend build verified in latest application CI; not live deployment.",
       "mandatory": true
     },
     {
@@ -173,9 +176,10 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
       ],
-      "scope": "39/39 backend/synthetic operator tests passed in latest completed application CI.",
+      "scope": "43/43 backend regression tests passed in latest application CI.",
       "mandatory": true
     },
     {
@@ -187,9 +191,10 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
       ],
-      "scope": "Chromium and WebKit pass on eight viewports in latest completed application CI; zero page errors.",
+      "scope": "Chromium and WebKit pass on eight viewports; 503 retry preserves profile, XP and player count; zero browser page errors.",
       "mandatory": true
     },
     {
@@ -251,7 +256,8 @@
         "docs/execution/VALIDATION_REPORT.json#deployment_preflight",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388515",
-        "docs/execution/VALIDATION_REPORT.json#release_readback_preparation"
+        "docs/execution/VALIDATION_REPORT.json#release_readback_preparation",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269268"
       ],
       "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending. Read-only isolated provider receipt and active version guard implemented and synthetic CI verified; no actual resource readback.",
       "mandatory": true

@@ -39,7 +39,7 @@
   "tsconfig.json": "9a1e96d63eaccd5416b2f78ecaccf2b3a27ca71e213fa5859cf5349c66123bf9",
   "vite.config.ts": "15986b1b8a1f10cf440775053fa21b6800d6890e0b4eb3291e4d3db3746def32",
   "worker/index.mjs": "04a3d93514ee5dd1a0313a94c960b8b7003bdb5ff06672e6ce95f5bc1abca2c8",
-  "tests/browser.e2e.mjs": "488b6adfaf603b372b7e8d4f3b239027b895fcfc233679f52a5e06ec26695efe",
+  "tests/browser.e2e.mjs": "e7a6dacbe23a341ec8ff427c6f23aa4e7889a8585e6146158b06211de1e1fed8",
   "public/_headers": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
   "integration/workerd.mjs": "4730a4e84df3f88c4dba5355515f854b7c565f44f57ec094a5aa08ef777d7024",
   "worker/participant-names.mjs": "bcc11a2de973385b671ee8eb3c1a773c66d8ded381fa542fba22b36458efa954",

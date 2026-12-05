@@ -37,6 +37,9 @@ jobs:
           node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.pnpm={...p.pnpm,overrides:{...p.pnpm?.overrides,ws:"8.23.0"},onlyBuiltDependencies:["workerd"]};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
           npx --yes pnpm@10.11.0 add -D -E cf@1.0.0-rc.1 @cloudflare/vite-plugin@2.0.0-rc.0
           npx --yes pnpm@10.11.0 audit --audit-level high
+          # One-time lockfile capture, from public package metadata only.
+          # No credentials, no repository write permission, no provider calls.
+          node -e 'const fs=require("node:fs");for(const p of ["package.json","pnpm-lock.yaml"]){const b=fs.readFileSync(p);for(let i=0;i<b.length;i+=2048)console.log("SA_LOCK_CAPTURE "+p+" "+i+" "+b.subarray(i,i+2048).toString("base64"));}'
           cp deployment/vite.config.ts vite.config.ts
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
           export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"

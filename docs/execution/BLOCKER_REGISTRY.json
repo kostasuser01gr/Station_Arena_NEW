@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "ea5660aee700cb0e14b686971005503a6fdc197b",
+  "parent_checkpoint_commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
   "blockers": [
     {
       "id": "R15",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "ea5660aee700cb0e14b686971005503a6fdc197b",
+  "parent_checkpoint_commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
   "gates": [
     {
       "id": "R00",
@@ -39,7 +39,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "79 candidate questions; 52 heading segments with candidate questions; four heading-only segments linked to following sections. All 56 classified, not exhaustive coverage. Embedded policy source is a snapshot, not verified current policy."
+      "scope": "196 source-located bilingual candidates and private normalized knowledge index; 52/56 heading segments retain candidate associations, four heading-only segments classified. Source completeness, operational review and R02 dependency pending."
     },
     {
       "id": "R04",
@@ -48,7 +48,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "79 disabled bilingual candidates, all IDs preserved; nine questions' option wording rebalanced against native sources; 14 locale-specific length-ratio flags reduced to 0; SQL roundtrip and integrity PASS. Independent operational/translation/assessment-quality approval remains pending."
+      "scope": "196 disabled candidates, previous 79 structurally identical, 117 new; 158 single-choice, 28 multiple-answer, 8 sequence, 2 binary; 701 options total. Source locator, format structure, SQL roundtrip and integrity checks pass. No content activated; independent operational, translation and assessment review and R03 dependency pending."
     },
     {
       "id": "R05",
@@ -65,22 +65,24 @@
       "title": "Complete feature parity and design acceptance",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+        "docs/execution/VALIDATION_REPORT.json#continuing_session",
         "docs/execution/VALIDATION_REPORT.json#question_formats",
         "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
       ],
-      "scope": "Required multiple-answer and procedure sequencing implemented and CI verified, using existing JSON and scoring. Prior accessibility, concurrency and recovery evidence preserved. Closed-roster activation, private history continuity, protected manual integration and final approved feature/design acceptance remain pending."
+      "scope": "Required question formats, prior accessibility, concurrency, and compatible continuing-session history renewal verified in CI. Closed-roster activation, lost-cookie/new-device identity conflict, protected manual integration and remaining design/feature acceptance pending."
     },
     {
       "id": "R07",
       "title": "GitHub canonical implementation and readback",
       "state": "VERIFIED",
       "evidence": [
-        "ea5660aee700cb0e14b686971005503a6fdc197b",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "e3df6413036aa002c18457e3ce35d4ab52b26792",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ],
-      "scope": "Current technically verified source revision independently read back; no confidential bank, no automatic promotion of disputed admission policies."
+      "scope": "Current technically verified source independently read back; no confidential bank, no automatic promotion of disputed admission policies."
     },
     {
       "id": "R08",
@@ -98,16 +100,16 @@
       "title": "Frozen dependencies, integrity and dependency audit",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ],
-      "scope": "45/45 source manifest hashes and dependency audit passed."
+      "scope": "47/47 source hashes and dependency audit passed."
     },
     {
       "id": "R10",
       "title": "Semantic typecheck and production frontend build",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ],
       "scope": "Vite build, not live deployment"
     },
@@ -116,28 +118,28 @@
       "title": "Worker and SQLite-adapter regression",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ],
-      "scope": "30/30 backend tests passed including new question-format grading and previous regressions."
+      "scope": "34/34 backend and synthetic smoke harness tests passed."
     },
     {
       "id": "R12",
       "title": "Browser and responsive integration",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ],
-      "scope": "Chromium and WebKit pass both new question formats, eight widths and prior integration regressions; zero browser runtime errors."
+      "scope": "Chromium and WebKit pass eight widths and prior integration regressions; zero browser runtime errors."
     },
     {
       "id": "R13",
       "title": "Synthetic 25-client HTTP capacity",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
         "integration/workerd.mjs"
       ],
-      "scope": "25 concurrent synthetic multiplayer clients and 25 concurrent independent exams passed on unchanged verified worker revision. No live production."
+      "scope": "25 concurrent synthetic multiplayer clients and 25 independent concurrent exams passed on unchanged verified Worker revision; no live production."
     },
     {
       "id": "R14",
@@ -164,11 +166,12 @@
       "title": "Validate exact Cloudflare configuration and CI/CD deployment integration",
       "state": "PENDING",
       "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+        "scripts/production-smoke.mjs",
         "docs/DEPLOYMENT_CONTRACT.md",
-        "public/_headers",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "docs/execution/VALIDATION_REPORT.json#production_smoke_preparation"
       ],
-      "scope": "Deployment contract expanded to require Worker handling HTML navigations and exact /api boundary. Defense-in-depth public/_headers created; actual configuration and routing verification pending. No fabricated provider UUID or credentials."
+      "scope": "Read-only production smoke harness prepared and synthetic-CI verified. Exact provider configuration, deployment integration and provider readback still pending; no invented UUID or provisioning."
     },
     {
       "id": "R17",
@@ -188,8 +191,11 @@
       "id": "R19",
       "title": "Bounded synthetic live runtime smoke test",
       "state": "PENDING",
-      "evidence": [],
-      "scope": "Real D1, HTTPS, API, asset routing and session isolation"
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+        "scripts/production-smoke.mjs"
+      ],
+      "scope": "Bounded four-request smoke harness tested against synthetic Worker only; actual isolated HTTPS deployment not yet verified."
     },
     {
       "id": "R20",
@@ -202,19 +208,21 @@
       "id": "R21",
       "title": "Secure private content import and real training acceptance",
       "state": "PENDING",
-      "evidence": [],
-      "scope": "No public answer bank; no real user data in tests"
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ],
+      "scope": "196 disabled candidate rows and private SQL seed structurally verified; no real import or activation; approval and production dependencies pending."
     },
     {
       "id": "R22",
       "title": "Security, privacy, accessibility and feature acceptance audit",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
-        "docs/execution/VALIDATION_REPORT.json#question_formats"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ],
-      "scope": "Server-side answer validation preserves public/private question boundary; previous synthetic exam isolation and security evidence retained. Final content, admission and live acceptance pending."
+      "scope": "Continuing-session isolation and synthetic smoke fail-closed boundaries verified; real content, roster, cross-device identity and live acceptance pending."
     },
     {
       "id": "R23",

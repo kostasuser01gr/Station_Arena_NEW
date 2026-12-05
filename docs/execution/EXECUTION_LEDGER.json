@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "ea5660aee700cb0e14b686971005503a6fdc197b",
+  "parent_checkpoint_commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -335,6 +335,41 @@
     {
       "event": "targeted_missing_appendix_gmail_search",
       "matching_attachments": 0
+    },
+    {
+      "event": "compatible_continuing_session_verified",
+      "commit": "bb3912aaad53e0b6d98b59f0fd278c40f7fe879b",
+      "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
+      "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+      "backend": 31,
+      "production": false
+    },
+    {
+      "event": "private_candidate_bank_target_prepared",
+      "questions": 196,
+      "previous_preserved": 79,
+      "new_candidates": 117,
+      "archive_sha256": "30a968d64a2aac4c3debb8d5f2369a6857b2c5d87b9563a0c90f4d264d3370e7",
+      "approval": "PENDING",
+      "all_disabled": true
+    },
+    {
+      "event": "read_only_smoke_harness_synthetic_ci_verified",
+      "commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
+      "conclusion": "CI_VERIFIED",
+      "canonical_promotion": false,
+      "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+      "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+      "workerd_commit": "bb3912aaad53e0b6d98b59f0fd278c40f7fe879b",
+      "backend_tests": 34,
+      "source_manifest_hashes": 47,
+      "synthetic_clients": 25,
+      "production": false,
+      "completed_subtasks": [
+        "R06 continuing authenticated session renewal",
+        "R04 196 disabled bilingual candidates prepared",
+        "R16/R19 bounded read-only smoke harness synthetic verification"
+      ]
     }
   ],
   "tasks": [
@@ -386,8 +421,10 @@
       "id": "R06",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+        "docs/execution/VALIDATION_REPORT.json#continuing_session",
         "docs/execution/VALIDATION_REPORT.json#question_formats",
         "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
       ]
@@ -396,8 +433,8 @@
       "id": "R07",
       "state": "VERIFIED",
       "evidence": [
-        "ea5660aee700cb0e14b686971005503a6fdc197b",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "e3df6413036aa002c18457e3ce35d4ab52b26792",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ]
     },
     {
@@ -413,35 +450,35 @@
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ]
     },
     {
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ]
     },
     {
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ]
     },
     {
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ]
     },
     {
       "id": "R13",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
         "integration/workerd.mjs"
       ]
     },
@@ -465,9 +502,10 @@
       "id": "R16",
       "state": "PENDING",
       "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+        "scripts/production-smoke.mjs",
         "docs/DEPLOYMENT_CONTRACT.md",
-        "public/_headers",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47401814676"
+        "docs/execution/VALIDATION_REPORT.json#production_smoke_preparation"
       ]
     },
     {
@@ -483,7 +521,10 @@
     {
       "id": "R19",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
+        "scripts/production-smoke.mjs"
+      ]
     },
     {
       "id": "R20",
@@ -493,15 +534,17 @@
     {
       "id": "R21",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content"
+      ]
     },
     {
       "id": "R22",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
-        "docs/execution/VALIDATION_REPORT.json#question_formats"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
       ]
     },
     {

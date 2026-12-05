@@ -117,7 +117,12 @@
           "sourceCompleteness": false,
           "nameOnlyDistributionCleared": false
         },
-        "scope": "Revision of the existing reconstructed bank, not a third independent bank. Owner explicitly defines intended scope as Operations Manual; unavailable external workbooks are not blanket prerequisites when the cited manual establishes the material. Text-grounded model review complete for 196 rows; no independent approval, exhaustive image coverage or current policy verification claimed. Original archive raw bytes not obtained; original legacy flags cannot be mapped."
+        "scope": "Exact canonical preparation function copied for private sandbox check; no live import. Does not verify exhaustive visual knowledge coverage.",
+        "prepareContentVersion_excerpt": "PASS",
+        "prepared_rows": 196,
+        "altered_hash_rejected": true,
+        "native_paragraph_locators": 196,
+        "visual_or_pdf_locators": 0
       }
     }
   },
@@ -225,15 +230,15 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "da1daaed41d17744832c4760a97aeee70da04bc5",
+    "commit": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
     "latest_candidate": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
     "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
     "workerd_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388515",
-    "preflight_commit": "da1daaed41d17744832c4760a97aeee70da04bc5",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269268",
+    "preflight_commit": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
     "backend_tests": 43,
     "source_manifest_hashes": 54,
     "synthetic_clients": 25,
@@ -243,7 +248,7 @@
     "frozen_toolchain_status": "CI_VERIFIED",
     "session_bootstrap_ci": {
       "run_id": 47531269197,
-      "status": "IN_PROGRESS"
+      "status": "SUCCESS"
     }
   },
   "execution_constitution": {
@@ -256,7 +261,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Obtain R15 Billing Read and account-wide quota readback; obtain independent approval for exact private reviewed content version and relevant visual/source completeness in Manual-defined scope. Check current R06 session-bootstrap CI, complete remaining feature/design acceptance and protected educational integration after clearance; calibrate AUTH-02 with quota evidence. Then follow existing isolated production and live 25-client gates. No Cloudflare writes before admission.",
+    "exact_next": "Obtain R15 Billing Read and account-wide quota readback; obtain independent operational, translation, assessment, source completeness and name-only distribution approval of exact reviewed private version dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e, including 75 current-policy flags. Reconcile remaining relevant visual coverage and exact Figma design acceptance; keep raw Manual and real answer data private. Calibrate AUTH-02 with quota evidence, then follow existing isolated production and live 25-client gates. No Cloudflare writes before admission.",
     "blocking_dependencies": [
       "R15 minimum Billing Read scope and current account-wide quota verification",
       "R02 relevant visual/source completeness within owner-defined Operations Manual scope; no blanket missing-workbook gate",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "b92361bc64bbc9d766e3fe5fefd4f25a3c9b67d9",
+  "parent_checkpoint_commit": "ea5660aee700cb0e14b686971005503a6fdc197b",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -305,6 +305,36 @@
       "nodes": 25,
       "edges": 42,
       "acyclic": true
+    },
+    {
+      "event": "required_question_formats_verified",
+      "commit": "ea5660aee700cb0e14b686971005503a6fdc197b",
+      "conclusion": "CI_VERIFIED",
+      "canonical_promotion": false,
+      "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
+      "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+      "workerd_commit": "aeec42153aa7fdaabd313ac823c6960d0819a145",
+      "backend_tests": 30,
+      "source_manifest_hashes": 45,
+      "synthetic_clients": 25,
+      "production": false,
+      "completed_subtasks": [
+        "R06 multiple-answer",
+        "R06 procedure sequencing",
+        "R02 available native image semantic observations"
+      ]
+    },
+    {
+      "event": "available_native_visual_objects_reviewed",
+      "distinct_objects": 84,
+      "references": 103,
+      "private_artifact_sha256": "24ca4334a3ddcb429975ae97e74ce22cca6e763a49f55a5efccf9fc33589d8b0",
+      "missing_workbooks": 3,
+      "gate_state": "PENDING"
+    },
+    {
+      "event": "targeted_missing_appendix_gmail_search",
+      "matching_attachments": 0
     }
   ],
   "tasks": [
@@ -326,7 +356,7 @@
       "id": "R02",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
+        "docs/execution/VALIDATION_REPORT.json#native_visual_extraction",
         "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json"
       ]
     },
@@ -356,17 +386,18 @@
       "id": "R06",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "docs/execution/VALIDATION_REPORT.json#question_formats",
+        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
       ]
     },
     {
       "id": "R07",
       "state": "VERIFIED",
       "evidence": [
-        "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "ea5660aee700cb0e14b686971005503a6fdc197b",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ]
     },
     {
@@ -382,35 +413,35 @@
       "id": "R09",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ]
     },
     {
       "id": "R10",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ]
     },
     {
       "id": "R11",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ]
     },
     {
       "id": "R12",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ]
     },
     {
       "id": "R13",
       "state": "VERIFIED",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
         "integration/workerd.mjs"
       ]
     },
@@ -468,9 +499,9 @@
       "id": "R22",
       "state": "PENDING",
       "evidence": [
-        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "docs/execution/VALIDATION_REPORT.json#question_formats"
       ]
     },
     {

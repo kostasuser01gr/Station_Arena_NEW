@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "b92361bc64bbc9d766e3fe5fefd4f25a3c9b67d9",
+  "parent_checkpoint_commit": "ea5660aee700cb0e14b686971005503a6fdc197b",
   "requirements": [
     {
       "id": "R00",
@@ -36,10 +36,10 @@
         "R01"
       ],
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
+        "docs/execution/VALIDATION_REPORT.json#native_visual_extraction",
         "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json"
       ],
-      "scope": "103/103 pages visually reviewed in prior checkpoint. Missing spreadsheet appendix search extended to connected Drive and referenced SharePoint index; zero matching workbooks returned. Fine-grained OCR/extraction and linked-source completeness remain pending.",
+      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files.",
       "mandatory": true
     },
     {
@@ -91,11 +91,12 @@
         "R05"
       ],
       "evidence": [
-        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "docs/execution/VALIDATION_REPORT.json#question_formats",
+        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
       ],
-      "scope": "Existing feature regressions preserved; 25 independent exam completions and browser mobile offline recovery verified in synthetic tests. Complete feature/design acceptance, material question formats, roster activation and identity lifecycle remain pending.",
+      "scope": "Required multiple-answer and procedure sequencing implemented and CI verified, using existing JSON and scoring. Prior accessibility, concurrency and recovery evidence preserved. Closed-roster activation, private history continuity, protected manual integration and final approved feature/design acceptance remain pending.",
       "mandatory": true
     },
     {
@@ -106,10 +107,10 @@
         "R00"
       ],
       "evidence": [
-        "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "ea5660aee700cb0e14b686971005503a6fdc197b",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ],
-      "scope": "Current source revision; no confidential bank",
+      "scope": "Current technically verified source revision independently read back; no confidential bank, no automatic promotion of disputed admission policies.",
       "mandatory": true
     },
     {
@@ -135,9 +136,9 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ],
-      "scope": "45/45 source manifest hashes; frozen install and dependency audit passed in latest application CI.",
+      "scope": "45/45 source manifest hashes and dependency audit passed.",
       "mandatory": true
     },
     {
@@ -148,7 +149,7 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -161,9 +162,9 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ],
-      "scope": "29/29 backend tests passed; no production source change in this cycle.",
+      "scope": "30/30 backend tests passed including new question-format grading and previous regressions.",
       "mandatory": true
     },
     {
@@ -175,9 +176,9 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532"
       ],
-      "scope": "Chromium and WebKit pass eight widths and mobile offline emulation with recovery to current round, preserved identity, no duplicate attempts and zero page errors.",
+      "scope": "Chromium and WebKit pass both new question formats, eight widths and prior integration regressions; zero browser runtime errors.",
       "mandatory": true
     },
     {
@@ -188,10 +189,10 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
         "integration/workerd.mjs"
       ],
-      "scope": "25 concurrent synthetic clients in workerd/D1 multiplayer (337 requests, 929ms), followed by 25 independent concurrent exams (725 requests, 1650ms), including duplicate starts, duplicate answers, atomic result publication and 50 rejected cross-participant accesses. No live production.",
+      "scope": "25 concurrent synthetic multiplayer clients and 25 concurrent independent exams passed on unchanged verified worker revision. No live production.",
       "mandatory": true
     },
     {
@@ -307,11 +308,11 @@
         "R21"
       ],
       "evidence": [
-        "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489689597",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47489443089"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47508427532",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47507702721",
+        "docs/execution/VALIDATION_REPORT.json#question_formats"
       ],
-      "scope": "Synthetic examination authorization and result isolation under simultaneous load passed; real content, participant admission and live security acceptance remain pending.",
+      "scope": "Server-side answer validation preserves public/private question boundary; previous synthetic exam isolation and security evidence retained. Final content, admission and live acceptance pending.",
       "mandatory": true
     },
     {

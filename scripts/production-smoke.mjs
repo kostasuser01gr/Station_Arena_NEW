@@ -9,6 +9,44 @@ export function approvedOrigin(value,expectedHost){
  if(u.protocol!=='https:'||u.hostname!==expectedHost||u.username||u.password||u.port||u.pathname!=='/'||u.search||u.hash)throw Error('Origin does not match isolated Worker readback');
  return u.origin;
 }
+
+// Read-only operator guard. The receipt must be independently captured from the
+// approved upload, not supplied by participants or synthesized from readback.
+// Matching a provider ETag is receipt traceability, not a local content hash.
+export async function verifyReleaseReadback({receipt,request}){
+ const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
+ const hex=(x,n)=>typeof x==='string'&&x.length===n&&/^[a-f0-9]+$/i.test(x);
+ const r=receipt;
+ assert.ok(r&&typeof request==='function'&&hex(r.accountId,32)&&uuid(r.databaseId)&&uuid(r.versionId)&&uuid(r.deploymentId)&&hex(r.sourceCommit,40)&&hex(r.bundleSha256,64)&&typeof r.providerEtag==='string'&&r.providerEtag.length>0&&r.providerEtag.length<=256,'Trusted release receipt required');
+ const origin=approvedOrigin(r.origin,r.expectedHost);
+ const base='/accounts/'+r.accountId,worker=base+'/workers/scripts/station-arena-new';
+ let requests=0;
+ const get=async path=>{
+  let envelope;
+  try{envelope=await request({method:'GET',path})}catch{throw Error('Cloudflare release readback unavailable')}
+  requests++;
+  assert.ok(envelope?.success===true&&Object.hasOwn(envelope,'result'),'Cloudflare release readback failed');
+  return envelope.result;
+ };
+ const database=await get(base+'/d1/database/'+r.databaseId);
+ assert.ok(database?.uuid===r.databaseId&&database.name==='station-arena-new-db','Isolated D1 mismatch');
+ const accountSubdomain=await get(base+'/workers/subdomain');
+ assert.equal('station-arena-new.'+accountSubdomain?.subdomain+'.workers.dev',r.expectedHost,'Account hostname mismatch');
+ const subdomain=await get(worker+'/subdomain');
+ assert.ok(subdomain?.enabled===true&&subdomain.previews_enabled===false,'Unexpected Worker hostname/preview configuration');
+ // Provider API documents the first returned deployment as actively serving.
+ const deployments=await get(worker+'/deployments');
+ const active=deployments?.deployments?.[0];
+ assert.ok(active?.id===r.deploymentId&&Array.isArray(active.versions)&&active.versions.length===1&&active.versions[0].version_id===r.versionId&&active.versions[0].percentage===100,'Active production version mismatch');
+ const version=await get(worker+'/versions/'+r.versionId);
+ assert.ok(version?.id===r.versionId&&version.resources?.script?.etag===r.providerEtag,'Uploaded version receipt mismatch');
+ const bindings=version.resources?.bindings;
+ assert.ok(Array.isArray(bindings)&&bindings.length===2,'Unexpected release bindings');
+ const db=bindings.find(b=>b.name==='DB'&&b.type==='d1'),assets=bindings.find(b=>b.name==='ASSETS'&&b.type==='assets');
+ assert.ok(db&&assets&&(db.database_id??db.id)===r.databaseId&&(db.id===undefined||db.id===r.databaseId)&&(db.database_id===undefined||db.database_id===r.databaseId),'Isolated binding mismatch');
+ return {result:'PASS',scope:'Provider resource and upload-receipt identity only; financial, asset, migration and live acceptance remain separate',requests,origin,sourceCommit:r.sourceCommit,bundleSha256:r.bundleSha256,versionId:r.versionId,deploymentId:r.deploymentId};
+}
+
 function security(response){
  assert.equal(response.headers.get('x-content-type-options'),'nosniff');
  assert.equal(response.headers.get('x-frame-options'),'DENY');

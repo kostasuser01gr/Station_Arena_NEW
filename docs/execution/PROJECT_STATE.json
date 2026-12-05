@@ -109,5 +109,21 @@
     "admission_guard": "Existing daily activity table, maximum 250 distinct daily entries; internal quota guard, not provider usage evidence",
     "confidential_content": "No private data or existing history recovered by name. Content activation still requires explicit approval for name-only access.",
     "cleanup_application_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+  },
+  "authorization_audit": {
+    "status": "AFFECTED_TASKS_FROZEN",
+    "audit": "docs/execution/AUTHORIZATION_AUDIT_20261205.json",
+    "observed_source_revision": "12fdb3144499b8e1b98112399920790fbd080f06",
+    "technical_evidence_only": true,
+    "canonical_promotion": false,
+    "unresolved_findings": [
+      "AUTH-02",
+      "AUTH-03",
+      "AUTH-04"
+    ],
+    "independent_allowed": [
+      "R02 source inspection",
+      "R06 read-only requirement-to-code validation"
+    ]
   }
 }

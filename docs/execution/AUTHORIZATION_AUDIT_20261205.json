@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-05",
+  "type": "FORENSIC_AUTHORIZATION_AUDIT",
+  "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
+  "observed_head": "12fdb3144499b8e1b98112399920790fbd080f06",
+  "comparison_baseline": "3e4cb239936cc84c854977303117c25e14052ac3",
+  "comparison_baseline_scope": "Last recorded checkpoint preceding invitation revision; not proof that all earlier implementation choices were explicitly approved.",
+  "canonical_promotion": false,
+  "technical_tested_revision": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "authorization_verdict": "PARTIAL_AUTHORITY_UNRESOLVED",
+  "authority_sources": [
+    {
+      "kind": "direct_user_instruction",
+      "date": "2026-12-05",
+      "rule": "Name-only registration; no extra participant authentication; transparent internal sessions; no access to admin/confidential records by name; targeted correction only; preserve existing records."
+    },
+    {
+      "kind": "direct_user_instruction",
+      "date": "2026-12-05",
+      "rule": "Explicit-only pending scope; freeze affected task on ambiguity; report unauthorized changes and request targeted remediation approval; no retroactive authority or automatic canonical promotion."
+    },
+    {
+      "kind": "user_supplied_project_directive",
+      "date": "2026-12-04",
+      "rule": "Persistent individual progress, isolated sessions, secure session identifiers, rate limiting, full visual source extraction, accessibility, multiple-answer and procedure sequencing; no public confidential content; zero cost."
+    }
+  ],
+  "intervening_commits": [
+    {
+      "sha": "0a792e1ac5998afe95622fb8b126f7f0a46a1d99",
+      "classification": "UNAUTHORIZED_ADMISSION_FACTOR",
+      "scope": "Invitation fragment, roster matching, alias migration, related tests and docs.",
+      "status": "Reversed in following corrections; historical commit retained."
+    },
+    {
+      "sha": "cfb28703f6904cca9c90cb054402dbb7577e3b85",
+      "classification": "MIXED_AUTHORITY",
+      "scope": "Explicitly requested name-only restoration, transparent session isolation and tests; introduced numeric shared admission bound and new-profile lifecycle semantics not separately confirmed.",
+      "status": "Functional tests passed; unresolved policy choices not canonically approved."
+    },
+    {
+      "sha": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+      "classification": "AUTHORIZED_TARGETED_CORRECTION",
+      "scope": "Removed unapproved alias migration from active source after target D1 absence was checked; preserved history. No database write.",
+      "status": "CI passed; inherits unresolved policy choices from parent."
+    },
+    {
+      "sha": "12fdb3144499b8e1b98112399920790fbd080f06",
+      "classification": "EVIDENCE_RECORD_ONLY",
+      "scope": "Ten ledger records; records technical state and tests, not independent user consent.",
+      "status": "Ledger CI passed; no new application files."
+    }
+  ],
+  "diff_evidence": {
+    "compare": "https://github.com/kostasuser01gr/Station_Arena_NEW/compare/3e4cb239936cc84c854977303117c25e14052ac3...12fdb3144499b8e1b98112399920790fbd080f06",
+    "commits_audited": 4,
+    "behind": 0,
+    "unrelated_application_file_changes_found": false,
+    "unchanged_scope": [
+      "dependencies",
+      "CSS/design assets",
+      "scoring implementation",
+      "campaign/analytics implementation",
+      "workflow definitions"
+    ],
+    "active_schema_baseline": "0000-0002",
+    "history_rewritten": false
+  },
+  "technical_evidence": {
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344633",
+    "ledger_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484500183",
+    "conclusions": [
+      "success",
+      "success",
+      "success"
+    ],
+    "backend_tests": 21,
+    "source_manifest_hashes": 43,
+    "synthetic_concurrent_clients": 25,
+    "production": false
+  },
+  "findings": [
+    {
+      "id": "AUTH-01",
+      "requirement": "Name-only registration",
+      "revision": "0a792e1ac5998afe95622fb8b126f7f0a46a1d99",
+      "status": "REMEDIATED",
+      "evidence": [
+        "src/App.tsx",
+        "worker/index.mjs",
+        "tests/browser.e2e.mjs"
+      ],
+      "scope": "No additional input or invitation in current tested flow."
+    },
+    {
+      "id": "AUTH-02",
+      "requirement": "Explicit authority for business rules; quota-aware operation",
+      "revision": "cfb28703f6904cca9c90cb054402dbb7577e3b85",
+      "status": "HOLD_REQUEST_TARGETED_APPROVAL",
+      "evidence": [
+        "worker/index.mjs /api/login",
+        "docs/DEPLOYMENT_CONTRACT.md"
+      ],
+      "scope": "New shared maximum 250 distinct daily activity/registration entries is not the previous per-participant mutation limit. General rate limiting was authorized; exact admission limit and shared semantics were not explicitly approved in reviewed instructions. Do not retain as approved or remove without a scoped decision and zero-cost verification."
+    },
+    {
+      "id": "AUTH-03",
+      "requirement": "Persistent individual progress plus name-only entry and confidential-record isolation",
+      "revision": "cfb28703f6904cca9c90cb054402dbb7577e3b85",
+      "status": "HOLD_REQUIREMENT_CONFLICT",
+      "evidence": [
+        "worker/index.mjs /api/login",
+        "docs/DEPLOYMENT_CONTRACT.md"
+      ],
+      "scope": "The existing 24-hour session duration was preserved, but a missing/expired cookie now creates a separate profile. No history is deleted or claimable by name. Long-term identity continuity policy requires explicit resolution. No authentication factor may be added."
+    },
+    {
+      "id": "AUTH-04",
+      "requirement": "Admission policy",
+      "revision": "cfb28703f6904cca9c90cb054402dbb7577e3b85",
+      "status": "HOLD_APPLICABILITY_UNRESOLVED",
+      "evidence": [
+        "worker/index.mjs /api/login"
+      ],
+      "scope": "Current endpoint permits arbitrary valid names. Earlier project discussions included a restricted roster; applicability to this exact NEW repository not established by current direct instruction. Do not introduce roster matching or accept open registration as final without explicit scope resolution."
+    },
+    {
+      "id": "R06-01",
+      "requirement": "Multiple-answer and procedure sequencing",
+      "status": "PENDING_IMPLEMENTATION_CONTRACT",
+      "evidence": [
+        "src/services/api.ts PublicQuestion/Result",
+        "src/features/CloudPlay.tsx Answers",
+        "worker/index.mjs answer"
+      ],
+      "scope": "Current request and scoring are single-option. No typed multiple-answer or ordered-answer contract demonstrated. UI/business logic locked; no speculative implementation."
+    },
+    {
+      "id": "R06-02",
+      "requirement": "Accessible controls",
+      "status": "PENDING_BEHAVIOR_PRESERVING_REPAIR",
+      "evidence": [
+        "src/features/CloudPlay.tsx Answers"
+      ],
+      "scope": "Selection indicated by CSS class but no programmatic pressed state in inspected source. No source mutation during authorization hold."
+    }
+  ],
+  "independent_work": {
+    "gate": "R02",
+    "status": "PARTIAL_PROGRESS",
+    "source": "Supplied Operations Manual DOCX",
+    "total_source_pages": 103,
+    "page_ranges_reviewed_this_cycle": [
+      [
+        6,
+        14
+      ],
+      [
+        40,
+        43
+      ],
+      [
+        57,
+        65
+      ]
+    ],
+    "pages_reviewed_this_cycle": 22,
+    "method": "Direct rendered-page visual inspection via authorized file reader; screenshot context and diagrams compared with surrounding text. Not full OCR or independent operational validation.",
+    "review_groups": [
+      {
+        "pages": [
+          6,
+          14
+        ],
+        "status": "Visual workflow context reviewed; small field values not transcribed"
+      },
+      {
+        "pages": [
+          40,
+          43
+        ],
+        "status": "Form layout and surrounding text reviewed; text-only pages identified"
+      },
+      {
+        "pages": [
+          57,
+          65
+        ],
+        "status": "Screenshot sequence and diagram context reviewed; some fine UI fields not legible; continuation across pages recorded"
+      }
+    ],
+    "source_locator_note": "Use rendered page numbers rather than assume table-of-contents pagination matches. Some procedures continue across pages; preserve context.",
+    "publication_boundary": "Only sanitized page-range evidence is persisted. No screenshots, raw operational text, identifiers, payment details, personal data or answer keys published.",
+    "full_visual_extraction": "PENDING"
+  },
+  "execution_hold": {
+    "affected": [
+      "R06 registration lifecycle and admission policy",
+      "R06 material question-format contract changes",
+      "R21 confidential content admission",
+      "R22/R24 dependent final acceptance"
+    ],
+    "independent_allowed": [
+      "R02 source inspection",
+      "R06 read-only requirement-to-code validation"
+    ],
+    "financial_gate": "R15 unchanged BLOCKED; prior independent billing reads HTTP 403; no cloud writes attempted in this audit.",
+    "no_source_mutation": true,
+    "no_canonical_promotion": true,
+    "no_data_mutation": true,
+    "no_new_resources": true,
+    "no_permission_escalation": true
+  },
+  "next": "Request narrowly scoped user decisions on shared admission bound, name-only profile continuity and whether the earlier roster applies to this repository. Continue independent source review under approved scope; no new application deployment or policy mutation."
+}

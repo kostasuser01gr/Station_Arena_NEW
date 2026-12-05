@@ -12,7 +12,7 @@
     "R06"
   ],
   "blocked_admission": "R15",
-  "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope.",
+  "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope. Before any application mutation re-audit intervening revisions and explicit scope. The current tested source is technical evidence, not approval of unresolved policies. Preserve the affected-task hold.",
   "no_local_user_execution": true,
   "private_content_recovery": {
     "archive_name": "Station-Arena-private-content-quality-79.zip",
@@ -49,5 +49,21 @@
     ],
     "registration": "name-only"
   },
-  "registration_lock": "Exactly one name input; no invitation, access code, password, PIN, email, OTP, OAuth or external account"
+  "registration_lock": "Exactly one name input; no invitation, access code, password, PIN, email, OTP, OAuth or external account",
+  "authorization_hold": {
+    "status": "AFFECTED_TASKS_FROZEN",
+    "audit": "docs/execution/AUTHORIZATION_AUDIT_20261205.json",
+    "observed_source_revision": "12fdb3144499b8e1b98112399920790fbd080f06",
+    "technical_evidence_only": true,
+    "canonical_promotion": false,
+    "unresolved_findings": [
+      "AUTH-02",
+      "AUTH-03",
+      "AUTH-04"
+    ],
+    "independent_allowed": [
+      "R02 source inspection",
+      "R06 read-only requirement-to-code validation"
+    ]
+  }
 }

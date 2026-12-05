@@ -227,5 +227,60 @@
     "admission_guard": "Existing daily activity table, maximum 250 distinct daily entries; internal quota guard, not provider usage evidence",
     "confidential_content": "No private data or existing history recovered by name. Content activation still requires explicit approval for name-only access.",
     "cleanup_application_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+  },
+  "forensic_authorization_audit": {
+    "evidence": "docs/execution/AUTHORIZATION_AUDIT_20261205.json",
+    "observed_head": "12fdb3144499b8e1b98112399920790fbd080f06",
+    "commits_audited": 4,
+    "technical_ci": "success",
+    "authorization": "PARTIAL_AUTHORITY_UNRESOLVED",
+    "independent_visual_review": {
+      "gate": "R02",
+      "status": "PARTIAL_PROGRESS",
+      "source": "Supplied Operations Manual DOCX",
+      "total_source_pages": 103,
+      "page_ranges_reviewed_this_cycle": [
+        [
+          6,
+          14
+        ],
+        [
+          40,
+          43
+        ],
+        [
+          57,
+          65
+        ]
+      ],
+      "pages_reviewed_this_cycle": 22,
+      "method": "Direct rendered-page visual inspection via authorized file reader; screenshot context and diagrams compared with surrounding text. Not full OCR or independent operational validation.",
+      "review_groups": [
+        {
+          "pages": [
+            6,
+            14
+          ],
+          "status": "Visual workflow context reviewed; small field values not transcribed"
+        },
+        {
+          "pages": [
+            40,
+            43
+          ],
+          "status": "Form layout and surrounding text reviewed; text-only pages identified"
+        },
+        {
+          "pages": [
+            57,
+            65
+          ],
+          "status": "Screenshot sequence and diagram context reviewed; some fine UI fields not legible; continuation across pages recorded"
+        }
+      ],
+      "source_locator_note": "Use rendered page numbers rather than assume table-of-contents pagination matches. Some procedures continue across pages; preserve context.",
+      "publication_boundary": "Only sanitized page-range evidence is persisted. No screenshots, raw operational text, identifiers, payment details, personal data or answer keys published.",
+      "full_visual_extraction": "PENDING"
+    }
   }
 }

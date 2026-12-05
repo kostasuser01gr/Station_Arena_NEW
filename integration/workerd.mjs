@@ -119,4 +119,50 @@ try{
  const resumed=await Promise.all(active.map(cookie=>call('resume',undefined,cookie)));
  resumed.forEach(r=>assert.deepEqual(eq(r,200),{examId:null,roomId:null}));
  console.log(JSON.stringify({result:'PASS',runtime:'Miniflare/workerd D1 simulator',scenario:'concurrent-independent-exams',clients:25,completedExams:25,uniqueAnswers:125,duplicateSubmissions:125,postCompletionReplays:25,duplicateStarts:25,outOfOrderRejected:25,crossParticipantAccessRejected:50,preCompletionResultsHidden:true,atomicPublication:true,perParticipantLifetimeXp:1200,requests:requests-beforeExamRequests,elapsedMs:Math.round(performance.now()-examStart),production:false}));
+
+ // R21/R23: full-sized synthetic content import through the actual D1 simulator.
+ // None of these fabricated strings, approvals or IDs represents production content.
+ const {createHash}=await import('node:crypto');
+ const {prepareContentVersion,stageContent,activateContent,disableContent}=await import('../scripts/private-content-import.mjs');
+ const sha=x=>createHash('sha256').update(x).digest('hex');
+ const sourceSha='b'.repeat(64),count=196;
+ const bank=Array.from({length:count},(_,i)=>{
+  const kind=i%5===0?'multiple':i%7===0?'sequence':'single';
+  return {id:'om-'+(i+1),category:'syntheticimport',difficulty:1,prompt:{el:'Συνθετική δοκιμή '+i+' '+('Δοκιμή δεδομένων. '.repeat(6)),en:'Synthetic question '+i+' '+('Test fixture only. '.repeat(6)),...(kind==='single'?{}:{kind})},options:['a','b','c','d'].map(x=>({id:x,text:{el:'Επιλογή '+x,en:'Option '+x}})),answer:kind==='multiple'?['a','b']:kind==='sequence'?['d','c','b','a']:'a',explanation:{el:'Συνθετική αιτιολόγηση',en:'Synthetic rationale'},source:'OM XML ¶1-2',enabled:0};
+ });
+ const bankText=JSON.stringify(bank),indexText=JSON.stringify(bank.map(q=>({question_id:q.id,category:q.category,source:q.source,source_sha256:sourceSha})));
+ const plan=prepareContentVersion(bankText,indexText,{bankSha256:sha(bankText),indexSha256:sha(indexText),sourceSha256:sourceSha,count,sourceParagraphs:3});
+ const approval={version:plan.version,operational:true,translation:true,assessment:true,sourceCompleteness:true,nameOnlyDistributionCleared:true,approvedIds:plan.rows.map(r=>r.id)};
+ const startImport=performance.now();
+ const totalBefore=(await db.prepare('SELECT COUNT(*) n FROM questions').first()).n;
+ const activeBefore=(await db.prepare('SELECT COUNT(*) n FROM questions WHERE enabled=1').first()).n;
+ let batches=0;
+ const interrupted={prepare:sql=>db.prepare(sql),batch:async statements=>{if(++batches===4)throw Error('synthetic interruption');return db.batch(statements)}};
+ await assert.rejects(stageContent(interrupted,plan),/synthetic interruption/);
+ assert.equal((await db.prepare("SELECT COUNT(*) n FROM questions WHERE category='syntheticimport'").first()).n,60);
+ assert.equal((await db.prepare("SELECT COUNT(*) n FROM questions WHERE category='syntheticimport' AND enabled=1").first()).n,0);
+ await assert.rejects(activateContent(db,plan,approval),/did not verify/);
+ await stageContent(db,plan);await stageContent(db,plan);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM questions').first()).n,totalBefore+196);
+ eq(await call('practice/new',{category:'syntheticimport'},active[0]),404);
+ await assert.rejects(activateContent(db,plan,{...approval,sourceCompleteness:false}),/approval/);
+ assert.equal((await activateContent(db,plan,approval)).enabled,196);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM questions WHERE enabled=1').first()).n,activeBefore+196);
+ const imported=eq(await call('practice/new',{category:'syntheticimport'},active[0]),200);
+ publicOnly(imported.question);assert.ok(imported.question.options.every(o=>!Object.hasOwn(o,'correct')));
+ const exact=bank.find(q=>q.id===imported.question.id);
+ eq(await call('practice/answer',{id:imported.id,option:exact.answer},active[0]),200);
+ const profileBeforeRollback=eq(await call('me',undefined,active[0]),200);
+ assert.equal(profileBeforeRollback.totals.attempts,11);
+ assert.equal(profileBeforeRollback.totals.xp,1320);
+ // Rollback disables the exact version, rather than deleting its rows/history.
+ assert.equal((await disableContent(db,plan)).enabled,0);
+ assert.equal((await disableContent(db,plan)).enabled,0);
+ eq(await call('practice/new',{category:'syntheticimport'},active[0]),404);
+ const afterRollback=eq(await call('me',undefined,active[0]),200);
+ assert.deepEqual(afterRollback.totals,profileBeforeRollback.totals);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts').first()).n,251);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM questions').first()).n,totalBefore+196);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM questions WHERE enabled=1').first()).n,activeBefore);
+ console.log(JSON.stringify({result:'PASS',runtime:'Miniflare/workerd D1 simulator',scenario:'private-content-import-and-rollback',syntheticRows:196,stagedAfterInterruption:60,duplicateRows:0,activationBeforeApproval:'DENIED',activationOfPartialVersion:'DENIED',privateAnswerProjection:'PASS',historyPreserved:true,unrelatedQuestionsPreserved:true,rollbackEnabledRows:0,elapsedMs:Math.round(performance.now()-startImport),production:false}));
 }finally{await mf.dispose()}

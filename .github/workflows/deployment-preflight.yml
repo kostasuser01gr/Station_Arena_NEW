@@ -42,4 +42,23 @@ jobs:
           export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
           npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
           test -s .cloudflare/output/v1/config.json
+          # Record the exact synthetic build output and migration bytes without publishing secrets.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import crypto from 'node:crypto';
+          const base='.cloudflare/output/v1',worker=base+'/workers/default';
+          const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>{
+            const f=path.join(p,e.name);
+            if(e.isSymbolicLink())throw Error('Unexpected symlink in release output');
+            return e.isDirectory()?walk(f):e.isFile()?[f]:(()=>{throw Error('Unexpected output type')})();
+          }).sort();
+          for(const required of [base+'/config.json',worker+'/worker.config.json',worker+'/bundle/index.js',worker+'/assets/index.html']){
+            if(!fs.existsSync(required)||!fs.statSync(required).isFile())throw Error('Missing build output: '+required);
+          }
+          const paths=walk(base);
+          const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort().map(x=>'migrations/'+x);
+          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:process.env.GITHUB_SHA,files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
+          JS
           echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."

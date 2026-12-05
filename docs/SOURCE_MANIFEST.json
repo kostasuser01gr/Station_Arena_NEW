@@ -41,7 +41,7 @@
   "worker/index.mjs": "8b14a6f458db1338ec831b63a813ad3c01d31d9dde3c1a7ffb196b8833621108",
   "tests/browser.e2e.mjs": "e7a6dacbe23a341ec8ff427c6f23aa4e7889a8585e6146158b06211de1e1fed8",
   "public/_headers": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
-  "integration/workerd.mjs": "4730a4e84df3f88c4dba5355515f854b7c565f44f57ec094a5aa08ef777d7024",
+  "integration/workerd.mjs": "f5178bc520c7c72b175691efd9f0b87cfefe9c50a974bf5636b915b0dab45f9f",
   "worker/participant-names.mjs": "bcc11a2de973385b671ee8eb3c1a773c66d8ded381fa542fba22b36458efa954",
   "tests/participant-names.test.mjs": "701962849cc75b1829c47f836881538432b475c7e59676f333af5201ca934f0c",
   "scripts/production-smoke.mjs": "a7a9f252cfcc0864ca5caaac8589ae53ddb3bb5da546950f0fae4af2e5db2ac9",
@@ -50,5 +50,5 @@
   "tests/private-content-import.test.mjs": "470df28016621d35a90eef7e040629d544097465347ea6a8681986714caefd83",
   "cloudflare.config.ts": "e955b7f5ee71f99e565e8181e7f4cc80578b8a0a05c79f07cac87918f016ac9a",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
-  ".github/workflows/deployment-preflight.yml": "9eb981af2b241fcf6818e90ab0ed6b02c8a969fcc85ded67947ffdb424b07039"
+  ".github/workflows/deployment-preflight.yml": "67f19b0bc95ffabaa8b55ab91ae6b67b3b56d7dad4a604ff1c8c340210cbbbe7"
 }

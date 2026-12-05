@@ -21,6 +21,7 @@ const run=(db,sql,...params)=>query(db,sql,...params).run();
 const now=()=>Date.now();
 const cookie=(r)=>r.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-sa_new_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 const sessionCookie=(v,age)=>`__Host-sa_new_session=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
+const normalizeParticipantName = value => value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').trim().replace(/\s+/gu,' ');
 function text(v,max=100){if(typeof v!=='string'||!v.trim()||v.length>max)fail(400,'Invalid input');return v.trim()}
 async function body(r){
  if(r.headers.get('content-type')?.split(';')[0].trim().toLowerCase()!=='application/json')fail(415,'JSON required');
@@ -85,7 +86,7 @@ export default {async fetch(r,env){try{
  if(r.method==='POST' && r.headers.get('Origin')!==u.origin)fail(403,'Origin rejected');
  const path=u.pathname;
  if(path==='/api/health'&&r.method==='GET')return json({status:'ok',application:'station-arena-new'});
- if(path==='/api/login'&&r.method==='POST'){const b=await body(r);const token=text(b.code,128);if(!/^[a-f0-9]{64}$/.test(token))fail(401,'Invalid access code');const p=await first(db,'SELECT id,name FROM players WHERE token_hash=? AND active=1',await hash(token));if(!p)fail(401,'Invalid access code');const secret=random();await db.batch([query(db,'DELETE FROM sessions WHERE player_id=?',p.id),query(db,'INSERT INTO sessions VALUES(?,?,?)',await hash(secret),p.id,now()+86400000)]);return json({profile:publicPlayer(p)},200,{'Set-Cookie':sessionCookie(secret,86400)});}
+ if(path==='/api/login'&&r.method==='POST'){const b=await body(r);const token=text(b.code,128);if(!/^[a-f0-9]{64}$/.test(token))fail(401,'Invalid access code');const p=await first(db,'SELECT id,name FROM players WHERE token_hash=? AND active=1',await hash(token));if(!p)fail(401,'Invalid access code');if(b.name!==undefined){const normalized=normalizeParticipantName(text(b.name,96));if(!normalized)fail(401,'Invalid invitation or name');if(normalized!==normalizeParticipantName(p.name)){const alias=await first(db,'SELECT 1 valid FROM participant_aliases WHERE player_id=? AND alias_key=?',p.id,normalized);if(!alias)fail(401,'Invalid invitation or name')}}const secret=random();await db.batch([query(db,'DELETE FROM sessions WHERE player_id=?',p.id),query(db,'INSERT INTO sessions VALUES(?,?,?)',await hash(secret),p.id,now()+86400000)]);return json({profile:publicPlayer(p)},200,{'Set-Cookie':sessionCookie(secret,86400)});}
  const p=await auth(r,db);
  if(r.method==='POST'&&path!=='/api/logout'){const day=new Date().toISOString().slice(0,10);const q=await run(db,`INSERT INTO daily_budget VALUES(?,?,1) ON CONFLICT(player_id,day) DO UPDATE SET mutations=mutations+1 WHERE mutations<250`,p.id,day);if(!q.meta.changes)fail(429,'Daily activity limit reached');}
 

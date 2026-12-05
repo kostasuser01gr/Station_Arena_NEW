@@ -16,15 +16,25 @@ const copy = {
 
 const nav: Array<[RouteId, string]> = [["home", "home"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
-function PlayerEntry() {
+// An invitation fragment is never part of the HTTP request. Keep it in memory only.
+function readInvite(): string | null {
+  const fragment=window.location.hash;
+  if(!fragment.startsWith("#invite="))return null;
+  window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search);
+  const match=/^#invite=([a-f0-9]{64})$/.exec(fragment);
+  return match?.[1]??null;
+}
+let startupInvite=readInvite();
+
+function PlayerEntry({invite,onSignedIn}:{invite:string|null;onSignedIn:()=>void}) {
   const { state, dispatch } = useApp();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if(busy)return;setBusy(true);setError("");
-    try { await api('login',{code:name.trim()}); dispatch({type:'HYDRATE',data:await api<ProfileData>('me')}); } catch(e) {setError(e instanceof Error?e.message:'Sign in failed');} finally {setBusy(false);}
+    if(busy||!invite||!name.trim())return;setBusy(true);setError("");
+    try { await api('login',{code:invite,name:name.trim()}); const profile=await api<ProfileData>('me');onSignedIn();dispatch({type:'HYDRATE',data:profile}); } catch {setError(state.locale==='el'?'Η πρόσκληση ή το όνομα δεν επαληθεύτηκε.':'The invitation or name could not be verified.');} finally {setBusy(false);}
 
   };
   return <main className="entry">
@@ -36,11 +46,11 @@ function PlayerEntry() {
         <p>{state.locale === "el" ? "Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού." : "Practice, scenarios and measurable progress for daily station operations."}</p>
       </div>
       <form onSubmit={submit} className="entry-form">
-        <label htmlFor="player-name">{state.locale === "el" ? "Ιδιωτικός κωδικός πρόσβασης" : "Private access code"}</label>
-        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="password" autoComplete="current-password" maxLength={64} placeholder={state.locale === "el" ? "Κωδικός πρόσβασης" : "Access code"} autoFocus/></div>
+        <label htmlFor="player-name">{state.locale === "el" ? "Ονοματεπώνυμο" : "Full name"}</label>
+        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="name" maxLength={96} required disabled={!invite} placeholder={state.locale === "el" ? "Το ονοματεπώνυμό σου" : "Your full name"} autoFocus/></div>
         {error && <p className="field-error" role="alert">{error}</p>}
-        <Button disabled={busy} type="submit" icon="arrow">{state.locale === "el" ? "Είσοδος στην πλατφόρμα" : "Enter the platform"}</Button>
-        <p className="privacy-note">{state.locale === "el" ? "Ο κωδικός παρέχεται ιδιωτικά από τον διαχειριστή." : "Your administrator provides a private access code."}</p>
+        <Button disabled={busy||!invite||!name.trim()} type="submit" icon="arrow">{state.locale === "el" ? "Είσοδος στην πλατφόρμα" : "Enter the platform"}</Button>
+        <p className="privacy-note">{invite ? (state.locale==="el"?"Πληκτρολόγησε το όνομα που έχει εγκρίνει ο διαχειριστής.":"Enter your administrator-approved name.") : (state.locale==="el"?"Άνοιξε τον προσωπικό σύνδεσμο πρόσκλησής σου για να συνεχίσεις.":"Open your private invitation link to continue.")}</p>
       </form>
     </section>
     <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
@@ -208,9 +218,10 @@ function CommandPalette({ close, go }: { close: () => void; go: (route: RouteId)
 
 function Application() {
   const { state,dispatch } = useApp();
-  const [loading,setLoading]=useState(true);
-  useEffect(()=>{let active=true;api<ProfileData>("me").then(data=>{if(active)dispatch({type:"HYDRATE",data})}).catch(()=>{}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[dispatch]);
-  return loading?<main role="status" className="entry">Loading…</main>:state.profile ? <Shell/> : <PlayerEntry/>;
+  const [loading,setLoading]=useState(!startupInvite);
+  const [invite,setInvite]=useState<string|null>(startupInvite);
+  useEffect(()=>{let active=true;if(!startupInvite)api<ProfileData>("me").then(data=>{if(active)dispatch({type:"HYDRATE",data})}).catch(()=>{}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[dispatch]);
+  return loading?<main role="status" className="entry">Loading…</main>:!invite&&state.profile ? <Shell/> : <PlayerEntry invite={invite} onSignedIn={()=>{startupInvite=null;setInvite(null)}}/>;
 }
 
 export default function App() {

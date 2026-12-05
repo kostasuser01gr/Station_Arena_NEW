@@ -11,7 +11,7 @@ This project does not ship an invented D1 UUID, active cloud resource, API token
 | API routing | `/api/*` must be handled by the Worker, never SPA fallback |
 | SPA routes | static assets / single-page fallback |
 | Worker name | `station-arena-new` (new resource only) |
-| Migration baseline | `0000_isolation.sql`, `0001.sql`, `0002.sql` in that order (fresh database only) |
+| Migration baseline | `0000_isolation.sql`, `0001.sql`, `0002.sql`, `0003_participant_aliases.sql` in that order (fresh database only) |
 | Public host | new Worker-specific free provider hostname after billing and deployment gates |
 | Secret handling | no tokens in source; participant access codes generated privately; hash stored in D1 |
 
@@ -22,3 +22,5 @@ Rollback: preserve the original Figma export and prior production; a new release
 Mandatory additional isolation contract: `docs/ISOLATION_CONTRACT.md`.
 
 Security routing requirement: configure the actual deployment so the Worker handles **all HTML navigations and `/api` plus `/api/*`**, not only API requests. Static assets may be served directly only if equivalent security headers are enforced. The supplied `public/_headers` is a defense-in-depth policy for Cloudflare static asset responses; Worker-generated responses enforce their own headers. HTML is no-store and hashed static assets retain provider cache behavior. `style-src 'unsafe-inline'` is intentionally limited to styles for the existing React inline layout values; scripts are same-origin only. Verify these headers on the real deployment before acceptance.
+
+Participant admission: a private administrator-generated invitation fragment carries the existing high-entropy bearer code. The visible login form accepts a name, not a password. The server verifies the token first, then checks the typed name against the roster or a per-participant explicitly approved alias. The fragment is stripped from the URL at application startup and never saved in browser storage. Opening a new invitation requires a fresh document navigation (not a same-document hash change). Code-only API authentication remains supported for existing clients; the token is the security boundary, not the name. Never publish invitations, roster data or private provisioner output. No actual participants have been provisioned by this change.

@@ -38,9 +38,10 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#native_visual_extraction",
         "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
+        "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files. Exact original DOCX recovered and SHA verified; 1942 XML paragraphs and 13 tables. Existing completeness gates remain.",
+      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files. Exact original DOCX recovered and SHA verified; 1942 XML paragraphs and 13 tables. Existing completeness gates remain. Owner clarifies Manual is the intended educational scope; do not make unavailable external workbooks blanket blockers where the manual establishes the knowledge. Relevant visual/source completeness and independent confirmation remain pending.",
       "mandatory": true
     },
     {
@@ -52,9 +53,10 @@
         "R02"
       ],
       "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "Original 196-row evidence retained, original archive inaccessible. New disabled 196-row bilingual bank reconstructed from exact manual, source locators 196/196, 12 categories and private byte readback PASS. Original IDs unavailable; source completeness and R02 dependency pending.",
+      "scope": "Existing reconstructed bank reviewed against the exact Manual: 196/196 source-located bilingual questions, 73 corrected, all reconstructed IDs, answer keys and 621 options preserved. Private reviewed revision byte-readback PASS. Owner-defined Manual scope accepted; relevant visual coverage and independent source-completeness approval remain pending.",
       "mandatory": true
     },
     {
@@ -66,9 +68,10 @@
       ],
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content",
+        "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "New private reconstructed version: 196 disabled, 621 options, correct format counts, source locator/duplicate screening, SQLite integrity and pinned importer preparation PASS. Independent operational/translation/assessment/current-policy and distribution approval and R03 remain pending; old flags cannot be reconciled without old archive.",
+      "scope": "Reviewed revision of reconstructed 196-row bank stored privately, all disabled; source locator and SQLite roundtrip PASS. 75 rows flagged for current-policy confirmation. Independent operational/translation/assessment/source-completeness and name-only distribution approval of exact content version pending; legacy archive flags cannot be reconciled without original bytes.",
       "mandatory": true
     },
     {
@@ -100,9 +103,10 @@
         "docs/execution/VALIDATION_REPORT.json#question_formats",
         "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
-        "docs/execution/VALIDATION_REPORT.json#first_name_entry"
+        "docs/execution/VALIDATION_REPORT.json#first_name_entry",
+        "docs/execution/VALIDATION_REPORT.json#session_bootstrap_recovery"
       ],
-      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending.",
+      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery fix committed; browser test introduced, CI pending.",
       "mandatory": true
     },
     {
@@ -314,9 +318,10 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
         "scripts/private-content-import.mjs",
-        "docs/execution/VALIDATION_REPORT.json#content_ingestion"
+        "docs/execution/VALIDATION_REPORT.json#content_ingestion",
+        "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending.",
+      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending. Reviewed revision is now the candidate for independent approval. No real content import or activation.",
       "mandatory": true
     },
     {

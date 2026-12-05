@@ -38,13 +38,14 @@ function questionFormat(q){
  const prompt=JSON.parse(q.prompt),kind=prompt.kind??'single',options=JSON.parse(q.options);
  if(!['single','multiple','sequence'].includes(kind)||!Array.isArray(options)||options.length<2||new Set(options.map(o=>o?.id)).size!==options.length||options.some(o=>typeof o?.id!=='string'||!o.id||o.id.length>40))fail(503,'Question content unavailable');
  const ids=options.map(o=>o.id);
+ return {kind,prompt,options,ids};
+}
+function gradeQuestion(q,submitted){
+ const {kind,ids}=questionFormat(q);
  let key;
  try{key=kind==='single'?[q.answer]:JSON.parse(q.answer)}catch{fail(503,'Question content unavailable')}
  if(!Array.isArray(key)||new Set(key).size!==key.length||key.some(id=>!ids.includes(id))||(kind==='single'&&key.length!==1)||(kind==='multiple'&&(key.length<2||key.length>=ids.length))||(kind==='sequence'&&key.length!==ids.length))fail(503,'Question content unavailable');
- return {kind,prompt,options,ids,key};
-}
-function gradeQuestion(q,submitted){
- const {kind,ids,key}=questionFormat(q);
+
  if(kind==='single'){const option=text(submitted,40);if(!ids.includes(option))fail(400,'Invalid option');return {option,correct:option===key[0],feedback:{correctOptionId:key[0]}}}
  if(!Array.isArray(submitted)||!submitted.length||submitted.length>ids.length||new Set(submitted).size!==submitted.length||submitted.some(id=>typeof id!=='string'||!ids.includes(id))||(kind==='sequence'&&submitted.length!==ids.length))fail(400,'Invalid options');
  const chosen=kind==='multiple'?[...submitted].sort():submitted;

@@ -27,8 +27,8 @@
     "activation": "Pending full readable roster and secure admission design."
   },
   "authorization_resolution": {
-    "AUTH_04": "CLOSED_ROSTER_EXPLICITLY_APPROVED; activation pending",
-    "AUTH_03": "LONG_TERM_CONTINUITY_EXPLICITLY_REQUIRED; conflict remains for cross-device identity proof without extra factors",
+    "AUTH_04": "SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY; real roster not activated; distribution clearance remains pending",
+    "AUTH_03": "RESOLVED_FOR_INDEPENDENT_SESSION_ENTRY; no cross-device private history merging by name; continuing secure browser session retained",
     "AUTH_02": "Avoid unnecessary restrictions; existing disputed global 250-entry admission policy unchanged pending scope and cost validation."
   },
   "candidate": {
@@ -80,10 +80,43 @@
     "financial_gate": "R15 unchanged; no Cloudflare provisioning or billing changes."
   },
   "scope_hold": {
-    "active_admission": true,
-    "history_lifecycle": true,
+    "active_admission": false,
+    "history_lifecycle": false,
     "real_roster_import": true,
     "production": true
   },
-  "independent_work_complete": "Matcher implementation and synthetic regression only; no claim of live roster enforcement, cross-device continuity or completed account acceptance."
+  "independent_work_complete": "Matcher implementation and synthetic regression only; no claim of live roster enforcement, cross-device continuity or completed account acceptance.",
+  "latest_owner_clarification": {
+    "date": "2026-12-05",
+    "source_authority": "Latest explicit owner request: first-name-only entry, Greek/English flexibility, on-demand access, secure independent sessions, individual progress, no arbitrary restrictions; necessary security and free-tier protections.",
+    "registration": "first-name entry; no roster activation or name-based identity recovery",
+    "name_semantics": "Unverified display label. Greek or Latin text accepted; secure cookie identifies the session, not the name. Same-name and new-device entry create independent sessions; continuing browser cookie preserves its own progress.",
+    "supersedes_for_current_entry": [
+      "Earlier closed full-name roster requirement",
+      "Name-only cross-device deduplication / history merging"
+    ],
+    "retained": "AUTH-02 capacity policy requires measured security and quota justification; no new arbitrary restriction introduced. Existing bounded safety limit unchanged until evidence. Independent distribution clearance required before confidential content activation.",
+    "evidence": {
+      "commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
+      "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
+      "deployment_preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494024",
+      "application_conclusion": "success",
+      "preflight_conclusion": "success",
+      "backend_tests": {
+        "passed": 40,
+        "total": 40
+      },
+      "source_manifest": {
+        "verified": 54,
+        "total": 54
+      },
+      "browser_engines": [
+        "chromium",
+        "webkit"
+      ],
+      "viewports": 8,
+      "browser_page_errors": 0,
+      "production": false
+    }
+  }
 }

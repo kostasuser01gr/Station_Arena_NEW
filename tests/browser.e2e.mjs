@@ -5,7 +5,7 @@ import {createServer} from 'node:https';
 import {Readable} from 'node:stream';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import worker,{hash} from '../worker/index.mjs';
+import worker from '../worker/index.mjs';
 
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve('dist');
@@ -18,7 +18,6 @@ function adapter(sqlite){
 async function fixture(){
   const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
   for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync('migrations/'+name,'utf8'));
-  for(let i=0;i<2;i++)db.prepare('INSERT INTO players(id,name,token_hash) VALUES(?,?,?)').run('p'+i,'Synthetic '+i,await hash((i+1).toString(16).padStart(64,'0')));
   for(let i=0;i<8;i++){const t={el:'Synthetic question '+i,en:'Synthetic question '+i};const opts=[{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}];db.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'reservations',1,JSON.stringify(t),JSON.stringify(opts),'a',JSON.stringify({el:'Synthetic explanation',en:'Synthetic explanation'}),'SYNTHETIC',1);}
   const env={DB:adapter(db),ASSETS:{async fetch(req){let pathname=decodeURIComponent(new URL(req.url).pathname);let file=resolve(root,'.'+pathname);if(file!==root&&!file.startsWith(root+sep))return new Response('Forbidden',{status:403});try{if(!statSync(file).isFile())file=resolve(root,'index.html')}catch{if(extname(file))return new Response('Not found',{status:404});file=resolve(root,'index.html')}return new Response(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]||'application/octet-stream'}})}}};
   const server=createServer(tls,async(req,res)=>{try{const r=new Request('https://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})});const result=await worker.fetch(r,env);res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));}catch(e){res.writeHead(500);res.end('Test server failure');console.error(e)}});
@@ -31,7 +30,7 @@ async function noOverflow(page,label){
   assert.ok(v.scroll<=v.width+1,label+' horizontal overflow '+JSON.stringify(v));
 }
 async function responsive(page,label){for(const width of widths){await page.setViewportSize({width,height:900});await noOverflow(page,label+' '+width)}}
-async function login(page,url,i){const code=(i+1).toString(16).padStart(64,'0');await page.goto('about:blank');await page.goto(url+'/#invite='+code);const input=page.locator('#player-name');await input.waitFor();assert.equal(await input.getAttribute('type'),'text');assert.equal(await page.evaluate(()=>location.hash),'');await input.fill('Wrong name');await page.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();await page.getByRole('alert').waitFor();await input.fill('Synthetic '+i);await page.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();await page.locator('.app-shell').waitFor({timeout:15000});assert.equal(await page.evaluate(secret=>JSON.stringify({...localStorage,...sessionStorage}).includes(secret),code),false);}
+async function login(page,url,i){await page.goto(url);const input=page.locator('#player-name');await input.waitFor();assert.equal(await input.getAttribute('type'),'text');assert.equal(await input.isDisabled(),false);assert.equal(await page.locator('.entry-form input').count(),1);await input.fill('Synthetic '+i);const request=page.waitForRequest(r=>r.url().endsWith('/api/login')&&r.method()==='POST');await page.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();assert.deepEqual((await request).postDataJSON(),{name:'Synthetic '+i});await page.locator('.app-shell').waitFor({timeout:15000});assert.equal(await page.evaluate(()=>location.hash),'');const session=(await page.context().cookies()).find(c=>c.name==='__Host-sa_new_session');assert.ok(session?.httpOnly&&session.secure);assert.equal(await page.evaluate(secret=>JSON.stringify({...localStorage,...sessionStorage}).includes(secret),session.value),false);}
 async function nav(page,name){const width=page.viewportSize().width;const n=width<=760?'Mobile navigation':'Primary';await page.getByRole('navigation',{name:n,exact:true}).getByRole('button',{name,exact:name!=='Αρένα'}).click()}
 async function chooseA(page){await page.locator('.answers button').filter({has:page.locator('p').filter({hasText:/^A$/})}).click()}
 async function button(page,name){await page.getByRole('button',{name,exact:true}).click()}
@@ -44,7 +43,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     for(const ctx of [desktop,mobile])await ctx.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
     const p=await desktop.newPage(),q=await mobile.newPage();const errors=[];for(const page of [p,q]){page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(String(e)))}
     const entryResponse=await p.goto(url);assert.ok(entryResponse);const securityHeaders=entryResponse.headers();assert.match(securityHeaders['content-security-policy'],/frame-ancestors 'none'/);assert.match(securityHeaders['content-security-policy'],/script-src 'self';/);assert.equal(securityHeaders['x-frame-options'],'DENY');assert.equal(securityHeaders['cache-control'],'no-store');await p.locator('#player-name').waitFor();await p.evaluate(()=>{const script=document.createElement('script');script.textContent='window.__saUnsafeInlineExecuted=true';document.head.appendChild(script);script.remove()});assert.equal(await p.evaluate(()=>Object.hasOwn(window,'__saUnsafeInlineExecuted')),false);console.log(JSON.stringify({browser:name,documentCsp:'PASS',inlineScriptBlocked:'PASS'}));await responsive(p,name+' entry');await p.setViewportSize({width:1440,height:900});
-    assert.equal(await p.locator('#player-name').isDisabled(),true);await login(p,url,0);await login(q,url,1);console.log(JSON.stringify({browser:name,privateInviteNameEntry:'PASS',fragmentRemoved:'PASS',secretStorage:'ABSENT'}));await responsive(p,name+' dashboard');await p.setViewportSize({width:1440,height:900});await noOverflow(q,name+' mobile dashboard');
+    assert.equal(await p.locator('#player-name').isDisabled(),false);await login(p,url,0);await login(q,url,1);console.log(JSON.stringify({browser:name,nameOnlyRegistration:'PASS',singleNameField:'PASS',secretStorage:'ABSENT'}));await responsive(p,name+' dashboard');await p.setViewportSize({width:1440,height:900});await noOverflow(q,name+' mobile dashboard');
     const trigger=p.locator('.command-trigger');
     await trigger.focus();await p.keyboard.press('Enter');
     const palette=p.getByRole('dialog',{name:'Αναζήτηση εντολών',exact:true});
@@ -105,6 +104,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.match(await p.getByTestId('average-response-time').innerText(),/\d+[,.]\d s/);
     assert.match(await p.getByTestId('timed-sample').innerText(),/2\/2/);
     console.log(JSON.stringify({browser:name,responseAnalytics:'PASS'}));
+    const separate=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try{const clone=await separate.newPage();await login(clone,url,1);const profile=await clone.evaluate(async()=>await (await fetch('/api/me')).json());assert.equal(profile.profile.displayName,'Synthetic 1');assert.deepEqual(profile.totals,{attempts:0,correct:0,xp:0});const original=await q.evaluate(async()=>await (await fetch('/api/me')).json());assert.notEqual(profile.profile.id,original.profile.id);assert.equal(original.totals.xp,720);console.log(JSON.stringify({browser:name,sameNameIsolation:'PASS'}));}finally{await separate.close()}
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
 }

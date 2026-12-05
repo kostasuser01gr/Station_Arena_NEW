@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createHash,randomUUID} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -29,11 +29,10 @@ try{
    await db.batch(statements.map(x=>db.prepare(x)));
  }
  eq(await call('health'),200);
- const credentials=Array.from({length:26},()=>randomUUID().replaceAll('-','')+randomUUID().replaceAll('-',''));
- await db.batch(credentials.map((code,i)=>db.prepare('INSERT INTO players(id,name,token_hash) VALUES(?,?,?)').bind('p'+i,'Synthetic '+i,createHash('sha256').update(code).digest('hex'))));
+ const names=Array.from({length:26},(_,i)=>'Synthetic '+i);
  await db.batch(Array.from({length:8},(_,i)=>db.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').bind('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic '+i,en:'Synthetic '+i}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic explanation',en:'Synthetic explanation'}),'SYNTHETIC',i===7?0:1)));
  const start=performance.now();
- const logins=await Promise.all(credentials.map(code=>call('login',{code})));
+ const logins=await Promise.all(names.map(name=>call('login',{name})));
  const cookies=logins.map(r=>{eq(r,200);assert.ok(r.cookie);return r.cookie});
  const room=eq(await call('rooms/create',{},cookies[0]),200);
  (await Promise.all(cookies.slice(1,25).map(c=>call('rooms/join',{id:room.id},c)))).forEach(r=>eq(r,200));

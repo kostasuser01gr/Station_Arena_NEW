@@ -12,44 +12,44 @@ importers:
   .:
     dependencies:
       react:
-        specifier: ^19.0.0
+        specifier: 19.2.4
         version: 19.2.4
       react-dom:
-        specifier: ^19.0.0
+        specifier: 19.2.4
         version: 19.2.4(react@19.2.4)
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: 2.0.0-rc.0
         version: 2.0.0-rc.0(@types/node@22.19.17)(vite@8.1.7(@types/node@22.19.17)(jiti@2.6.1))(workerd@1.20261117.1)
       '@tailwindcss/vite':
-        specifier: ^4.0.0
+        specifier: 4.2.2
         version: 4.2.2(vite@8.1.7(@types/node@22.19.17)(jiti@2.6.1))
       '@types/node':
-        specifier: ^22.0.0
+        specifier: 22.19.17
         version: 22.19.17
       '@types/react':
-        specifier: ^19.0.0
+        specifier: 19.2.14
         version: 19.2.14
       '@types/react-dom':
-        specifier: ^19.0.0
+        specifier: 19.2.3
         version: 19.2.3(@types/react@19.2.14)
       '@vitejs/plugin-react':
-        specifier: ^6.0.0
+        specifier: 6.0.1
         version: 6.0.1(vite@8.1.7(@types/node@22.19.17)(jiti@2.6.1))
       cf:
         specifier: 1.0.0-rc.1
         version: 1.0.0-rc.1(@types/node@22.19.17)
       oxfmt:
-        specifier: ^0.76.0
+        specifier: 0.76.0
         version: 0.76.0
       tailwindcss:
-        specifier: ^4.0.0
+        specifier: 4.2.2
         version: 4.2.2
       typescript:
-        specifier: ^5.7.0
+        specifier: 5.9.3
         version: 5.9.3
       vite:
-        specifier: ^8.1.7
+        specifier: 8.1.7
         version: 8.1.7(@types/node@22.19.17)(jiti@2.6.1)
 
 packages:

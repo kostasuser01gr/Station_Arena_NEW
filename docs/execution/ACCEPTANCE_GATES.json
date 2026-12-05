@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
   "gates": [
     {
       "id": "R00",
@@ -27,9 +27,10 @@
       "title": "Visual extraction and OCR",
       "state": "PENDING",
       "evidence": [
+        "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "All 103 media references visually classified across 9 contact sheets, 84 byte-distinct objects, 19 duplicate entries. Recovered and inspected previously unreadable image and EMF; embedded 9-page PDF extracted and rendered. Fine-grained screenshot interpretation/full visual text extraction and linked-source completeness remain pending."
+      "scope": "All 103 rendered pages reviewed (22 previous +81 new); native DOCX package integrity PASS; 103 image relationships/84 distinct media hashes from prior inventory. One OLE PDF payload, no workbook payload despite three visible spreadsheet appendix indicators. 107 external relationships (98 distinct targets). Fine-grained OCR/extraction, missing appendix recovery and linked-source completeness remain pending."
     },
     {
       "id": "R03",
@@ -64,9 +65,12 @@
       "title": "Complete feature parity and design acceptance",
       "state": "PENDING",
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47486556929",
+        "src/features/CloudPlay.tsx",
+        "tests/browser.e2e.mjs",
+        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
       ],
-      "scope": "Name-only participant registration restored and verified in Chromium and WebKit. No extra entry factor. Previous feature requirements and full feature/design gate unchanged."
+      "scope": "Behavior-preserving answer-button accessibility fix verified in Chromium and WebKit using keyboard selection and programmatic pressed state. Existing visual design, scoring, login and API unchanged. Full feature acceptance and material question-format contract remain pending; roster activation and identity lifecycle hold preserved."
     },
     {
       "id": "R07",
@@ -152,7 +156,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ],
-      "scope": "Owner attested Free; repeated account subscription and billing usage queries returned HTTP 403 (billing:read absent). Alternative metadata/analytics routes cannot establish plan and remaining usage. No financial gate bypass."
+      "scope": "Owner attested Free; independent subscription and account usage reads on 2026-12-05 again HTTP 403 (billing:read missing). Existing target Worker/D1 names absent. No provisioning or billing changes permitted."
     },
     {
       "id": "R16",

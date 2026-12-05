@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
   "parallel_independent_tasks": [
     "R02",
     "R06"
@@ -12,7 +12,7 @@
     "R06"
   ],
   "blocked_admission": "R15",
-  "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope. Before any application mutation re-audit intervening revisions and explicit scope. The current tested source is technical evidence, not approval of unresolved policies. Preserve the affected-task hold.",
+  "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope. Before any application mutation re-audit intervening revisions and explicit scope. The current tested source is technical evidence, not approval of unresolved policies. Preserve the affected-task hold. Do not repeat 103-page visual review; resolve source gaps and remaining detailed extraction. R06-02 accessibility repair verified; do not reopen without regression evidence.",
   "no_local_user_execution": true,
   "private_content_recovery": {
     "archive_name": "Station-Arena-private-content-quality-79.zip",
@@ -74,5 +74,30 @@
     "evidence": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
     "match_engine": "CI_VERIFIED_NOT_ACTIVATED",
     "required": "Resolve secure cross-device identity continuity without unapproved factors; confirm full clipped roster entries privately; retain financial gate."
+  },
+  "visual_source_review": {
+    "evidence": "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
+    "page_review": "COMPLETE",
+    "remaining": [
+      "Fine-grained visual text extraction and correction where source resolution permits",
+      "Recover or explicitly resolve missing spreadsheet appendix sources and relevant linked-source completeness",
+      "Independent operational review before approved content activation"
+    ],
+    "gate": "R02"
+  },
+  "accessibility_candidate": {
+    "requirement": "R06-02 — approved accessible navigation",
+    "commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47486556929",
+    "status": "CI_VERIFIED",
+    "scope": "One aria-pressed attribute on existing answer buttons; browser test helper uses keyboard Space and checks selected-state parity. No styling, scoring, API, authentication, schema, roster or dependencies changed.",
+    "backend_tests": 28,
+    "source_manifest_hashes": 45,
+    "chromium": "PASS",
+    "webkit": "PASS",
+    "browser_page_errors": 0,
+    "workerd_previous_revision": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601029",
+    "workerd_not_rerun_reason": "No worker or migration change; existing workerd workflow path filter did not trigger.",
+    "canonical_promotion": false
   }
 }

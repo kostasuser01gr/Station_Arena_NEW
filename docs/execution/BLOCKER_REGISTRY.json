@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
   "blockers": [
     {
       "id": "R15",
-      "scope": "Owner attested Free; repeated account subscription and billing usage queries returned HTTP 403 (billing:read absent). Alternative metadata/analytics routes cannot establish plan and remaining usage. No financial gate bypass.",
+      "scope": "Owner attested Free; independent subscription and account usage reads on 2026-12-05 again HTTP 403 (billing:read missing). Existing target Worker/D1 names absent. No provisioning or billing changes permitted.",
       "depends_on": [],
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"

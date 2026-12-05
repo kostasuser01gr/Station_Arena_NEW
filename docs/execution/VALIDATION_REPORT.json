@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-05",
   "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
+  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -129,7 +129,8 @@
     "new_d1_exists": false,
     "cloud_writes": 0,
     "alternative_account_metadata": "No subscription plan field",
-    "alternative_analytics": "Empty dataset; cannot establish remaining quota"
+    "alternative_analytics": "Empty dataset; cannot establish remaining quota",
+    "checked_date": "2026-12-05"
   },
   "feature_inspection": {
     "source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
@@ -314,6 +315,146 @@
     "production": false,
     "active_login_changed": false,
     "private_history_authorization": false,
+    "canonical_promotion": false
+  },
+  "visual_source_audit": {
+    "schema_version": 1,
+    "recorded_date": "2026-12-05",
+    "source": "Supplied Operations Manual DOCX",
+    "source_sha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+    "zip_integrity": "PASS",
+    "source_pages": 103,
+    "page_review": {
+      "previous_verified_ranges": [
+        [
+          6,
+          14
+        ],
+        [
+          40,
+          43
+        ],
+        [
+          57,
+          65
+        ]
+      ],
+      "previous_count": 22,
+      "reviewed_this_cycle_ranges": [
+        [
+          1,
+          5
+        ],
+        [
+          15,
+          39
+        ],
+        [
+          44,
+          56
+        ],
+        [
+          66,
+          103
+        ]
+      ],
+      "new_count": 81,
+      "unique_reviewed_pages": 103,
+      "method": "Direct rendered-page visual inspection and native OOXML package inventory; compared visible tables, forms, diagrams and workflow context. No screenshot values or source text published.",
+      "status": "PAGE_LEVEL_REVIEW_COMPLETE",
+      "fine_grained_visual_text_extraction": "INCOMPLETE",
+      "ocr": "NOT_COMPLETED",
+      "operational_validation": "PENDING"
+    },
+    "package_inventory": {
+      "main_document_image_relationships": 103,
+      "previous_unique_media_hashes": 84,
+      "ole_objects": 1,
+      "workbook_parts": 0,
+      "external_relationships": 107,
+      "distinct_external_targets": 98,
+      "external_schemes": {
+        "https": 98,
+        "mailto": 8,
+        "file": 1
+      },
+      "external_targets_not_independently_retrieved": true
+    },
+    "appendices": [
+      {
+        "rendered_page": 15,
+        "type": "embedded PDF",
+        "status": "PAYLOAD_PRESENT_PREVIOUSLY_EXTRACTED",
+        "pages": 9
+      },
+      {
+        "rendered_page": 55,
+        "type": "spreadsheet appendix indicator",
+        "status": "NO_WORKBOOK_PAYLOAD_IN_DOCX"
+      },
+      {
+        "rendered_page": 94,
+        "type": "spreadsheet appendix indicator",
+        "status": "NO_WORKBOOK_PAYLOAD_IN_DOCX"
+      },
+      {
+        "rendered_page": 101,
+        "type": "spreadsheet appendix indicator",
+        "status": "NO_WORKBOOK_PAYLOAD_IN_DOCX"
+      }
+    ],
+    "appendix_search": {
+      "surfaces": [
+        "conversation",
+        "library"
+      ],
+      "query_strategy": "Exact/title search followed by shortened title search",
+      "matching_workbooks_returned": 0,
+      "limitation": "No search hits does not establish absence from other private sources. Missing payloads are not reconstructed or represented as verified."
+    },
+    "publication_boundary": "Sanitized counts and page references only; no manual contents, screenshots, names, transaction details, private links, answer keys or operational records in this evidence.",
+    "gate": "R02",
+    "gate_state": "PENDING",
+    "remaining": [
+      "Fine-grained visual text extraction and correction where source resolution permits",
+      "Recover or explicitly resolve missing spreadsheet appendix sources and relevant linked-source completeness",
+      "Independent operational review before approved content activation"
+    ],
+    "canonical_promotion": false
+  },
+  "accessibility_candidate": {
+    "requirement": "R06-02 — approved accessible navigation",
+    "commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47486556929",
+    "status": "CI_VERIFIED",
+    "scope": "One aria-pressed attribute on existing answer buttons; browser test helper uses keyboard Space and checks selected-state parity. No styling, scoring, API, authentication, schema, roster or dependencies changed.",
+    "backend_tests": 28,
+    "source_manifest_hashes": 45,
+    "chromium": "PASS",
+    "webkit": "PASS",
+    "browser_page_errors": 0,
+    "workerd_previous_revision": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47485601029",
+    "workerd_not_rerun_reason": "No worker or migration change; existing workerd workflow path filter did not trigger.",
+    "canonical_promotion": false
+  },
+  "latest_technical_ci": {
+    "commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47486556929",
+    "conclusion": "success",
+    "backend": {
+      "passed": 28,
+      "total": 28
+    },
+    "source_manifest": {
+      "verified": 45,
+      "total": 45
+    },
+    "browser_engines": [
+      "chromium",
+      "webkit"
+    ],
+    "browser_page_errors": 0,
+    "keyboard_answer_selection": "PASS",
     "canonical_promotion": false
   }
 }

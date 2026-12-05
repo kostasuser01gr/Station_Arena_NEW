@@ -1,0 +1,105 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-12-05",
+  "source": "Supplied Operations Manual DOCX",
+  "source_sha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+  "zip_integrity": "PASS",
+  "source_pages": 103,
+  "page_review": {
+    "previous_verified_ranges": [
+      [
+        6,
+        14
+      ],
+      [
+        40,
+        43
+      ],
+      [
+        57,
+        65
+      ]
+    ],
+    "previous_count": 22,
+    "reviewed_this_cycle_ranges": [
+      [
+        1,
+        5
+      ],
+      [
+        15,
+        39
+      ],
+      [
+        44,
+        56
+      ],
+      [
+        66,
+        103
+      ]
+    ],
+    "new_count": 81,
+    "unique_reviewed_pages": 103,
+    "method": "Direct rendered-page visual inspection and native OOXML package inventory; compared visible tables, forms, diagrams and workflow context. No screenshot values or source text published.",
+    "status": "PAGE_LEVEL_REVIEW_COMPLETE",
+    "fine_grained_visual_text_extraction": "INCOMPLETE",
+    "ocr": "NOT_COMPLETED",
+    "operational_validation": "PENDING"
+  },
+  "package_inventory": {
+    "main_document_image_relationships": 103,
+    "previous_unique_media_hashes": 84,
+    "ole_objects": 1,
+    "workbook_parts": 0,
+    "external_relationships": 107,
+    "distinct_external_targets": 98,
+    "external_schemes": {
+      "https": 98,
+      "mailto": 8,
+      "file": 1
+    },
+    "external_targets_not_independently_retrieved": true
+  },
+  "appendices": [
+    {
+      "rendered_page": 15,
+      "type": "embedded PDF",
+      "status": "PAYLOAD_PRESENT_PREVIOUSLY_EXTRACTED",
+      "pages": 9
+    },
+    {
+      "rendered_page": 55,
+      "type": "spreadsheet appendix indicator",
+      "status": "NO_WORKBOOK_PAYLOAD_IN_DOCX"
+    },
+    {
+      "rendered_page": 94,
+      "type": "spreadsheet appendix indicator",
+      "status": "NO_WORKBOOK_PAYLOAD_IN_DOCX"
+    },
+    {
+      "rendered_page": 101,
+      "type": "spreadsheet appendix indicator",
+      "status": "NO_WORKBOOK_PAYLOAD_IN_DOCX"
+    }
+  ],
+  "appendix_search": {
+    "surfaces": [
+      "conversation",
+      "library"
+    ],
+    "query_strategy": "Exact/title search followed by shortened title search",
+    "matching_workbooks_returned": 0,
+    "limitation": "No search hits does not establish absence from other private sources. Missing payloads are not reconstructed or represented as verified."
+  },
+  "publication_boundary": "Sanitized counts and page references only; no manual contents, screenshots, names, transaction details, private links, answer keys or operational records in this evidence.",
+  "gate": "R02",
+  "gate_state": "PENDING",
+  "remaining": [
+    "Fine-grained visual text extraction and correction where source resolution permits",
+    "Recover or explicitly resolve missing spreadsheet appendix sources and relevant linked-source completeness",
+    "Independent operational review before approved content activation"
+  ],
+  "canonical_promotion": false
+}

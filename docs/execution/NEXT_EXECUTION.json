@@ -158,7 +158,10 @@
     "backend_tests": 39,
     "source_manifest_hashes": 52,
     "synthetic_clients": 25,
-    "production": false
+    "production": false,
+    "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
+    "frozen_preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47525704743",
+    "frozen_toolchain_status": "CI_VERIFIED"
   },
   "execution_constitution": {
     "authority": "Direct user instruction, 2026-12-05",
@@ -170,7 +173,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Complete financially gated production promotion/readback safeguards, then reconcile remaining R06 approved feature acceptance and private review decisions without altering frozen identity policies.",
+    "exact_next": "Reconcile R06 first-name admission policy with secure independent sessions; complete provider-independent release promotion/readback safeguards and private educational recovery/review. R15 remains blocked.",
     "blocking_dependencies": [
       "R02 three missing workbook payloads, relevant linked-source completeness and outstanding extraction/approval",
       "R04 independent content, translation, assessment and name-only distribution clearance for exact version; 196 candidates disabled",

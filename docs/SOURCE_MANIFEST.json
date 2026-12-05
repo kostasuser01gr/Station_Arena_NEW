@@ -50,5 +50,5 @@
   "tests/private-content-import.test.mjs": "470df28016621d35a90eef7e040629d544097465347ea6a8681986714caefd83",
   "cloudflare.config.ts": "e955b7f5ee71f99e565e8181e7f4cc80578b8a0a05c79f07cac87918f016ac9a",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
-  ".github/workflows/deployment-preflight.yml": "2725ab5771f662c5e622902b7c179e5143ca0369e5c5ddfdfbc2026ff2f47013"
+  ".github/workflows/deployment-preflight.yml": "9eb981af2b241fcf6818e90ab0ed6b02c8a969fcc85ded67947ffdb424b07039"
 }

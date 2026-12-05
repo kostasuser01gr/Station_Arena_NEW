@@ -33,6 +33,8 @@ jobs:
           cd "$RUNNER_TEMP/sa-cf-build"
           npx --yes pnpm@10.11.0 install --frozen-lockfile
           # Toolchain additions are restricted to the disposable release build copy.
+          # Security repair for the audited high-severity ws advisory; no audit bypass.
+          node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.pnpm={...p.pnpm,overrides:{...p.pnpm?.overrides,ws:"8.23.0"},onlyBuiltDependencies:["workerd"]};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
           npx --yes pnpm@10.11.0 add -D -E cf@1.0.0-rc.1 @cloudflare/vite-plugin@2.0.0-rc.0
           npx --yes pnpm@10.11.0 audit --audit-level high
           cp deployment/vite.config.ts vite.config.ts

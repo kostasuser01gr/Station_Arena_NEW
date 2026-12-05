@@ -37,9 +37,10 @@
       ],
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#native_visual_extraction",
-        "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json"
+        "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
+        "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files.",
+      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files. Exact original DOCX recovered and SHA verified; 1942 XML paragraphs and 13 tables. Existing completeness gates remain.",
       "mandatory": true
     },
     {
@@ -53,7 +54,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "196 source-located bilingual candidates and private normalized index; source pointers 196/196 and prior 79 structurally identical. Automated duplicate/translation triage prepared for independent review. Missing-source completeness and R02 dependency pending.",
+      "scope": "Original 196-row evidence retained, original archive inaccessible. New disabled 196-row bilingual bank reconstructed from exact manual, source locators 196/196, 12 categories and private byte readback PASS. Original IDs unavailable; source completeness and R02 dependency pending.",
       "mandatory": true
     },
     {
@@ -64,9 +65,10 @@
         "R03"
       ],
       "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "196 disabled candidates, 701 options; private review package prepared with exact fingerprints and 28 low lexical source overlap flags, two embedded policy snapshot flags, 81 non-four-option format flags. No exact normalized prompt duplicates or high-threshold lexical near-duplicate pairs detected. Independent content, translation, assessment and distribution approval and R03 dependency pending.",
+      "scope": "New private reconstructed version: 196 disabled, 621 options, correct format counts, source locator/duplicate screening, SQLite integrity and pinned importer preparation PASS. Independent operational/translation/assessment/current-policy and distribution approval and R03 remain pending; old flags cannot be reconciled without old archive.",
       "mandatory": true
     },
     {
@@ -96,9 +98,11 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
         "docs/execution/VALIDATION_REPORT.json#continuing_session",
         "docs/execution/VALIDATION_REPORT.json#question_formats",
-        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json"
+        "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
+        "docs/execution/VALIDATION_REPORT.json#first_name_entry"
       ],
-      "scope": "Required question formats, prior accessibility, concurrency, and compatible continuing-session history renewal verified in CI. Closed-roster activation, lost-cookie/new-device identity conflict, protected manual integration and remaining design/feature acceptance pending.",
+      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending.",
       "mandatory": true
     },
     {

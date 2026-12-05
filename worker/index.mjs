@@ -31,7 +31,9 @@ async function body(r){
  try{const b=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));if(!b||Array.isArray(b)||typeof b!=='object')throw Error();return b}catch{fail(400,'Invalid JSON')}
 }
 // Stable per-attempt permutation; option IDs remain authoritative, never positions.
-function publicQuestion(q,scope){const options=JSON.parse(q.options);let seed=2166136261;for(const c of String(scope)){seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0}for(let i=options.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[options[i],options[j]]=[options[j],options[i]]}return {id:q.id,categoryId:q.category,difficulty:q.difficulty,prompt:JSON.parse(q.prompt),options}}
+// The public DTO is a whitelist, including nested localized text. Never forward raw bank objects.
+function publicLocalizedText(value){if(!value||typeof value.el!=='string'||typeof value.en!=='string')fail(503,'Question content unavailable');return {el:value.el,en:value.en};}
+function publicQuestion(q,scope){const stored=JSON.parse(q.options);if(!Array.isArray(stored))fail(503,'Question content unavailable');const options=stored.map(o=>{if(!o||typeof o.id!=='string')fail(503,'Question content unavailable');return {id:o.id,text:publicLocalizedText(o.text)}});let seed=2166136261;for(const c of String(scope)){seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0}for(let i=options.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[options[i],options[j]]=[options[j],options[i]]}return {id:q.id,categoryId:q.category,difficulty:q.difficulty,prompt:publicLocalizedText(JSON.parse(q.prompt)),options}}
 const publicPlayer=p=>({id:p.id,displayName:p.name,createdAt:''});
 async function auth(r,db){const c=cookie(r);if(!c)fail(401,'Sign in required');const p=await first(db,'SELECT p.id,p.name FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(c),now());if(!p)fail(401,'Session expired');return p;}
 // One SQL statement: room metadata, membership, scores and question are read from one snapshot.

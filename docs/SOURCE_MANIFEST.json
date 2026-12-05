@@ -46,7 +46,7 @@
   "tests/participant-names.test.mjs": "701962849cc75b1829c47f836881538432b475c7e59676f333af5201ca934f0c",
   "scripts/production-smoke.mjs": "a7a9f252cfcc0864ca5caaac8589ae53ddb3bb5da546950f0fae4af2e5db2ac9",
   "tests/production-smoke.test.mjs": "e3e91dd1141b20e1cb37744f9edf2ca6f5db3558f33b755d2fac58ff35e5adfb",
-  "scripts/private-content-import.mjs": "68487a62203d1ef693cff7a6f14d4af4370f13839e3c24676bcabfb90eae84e6",
+  "scripts/private-content-import.mjs": "f5c43329cec54a66cd5e872fc6ef6861b8a0ac104b8fd1f46c587fb8de8c0d37",
   "tests/private-content-import.test.mjs": "ab6c61bd9ee34d17e70334493733358e23f58f587ee75204572300c2ff4e6ce2",
   "cloudflare.config.ts": "e955b7f5ee71f99e565e8181e7f4cc80578b8a0a05c79f07cac87918f016ac9a",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",

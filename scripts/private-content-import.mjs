@@ -47,7 +47,7 @@ const expectedCTE='WITH expected AS (SELECT json_extract(value,\'$.id\') id,'+fi
 const identitySQL='SELECT deployment_id FROM sa_new_identity WHERE singleton=1';
 const inspectSQL=expectedCTE+'SELECT COUNT(*) total, COALESCE(SUM(CASE WHEN '+same('q','e')+' THEN 1 ELSE 0 END),0) matching, COALESCE(SUM(CASE WHEN '+same('q','e')+' AND q.enabled=1 THEN 1 ELSE 0 END),0) enabled FROM expected e JOIN questions q ON q.id=e.id';
 const stageSQL='INSERT INTO questions(id,'+fields.join(',')+',enabled) VALUES(?,?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET enabled=CASE WHEN '+same('questions','excluded')+' THEN questions.enabled ELSE -1 END';
-const enableSQL=expectedCTE+'UPDATE questions SET enabled=? WHERE id IN (SELECT id FROM expected) AND (SELECT COUNT(*) FROM expected e JOIN questions q ON q.id=e.id WHERE '+same('q','e')+')=?';
+const enableSQL=expectedCTE+'UPDATE questions SET enabled=? WHERE id IN (SELECT id FROM expected) AND (SELECT COUNT(*) FROM expected e JOIN questions q ON q.id=e.id WHERE '+same('q','e')+')=CAST(? AS INTEGER)';
 async function checkDB(db,plan){
  requireCondition(minted.has(plan),'Unvalidated content version');
  const row=await db.prepare(identitySQL).first();

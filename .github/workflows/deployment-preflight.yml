@@ -5,6 +5,12 @@ on:
     paths:
       - 'cloudflare.config.ts'
       - 'deployment/vite.config.ts'
+      - 'deployment/package.json'
+      - 'deployment/pnpm-lock.yaml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'docs/DEPLOYMENT_CONTRACT.md'
       - '.github/workflows/deployment-preflight.yml'
   workflow_dispatch:
 permissions:
@@ -31,15 +37,47 @@ jobs:
           mkdir -p "$RUNNER_TEMP/sa-cf-build"
           git archive HEAD | tar -xf - -C "$RUNNER_TEMP/sa-cf-build"
           cd "$RUNNER_TEMP/sa-cf-build"
+          # Verify the tracked release inputs before replacing the disposable root.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const read=p=>fs.readFileSync(p,'utf8');
+          const recorded=JSON.parse(read('docs/SOURCE_MANIFEST.json'));
+          for(const p of ['package.json','pnpm-lock.yaml','deployment/package.json','deployment/pnpm-lock.yaml','deployment/vite.config.ts','cloudflare.config.ts','.github/workflows/deployment-preflight.yml','docs/DEPLOYMENT_CONTRACT.md']){
+            const actual=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+            if(actual!==recorded[p])throw Error('Release input hash mismatch: '+p);
+          }
+          const app=JSON.parse(read('package.json')),release=JSON.parse(read('deployment/package.json'));
+          const parse=s=>new Map([...s.split('\npackages:\n')[0].matchAll(/^      (.+):\n        specifier: (.+)\n        version: (.+)$/gm)].map(m=>[m[1].replace(/^'|'$/g,''),{specifier:m[2],version:m[3]}]));
+          const base=parse(read('pnpm-lock.yaml')),frozen=parse(read('deployment/pnpm-lock.yaml'));
+          const names=new Set();
+          for(const group of ['dependencies','devDependencies']){
+            for(const [name,spec] of Object.entries(app[group])){
+              const a=base.get(name),b=frozen.get(name);
+              if(!a||!b||a.specifier!==spec||a.version!==b.version||release[group][name]!==b.version.split('(')[0])throw Error('Application dependency drift: '+name);
+              names.add(name);
+            }
+          }
+          const extra={'cf':'1.0.0-rc.1','@cloudflare/vite-plugin':'2.0.0-rc.0'};
+          for(const [name,version] of Object.entries(extra)){
+            if(release.devDependencies[name]!==version)throw Error('Unexpected deployment tool pin: '+name);
+            names.add(name);
+          }
+          const actualNames=Object.keys(release.dependencies).concat(Object.keys(release.devDependencies));
+          if(actualNames.length!==names.size||frozen.size!==names.size||actualNames.some(n=>!names.has(n)))throw Error('Unexpected deployment dependency');
+          for(const name of names){
+            const spec=release.dependencies[name]??release.devDependencies[name],entry=frozen.get(name);
+            if(!entry||entry.specifier!==spec||entry.version.split('(')[0]!==spec)throw Error('Non-frozen direct dependency: '+name);
+          }
+          if(release.pnpm?.overrides?.ws!=='8.23.0'||JSON.stringify(release.pnpm?.onlyBuiltDependencies)!=='["workerd"]')throw Error('Deployment security overrides changed');
+          console.log('Release input integrity and exact application dependency parity: PASS');
+          JS
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
           npx --yes pnpm@10.11.0 install --frozen-lockfile
-          # Toolchain additions are restricted to the disposable release build copy.
-          # Security repair for the audited high-severity ws advisory; no audit bypass.
-          node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.pnpm={...p.pnpm,overrides:{...p.pnpm?.overrides,ws:"8.23.0"},onlyBuiltDependencies:["workerd"]};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
-          npx --yes pnpm@10.11.0 add -D -E cf@1.0.0-rc.1 @cloudflare/vite-plugin@2.0.0-rc.0
+          cmp deployment/package.json package.json
+          cmp deployment/pnpm-lock.yaml pnpm-lock.yaml
           npx --yes pnpm@10.11.0 audit --audit-level high
-          # One-time lockfile capture, from public package metadata only.
-          # No credentials, no repository write permission, no provider calls.
-          node -e 'const fs=require("node:fs");for(const p of ["package.json","pnpm-lock.yaml"]){const b=fs.readFileSync(p);for(let i=0;i<b.length;i+=2048)console.log("SA_LOCK_CAPTURE "+p+" "+i+" "+b.subarray(i,i+2048).toString("base64"));}'
           cp deployment/vite.config.ts vite.config.ts
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
           export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
@@ -62,6 +100,6 @@ jobs:
           }
           const paths=walk(base);
           const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort().map(x=>'migrations/'+x);
-          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:process.env.GITHUB_SHA,files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
+          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:process.env.GITHUB_SHA,dependencyInputs:['deployment/package.json','deployment/pnpm-lock.yaml'].map(p=>({path:p,sha256:hash(p)})),files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
           JS
           echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."

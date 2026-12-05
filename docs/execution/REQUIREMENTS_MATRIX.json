@@ -244,9 +244,12 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47525704743",
         "deployment/package.json",
         "deployment/pnpm-lock.yaml",
-        "docs/execution/VALIDATION_REPORT.json#deployment_preflight"
+        "docs/execution/VALIDATION_REPORT.json#deployment_preflight",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388515",
+        "docs/execution/VALIDATION_REPORT.json#release_readback_preparation"
       ],
-      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending.",
+      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending. Read-only isolated provider receipt and active version guard implemented and synthetic CI verified; no actual resource readback.",
       "mandatory": true
     },
     {
@@ -313,7 +316,7 @@
         "scripts/private-content-import.mjs",
         "docs/execution/VALIDATION_REPORT.json#content_ingestion"
       ],
-      "scope": "Private 196-row source bank recovered unchanged, disabled import/version/approval/idempotency and rollback implementation tested with synthetic data. Full-sized workerd test passes; real content approval and deployment dependencies pending. Actual provider transport not invoked.",
+      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending.",
       "mandatory": true
     },
     {
@@ -330,7 +333,7 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553"
       ],
-      "scope": "Prior name-only session and security evidence preserved. Synthetic content answer projection, approval, isolation and rollback tested. Real content distribution, participant roster, cross-device continuity and live acceptance pending.",
+      "scope": "Prior security and synthetic content approval/isolation/rollback evidence preserved. First-name independent secure session policy and browser validation verified; prior closed-roster and cross-device merging superseded for current entry. Final approved content distribution, protected educational integration, complete feature/design and live acceptance remain pending.",
       "mandatory": true
     },
     {
@@ -346,9 +349,11 @@
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
-        "docs/execution/VALIDATION_REPORT.json#content_ingestion"
+        "docs/execution/VALIDATION_REPORT.json#content_ingestion",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
+        "docs/execution/VALIDATION_REPORT.json#release_readback_preparation"
       ],
-      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending.",
+      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required.",
       "mandatory": true
     },
     {

@@ -18,7 +18,7 @@
     "archive_name": "Station-Arena-private-content-196.zip",
     "sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
     "import_allowed": false,
-    "reason": "Independent review and deployment admission gates remain pending",
+    "reason": "New disabled source-referenced draft stored privately; independent approval and financial/provider admission gates remain pending",
     "questions": 196,
     "archive_sha256": "30a968d64a2aac4c3debb8d5f2369a6857b2c5d87b9563a0c90f4d264d3370e7",
     "archive_storage": "Private conversation artifact only; no questions or answer keys in public repository",
@@ -41,6 +41,40 @@
       "method": "Source locator/hash integrity and automated lexical/numeric triage only; no semantic uniqueness or human approval claimed.",
       "approval": "PENDING",
       "all_disabled": true
+    },
+    "reconstruction": {
+      "archive_name": "Station-Arena-Reconstructed-Private-196-20261205.zip",
+      "archive_sha256": "53e5eaa57f6649937a491dbb8578152de2a4b8fdffab6b68955668aa3fe7ed53",
+      "archive_bytes": 122944,
+      "storage": "Personal private Library; exact byte readback verified. No educational contents committed to public repository.",
+      "content_version": "8faaaf93d094b29fc38bc8fe0a527eb105d4fa71a39f7ff07214137dfbceb3b6",
+      "bank_sha256": "5b3526ae412e1d56fd18ec7070639cae57edd77d03b40f0f2f814a77698064d3",
+      "index_sha256": "98a7c53f8986c0681921b40f1e708c5446d694c0b947a415a7a8f69ebf64db46",
+      "source_sha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+      "source_paragraphs": 1942,
+      "source_tables": 13,
+      "questions": 196,
+      "bilingual": 196,
+      "source_locator_checks": 196,
+      "format_counts": {
+        "single": 158,
+        "binary": 2,
+        "multiple": 28,
+        "sequence": 8
+      },
+      "categories": 12,
+      "options": 621,
+      "exact_normalized_prompt_duplicates": 0,
+      "lexical_near_duplicate_pairs_threshold_0_86": 0,
+      "sqlite_integrity": "PASS",
+      "prepareContentVersion_excerpt": "PASS",
+      "altered_hash_rejected": true,
+      "activated_questions": 0,
+      "original_archive_recovered": false,
+      "original_ids_preserved": false,
+      "legacy_flags_reconciled": false,
+      "approval": "PENDING",
+      "qualification": "New source-referenced draft reconstructed from exact manual after unsuccessful authorized archive recovery. No claim of exhaustive source coverage, independent operational, translation, legal, assessment or distribution approval. Missing workbooks and linked-source completeness remain pending. Current-policy confirmation required. No live import."
     }
   },
   "active_workflow": null,
@@ -95,17 +129,18 @@
     "technical_evidence_only": true,
     "canonical_promotion": false,
     "unresolved_findings": [
-      "AUTH-02",
-      "AUTH-03",
-      "AUTH-04_ACTIVATION"
+      "AUTH-02"
     ],
     "independent_allowed": [
       "R02 source inspection",
-      "R06 read-only requirement-to-code validation"
+      "R03/R04 private source review",
+      "R06 approved functional parity and independent-session entry",
+      "Provider-independent release safeguards"
     ],
     "latest_decision": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
     "resolved_policy": [
-      "AUTH-04_CLOSED_ROSTER"
+      "AUTH-03_INDEPENDENT_SECURE_SESSIONS",
+      "AUTH-04_SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY"
     ]
   },
   "participant_admission_decision": {
@@ -146,17 +181,17 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "latest_candidate": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
+    "latest_candidate": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
     "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
     "workerd_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
-    "preflight_commit": "f28e137a41c3a487253fd5441163350c6860c043",
-    "backend_tests": 39,
-    "source_manifest_hashes": 52,
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494024",
+    "preflight_commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
+    "backend_tests": 40,
+    "source_manifest_hashes": 54,
     "synthetic_clients": 25,
     "production": false,
     "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
@@ -173,13 +208,11 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Reconcile R06 first-name admission policy with secure independent sessions; complete provider-independent release promotion/readback safeguards and private educational recovery/review. R15 remains blocked.",
+    "exact_next": "Complete remaining approved R06 feature/design acceptance and provider-independent promotion safeguards. Obtain independent operational/translation/assessment/source and name-only distribution approval for exact private reconstructed content. R15 independent Billing Read and quota evidence required before any Cloudflare mutation.",
     "blocking_dependencies": [
       "R02 three missing workbook payloads, relevant linked-source completeness and outstanding extraction/approval",
-      "R04 independent content, translation, assessment and name-only distribution clearance for exact version; 196 candidates disabled",
-      "AUTH-02 disputed shared admission bound",
-      "AUTH-03 cross-device identity proof without additional participant factor",
-      "AUTH-04 complete private roster and safe activation",
+      "R04 new version independent content, translation, assessment, source completeness and name-only distribution clearance; 196 disabled; old archive unavailable",
+      "AUTH-02 existing shared admission bound requires security/quota justification",
       "R15 minimum Billing Read scope and current account-wide quota verification"
     ],
     "cloud_writes": 0,

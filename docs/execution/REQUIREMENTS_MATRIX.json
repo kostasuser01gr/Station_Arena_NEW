@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-05",
-  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
+  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
   "requirements": [
     {
       "id": "R00",
@@ -53,7 +53,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "196 source-located bilingual candidates and private normalized knowledge index; 52/56 heading segments retain candidate associations, four heading-only segments classified. Source completeness, operational review and R02 dependency pending.",
+      "scope": "196 source-located bilingual candidates and private normalized index; source pointers 196/196 and prior 79 structurally identical. Automated duplicate/translation triage prepared for independent review. Missing-source completeness and R02 dependency pending.",
       "mandatory": true
     },
     {
@@ -66,7 +66,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content"
       ],
-      "scope": "196 disabled candidates, previous 79 structurally identical, 117 new; 158 single-choice, 28 multiple-answer, 8 sequence, 2 binary; 701 options total. Source locator, format structure, SQL roundtrip and integrity checks pass. No content activated; independent operational, translation and assessment review and R03 dependency pending.",
+      "scope": "196 disabled candidates, 701 options; private review package prepared with exact fingerprints and 28 low lexical source overlap flags, two embedded policy snapshot flags, 81 non-four-option format flags. No exact normalized prompt duplicates or high-threshold lexical near-duplicate pairs detected. Independent content, translation, assessment and distribution approval and R03 dependency pending.",
       "mandatory": true
     },
     {
@@ -109,10 +109,10 @@
         "R00"
       ],
       "evidence": [
-        "e3df6413036aa002c18457e3ce35d4ab52b26792",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
+        "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
       ],
-      "scope": "Current technically verified source independently read back; no confidential bank, no automatic promotion of disputed admission policies.",
+      "scope": "Latest successful application CI revision reconciled descriptively with actual source; unresolved authorization holds retained, no automatic canonical promotion.",
       "mandatory": true
     },
     {
@@ -138,9 +138,10 @@
         "R08"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311"
       ],
-      "scope": "47/47 source hashes and dependency audit passed.",
+      "scope": "52/52 source hashes and application dependency audit passed in latest fully verified application CI; Cloudflare dry-run toolchain audited separately.",
       "mandatory": true
     },
     {
@@ -151,7 +152,7 @@
         "R09"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
       ],
       "scope": "Vite build, not live deployment",
       "mandatory": true
@@ -164,9 +165,9 @@
         "R07"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
       ],
-      "scope": "34/34 backend and synthetic smoke harness tests passed.",
+      "scope": "39/39 backend/synthetic operator tests passed in latest completed application CI.",
       "mandatory": true
     },
     {
@@ -178,9 +179,9 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
       ],
-      "scope": "Chromium and WebKit pass eight widths and prior integration regressions; zero browser runtime errors.",
+      "scope": "Chromium and WebKit pass on eight viewports in latest completed application CI; zero page errors.",
       "mandatory": true
     },
     {
@@ -191,10 +192,10 @@
         "R11"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
         "integration/workerd.mjs"
       ],
-      "scope": "25 concurrent synthetic multiplayer clients and 25 independent concurrent exams passed on unchanged verified Worker revision; no live production.",
+      "scope": "25 concurrent synthetic multiplayer and 25 independent concurrent exams passed in workerd/D1; 196 synthetic content import and rollback also verified. Not live production.",
       "mandatory": true
     },
     {
@@ -217,10 +218,10 @@
       "state": "BLOCKED",
       "depends_on": [],
       "evidence": [
-        "docs/execution/RESUME_REGRESSION_20261205.json",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
       ],
-      "scope": "Owner attested Free; independent subscription and account usage reads again HTTP 403 (billing:read missing). No provisioning or billing changes permitted.",
+      "scope": "Previous subscription and account usage HTTP 403, missing Billing Read. Cloudflare API schema confirms Billing Read for subscription and usage GET endpoints; no new unauthorized retries. Account-wide quota verification still required; no provisioning.",
       "mandatory": true
     },
     {
@@ -233,12 +234,11 @@
         "R15"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
-        "scripts/production-smoke.mjs",
-        "docs/DEPLOYMENT_CONTRACT.md",
-        "docs/execution/VALIDATION_REPORT.json#production_smoke_preparation"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
+        "cloudflare.config.ts",
+        ".github/workflows/deployment-preflight.yml"
       ],
-      "scope": "Read-only production smoke harness prepared and synthetic-CI verified. Exact provider configuration, deployment integration and provider readback still pending; no invented UUID or provisioning.",
+      "scope": "Cloudflare native cf dry-run, Worker/asset bundle, DB and ASSETS bindings, isolated GitHub preflight, dependency repair and build/migration SHA256 evidence verified on synthetic UUID. Actual provider identity, financially gated deployment/promotion and final release toolchain lock pending.",
       "mandatory": true
     },
     {
@@ -300,9 +300,12 @@
         "R19"
       ],
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
+        "scripts/private-content-import.mjs",
+        "docs/execution/VALIDATION_REPORT.json#content_ingestion"
       ],
-      "scope": "196 disabled candidate rows and private SQL seed structurally verified; no real import or activation; approval and production dependencies pending.",
+      "scope": "Private 196-row source bank recovered unchanged, disabled import/version/approval/idempotency and rollback implementation tested with synthetic data. Full-sized workerd test passes; real content approval and deployment dependencies pending. Actual provider transport not invoked.",
       "mandatory": true
     },
     {
@@ -316,11 +319,10 @@
         "R21"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553"
       ],
-      "scope": "Continuing-session isolation and synthetic smoke fail-closed boundaries verified; real content, roster, cross-device identity and live acceptance pending.",
+      "scope": "Prior name-only session and security evidence preserved. Synthetic content answer projection, approval, isolation and rollback tested. Real content distribution, participant roster, cross-device continuity and live acceptance pending.",
       "mandatory": true
     },
     {
@@ -333,8 +335,12 @@
         "R20",
         "R21"
       ],
-      "evidence": [],
-      "scope": "Actual deployment and post-deployment checks",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
+        "docs/execution/VALIDATION_REPORT.json#content_ingestion"
+      ],
+      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending.",
       "mandatory": true
     },
     {

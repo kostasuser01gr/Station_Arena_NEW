@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-05",
-  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
   "state": "NOT_DEPLOYED",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",
@@ -13,5 +13,11 @@
   "cloud_resources_created_by_project": false,
   "live_concurrency": null,
   "legacy_reuse": "FORBIDDEN",
-  "deployment_pipeline": "PENDING"
+  "deployment_pipeline": "DRY_RUN_VERIFIED_LIVE_PROMOTION_PENDING",
+  "preflight": {
+    "commit": "f28e137a41c3a487253fd5441163350c6860c043",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
+    "cloud_writes": 0,
+    "synthetic": true
+  }
 }

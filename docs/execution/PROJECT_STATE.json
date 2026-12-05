@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-05",
-  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
+  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
@@ -86,7 +86,25 @@
     },
     "assessment_quality_review": "PENDING",
     "source_completeness": "PENDING",
-    "qualification": "196 candidate count achieved, not approved bank; retained 79 three-option questions and two binary questions; 701 options, not a 784-option bank; not exhaustive semantic deduplication or full coverage."
+    "qualification": "196 candidate count achieved, not approved bank; retained 79 three-option questions and two binary questions; 701 options, not a 784-option bank; not exhaustive semantic deduplication or full coverage.",
+    "review_package": {
+      "name": "Station-Arena-private-review-package-196.zip",
+      "sha256": "dbfcfb917ff9cb42d7e22abb548ac929b69f60c2ccea82bd565b464cae32a969",
+      "bytes": 10429,
+      "storage": "Private conversation artifact, never public GitHub",
+      "content_version": "666cec132d6c3fbd9e06999719a0927f7a09729194546cf9099677eb5235b501",
+      "index_sha256": "79f7eafa0e5c523a5a546f0561d9607258ce098e71b5ae483a88708f3f1a9019",
+      "source_pointers_verified": 196,
+      "previous_79_structurally_identical": true,
+      "lexical_near_duplicate_pairs_flagged": 0,
+      "low_lexical_source_overlap_flags": 28,
+      "numeric_translation_parity_flags": 0,
+      "embedded_policy_snapshot_flags": 2,
+      "non_four_option_format_flags": 81,
+      "method": "Source locator/hash integrity and automated lexical/numeric triage only; no semantic uniqueness or human approval claimed.",
+      "approval": "PENDING",
+      "all_disabled": true
+    }
   },
   "candidate_source": {
     "commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
@@ -197,21 +215,19 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "e3df6413036aa002c18457e3ce35d4ab52b26792",
+    "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "latest_candidate": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
-    "workerd_commit": "bb3912aaad53e0b6d98b59f0fd278c40f7fe879b",
-    "backend_tests": 34,
-    "source_manifest_hashes": 47,
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
+    "workerd_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
+    "preflight_commit": "f28e137a41c3a487253fd5441163350c6860c043",
+    "backend_tests": 39,
+    "source_manifest_hashes": 52,
     "synthetic_clients": 25,
-    "production": false,
-    "completed_subtasks": [
-      "R06 continuing authenticated session renewal",
-      "R04 196 disabled bilingual candidates prepared",
-      "R16/R19 bounded read-only smoke harness synthetic verification"
-    ]
+    "production": false
   },
   "question_formats": {
     "status": "CI_VERIFIED",
@@ -253,5 +269,15 @@
     "release_identity": "Requires independent provider version and D1 binding readback; not established by smoke harness",
     "runtime_equivalence": "Worker unchanged from bb3912aaad53e0b6d98b59f0fd278c40f7fe879b",
     "production": false
+  },
+  "deployment_preflight": {
+    "status": "DRY_RUN_VERIFIED_LIVE_GATES_PENDING",
+    "commit": "f28e137a41c3a487253fd5441163350c6860c043",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311"
+  },
+  "content_ingestion": {
+    "status": "CI_VERIFIED_SYNTHETIC_ONLY",
+    "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553"
   }
 }

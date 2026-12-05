@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-05",
-  "tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-  "parent_checkpoint_commit": "a3b08b7cc699a74123222d2d07e8ea8896d3b5ad",
+  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
   "maximum_additional_eur": 0,
   "allow_billing_activation": false,
   "allow_paid_runners": false,
@@ -12,5 +12,6 @@
   "account_usage_verified": false,
   "last_billing_read_status": 403,
   "financial_gate": "FAIL_CLOSED",
-  "github_ci": "Public repo standard hosted runner only"
+  "github_ci": "Public repo standard hosted runner only",
+  "minimum_financial_read_permission": "Billing Read"
 }

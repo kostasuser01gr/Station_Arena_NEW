@@ -106,6 +106,29 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     console.log(JSON.stringify({browser:name,responseAnalytics:'PASS'}));
     const separate=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:'reduce'});
     try{const clone=await separate.newPage();await login(clone,url,1);const profile=await clone.evaluate(async()=>await (await fetch('/api/me')).json());assert.equal(profile.profile.displayName,'Synthetic 1');assert.deepEqual(profile.totals,{attempts:0,correct:0,xp:0});const original=await q.evaluate(async()=>await (await fetch('/api/me')).json());assert.notEqual(profile.profile.id,original.profile.id);assert.equal(original.totals.xp,720);console.log(JSON.stringify({browser:name,sameNameIsolation:'PASS'}));}finally{await separate.close()}
+    // Delay a real advance response until the host has left the view.
+    await nav(p,'Αρένα');await button(p,'Συνέχιση ενεργού δωματίου');await p.locator('.room-code').waitFor();
+    let release,observed,rejectObserved;
+    const held=new Promise((resolve,reject)=>{observed=resolve;rejectObserved=reject});
+    const gate=new Promise(resolve=>{release=resolve});
+    const pattern='**/api/rooms/*/advance';
+    const intercept=async route=>{try{const response=await route.fetch();assert.equal(response.status(),200);observed();await gate;await route.fulfill({response})}catch(e){rejectObserved(e);throw e}};
+    await p.route(pattern,intercept);
+    try{
+      await button(p,'Επόμενος γύρος');
+      await Promise.race([held,new Promise((_,reject)=>{const timer=setTimeout(()=>reject(new Error('Delayed advance response not received')),10000);timer.unref()})]);
+      await button(p,'Επιστροφή');
+      await p.getByRole('button',{name:'Νέο δωμάτιο',exact:true}).waitFor();
+      const delivered=p.waitForResponse(r=>r.url().endsWith('/advance')&&r.request().method()==='POST');
+      release();assert.equal((await delivered).status(),200);
+      await p.waitForFunction(()=>[...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Νέο δωμάτιο'&&!b.disabled));
+      assert.equal(await p.locator('.room-code').count(),0);
+      assert.equal(db.prepare('SELECT round FROM rooms WHERE id=?').get(code).round,2);
+      await button(p,'Συνέχιση ενεργού δωματίου');
+      await p.locator('.question-card .eyebrow').filter({hasText:'ROUND 2/5'}).waitFor();
+      console.log(JSON.stringify({browser:name,lateResponseAfterBack:'PASS',explicitResumeAfterBack:'PASS'}));
+    }finally{release();await p.unroute(pattern,intercept)}
+    assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
 }

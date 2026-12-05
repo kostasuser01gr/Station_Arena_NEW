@@ -67,7 +67,22 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     await q.locator('.segmented').getByRole('button',{name:'Εξέταση',exact:true}).click();await button(q,'Έναρξη / συνέχιση εξέτασης');
     for(let i=1;i<=5;i++){await q.locator('.question-card .eyebrow').filter({hasText:new RegExp('^'+i+'/5$')}).waitFor();await chooseA(q);await button(q,'Υποβολή')}
     await q.getByRole('heading',{name:'Αποτέλεσμα εξέτασης'}).waitFor();assert.match(await q.locator('.completion-card').innerText(),/5\/5/);assert.match(await q.locator('.completion-card').innerText(),/600 XP/);await noOverflow(q,name+' mobile exam');
-    await q.reload();await q.locator('.app-shell').waitFor();assert.match(await q.locator('.level-bottom').innerText(),/720 XP/);
+    const beforeRecovery=await q.evaluate(async()=>await (await fetch('/api/me')).json());
+    const playerCount=db.prepare('SELECT COUNT(*) n FROM players').get().n;
+    const unavailable=route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'Synthetic temporary failure'})});
+    await q.route('**/api/me',unavailable);
+    try{
+      await q.reload();await q.getByRole('alert').waitFor();
+      assert.equal(await q.locator('#player-name').count(),0);
+      assert.equal(await q.locator('.app-shell').count(),0);
+    }finally{await q.unroute('**/api/me',unavailable)}
+    await button(q,'Επανάληψη σύνδεσης');await q.locator('.app-shell').waitFor();
+    assert.match(await q.locator('.level-bottom').innerText(),/720 XP/);
+    const afterRecovery=await q.evaluate(async()=>await (await fetch('/api/me')).json());
+    assert.equal(afterRecovery.profile.id,beforeRecovery.profile.id);
+    assert.deepEqual(afterRecovery.totals,beforeRecovery.totals);
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM players').get().n,playerCount);
+    console.log(JSON.stringify({browser:name,sessionBootstrap503Recovery:'PASS',identityPreserved:true,noDuplicatePlayer:true}));
     await nav(p,'Αρένα');await button(p,'Νέο δωμάτιο');await p.locator('.room-code').waitFor();const code=(await p.locator('.room-code').innerText()).trim();
     await nav(q,'Αρένα');await q.locator('#room-code').fill(code);await button(q,'Συμμετοχή / επανασύνδεση');await q.locator('.room-code').waitFor();
     await p.locator('.player-list').getByText('Δοκιμή',{exact:true}).waitFor();await button(p,'Έναρξη');await Promise.all([p.locator('.answers').waitFor(),q.locator('.answers').waitFor()]);await Promise.all([chooseA(p),chooseA(q)]);await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);

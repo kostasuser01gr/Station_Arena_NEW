@@ -2,7 +2,7 @@
   ".gitignore": "bf1efbe7f640ca7c395753d42e355c6801edd855294d57c3c42b8c84a90fd4e2",
   "DESIGN_SYSTEM.md": "5ee2b1da19b0ad8a7b9d97eaa9fc0dd4f0a692f93bd5db9a48b9ddca2bb3d40c",
   "README.md": "ba7817aa021034fc6af1fbff0c94803ec040ce601fa9cc537626ea9ea4e7d347",
-  "docs/DEPLOYMENT_CONTRACT.md": "0c1176279c1874e17f39816be2316f110d0d7ea4686e541397092fea83d6c334",
+  "docs/DEPLOYMENT_CONTRACT.md": "6f4542b49cf599302555eccafd016b559aa728e61cd04a758a8c775f89851280",
   "docs/ISOLATION_CONTRACT.md": "ec7e621dadc0e94b829a221b10b6d0bae17d0240941e5b43b02f357dac5f5634",
   "docs/RC2_ACCEPTANCE.md": "363ea9eaccfacde064708e4071cd425209f7a0a0e730873e919b46916a231554",
   "docs/RELEASE_STATUS.md": "7ab7c384d8b070d6553a74e6f63b2e7276bfef29187bd5449443df8182b5cfed",
@@ -41,6 +41,5 @@
   "worker/index.mjs": "961eab1c7acbfe35db3cc7b4ca3a75721f2d8808561700b887be9b6c1a025f6c",
   "tests/browser.e2e.mjs": "00e1c429e1619f68a9ae610b32a11a98924c6c27c8680fb4dd9fdf0398eb3f63",
   "public/_headers": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
-  "migrations/0003_participant_aliases.sql": "cc0d42b9bb26a7b2d60e05dbea83d6356f09614317c6229c52a5672c275bc7db",
   "integration/workerd.mjs": "3bf54bfc3e6cedce0e14693fbd1e5e90f68aa133e544ac8e0d2dd291a083a1a9"
 }

@@ -2,7 +2,7 @@
   ".gitignore": "bf1efbe7f640ca7c395753d42e355c6801edd855294d57c3c42b8c84a90fd4e2",
   "DESIGN_SYSTEM.md": "5ee2b1da19b0ad8a7b9d97eaa9fc0dd4f0a692f93bd5db9a48b9ddca2bb3d40c",
   "README.md": "ba7817aa021034fc6af1fbff0c94803ec040ce601fa9cc537626ea9ea4e7d347",
-  "docs/DEPLOYMENT_CONTRACT.md": "3562c7d71cb9e73edd87513e46056dec4fb79bcd2cf1724c3814750660442e51",
+  "docs/DEPLOYMENT_CONTRACT.md": "6b67e13b0aacfca021e04be04e4d589e4a1ae0da6e7d50cd1ce887ae035b83cc",
   "docs/ISOLATION_CONTRACT.md": "ec7e621dadc0e94b829a221b10b6d0bae17d0240941e5b43b02f357dac5f5634",
   "docs/RC2_ACCEPTANCE.md": "363ea9eaccfacde064708e4071cd425209f7a0a0e730873e919b46916a231554",
   "docs/RELEASE_STATUS.md": "7ab7c384d8b070d6553a74e6f63b2e7276bfef29187bd5449443df8182b5cfed",
@@ -45,5 +45,10 @@
   "worker/participant-names.mjs": "bcc11a2de973385b671ee8eb3c1a773c66d8ded381fa542fba22b36458efa954",
   "tests/participant-names.test.mjs": "701962849cc75b1829c47f836881538432b475c7e59676f333af5201ca934f0c",
   "scripts/production-smoke.mjs": "a7a9f252cfcc0864ca5caaac8589ae53ddb3bb5da546950f0fae4af2e5db2ac9",
-  "tests/production-smoke.test.mjs": "e3e91dd1141b20e1cb37744f9edf2ca6f5db3558f33b755d2fac58ff35e5adfb"
+  "tests/production-smoke.test.mjs": "e3e91dd1141b20e1cb37744f9edf2ca6f5db3558f33b755d2fac58ff35e5adfb",
+  "scripts/private-content-import.mjs": "962dd007dbe348d785507b8419b4caae984fb358161c61acefdb5fff7e0a85c4",
+  "tests/private-content-import.test.mjs": "470df28016621d35a90eef7e040629d544097465347ea6a8681986714caefd83",
+  "cloudflare.config.ts": "e955b7f5ee71f99e565e8181e7f4cc80578b8a0a05c79f07cac87918f016ac9a",
+  "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
+  ".github/workflows/deployment-preflight.yml": "2725ab5771f662c5e622902b7c179e5143ca0369e5c5ddfdfbc2026ff2f47013"
 }

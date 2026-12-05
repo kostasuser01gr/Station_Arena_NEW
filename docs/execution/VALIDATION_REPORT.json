@@ -539,12 +539,12 @@
     "canonical_promotion": false
   },
   "latest_technical_ci": {
-    "commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47526494064",
+    "commit": "da1daaed41d17744832c4760a97aeee70da04bc5",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
     "conclusion": "success",
     "backend": {
-      "passed": 40,
-      "total": 40
+      "passed": 43,
+      "total": 43
     },
     "source_manifest": {
       "verified": 54,
@@ -1241,6 +1241,29 @@
     ],
     "viewports": 8,
     "browser_page_errors": 0,
+    "production": false
+  },
+  "release_readback_preparation": {
+    "commit": "da1daaed41d17744832c4760a97aeee70da04bc5",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
+    "deployment_preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388515",
+    "conclusion": "success",
+    "backend_tests": {
+      "passed": 43,
+      "total": 43
+    },
+    "source_manifest": {
+      "verified": 54,
+      "total": 54
+    },
+    "browser_engines": [
+      "chromium",
+      "webkit"
+    ],
+    "viewports": 8,
+    "browser_page_errors": 0,
+    "readback_guard": "PASS_SYNTHETIC",
+    "scope": "Read-only exact isolated Worker/D1/provider upload receipt/active version/hostname verification, rejects unexpected bindings, preview, mixed deployment, wrong ETag, wrong resource, invalid receipt and provider failure. No live provider access. Receipt ETag match is not independent asset content proof.",
     "production": false
   }
 }

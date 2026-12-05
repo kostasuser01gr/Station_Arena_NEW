@@ -85,3 +85,30 @@ test('question DTO excludes nested private bank metadata in practice, exam and r
   const again=eq(await call(`rooms/${room.id}`,undefined,c),200);assert.deepEqual(again.question,round.question);
  }finally{sqlite.close()}
 });
+
+test('approved multiple-answer and procedure-sequence formats grade on the server in all existing modes',async()=>{
+ const {sqlite,call,login}=await setup();
+ try{
+  const setFormat=(kind,key)=>{for(const row of sqlite.prepare('SELECT id,prompt FROM questions').all()){const options=['a','b','c'].map(id=>({id,text:{el:id,en:id},correct:id!=='c'}));sqlite.prepare('UPDATE questions SET prompt=?,options=?,answer=? WHERE id=?').run(JSON.stringify({...JSON.parse(row.prompt),kind}),JSON.stringify(options),JSON.stringify(key),row.id)}};
+  const a=await login(0),b=await login(1),c=await login(2);
+  setFormat('multiple',['a','b']);
+  const p=eq(await call('practice/new',{},a),200);assert.equal(p.question.kind,'multiple');assert.equal(Object.hasOwn(p.question,'answer'),false);assert.ok(p.question.options.every(o=>!Object.hasOwn(o,'correct')));
+  for(const opt of ['a',['a','a'],['a','missing'],[],null])eq(await call('practice/answer',{id:p.id,option:opt},a),400);
+  const correct=eq(await call('practice/answer',{id:p.id,option:['b','a']},a),200);assert.equal(correct.attempt.points,120);assert.deepEqual(correct.correctOptionIds,['a','b']);
+  const retry=eq(await call('practice/answer',{id:p.id,option:['c']},a),200);assert.equal(retry.attempt.points,120);
+  const wrong=eq(await call('practice/new',{},a),200);assert.equal(eq(await call('practice/answer',{id:wrong.id,option:['a']},a),200).attempt.points,0);
+  const exam=eq(await call('exams/start',{},b),200);assert.equal(exam.question.kind,'multiple');
+  let view=exam;for(let position=1;position<=5;position++){view=eq(await call(`exams/${exam.id}/answer`,{position,option:['b','a']},b),200);assert.equal(Object.hasOwn(view,'correctOptionIds'),false)}
+  assert.equal(view.correct,5);assert.equal(view.points,600);
+  setFormat('sequence',['c','a','b']);
+  const seq=eq(await call('practice/new',{},a),200);assert.equal(seq.question.kind,'sequence');
+  eq(await call('practice/answer',{id:seq.id,option:['c','a']},a),400);
+  const seqWrong=eq(await call('practice/answer',{id:seq.id,option:['a','c','b']},a),200);assert.equal(seqWrong.attempt.points,0);assert.deepEqual(seqWrong.correctOptionIds,['c','a','b']);
+  const seq2=eq(await call('practice/new',{},a),200);assert.equal(eq(await call('practice/answer',{id:seq2.id,option:['c','a','b']},a),200).attempt.points,120);
+  const room=eq(await call('rooms/create',{},c),200);const r=eq(await call(`rooms/${room.id}/advance`,{round:0},c),200);assert.equal(r.question.kind,'sequence');
+  eq(await call(`rooms/${room.id}/answer`,{round:1,option:['c','a']},c),400);
+  assert.deepEqual(eq(await call(`rooms/${room.id}/answer`,{round:1,option:['c','a','b']},c),200),{accepted:true});
+  assert.equal(sqlite.prepare('SELECT points FROM attempts WHERE room_id=?').get(room.id).points,120);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').get(room.id).n,1);
+ }finally{sqlite.close()}
+});

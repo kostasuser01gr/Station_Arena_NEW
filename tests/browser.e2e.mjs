@@ -155,6 +155,28 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     assert.equal(recoveredProfile.profile.id,mobileIdentity);
     assert.equal(recoveredProfile.totals.xp,720);
     console.log(JSON.stringify({browser:name,mobileNetworkInterruption:'PASS',offlineRequestFailed:true,recoveredRound:3,identityPreserved:true,noDuplicateAttempts:true,persistentXp:720}));
+    // Separate synthetic participant and question fixture; preserve prior regression results.
+    for(const row of db.prepare('SELECT id,prompt FROM questions').all()){db.prepare('UPDATE questions SET prompt=?,options=?,answer=? WHERE id=?').run(JSON.stringify({...JSON.parse(row.prompt),kind:'multiple'}),JSON.stringify(['a','b','c'].map(id=>({id,text:{el:id.toUpperCase(),en:id.toUpperCase()}}))),JSON.stringify(['a','b']),row.id)}
+    const formats=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:'reduce'});
+    try{
+      const f=await formats.newPage();f.on('pageerror',e=>errors.push(String(e)));await login(f,url,9);await nav(f,'Εξάσκηση');
+      await button(f,'Έναρξη');
+      await f.locator('.answers button').filter({has:f.locator('p').filter({hasText:/^B$/})}).click();
+      await f.locator('.answers button').filter({has:f.locator('p').filter({hasText:/^A$/})}).click();
+      assert.equal(await f.locator('.answers button[aria-pressed="true"]').count(),2);
+      await button(f,'Επιβεβαίωση');await f.locator('.explanation.success').waitFor();
+      for(const row of db.prepare('SELECT id,prompt FROM questions').all()){db.prepare('UPDATE questions SET prompt=?,answer=? WHERE id=?').run(JSON.stringify({...JSON.parse(row.prompt),kind:'sequence'}),JSON.stringify(['c','a','b']),row.id)}
+      await button(f,'Συνέχεια');await f.getByText('Επίλεξε όλα τα βήματα με τη σωστή σειρά.',{exact:false}).waitFor();
+      assert.equal(await f.getByRole('button',{name:'Επιβεβαίωση',exact:true}).isDisabled(),true);
+      for(const letter of ['C','A','B'])await f.locator('.answers button').filter({has:f.locator('p').filter({hasText:new RegExp('^'+letter+'
+  }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
+}
+)})}).click();
+      assert.equal(await f.locator('.answers button[aria-pressed="true"]').count(),3);
+      await noOverflow(f,name+' sequence');await button(f,'Επιβεβαίωση');await f.locator('.explanation.success').waitFor();
+      assert.deepEqual(await f.locator('.question-card ol li').allTextContents(),['C','A','B']);
+      console.log(JSON.stringify({browser:name,multipleAnswer:'PASS',procedureSequence:'PASS'}));
+    }finally{await formats.close()}
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}

@@ -168,10 +168,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       for(const row of db.prepare('SELECT id,prompt FROM questions').all()){db.prepare('UPDATE questions SET prompt=?,answer=? WHERE id=?').run(JSON.stringify({...JSON.parse(row.prompt),kind:'sequence'}),JSON.stringify(['c','a','b']),row.id)}
       await button(f,'Συνέχεια');await f.getByText('Επίλεξε όλα τα βήματα με τη σωστή σειρά.',{exact:false}).waitFor();
       assert.equal(await f.getByRole('button',{name:'Επιβεβαίωση',exact:true}).isDisabled(),true);
-      for(const letter of ['C','A','B'])await f.locator('.answers button').filter({has:f.locator('p').filter({hasText:new RegExp('^'+letter+'
-  }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}
-}
-)})}).click();
+      for(const letter of ['C','A','B'])await f.locator('.answers button').filter({has:f.getByText(letter,{exact:true})}).click();
       assert.equal(await f.locator('.answers button[aria-pressed="true"]').count(),3);
       await noOverflow(f,name+' sequence');await button(f,'Επιβεβαίωση');await f.locator('.explanation.success').waitFor();
       assert.deepEqual(await f.locator('.question-card ol li').allTextContents(),['C','A','B']);

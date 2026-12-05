@@ -112,3 +112,23 @@ test('approved multiple-answer and procedure-sequence formats grade on the serve
   assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').get(room.id).n,1);
  }finally{sqlite.close()}
 });
+
+test('valid continuing browser sessions renew the same private profile without reviving expired or revoked sessions',async()=>{
+ const {sqlite,call,login}=await setup();
+ try{
+  const a=await login(0),b=await login(1),sid=await hash(a.split('=')[1]);
+  const initial=eq(await call('me',undefined,a),200);assert.equal(initial.profile.id,'p0');
+  const q=eq(await call('practice/new',{},a),200);eq(await call('practice/answer',{id:q.id,option:'a'},a),200);
+  const old=Date.now()+3600000;sqlite.prepare('UPDATE sessions SET expires=? WHERE id=?').run(old,sid);
+  const responses=await Promise.all([call('me',undefined,a),call('me',undefined,a)]);
+  for(const r of responses){const p=eq(r,200);assert.equal(p.profile.id,'p0');assert.equal(p.totals.xp,120);assert.equal(r.cookie,a);assert.match(r.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Strict/);}
+  const expiration=sqlite.prepare('SELECT expires FROM sessions WHERE id=?').get(sid).expires;
+  assert.ok(expiration>=Date.now()+86390000);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM sessions WHERE player_id=?').get('p0').n,1);
+  const subsequent=await call('me',undefined,a);eq(subsequent,200);assert.equal(subsequent.cookie,undefined);assert.equal(sqlite.prepare('SELECT expires FROM sessions WHERE id=?').get(sid).expires,expiration);
+  const other=eq(await call('me',undefined,b),200);assert.equal(other.profile.id,'p1');assert.equal(other.totals.xp,0);
+  sqlite.prepare('UPDATE sessions SET expires=0 WHERE id=?').run(sid);eq(await call('me',undefined,a),401);
+  assert.equal(sqlite.prepare('SELECT expires FROM sessions WHERE id=?').get(sid).expires,0);
+  const c=await login(0);eq(await call('logout',{},c),200);eq(await call('me',undefined,c),401);
+  const d=await login(0);sqlite.prepare('UPDATE players SET active=0 WHERE id=?').run('p0');eq(await call('me',undefined,d),401);
+ }finally{sqlite.close()}
+});

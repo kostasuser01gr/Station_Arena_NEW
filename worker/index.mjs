@@ -55,7 +55,21 @@ function gradeQuestion(q,submitted){
 }
 function publicQuestion(q,scope){const {kind,prompt,options:stored}=questionFormat(q);const options=stored.map(o=>({id:o.id,text:publicLocalizedText(o.text)}));let seed=2166136261;for(const c of String(scope)){seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0}for(let i=options.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[options[i],options[j]]=[options[j],options[i]]}return {id:q.id,categoryId:q.category,difficulty:q.difficulty,prompt:publicLocalizedText(prompt),options,...(kind==='single'?{}:{kind})}}
 const publicPlayer=p=>({id:p.id,displayName:p.name,createdAt:''});
-async function auth(r,db){const c=cookie(r);if(!c)fail(401,'Sign in required');const p=await first(db,'SELECT p.id,p.name FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(c),now());if(!p)fail(401,'Session expired');return p;}
+async function auth(r,db){const c=cookie(r);if(!c)fail(401,'Sign in required');const p=await first(db,'SELECT p.id,p.name,s.expires sessionExpires FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(c),now());if(!p)fail(401,'Session expired');return p;}
+// Renew only an already authenticated browser session, at most once per 12-hour window.
+// Expired, revoked and inactive identities cannot be revived by a name or cookie.
+async function continuingSessionHeaders(r,db,p){
+ const t=now();
+ if(p.sessionExpires>t+43200000)return {};
+ const token=cookie(r);
+ if(!token)fail(401,'Sign in required');
+ const sid=await hash(token);
+ const renewed=await run(db,`UPDATE sessions SET expires=? WHERE id=? AND player_id=? AND expires>? AND expires<=? AND EXISTS (SELECT 1 FROM players WHERE id=? AND active=1)`,t+86400000,sid,p.id,t,t+43200000,p.id);
+ if(renewed.meta.changes)return {'Set-Cookie':sessionCookie(token,86400)};
+ const current=await first(db,'SELECT s.expires FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.player_id=? AND s.expires>? AND p.active=1',sid,p.id,t);
+ if(!current)fail(401,'Session expired');
+ return {'Set-Cookie':sessionCookie(token,Math.max(1,Math.floor((current.expires-t)/1000)))};
+}
 // One SQL statement: room metadata, membership, scores and question are read from one snapshot.
 async function snapshot(db,id,p){
  const rows=await all(db,`SELECT r.id room_id,r.host,r.status,r.round,r.deadline,r.created,
@@ -132,7 +146,7 @@ export default {async fetch(r,env){try{
  const p=await auth(r,db);
  if(r.method==='POST'&&path!=='/api/logout'){const day=new Date().toISOString().slice(0,10);const q=await run(db,`INSERT INTO daily_budget VALUES(?,?,1) ON CONFLICT(player_id,day) DO UPDATE SET mutations=mutations+1 WHERE mutations<250`,p.id,day);if(!q.meta.changes)fail(429,'Daily activity limit reached');}
 
- if(path==='/api/me'&&r.method==='GET'){const totals=await first(db,`SELECT COUNT(*) attempts,COALESCE(SUM(a.correct),0) correct,COALESCE(SUM(a.points),0) xp FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))`,p.id);const rows=await all(db,`WITH recent AS (
+ if(path==='/api/me'&&r.method==='GET'){const continuationHeaders=await continuingSessionHeaders(r,db,p);const totals=await first(db,`SELECT COUNT(*) attempts,COALESCE(SUM(a.correct),0) correct,COALESCE(SUM(a.points),0) xp FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))`,p.id);const rows=await all(db,`WITH recent AS (
  SELECT a.* FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
  ORDER BY a.created DESC,a.id DESC LIMIT 500
 )
@@ -150,7 +164,7 @@ LEFT JOIN exams e ON e.id=substr(a.id,6,36) AND a.id LIKE 'exam:%' AND e.player_
 LEFT JOIN exam_items i ON i.exam_id=e.id AND i.question_id=a.question_id AND a.id='exam:'||e.id||':'||i.position
 LEFT JOIN exam_answers ea ON ea.exam_id=e.id AND ea.position=i.position
 LEFT JOIN exam_answers prev ON prev.exam_id=e.id AND prev.position=i.position-1
-ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id,q.category,EXISTS(SELECT 1 FROM attempts a WHERE a.player_id=? AND a.question_id=q.id AND a.correct=1 AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))) mastered FROM questions q WHERE q.enabled=1 ORDER BY q.category,q.id`,p.id);const categoryCounts=new Map();for(const q of enabled)categoryCounts.set(q.category,(categoryCounts.get(q.category)||0)+1);const counts=Array.from(categoryCounts,([category,n])=>({category,n}));const mastered=enabled.filter(q=>q.mastered).map(({id,category})=>({id,category}));return json({profile:publicPlayer(p),attempts:rows.reverse().map(a=>({...a,correct:!!a.correct,completedAt:new Date(a.created).toISOString()})),counts,mastered,totals});}
+ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id,q.category,EXISTS(SELECT 1 FROM attempts a WHERE a.player_id=? AND a.question_id=q.id AND a.correct=1 AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))) mastered FROM questions q WHERE q.enabled=1 ORDER BY q.category,q.id`,p.id);const categoryCounts=new Map();for(const q of enabled)categoryCounts.set(q.category,(categoryCounts.get(q.category)||0)+1);const counts=Array.from(categoryCounts,([category,n])=>({category,n}));const mastered=enabled.filter(q=>q.mastered).map(({id,category})=>({id,category}));return json({profile:publicPlayer(p),attempts:rows.reverse().map(a=>({...a,correct:!!a.correct,completedAt:new Date(a.created).toISOString()})),counts,mastered,totals},200,continuationHeaders);}
  if(path==='/api/resume'&&r.method==='GET'){const t=now();const e=await first(db,"SELECT id FROM exams WHERE player_id=? AND status='active' AND expires>=? ORDER BY created DESC LIMIT 1",p.id,t);const room=await first(db,"SELECT r.id FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND r.created>=? ORDER BY r.created DESC LIMIT 1",p.id,t-3600000);return json({examId:e?.id??null,roomId:room?.id??null});}
  if(path==='/api/logout'&&r.method==='POST'){await run(db,'DELETE FROM sessions WHERE id=?',await hash(cookie(r)));return json({ok:true},200,{'Set-Cookie':sessionCookie('',0)});}
  if(path==='/api/practice/new'&&r.method==='POST'){await enforcePracticeIsolation(db,p);const b=await body(r),category=b.category?text(b.category,40):null;if(b.review!==undefined&&typeof b.review!=='boolean')fail(400,'Invalid review mode');const q=b.review?await pickMistake(db,p,category):await pick(db,p,category);if(!q)fail(404,b.review?'No mistakes to review':'No approved questions');const id=crypto.randomUUID(),t=now();await run(db,'INSERT INTO practice VALUES(?,?,?,?,?)',id,p.id,q.id,t,t+900000);return json({id,question:publicQuestion(q,id)});}

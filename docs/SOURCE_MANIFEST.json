@@ -50,17 +50,17 @@
   "tests/private-content-import.test.mjs": "ab6c61bd9ee34d17e70334493733358e23f58f587ee75204572300c2ff4e6ce2",
   "cloudflare.config.ts": "30cc7667f0b4aa2122f8ca434142d3caefebb085cbcb1e80baa842818a890727",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
-  ".github/workflows/deployment-preflight.yml": "0f6404b8db858382b3fbe48f106e8c9cb5864745f157194038710d036455c551",
+  ".github/workflows/deployment-preflight.yml": "f82f690c3b3fe5e9ba40fae147fa7f27d1f79a037d07c3de9e666447c62277cf",
   "deployment/package.json": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2",
   "deployment/pnpm-lock.yaml": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab",
   "migrations/0003_daily_budget_day.sql": "3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5",
   "integration/realtime-worker.mjs": "c614943d441cd0619ccca6fe5e50b7f05f950e8aa2132c28ccfbb123e8847154",
   "integration/realtime-compare.mjs": "87fe0399792e77b16457adf09d7b00d92d62d619811d1cd1d71ecb298aeda721",
-  ".github/workflows/workerd.yml": "b9494a7c73eacd7f34ee967fbdc8436e76e22032904c0e3ec31ce2c4b72750dd",
+  ".github/workflows/workerd.yml": "09b67c983449ac63b4fb935cea2ce1a00eae800247aa1279e6bfab8e7e31f6e2",
   "migrations/0004_room_event_journal.sql": "f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317",
-  ".github/workflows/ci.yml": "0cced9b32371784614396fb279641845e5e9a3e5e8ec0576a54b9ab574778bde",
+  ".github/workflows/ci.yml": "d0ccdf121087a5f3bcd020af5f30c5bdf984dde9499cee16c71ebdf13d415511",
   "integration/realtime-browser.mjs": "eaa17526d25d47df9f571c248776f393b013ebd5445d3852d439b80dd381cb5c",
-  "integration/realtime-production-fixture.mjs": "043e14825636f1f6c010867fd35c7584f58b8c6d0989478664039af565e248ad",
-  "integration/realtime-production.mjs": "89d354b9089fcae908d8b9ca41ce2a5acba4784da3cb4662d6ba96d04847d950",
-  "worker/realtime.mjs": "f907e6f4aea6ab9d78d019f689128ebf02f3e5e7f50b9caf7067467842f94cd8"
+  "integration/realtime-production-fixture.mjs": "7a977ad8be5038a02dfe4785991b2dfb0ba14a7c93478c757b4e7251b678c1b4",
+  "integration/realtime-production.mjs": "cf17f12afc0fbc5ceeae6616286a6730d96421334aae906b317f46afaf9cc725",
+  "worker/realtime.mjs": "346872013e054b7f97342207ce98e43c3e743a508863cc029da5298b5b92483b"
 }

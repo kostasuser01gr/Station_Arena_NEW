@@ -1,4 +1,4 @@
-name: Bounded isolated live synthetic acceptance - join repair
+name: Bounded isolated live synthetic acceptance - acknowledgement and upgrade repair
 on:
   push:
     branches: [main]

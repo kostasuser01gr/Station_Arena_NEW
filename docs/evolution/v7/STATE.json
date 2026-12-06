@@ -21,10 +21,9 @@
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
     "verifiedWorkstreams": 0,
-    "validatedCommit": "ff57b5347874654048c7e0f03af24be97efddc24",
+    "validatedCommit": "026bebfeb94bce596d729bb7ea2f28618e1c6e25",
     "ci": {
-      "run": 47645360067,
-      "job": 146068935157,
+      "run": 47645541890,
       "status": "completed",
       "conclusion": "success",
       "commands": [
@@ -43,8 +42,8 @@
     "W02": {
       "status": "RUNNING",
       "increment": "Pure scoped quota advisory report and synthetic tests; provider release readback",
-      "next": "Validate corrected report CI; obtain current provider aggregate metrics with verified basis and plan. Never treat missing data as zero.",
-      "incrementEvidence": "Initial advisory tests PASS; official limits rechecked; DO raw analytics vs billing basis correction candidate added"
+      "next": "Obtain current provider aggregate metrics with verified basis and plan. Never treat missing data as zero.",
+      "incrementEvidence": "Corrected DO raw-vs-quota-equivalent guard and regression commands PASS (run 47645541890). Inventory match verified. No current plan or current usage reserve established."
     },
     "W03": {
       "status": "PLANNED"
@@ -86,5 +85,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect CI for corrected W02 metric-basis guard; then continue W01 trusted provenance and W03 optional recovery security design, followed by W04–W08. Hold production."
+  "next": "W01 exact stable-ID provenance from trusted private operation records; W03 design and implement secure recovery on candidate branch while production admission remains locked. W04–W08 remain pending."
 }

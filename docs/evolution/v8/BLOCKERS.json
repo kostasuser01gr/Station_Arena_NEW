@@ -8,9 +8,9 @@
     },
     {
       "id": "V8-ENROLLMENT-DELIVERY",
-      "status": "OPEN_PRODUCTION_BLOCKING_SECURITY_CONTROL",
+      "status": "SUPERSEDED_DELIVERY_PROVISIONING_STILL_BLOCKED",
       "scope": "Approved private aliases, stable identity provisioning and individual delivery",
-      "reason": "Owner-mediated personal handoff prepared and read back 19 entries; provisioning tool call blocked by security controls. Independent production readback confirms zero registry identities, invitations and alias keys. No bypass or repeat. Secure supported enrollment path required."
+      "reason": "Owner removed invitation distribution prerequisite. Prior denied private provisioning remains binding; live registry empty, no alternate transport or bypass."
     },
     {
       "id": "V8-LEGACY-LINK",
@@ -32,9 +32,21 @@
     },
     {
       "id": "V8-LIVE-ACCEPTANCE",
-      "status": "BLOCKED_BY_PRIVATE_PROVISIONING",
+      "status": "BLOCKED_IDENTITY_ADMIN_AND_PROVISIONING",
       "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
-      "reason": "Do not deploy empty registry. Frozen package and migrations verified; actual live provisioning, upload, promotion, live validation and canonical main synchronization pending."
+      "reason": "Owner-corrected initial entry, independent administrative authorization, private registry provisioning and corrected release acceptance unresolved. Frozen predecessor preserved; do not deploy an empty registry or stale candidate."
+    },
+    {
+      "id": "V8-INITIAL-IDENTITY",
+      "status": "OPEN_OWNER_DECISION",
+      "scope": "First-name-only entry vs private ownership on an unrecognized device",
+      "reason": "Names are public/guessable recognition attributes; two alias collision keys; no independent ownership signal on a new browser. Cannot safely issue a session or choose a stable private profile. No extra participant mechanism authorized. Existing session and optional proof recovery preserved."
+    },
+    {
+      "id": "V8-CHATGPT-ADMIN",
+      "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
+      "scope": "Independent owner administration",
+      "reason": "Authenticated Cloudflare connector and aggregate registry read verified, D1 scopes recorded; prior private provisioning denied. No supported app-specific owner mutation authorization established. All participant-cookie administration closed in corrected candidate; no new endpoint or infrastructure."
     }
   ]
 }

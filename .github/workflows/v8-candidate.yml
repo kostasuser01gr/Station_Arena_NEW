@@ -29,9 +29,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Verify exact alias-only change boundary
+      - name: Preserve migrations and historical acceptance records
+        run: git diff --exit-code fbbf8011cf1456c3bb0c08c16e16f640ff54c2ba HEAD -- migrations docs/execution docs/evolution/v7 worker/index.mjs worker/realtime.mjs
+      - name: Affected entry, role boundary and collaboration tests
+        run: node --test tests/v8-registry.test.mjs tests/v8-team.test.mjs
+      - name: Validate frontend
         run: |
-          git diff --name-only 36c08fa329826df6204d565c05fc8c9c190dc50f HEAD
-          git diff --quiet 36c08fa329826df6204d565c05fc8c9c190dc50f HEAD -- src migrations worker/index.mjs worker/v8-api.mjs worker/v8-personal.mjs worker/v8-team.mjs worker/v8-legacy.mjs worker/v8-activity.mjs worker/realtime.mjs worker/v8-realtime.mjs integration
-      - name: Affected registry tests only
-        run: node --test tests/v8-registry.test.mjs
+          corepack enable
+          corepack prepare pnpm@10.11.0 --activate
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm build

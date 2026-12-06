@@ -32,7 +32,7 @@ async function overview(db,p,m,url){
  // Only opt-in self-reported collaborative completion is named. No precision timestamps.
  const feed=await all(db,"SELECT p.name displayName,i.title,strftime('%Y-%m-%d',c.completed_at/1000,'unixepoch') day FROM v8_team_participation c JOIN v8_team_items i ON i.id=c.item_id JOIN v8_participant_registry r ON r.player_id=c.player_id JOIN players p ON p.id=r.player_id JOIN participant_provenance v ON v.player_id=r.player_id JOIN v8_preferences f ON f.player_id=r.player_id WHERE i.audience=? AND v.classification=i.audience AND r.state='active' AND p.active=1 AND c.completed_at IS NOT NULL AND c.share=1 AND f.share_contributions=1 ORDER BY c.completed_at DESC,c.item_id,c.player_id LIMIT 20",m.scope);
  const analytics=aggregate.contributors>=5?{suppressed:false,contributors:aggregate.contributors,attemptsFloor10:Math.floor(aggregate.attempts/10)*10,xpFloor100:Math.floor(aggregate.xp/100)*100,accuracyBand:Math.floor(aggregate.correct/Math.max(1,aggregate.attempts)*10)*10}:{suppressed:true,minimumContributors:5};
- return json({scope:m.scope,viewer:{role:m.role,canShare:!!m.can_share},directory,items:items.map(x=>({id:x.id,kind:x.kind,title:x.title,description:x.description,target:x.target,state:x.state,createdAt:x.createdAt,closedAt:x.closedAt,revision:x.revision,joined:x.joined,completed:x.completed,own:{state:x.ownState===2?'completed':x.ownState===1?'joined':'none',revision:x.ownRevision,share:!!x.ownShare}})),nextCursor:rows.length>limit?JSON.stringify([last.createdAt,last.id]):null,feed,analytics,observedAt:Date.now(),qualification:'Verified active registry scope only; unknown legacy excluded; educational aggregate coarsened and suppressed below five contributors. Collaborative completion is participant-reported and awards no XP.'});
+ return json({scope:m.scope,viewer:{role:"member",canShare:!!m.can_share},directory,items:items.map(x=>({id:x.id,kind:x.kind,title:x.title,description:x.description,target:x.target,state:x.state,createdAt:x.createdAt,closedAt:x.closedAt,revision:x.revision,joined:x.joined,completed:x.completed,own:{state:x.ownState===2?'completed':x.ownState===1?'joined':'none',revision:x.ownRevision,share:!!x.ownShare}})),nextCursor:rows.length>limit?JSON.stringify([last.createdAt,last.id]):null,feed,analytics,observedAt:Date.now(),qualification:'Verified active registry scope only; unknown legacy excluded; educational aggregate coarsened and suppressed below five contributors. Collaborative completion is participant-reported and awards no XP.'});
 }
 async function createItem(db,p,m,b){
  if(m.role!=='operator')fail(403,'Operator required');
@@ -84,8 +84,11 @@ export async function v8Team(request,env){
   if(request.method==='POST'&&request.headers.get('Origin')!==url.origin)fail(403,'Origin rejected');
   if(!cookie(request))fail(401,'Sign in required');const db=env.DB;await verifyDatabase(db);const p=await auth(request,db),m=await membership(db,p);
   if(path==='/api/v8/team')return await overview(db,p,m,url);
+  // Administrative authority never derives from a participant cookie or role.
+  // Former private mutation implementations remain unexposed pending a verified
+  // ChatGPT administrative connection. No public admin endpoint is introduced.
+  if(path==='/api/v8/team/items'||match?.[2]==='close')fail(403,'Independent administrative authorization required');
   const b=await body(request);
-  if(path==='/api/v8/team/items')return await createItem(db,p,m,b);
-  return match[2]==='close'?await closeItem(db,p,m,match[1],b):await participation(db,p,m,match[1],b);
+  return await participation(db,p,m,match[1],b);
  }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}
 }

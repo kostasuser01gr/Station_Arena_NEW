@@ -96,3 +96,21 @@ test('deterministic cross-script recognition remains invitation-bound; no invent
   assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM players').get().n,3);
  }finally{sqlite.close()}
 });
+
+test('name-only recognition resumes only its existing authenticated stable identity, never creates a session or chooses a collision',async()=>{
+ const {sqlite,ids,roster,call}=await setup();try{
+  const owner=await call('login',{name:'Demo',invitation:roster.issued[0].code});
+  const other=await call('login',{name:'Demo',invitation:roster.issued[1].code});
+  const before=sqlite.prepare('SELECT count(*) n FROM sessions').get().n;
+  for(const name of ['Demo','DOKÍMI','Other','Unknown']){
+   const denied=await call('login',{name});assert.equal(denied.status,401);assert.equal(denied.cookie,undefined);assert.deepEqual(denied.data,{error:'Activation invalid or unavailable'});
+  }
+  const a=await call('login',{name:'DOKÍMI'},owner.cookie),b=await call('login',{name:'Demo'},other.cookie);
+  assert.equal(a.status,200);assert.equal(b.status,200);assert.equal(a.data.profile.id,ids[0]);assert.equal(b.data.profile.id,ids[1]);assert.equal(a.cookie,undefined);
+  assert.equal((await call('login',{name:'Other'},owner.cookie)).status,401);
+  assert.equal((await call('login',{name:'Demo'},owner.cookie,true)).status,403);
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM sessions').get().n,before);
+  assert.equal(sqlite.prepare('SELECT count(*) n FROM players').get().n,3);
+  assert.equal(sqlite.prepare('PRAGMA foreign_key_check').all().length,0);
+ }finally{sqlite.close()}
+});

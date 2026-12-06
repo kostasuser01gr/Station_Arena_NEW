@@ -22,22 +22,18 @@ const copy = {
 
 const nav: Array<[RouteId, string]> = [["home", "home"], ["profile","user"], ["team","team"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
-function PlayerEntry({ onSessionCreated, initialInvitation }: { onSessionCreated: () => void; initialInvitation: string }) {
+function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   const { state } = useApp();
   const [name, setName] = useState("");
-  const [invitation,setInvitation]=useState(initialInvitation);
-  const [activationStep,setActivationStep]=useState(!!initialInvitation);
-  const [useLink,setUseLink]=useState(!!initialInvitation);
-  useEffect(()=>{if(initialInvitation){setInvitation(initialInvitation);setUseLink(true);setActivationStep(true);setError("")}},[initialInvitation]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     if(busy||!name.trim())return;
-    if(!activationStep){setActivationStep(true);setError("");return;}
-    if(!/^[a-f0-9]{64}$/.test(invitation.trim()))return;
     setBusy(true);setError("");
-    try { await api('login',{name:name.trim(),invitation:invitation.trim()}); setInvitation(""); onSessionCreated(); } catch(e) {setError(e instanceof Error?e.message:(state.locale==='el'?'Η εγγραφή απέτυχε.':'Registration failed.'));} finally {setBusy(false);}
+    try { await api('login',{name:name.trim()}); onSessionCreated(); }
+    catch(e) {setError(e instanceof ApiError&&e.status===401?(state.locale==='el'?'Η πρόσβαση στο μόνιμο προφίλ δεν έχει ακόμη επιβεβαιωθεί. Δεν ανοίχτηκε κανένα προφίλ.':'Permanent profile access has not been established. No profile was opened.'):(state.locale==='el'?'Η πρόσβαση δεν είναι προσωρινά διαθέσιμη.':'Access is temporarily unavailable.'));}
+    finally {setBusy(false);}
 
   };
   return <main className="entry">
@@ -51,11 +47,9 @@ function PlayerEntry({ onSessionCreated, initialInvitation }: { onSessionCreated
       <form onSubmit={submit} className="entry-form">
         <label htmlFor="player-name">{state.locale === "el" ? "Όνομα" : "First name"}</label>
         <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={state.locale === "el" ? "Το μικρό σου όνομα" : "Your first name"} autoFocus/></div>
-        {activationStep&&useLink&&<><p role="status" className="invite-ready">{state.locale==="el"?"Η ιδιωτική πρόσκληση είναι έτοιμη. Επιβεβαίωσε το μικρό σου όνομα.":"Private invitation ready. Confirm your first name."}</p><Button type="button" variant="ghost" disabled={busy} onClick={()=>{setUseLink(false);setInvitation("");setError("")}}>{state.locale==="el"?"Χρήση άλλης πρόσκλησης":"Use another invitation"}</Button></>}
-        {activationStep&&!useLink&&<div className="activation-field"><label htmlFor="activation-invitation">{state.locale==="el"?"Ιδιωτική πρόσκληση μίας χρήσης":"Private one-time invitation"}</label><input id="activation-invitation" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required value={invitation} onChange={e=>{setInvitation(e.target.value);setError("");}} autoFocus/></div>}
         {error && <p className="field-error" role="alert">{error}</p>}
-        <Button disabled={busy||!name.trim()||(activationStep&&!/^[a-f0-9]{64}$/.test(invitation.trim()))} type="submit" icon="arrow">{activationStep?(state.locale==="el"?"Ενεργοποίηση προφίλ":"Activate profile"):(state.locale==="el"?"Συνέχεια":"Continue")}</Button>
-        <p className="privacy-note">{state.locale==="el"?"Ξεκίνα με το μικρό σου όνομα και την ιδιωτική πρόσκλησή σου. Το όνομα δεν αποδεικνύει ιδιοκτησία. Για υπάρχουσα πρόοδο χρησιμοποίησε την ανάκτηση.":"Start with your first name and private invitation. A name does not prove ownership. Use recovery for existing progress."}</p>
+        <Button disabled={busy||!name.trim()} type="submit" icon="arrow">{state.locale==="el"?"Συνέχεια":"Continue"}</Button>
+        <p className="privacy-note">{state.locale==="el"?"Η πρόοδος αποθηκεύεται στο μόνιμο προφίλ σου. Η ήδη επιβεβαιωμένη συνεδρία συνεχίζεται αυτόματα.":"Progress is saved to your permanent profile. An established session continues automatically."}</p>
       </form>
       <RecoveryEntry onSessionCreated={onSessionCreated}/>
     </section>
@@ -231,15 +225,15 @@ function CommandPalette({ close, go }: { close: () => void; go: (route: RouteId)
   return <div className="modal-backdrop" onMouseDown={close}><div className="command-palette" ref={dialog} role="dialog" aria-modal="true" aria-label={state.locale === "el" ? "Αναζήτηση εντολών" : "Command palette"} onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key !== "Tab") return; const targets = Array.from(dialog.current?.querySelectorAll<HTMLElement>("input:not([disabled]), button:not([disabled])") ?? []); if (!targets.length) return; e.preventDefault(); const index = targets.indexOf(document.activeElement as HTMLElement); const next = index < 0 ? (e.shiftKey ? targets.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + targets.length) % targets.length; targets[next].focus(); }}><div className="palette-input"><Icon name="search"/><input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy[state.locale].search} aria-label={copy[state.locale].search}/><button type="button" className="palette-close" onClick={close} aria-label={state.locale === "el" ? "Κλείσιμο αναζήτησης" : "Close command palette"}><kbd>ESC</kbd></button></div><div className="palette-results"><span>{state.locale === "el" ? "ΠΡΟΤΑΣΕΙΣ" : "SUGGESTIONS"}</span>{items.map((item) => <button key={item.id} onClick={() => { go(item.route); close(); }}><Icon name={item.icon}/><strong>{item.title}</strong><Icon name="arrow" size={16}/></button>)}</div></div></div>;
 }
 
-function Application({initialInvitation}:{initialInvitation:string}) {
+function Application() {
   const { state,dispatch } = useApp();
   const [phase,setPhase]=useState<"loading"|"ready"|"retry">("loading");
   const [revision,setRevision]=useState(0);
-  const [pendingInvitation,setPendingInvitation]=useState(initialInvitation);
   useEffect(()=>{
-    const receive=()=>{const fragment=window.location.hash;if(!fragment.startsWith("#invite="))return;const token=/^#invite=[a-f0-9]{64}$/.test(fragment)?fragment.slice(8):"";window.history.replaceState(null,"",window.location.pathname+window.location.search);if(!state.profile&&token)setPendingInvitation(token)};
-    window.addEventListener("hashchange",receive);receive();return()=>window.removeEventListener("hashchange",receive);
-  },[state.profile?.id]);
+    // Obsolete invitation links do not establish or switch a participant session.
+    const clear=()=>{if(window.location.hash.startsWith("#invite="))window.history.replaceState(null,"",window.location.pathname+window.location.search)};
+    window.addEventListener("hashchange",clear);clear();return()=>window.removeEventListener("hashchange",clear);
+  },[]);
   const retry=()=>{setPhase("loading");setRevision(v=>v+1)};
   useEffect(()=>{
     let active=true;
@@ -248,7 +242,7 @@ function Application({initialInvitation}:{initialInvitation:string}) {
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
       const preferences=await api<Preferences>("v8/preferences");
       if(!active)return;
-      dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPendingInvitation("");setPhase("ready");
+      dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}
@@ -269,9 +263,9 @@ function Application({initialInvitation}:{initialInvitation:string}) {
   },[phase,state.profile?.id,dispatch]);
   if(phase==="loading")return <main role="status" className="entry">{state.locale==="el"?"Φόρτωση συνεδρίας…":"Loading session…"}</main>;
   if(phase==="retry")return <main className="entry"><section className="entry-panel"><p role="alert">{state.locale==="el"?"Η συνεδρία δεν είναι προσωρινά διαθέσιμη. Δοκίμασε ξανά χωρίς νέα εγγραφή.":"Your session is temporarily unavailable. Retry without registering again."}</p><Button onClick={retry}>{state.locale==="el"?"Επανάληψη σύνδεσης":"Retry connection"}</Button></section></main>;
-  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry} initialInvitation={pendingInvitation}/>;
+  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry}/>;
 }
 
-export default function App({initialInvitation=""}:{initialInvitation?:string}) {
-  return <AppProvider><Application initialInvitation={initialInvitation}/></AppProvider>;
+export default function App() {
+  return <AppProvider><Application/></AppProvider>;
 }

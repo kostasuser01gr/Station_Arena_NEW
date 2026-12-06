@@ -13,12 +13,12 @@
   },
   "workstreams": {
     "P01": {
-      "status": "PRIVATE_HANDOFF_PREPARED_PROVISIONING_BLOCKED",
-      "scope": "19/19 verified roster, 37 deterministic recognition keys, 2 collision keys; 6/6 affected registry tests; prepared private owner handoff; zero live identities. Tool security restriction blocked provisioning."
+      "status": "ROSTER_VERIFIED_PROVISIONING_BLOCKED",
+      "scope": "19 approved real participants including owner; 37 recognition keys, 2 collision keys; private mapping unchanged. Mandatory invitation delivery superseded, previous provisioning denial remains binding."
     },
     "P02": {
-      "status": "HOSTED_CANDIDATE_VALIDATED_PRIVATE_ACTIVATION_PENDING",
-      "scope": "Private one-use fragment invitation, first-name confirmation, existing session preserved, secure recovery and ownership-proof legacy linking passed in hosted candidate; real individual activation pending."
+      "status": "IDENTITY_CONFLICT_OPEN_TARGETED_CORRECTION",
+      "scope": "First-name-only normal UI and existing session recognition; new device without proof fail closed, optional existing recovery retained. Previously verified invitation API preserved but not a release prerequisite or normal UI path."
     },
     "P03": {
       "status": "HOSTED_RESIDUAL_VALIDATED",
@@ -29,11 +29,11 @@
       "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links; combined owned history, lifetime totals, mastery and adaptive question selection"
     },
     "P05": {
-      "status": "HOSTED_RESIDUAL_VALIDATED",
+      "status": "ADMIN_BOUNDARY_CORRECTION_PENDING_TEST",
       "scope": "Real registry-scoped team directory, goals/challenges/activities/announcements, operator creation/closure, transactional participant-reported completion and opt-in feed"
     },
     "P06": {
-      "status": "HOSTED_RESIDUAL_VALIDATED",
+      "status": "ADMIN_BOUNDARY_CORRECTION_PENDING_TEST",
       "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
     },
     "P07": {
@@ -41,7 +41,7 @@
       "scope": "Chromium/WebKit, eight widths, entry/recovery widths, four-theme contrast, keyboard focus/current navigation, reduced motion, activity timeline and cross-device preference refresh pass. Not formal full WCAG certification."
     },
     "P08": {
-      "status": "FROZEN_ADMITTED_MIGRATED_PRODUCTION_LOCKED",
+      "status": "FROZEN_BASELINE_PRESERVED_CORRECTED_SOURCE_PENDING_TEST",
       "scope": "Frozen source and 11 exact release files verified; V8-specific controlled admission; all five migrations applied once with unchanged preexisting fingerprints; postmigration usage within reserve. Private provisioning security stop; no upload or live acceptance."
     }
   },
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Use a provider-supported authorized private enrollment path that passes security controls (do not bypass denied operation); verify exactly 19 permanent identities and usable owner-mediated handoff. Preserve existing prepared mapping, reissue expired invitations against same identity only if necessary. Recheck admitted reserve and baseline before writes. Do not replay migrations, alias tests, frozen build or byte recovery. Once enrollment is verified, upload exact frozen release, validate routing/identity/privacy/browser/25 clients and promote main.",
-  "executionStatus": "BLOCKED_PRIVATE_PROVISIONING_SECURITY_CONTROL"
+  "next": "Verify targeted correction CI. Obtain explicit owner resolution of initial identity conflict; establish supported independently authenticated administrative mutation path respecting previous denial. No new participant requirement or release before genuine acceptance. New source requires new frozen identity and affected validation; do not replay migrations.",
+  "executionStatus": "OWNER_CORRECTION_CANDIDATE_VALIDATION"
 }

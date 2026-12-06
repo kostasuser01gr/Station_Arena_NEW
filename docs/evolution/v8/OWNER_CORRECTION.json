@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "authority": "Direct owner correction 2026-12-06",
+  "operations": [
+    {
+      "classification": "EXPLICITLY_AUTHORIZED",
+      "operation": "First-name normal UI, remove invitation distribution prerequisite, equal owner participant rights, isolate administration, persist requirements"
+    },
+    {
+      "classification": "TECHNICALLY_NECESSARY_WITHIN_AUTHORIZED_SCOPE",
+      "operation": "Fail closed without independent ownership; preserve secure session continuity; deny participant-cookie admin endpoints; targeted hosted tests; aggregate provider read; maintain immutable historical evidence"
+    },
+    {
+      "classification": "PROPOSED — NOT AUTHORIZED",
+      "operation": "Any new device enrollment proof or participant-facing disambiguation; any alternative admin integration needing new infrastructure or public endpoint"
+    },
+    {
+      "classification": "BLOCKED",
+      "operation": "Initial private identity on unrecognized device, collision resolution without identity proof, real registry provisioning under prior tool denial, app-specific independently authenticated admin mutation, corrected freeze/promotion/live acceptance"
+    }
+  ]
+}

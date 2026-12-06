@@ -678,7 +678,8 @@
     "delivery": 0,
     "activation": 0,
     "legacyLinks": 0,
-    "qualification": "Prepared credentials are not active or delivered; HOLD until actual production acceptance. No raw names, codes, URLs, verifiers or identifiers published. Owner-mediated handoff, no contact inference."
+    "qualification": "Prepared credentials are not active or delivered; HOLD until actual production acceptance. No raw names, codes, URLs, verifiers or identifiers published. Owner-mediated handoff, no contact inference. Owner correction: no invitation distribution requirement; preserve mapping privately, do not distribute old links.",
+    "supersededAsReleasePrerequisite": true
   },
   "controlledMigration": {
     "status": "PASS",
@@ -816,5 +817,46 @@
     "status": "NOT_STARTED",
     "issue": 3,
     "qualification": "A coordination issue was created for a possible one-shot synthetic acceptance rendezvous; no credentials, verifiers or private data posted; no live workflow launched. Do not start until secure enrollment and provider release prerequisites are verified."
+  },
+  "ownerCorrection": {
+    "status": "CANDIDATE_PENDING_TEST",
+    "priorFrozenSource": "de74e80c5db111e360f8970c51df7f40be1e9668",
+    "previousCheckpoint": "fbbf8011cf1456c3bb0c08c16e16f640ff54c2ba",
+    "requirementAuthority": "Current direct owner correction",
+    "independentOperations": [
+      "Remove mandatory invitation UI and stale fragment handling",
+      "Recognize existing session's own name only; no new session issuance from name",
+      "Remove participant-cookie administrative routes and controls for all roles",
+      "Preserve normal collaboration and optional existing recovery"
+    ],
+    "blocked": [
+      "Unrecognized-device first-name-only ownership and two alias collisions",
+      "Supported real registry provisioning and independently authorized ChatGPT administration mutation"
+    ],
+    "providerReadback": {
+      "observedAt": "2026-12-06T16:23:52.006Z",
+      "authenticatedConnector": true,
+      "appPermission": "Allow all actions",
+      "d1ReadScope": true,
+      "d1WriteScope": true,
+      "registry": 0,
+      "invitations": 0,
+      "aliasKeys": 0,
+      "legacyLinks": 0,
+      "schemaObjects": 18,
+      "foreignKeyViolations": 0,
+      "bank": {
+        "questions": 196,
+        "options": 621,
+        "categories": 12
+      },
+      "unknown": 171,
+      "test": 27,
+      "rowsRead": 2888,
+      "rowsWritten": 0,
+      "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "trafficPercent": 100,
+      "qualification": "Provider-authenticated aggregate read only; no proof of application owner-specific admin mutation authority. Prior security restriction not retried."
+    }
   }
 }

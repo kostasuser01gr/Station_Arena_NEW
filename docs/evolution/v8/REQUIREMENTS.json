@@ -1,19 +1,18 @@
 {
   "schema": 1,
   "logicalRelease": "V8",
-  "source": "Owner V8 persistent collaborative intelligence directive 2026-12-06",
+  "source": "Explicit owner V8 requirements correction 2026-12-06; supersedes mandatory invitation/activation and participant-operator assumptions; preserve historical evidence.",
   "workstreams": {
     "P01": [
-      "Private approved stable-ID roster",
-      "Explicit Greek/English first-name aliases",
-      "Collision detection",
-      "Lifecycle"
+      "Exactly 19 approved permanent identities, owner included",
+      "Deterministic approved first-name recognition and collisions; no arbitrary selection",
+      "Lifecycle managed by independently authorized owner"
     ],
     "P02": [
-      "Secret one-time initial activation",
-      "Persistent sessions and recovery",
-      "No enumeration or takeover",
-      "Verified legacy linking; preserve unlinked"
+      "First-name-only normal UI; no mandatory invitation, code, password, PIN, email, OTP or per-entry admin approval",
+      "Automatic existing authenticated session continuity",
+      "Initial unrecognized-device ownership unresolved; do not authenticate by name or introduce extra interaction without owner decision",
+      "Optional verified existing recovery; no name-based history merging"
     ],
     "P03": [
       "Server-authoritative activity and preferences",
@@ -27,11 +26,13 @@
     ],
     "P05": [
       "Authorized team hub and directory",
-      "Objectives, challenges, activities, announcements, feed"
+      "Objectives, challenges, activities, announcements, feed",
+      "All participant roles equal in collaboration and educational scoring; administrative creation/closure independent of participant sessions"
     ],
     "P06": [
       "Server-side privacy/permissions",
-      "Aggregate team analytics excluding test and handling unknown"
+      "Aggregate team analytics excluding test and handling unknown",
+      "No participant cookie grants administration; separate authorized ChatGPT control plane, no public administrative endpoint"
     ],
     "P07": [
       "Unified navigation, premium accessible responsive experience",
@@ -39,7 +40,8 @@
     ],
     "P08": [
       "Hosted actual runtime and browser validation, 25 simultaneous active clients",
-      "Resource and migration admission, deploy, live acceptance, main promotion"
+      "Resource and migration admission, deploy, live acceptance, main promotion",
+      "Authenticated administrative read and authorized mutation acceptance required before declaring operational administration"
     ]
   },
   "constraints": [
@@ -52,8 +54,6 @@
   "acceptance": [
     "unique approved profiles",
     "alias collisions safe",
-    "single-use activation",
-    "cross-device continuity",
     "preferences and complete history",
     "safe interruption recovery",
     "duplicate/concurrency correctness",
@@ -64,6 +64,10 @@
     "Chromium and WebKit",
     "PWA privacy",
     "Free-tier bounded admission",
-    "no regression"
+    "no regression",
+    "first-name-only initial access with genuine identity ownership or explicit owner resolution",
+    "existing session continuity",
+    "exactly one owner who is also participant, no duplicate admin profile",
+    "supported ChatGPT administrative read and authorized mutation"
   ]
 }

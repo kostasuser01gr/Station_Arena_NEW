@@ -14,6 +14,19 @@ export async function v8Api(request,env){
   const b=await body(request),db=env.DB;
   await verifyDatabase(db);
   const name=normalizeAlias(b.name);
+  // A name alone is not proof of ownership. Only an already authenticated
+  // session can be recognized by its own approved alias. Do not select or
+  // enumerate registry profiles, allocate an identity, or create a session.
+  if(Object.keys(b).length===1&&Object.hasOwn(b,'name')){
+   const current=cookie(request);
+   if(!name||!current)return reject();
+   const p=await first(db,"SELECT p.id,p.name,r.created_at FROM sessions s JOIN players p ON p.id=s.player_id JOIN v8_participant_registry r ON r.player_id=p.id JOIN v8_participant_aliases a ON a.player_id=p.id AND a.alias_key=? WHERE s.id=? AND s.expires>? AND p.active=1 AND r.state='active'",name,await hash(current),Date.now());
+   if(!p)return reject();
+   return json({profile:{id:p.id,displayName:p.name,createdAt:new Date(p.created_at).toISOString()}});
+  }
+  // Existing proof-bound activation implementation is preserved as an optional
+  // legacy API capability; not used by normal entry or approved as the new
+  // release enrollment path. The identity decision remains unresolved.
   if(Object.keys(b).length!==2||!name||typeof b.invitation!=='string'||!/^[a-f0-9]{64}$/.test(b.invitation))return reject();
   const t=Date.now(),minute=Math.floor(t/60000),day=Math.floor(t/86400000),current=cookie(request);
   if(current&&await first(db,'SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(current),t))return json({error:'Sign out before activating a profile'},409);

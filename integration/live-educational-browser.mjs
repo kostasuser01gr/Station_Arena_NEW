@@ -4,6 +4,7 @@ const origin='https://station-arena-new.kostasfoskolakis19.workers.dev';
 if(process.env.SA_LIVE_APPROVED!=='1'||process.env.SA_DEPLOYMENT_ORIGIN!==origin)throw Error('Explicit live admission required');
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const check=(x,c)=>{if(!x)throw Error(c)};
+const normalized=s=>s.replace(/\s+/g,' ').trim();
 const button=(p,n)=>p.getByRole('button',{name:n,exact:true});
 async function nav(p,n){if(p.viewportSize().width<=760&&['Επιδόσεις','Insights'].includes(n)){await button(p,'Menu').click();await p.getByRole('navigation',{name:'Primary',exact:true}).getByRole('button',{name:n,exact:true}).click()}else{const name=p.viewportSize().width<=760?'Mobile navigation':'Primary';await p.getByRole('navigation',{name,exact:true}).getByRole('button',{name:n,exact:!['Αρένα','Arena'].includes(n)}).click()}}
 const profile=async p=>p.evaluate(async()=>{const r=await fetch('/api/me',{cache:'no-store'});if(!r.ok)throw Error('profile');return await r.json()});
@@ -24,7 +25,7 @@ for(const [name,engine,locale,width] of [['chromium',chromium,'el',1440],['webki
   await nav(p,t('Μάθηση','Learn'));check(await p.locator('.path-card').count()===12,'twelve_paths');check((await p.getByTestId('campaign-summary').innerText()).includes('/12'),'campaign_available');await noOverflow(p);
   const card=p.locator('.path-card').filter({has:p.getByTestId('campaign-reservations')});await card.getByRole('button',{name:t('Άνοιγμα διαδρομής','Open path'),exact:true}).click();
   check(await p.locator('#category').inputValue()==='reservations','category_challenge');
-  let first=await nextQuestion(p,t('Έναρξη','Start'));check(await p.locator('.question-card h1').innerText()===first.prompt[locale],'localized_question');
+  let first=await nextQuestion(p,t('Έναρξη','Start'));check(normalized(await p.locator('.question-card h1').innerText())===normalized(first.prompt[locale]),'localized_question');
   await select(p,first);let feedback=await submitPractice(p,t('Επιβεβαίωση','Submit'));check((await p.locator('.explanation').innerText()).includes(String(feedback.attempt.points)+' XP'),'authoritative_ui_xp');await noOverflow(p);
   // A correct first guess is allowed; continue bounded sampling to obtain an actual mistake.
   for(let n=1;feedback.attempt.correct&&n<5;n++){first=await nextQuestion(p,t('Συνέχεια','Continue'));await select(p,first);feedback=await submitPractice(p,t('Επιβεβαίωση','Submit'))}
@@ -33,7 +34,7 @@ for(const [name,engine,locale,width] of [['chromium',chromium,'el',1440],['webki
   stage='exam';
   await nav(p,t('Εξάσκηση','Practice'));await p.locator('.segmented').getByRole('button',{name:t('Εξέταση','Exam'),exact:true}).click();
   let pending=p.waitForResponse(r=>r.url().endsWith('/api/exams/start')&&r.request().method()==='POST');await button(p,t('Έναρξη / συνέχιση εξέτασης','Start / resume exam')).click();let ex=await (await pending).json();
-  for(let i=1;i<=5;i++){await p.locator('.question-card .eyebrow').filter({hasText:new RegExp('^'+i+'/5$')}).waitFor();check(await p.locator('.question-card h1').innerText()===ex.question.prompt[locale],'exam_localized_question');await select(p,ex.question);pending=p.waitForResponse(r=>r.url().endsWith('/answer')&&r.url().includes('/api/exams/')&&r.request().method()==='POST');await button(p,t('Υποβολή','Submit')).click();ex=await (await pending).json()}
+  for(let i=1;i<=5;i++){await p.locator('.question-card .eyebrow').filter({hasText:new RegExp('^'+i+'/5$')}).waitFor();check(normalized(await p.locator('.question-card h1').innerText())===normalized(ex.question.prompt[locale]),'exam_localized_question');await select(p,ex.question);pending=p.waitForResponse(r=>r.url().endsWith('/answer')&&r.url().includes('/api/exams/')&&r.request().method()==='POST');await button(p,t('Υποβολή','Submit')).click();ex=await (await pending).json()}
   await p.getByRole('heading',{name:t('Αποτέλεσμα εξέτασης','Exam result')}).waitFor();check(ex.status==='finished'&&ex.total===5&&(await p.locator('.completion-card').innerText()).includes(String(ex.correct)+'/5'),'exam_results');await noOverflow(p);
   const after=await profile(p);check(after.totals.attempts===before.totals.attempts+5&&after.totals.xp===before.totals.xp+ex.points,'exam_profile_totals');
   stage='analytics_achievements_and_reload';

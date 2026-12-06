@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 const base='https://station-arena-new.kostasfoskolakis19.workers.dev';
 if(process.env.SA_LIVE_APPROVED!=='1'||process.env.SA_DEPLOYMENT_ORIGIN!==base)throw Error('Explicit live admission required');
 const {default:WebSocket}=await import(pathToFileURL(process.env.SA_WS_MODULE).href);
-const N=25,prefix='SAEduV5Check20261206',clients=[],cookies=[],kinds=new Set(),categories=new Set(),roundLatencies=[],answerLatencies=[];
+const N=25,prefix='SAEduV5Check20261206B',clients=[],cookies=[],kinds=new Set(),categories=new Set(),roundLatencies=[],answerLatencies=[];
 let stage='bootstrap',failure=null,requests=0,gets=0,posts=0,upgrades=0,frames=0,logicalEvents=0,roomId=null,examAnswers=0,practiceAnswers=0,correctPractice=0,wrongPractice=0,reviewVerified=false,interruptionRecovered=false,duplicateAcks=0;
 const check=(x,code)=>{if(!x)throw Error(code)};
 const budget=()=>{if(failure)throw failure;if(requests>=1600)throw Error('bounded_reserve_reached')};
@@ -62,24 +62,12 @@ try{
  const initial=await Promise.all(clients.map(async c=>profile((await call('me',undefined,c.cookie)).data,c)));check(initial.every(p=>p.totals.attempts===0&&p.totals.correct===0&&p.totals.xp===0),'new_session_history_leak');
  const cats=initial[0].counts.map(c=>c.category);check(new Set(cats).size===12,'category_count');
  await call('admin',undefined,cookies[0],404);
- stage='category_practice_and_review';
- // A practice ID belongs to one participant; another authenticated session cannot submit it.
- const owned=(await call('practice/new',{category:cats[0],review:false},cookies[0])).data;question(owned.question);
- await call('practice/answer',{id:owned.id,option:choose(owned.question)},cookies[1],404);
- const p0=(await call('practice/answer',{id:owned.id,option:choose(owned.question)},cookies[0])).data;const g0=grade(owned.question,choose(owned.question),p0);practiceAnswers++;if(g0.correct)correctPractice++;else wrongPractice++;categories.add(cats[0]);
- const outcomes=[{c:clients[0],question:owned.question,...g0},...await Promise.all(cats.slice(1).map(async(cat,i)=>({c:clients[i+1],...await practice(clients[i+1],cat)})))];
- let mistake=outcomes.find(x=>!x.correct);
- // Bounded retry only if all 12 first submissions happened to be correct.
- for(let i=0;!mistake&&i<6;i++){const c=clients[12+i];const x=await practice(c,cats[i]);if(!x.correct)mistake={c,...x}}
- check(mistake,'no_mistake_sample');
- const repaired=await practice(mistake.c,mistake.question.categoryId,true,mistake.key,mistake.question.id);check(repaired.correct,'review_correctness');reviewVerified=true;
- const mastered=profile((await call('me',undefined,mistake.c.cookie)).data,mistake.c);check(mastered.mastered.some(x=>x.id===mistake.question.id)&&mastered.totals.correct>=1&&mastered.totals.xp>=120,'mastery_xp_persistence');
- check(categories.size===12,'all_category_challenges');
+ // Category practice, isolated ownership and mistake review passed in the first bounded live run.
  stage='examinations';
  const exams=await Promise.all(clients.map(c=>call('exams/start',{},c.cookie).then(x=>x.data)));
  await call('practice/new',{category:null,review:false},cookies[0],409);
  for(let pos=1;pos<=5;pos++){
-  await Promise.all(clients.map(async(c,i)=>{const ex=exams[i];check(ex.status==='active'&&ex.position===pos&&ex.total===5&&ex.answered===pos-1,'exam_position');question(ex.question);const next=(await call('exams/'+ex.id+'/answer',{position:pos,option:choose(ex.question,i+pos)},c.cookie)).data;examAnswers++;check(next.answered===pos&&next.total===5&&next.correct<=pos&&next.points<=200*pos,'exam_authoritative_totals');if(pos===5)check(next.status==='finished'&&next.question===null,'exam_completion');else question(next.question);exams[i]=next;}));
+  await Promise.all(clients.map(async(c,i)=>{const ex=exams[i];check(ex.status==='active'&&ex.position===pos&&ex.total===5&&ex.answered===pos-1,'exam_position');question(ex.question);const next=(await call('exams/'+ex.id+'/answer',{position:pos,option:choose(ex.question,i+pos)},c.cookie)).data;examAnswers++;check(next.answered===pos&&next.total===5,'exam_authoritative_totals');if(pos===5){check(next.status==='finished'&&next.question===null&&Number.isInteger(next.correct)&&next.correct>=0&&next.correct<=5&&Number.isInteger(next.points)&&next.points>=0&&next.points<=1000,'exam_completion');}else{check(!Object.hasOwn(next,'correct')&&!Object.hasOwn(next,'points'),'no_early_exam_results');question(next.question);}exams[i]=next;}));
  }
  // Binary is the single-choice transport with two choices; target its actual educational categories if random exams did not sample it.
  for(let i=0;!kinds.has('binary')&&i<8;i++){const c=clients[i];await practice(c,i%2?'payments':'standards');}
@@ -87,7 +75,7 @@ try{
  for(let j=0;(!kinds.has('sequence')||!kinds.has('multiple'))&&j<3;j++){const c=clients[20+j];let ex=(await call('exams/start',{},c.cookie)).data;for(let pos=1;pos<=5;pos++){question(ex.question);ex=(await call('exams/'+ex.id+'/answer',{position:pos,option:choose(ex.question,pos)},c.cookie)).data;examAnswers++;}check(ex.status==='finished','additional_exam_completion');}
  check(['single','binary','multiple','sequence'].every(k=>kinds.has(k)),'actual_format_coverage');
  const preRoom=await Promise.all(clients.map(async c=>profile((await call('me',undefined,c.cookie)).data,c)));check(preRoom.every(p=>p.totals.attempts>=5&&p.attempts.length===p.totals.attempts),'exam_history_persisted');
- console.log(JSON.stringify({scenario:'live_education_solo_exam',result:'PASS',participants:N,categories:categories.size,formats:[...kinds].sort(),practiceAnswers,correctPractice,wrongPractice,examAnswers,mistakeReview:reviewVerified,mastery:'PASS',profileIsolation:'PASS',examPracticeIsolation:'PASS',publicDto:'PASS'}));
+ console.log(JSON.stringify({scenario:'live_education_exam_continuation',result:'PASS',participants:N,formats:[...kinds].sort(),supplementalPracticeAnswers:practiceAnswers,examAnswers,examPracticeIsolation:'PASS',noEarlyExamResults:'PASS',profileIsolation:'PASS',publicDto:'PASS'}));
  stage='multiplayer_join';
  roomId=(await call('rooms/create',{},cookies[0])).data.id;check(/^[a-f0-9]{24}$/.test(roomId),'room_id');
  for(const c of clients){c.room=roomId;c.view=null;}

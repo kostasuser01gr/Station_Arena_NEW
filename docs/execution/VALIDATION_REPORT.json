@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "490774f6c894f8de845adf168d1b161a0d47b9e3",
+  "parent_checkpoint_commit": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4249,6 +4249,37 @@
     },
     "ownerLocalActions": 0,
     "newPaidServices": 0,
+    "productionComplete": false
+  },
+  "live_educational_first_run_20261206": {
+    "event": "live_educational_first_run_exam_harness_correction",
+    "date": "2026-12-06",
+    "parent": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
+    "run": 47639353850,
+    "job": 146049906556,
+    "runConclusion": "FAILURE",
+    "failedStage": "examinations",
+    "failedCheck": "exam_authoritative_totals",
+    "requestsBeforeFailure": 131,
+    "observedLivePractice": {
+      "participants": 25,
+      "completedAttempts": 13,
+      "correct": 4,
+      "categories": 12,
+      "scope": "All preceding login, same-name session isolation, all-category practice, cross-session attempt denial, server feedback grading, mistake review and mastery/XP assertions reached and passed before exam assertion. D1 readback corroborates practice counts."
+    },
+    "observedExamFirstAnswers": {
+      "participants": 25,
+      "examItemsPerExam": 5,
+      "activeExams": 25,
+      "answeredPerExam": 1,
+      "correct": 8,
+      "xp": 1200,
+      "badPoints": 0
+    },
+    "diagnosis": "Harness incorrectly expected correct and points on active exam responses. Exact v5 examSnapshot intentionally returns only position, counts, public question and expiry until completion. Provider D1 confirmed all 25 first answers persisted and points consistent. No application defect demonstrated. Incomplete test exams remain preserved, no deletion or name-based session recovery.",
+    "correction": "Targeted test-only continuation with fresh distinct test-session prefix; skip previously passed category/practice/review phase; assert active DTO omits result fields and final DTO includes bounded totals. Continue exam, actual formats, 25 simultaneous WSS, security and browser acceptance. No Worker/build/deploy changes.",
+    "providerWrites": "No operator-side provider writes; normal bounded application test traffic only.",
     "productionComplete": false
   }
 }

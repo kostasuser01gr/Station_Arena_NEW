@@ -1,4 +1,4 @@
-name: Authorized live educational acceptance v5
+name: Authorized live educational acceptance v5 - exam continuation
 on:
   push:
     branches: [main]

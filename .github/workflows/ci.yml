@@ -1,7 +1,7 @@
 name: Station Arena validation
 on:
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206]
+    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206]
     paths:
       - '.github/workflows/ci.yml'
       - 'package.json'

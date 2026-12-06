@@ -2,19 +2,19 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
+  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V6_REAL_EDUCATIONAL_BANK_ACTIVE_AFFECTED_LIVE_AND_FINAL_FINANCIAL_PENDING",
+  "verdict": "DEPLOYED_V6_FUNCTIONAL_SECURITY_VERIFIED_FINAL_FINANCIAL_PENDING",
   "production_ready": false,
   "counts": {
-    "PENDING": 4,
+    "PENDING": 2,
     "RUNNING": 0,
     "FAILED": 0,
     "REPAIRING": 0,
     "BLOCKED": 0,
-    "VERIFIED": 21
+    "VERIFIED": 23
   },
   "scope": "Public implementation and sanitized evidence only",
   "authority": "Explicit approved pending tasks only; immutable requirements and acceptance gates; no implied scope changes; ambiguity blocks affected task only",
@@ -315,14 +315,12 @@
     "real_training_evidence": "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206"
   },
   "current_authorization": {
-    "status": "AFFECTED_TASKS_FROZEN",
+    "status": "CURRENT_AUTHORIZATION_REQUIREMENTS_RESOLVED",
     "audit": "docs/execution/AUTHORIZATION_AUDIT_20261205.json",
     "observed_source_revision": "12fdb3144499b8e1b98112399920790fbd080f06",
     "technical_evidence_only": true,
-    "canonical_promotion": false,
-    "unresolved_findings": [
-      "AUTH-02"
-    ],
+    "canonical_promotion": true,
+    "unresolved_findings": [],
     "independent_allowed": [
       "R02 source inspection",
       "R03/R04 private source review",
@@ -332,11 +330,12 @@
     "latest_decision": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
     "resolved_policy": [
       "AUTH-03_INDEPENDENT_SECURE_SESSIONS",
-      "AUTH-04_SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY"
+      "AUTH-04_SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY",
+      "AUTH-02_ACTUAL_AUTHORIZED_WORKLOAD_QUOTA_OBSERVATIONS"
     ],
     "admission_amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
     "amendment_status": "APPROVED_APPLIED",
-    "auth02_latest_evidence": "docs/execution/VALIDATION_REPORT.json#final_blocker_precision_20261206"
+    "auth02_latest_evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
   },
   "current_participant_admission": {
     "registration": "first-name-only",
@@ -352,19 +351,20 @@
     "account_usage_observed": true,
     "final_financial_acceptance": false,
     "postActivationUsage": {
-      "workersRequests": 1770,
+      "workersRequests": 1908,
       "workersErrors": 0,
-      "d1RowsRead": 311654,
-      "d1RowsWritten": 9599,
-      "doRequests": 755,
-      "doErrors": 122,
-      "doDurationGbSeconds": 34.70331904,
+      "d1RowsRead": 331018,
+      "d1RowsWritten": 9846,
+      "doRequests": 807,
+      "doErrors": 134,
+      "doDurationGbSeconds": 38.96708032,
       "doRowsRead": 0,
       "doRowsWritten": 0,
       "providerPeakActiveWebsocketConnections": 25
     },
     "rollback": "PASS",
-    "finalFinancialAcceptance": false
+    "finalFinancialAcceptance": false,
+    "financialBlocker": "Independent final billing state not available; previous Billing Read 403, alternate invoice route 404."
   },
   "active_provider_release": {
     "sourceCommit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
@@ -389,7 +389,8 @@
       "d1": 6,
       "doNamespaces": 5
     },
-    "liveReleaseEvidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
+    "liveReleaseEvidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
+    "liveAcceptanceEvidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
   },
   "context_recovery_20261206": {
     "checkpoint": "f51e158457ee226bc547bb191927cea336127f09",
@@ -404,14 +405,14 @@
   },
   "current_source_candidate": {
     "commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-    "status": "DEPLOYED_V6_AFFECTED_LIVE_CHECK_PENDING",
-    "deployedSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-    "productionVersion": 5,
-    "scope": "Active v5 with pre-D1 rejection and monospace fallback; affected live checks passed.",
-    "releaseTransferRun": 47629721145,
-    "liveRun": 47631470208,
+    "status": "DEPLOYED_V6_AFFECTED_LIVE_VERIFIED",
+    "deployedSource": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+    "productionVersion": 6,
+    "scope": "Exact v6 CSS-only correction and actual affected production acceptance; preserved prior actual activated 25-client and API evidence",
+    "releaseTransferRun": 47641518171,
+    "liveRun": 47641895240,
     "nativeMobileRun": 47631783730,
-    "evidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
+    "evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
   },
   "educational_methodology": {
     "id": "EDUCATIONAL_AGENT_TECHNICAL_ACCEPTANCE_20261206",

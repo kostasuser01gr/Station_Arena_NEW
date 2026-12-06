@@ -2,8 +2,8 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
-  "state": "DEPLOYED_V6_RESPONSIVE_CORRECTION_AFFECTED_LIVE_PENDING",
+  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
+  "state": "DEPLOYED_V6_FUNCTIONAL_SECURITY_VERIFIED_FINANCIAL_PENDING",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",
   "db_binding": "DB",
@@ -24,11 +24,11 @@
     "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
     "versionNumber": 5,
     "participants": 25,
-    "qualification": "Actual activated live five-round workload and provider peak. v6 backend and application JS bytes identical; affected live views separately validated.",
+    "qualification": "Actual 25 simultaneously active WSS on v5, 125 answers/156 journal revisions; same backend and JS bytes/config on v6, both affected live browser checks passed.",
     "evidence": "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206"
   },
   "version_number": 6,
   "version_id": "0bb94693-9f68-44a9-a138-4be870178eb5",
   "deployment_id": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
-  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
+  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
 }

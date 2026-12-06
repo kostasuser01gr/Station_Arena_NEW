@@ -2,13 +2,9 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
-  "parallel_independent_tasks": [
-    "R06",
-    "R23"
-  ],
+  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
+  "parallel_independent_tasks": [],
   "next_eligible_tasks": [
-    "R06",
     "R23"
   ],
   "blocked_admission": null,
@@ -357,20 +353,18 @@
     "adopted": true
   },
   "continuation_boundary": {
-    "status": "RUNNING",
-    "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Read actual v6 responsive acceptance run 47641895240; reconcile R06/R22 if successful. R23 actual rollback and usage verified, independent final billing read unavailable. Do not repeat deployment, import, full 25-client workload, approvals or rollback.",
+    "status": "INTERRUPTED_RECOVERABLE",
+    "remaining_independent_work_not_exhausted": false,
+    "exact_next": "Obtain only existing R23 independent final account financial verification with authorized Billing Read or current account-specific post-deployment financial evidence accepted under the existing verification method. No new approval/review, no local code, no repeat import/rollback/build/deploy/workload. If genuinely confirmed, close R23 and R24 and reconcile terminal records.",
     "blocking_dependencies": [
-      "R06: actual v6 responsive check running; AUTH-02 actual workload observations retained.",
-      "R22: R06; actual security scenario assertions PASS.",
-      "R23: final independent financial state, prior 403 and alternate invoice 404.",
-      "R24: all remaining gates."
+      "R23: final independent financial state unavailable; Billing Read previously 403 and alternate invoice read 404. Actual rollback, deployment traceability and post-activation/v6 usage verified.",
+      "R24: R23 only."
     ],
     "cloud_writes": 31,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,
-    "qualification": "Company scope fully attested, R04 closed; actual live operations now eligible, no company approval blocker."
+    "qualification": "All independent authorized functional/security/rollback/observed-usage work exhausted. No claim of final cost verification."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",

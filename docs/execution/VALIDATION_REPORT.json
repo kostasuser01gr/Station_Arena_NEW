@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
+  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4688,6 +4688,117 @@
       "alternativeUnpaidInvoiceRead404": true,
       "finalFinancialAcceptance": false
     },
+    "productionComplete": false
+  },
+  "v6_final_live_acceptance_20261206": {
+    "result": "FUNCTIONAL_AND_SECURITY_ACCEPTANCE_VERIFIED_FINANCIAL_FINAL_PENDING",
+    "source": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+    "version": 6,
+    "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "deploymentId": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
+    "productionLiveRun": 47641895240,
+    "job": 146057921836,
+    "jobConclusion": "success",
+    "fourPublicAssetHashes": "PASS",
+    "securityHeaders": "PASS",
+    "chromium": {
+      "dashboardReload": true,
+      "dashboard": true,
+      "arena": [
+        true,
+        true
+      ],
+      "reconnect": "PASS",
+      "healthyPollingGets": 0
+    },
+    "webkit": {
+      "dashboardReload": true,
+      "dashboard": true,
+      "arena": [
+        true,
+        true
+      ],
+      "reconnect": "PASS",
+      "healthyPollingGets": 0
+    },
+    "affectedViewports": [
+      1440,
+      375
+    ],
+    "noInjectedCss": true,
+    "priorEducationalLiveEvidence": "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206",
+    "priorActualSecurityScenarios": "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
+    "priorVisualAcceptance": "docs/execution/VALIDATION_REPORT.json#v5_live_acceptance_20261206",
+    "scope": "Source and live alternative visual acceptance method retained. Real content exercises/actual 25-client workload verified on v5; exact unchanged backend and application JS hashes and normalized provider config on v6; affected actual browser views and reconnect verified on v6. No pixel-identical Figma claim or new 25-client v6 replay.",
+    "auth02": {
+      "result": "VERIFIED_FOR_AUTHORIZED_ACTUAL_WORKLOAD",
+      "existingGuardsPreserved": true,
+      "arbitraryNewParticipantLimits": 0,
+      "newSyncDelay": false,
+      "peakActualWss": 25,
+      "observedDailyEntries": 171,
+      "maxParticipantMutations": 26,
+      "actualAccountUtcDay": {
+        "workersRequests": 1908,
+        "workersErrors": 0,
+        "d1RowsRead": 331018,
+        "d1RowsWritten": 9846,
+        "doRequests": 807,
+        "doErrors": 134,
+        "doDurationGbSeconds": 38.96708032,
+        "doRowsRead": 0,
+        "doRowsWritten": 0,
+        "providerPeakActiveWebsocketConnections": 25
+      },
+      "nominalFreeReference": {
+        "workersRequests": 100000,
+        "d1RowsRead": 5000000,
+        "d1RowsWritten": 100000,
+        "doRequests": 100000,
+        "doDurationGbSeconds": 13000,
+        "doRowsRead": 5000000,
+        "doRowsWritten": 100000
+      },
+      "nominalFreePercent": {
+        "workersRequests": 1.908,
+        "d1RowsRead": 6.62036,
+        "d1RowsWritten": 9.846,
+        "doRequests": 0.807,
+        "doDurationGbSeconds": 0.2997467716923077,
+        "doRowsRead": 0,
+        "doRowsWritten": 0
+      },
+      "qualification": "Observed provider telemetry below nominal free daily limits; shared-account metrics may be delayed and do not guarantee future headroom or uninterrupted service. No deficit demonstrated under authorized real 25-client workload. Existing admission/mutation safeguards unchanged; no account-wide availability guarantee. Account DO errors not attributed wholesale to Station Arena."
+    },
+    "finalData": {
+      "questions": 202,
+      "enabledEducational": 196,
+      "enabledSynthetic": 0,
+      "participants": 171,
+      "attempts": 440,
+      "journal": 456,
+      "sessions": 0,
+      "inventory": {
+        "workers": 9,
+        "d1": 6,
+        "doNamespaces": 5
+      },
+      "testHistoryPreserved": true
+    },
+    "financial": {
+      "sameAccountEarlierFreeEvidence": true,
+      "postActivationAndV6UsageObserved": true,
+      "noPaidServicesProvisioned": true,
+      "noBillingMutation": true,
+      "priorBillingRead403": true,
+      "alternativeUnpaidInvoiceRead404": true,
+      "finalIndependentBillingStateVerified": false,
+      "qualification": "No extra paid services or billing changes by agent. Prior Free dashboard evidence + observed usage is not final independent billing verification or proof of no delayed/unbilled charges. R23 remains pending only on the existing financial criterion; controlled content rollback and deployment traceability verified."
+    },
+    "R06": "VERIFIED",
+    "R22": "VERIFIED",
+    "R23": "PENDING_FINAL_FINANCIAL_EVIDENCE",
+    "R24": "PENDING_R23",
     "productionComplete": false
   }
 }

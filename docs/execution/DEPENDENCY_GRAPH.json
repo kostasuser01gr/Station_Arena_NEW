@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
+  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
   "nodes": [
     {
       "id": "R00",
@@ -197,20 +197,17 @@
   ],
   "acyclic_validated": true,
   "latest_validation": {
-    "evidence": "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206",
+    "evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
     "nodes": 25,
     "edges": 42,
     "acyclic": true,
     "graph_matches_matrix": true,
     "verified_gates_with_unverified_prerequisites": 0,
     "eligible_pending": [
-      "R06",
       "R23"
     ],
     "eligible_blocked": [],
     "final_gate_transitive_pending": [
-      "R06",
-      "R22",
       "R23"
     ]
   }

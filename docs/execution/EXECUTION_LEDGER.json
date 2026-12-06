@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
+  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -2410,6 +2410,15 @@
       "verifiedGates": 21,
       "ownerLocalActions": 0,
       "qualification": "Only CSS defect correction; same Worker and application JS bytes, no new infrastructure. Raw post-update guard reconciled independently. Final live check pending."
+    },
+    {
+      "event": "v6_final_live_functional_security_verified",
+      "date": "2026-12-06",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
+      "source": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+      "verifiedGates": 23,
+      "ownerLocalActions": 0,
+      "qualification": "R06/R22 verified; R23 only financial evidence pending; R24 dependent. Actual live run success. No fabricated final acceptance."
     }
   ],
   "tasks": [
@@ -2466,7 +2475,7 @@
     },
     {
       "id": "R06",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372226",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47510372225",
@@ -2489,7 +2498,8 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
         "docs/execution/VALIDATION_REPORT.json#realtime_transport",
         "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
-        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
+        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
       ]
     },
     {
@@ -2664,12 +2674,13 @@
     },
     {
       "id": "R22",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
         "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
-        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
+        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
       ]
     },
     {
@@ -2684,13 +2695,16 @@
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#live_cloudflare.synthetic_fixture_retirement",
         "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
-        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
+        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
       ]
     },
     {
       "id": "R24",
       "state": "PENDING",
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
+      ]
     }
   ],
   "historical_record_baseline": {

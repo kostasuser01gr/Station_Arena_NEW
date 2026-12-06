@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain official confirmation of expressly supported private provisioning for the previously denied operation; no retry or bypass. Establish genuine independently authenticated application administration using existing officially supported capabilities only. New plugin/Sites/MCP/runtime/infrastructure/paid integration explicitly prohibited. If unavailable, retain blocker. Preserve frozen package; revalidate affected inputs if authorized implementation changes. Reconcile resource reserve before any live writes, provision 19, verify positive and negative admin, deploy, live acceptance, main fast-forward. Never replay migrations.",
+  "next": "Verify targeted isolated domain CI. Preserve frozen release inputs. Obtain official supported private provisioning and existing independently authenticated application invocation capability; no denied retries, raw provider substitution or new integration. Only then bind authorized domain and revalidate affected release before production.",
   "executionStatus": "BLOCKED_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -84,5 +84,10 @@
     "pluginDevelopment": "CANCELLED",
     "privateProvisioningReady": false,
     "chatGPTAdminOperational": false
+  },
+  "adminDomainCandidate": {
+    "status": "ISOLATED_DOMAIN_IMPLEMENTED_SYNTHETIC_VALIDATION_PENDING",
+    "productionAdapterAvailable": false,
+    "liveOwnerAuthorizationVerified": false
   }
 }

@@ -1,0 +1,29 @@
+name: V8 isolated administrative domain
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - 'admin/v8-domain.mjs'
+      - 'tests/admin-v8-domain.test.mjs'
+      - '.github/workflows/v8-admin-domain.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify unchanged deployed application inputs and historical records
+        run: git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7
+      - name: Targeted synthetic administrative domain validation
+        run: node --test tests/admin-v8-domain.test.mjs
+      - name: Evidence boundary
+        run: echo "Synthetic application business logic only. No production authorization, private roster, provider access, deployment or application release acceptance."

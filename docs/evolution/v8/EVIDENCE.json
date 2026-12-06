@@ -1592,5 +1592,32 @@
     "ciReruns": 0,
     "paidOperationsInitiated": 0,
     "mainPromoted": false
+  },
+  "adminDomainCandidate": {
+    "status": "ISOLATED_DOMAIN_IMPLEMENTED_SYNTHETIC_VALIDATION_PENDING",
+    "base": "b0b42e2f64f4a9f43dc46796854e86c7ee51d459",
+    "paths": [
+      "admin/v8-domain.mjs",
+      "tests/admin-v8-domain.test.mjs",
+      ".github/workflows/v8-admin-domain.yml"
+    ],
+    "providerContract": "D1 generic query; Worker deployment list/create. No Station Arena application-specific independently authenticated invocation or host denial remediation.",
+    "scope": [
+      "team create/close with member FK attribution only",
+      "suspend/restore existing self-declared profile",
+      "session revoke",
+      "alias proposal validation only",
+      "registry summary and individual cached totals"
+    ],
+    "limitations": [
+      "Unbound domain is not authorization. No production adapter, no route, no direct D1 execution.",
+      "Alias mutation not implemented because approved mappings immutable.",
+      "No positive authenticated owner test; existing legacy code remains unreachable.",
+      "No production resource admission or audit mechanism added; existing release remains blocked."
+    ],
+    "syntheticOnly": true,
+    "releaseInputBoundaryUnchanged": true,
+    "productionWrites": 0,
+    "pluginCreated": false
   }
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
+  "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
   "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "requirements": [
     {
@@ -356,9 +356,11 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
         "docs/execution/VALIDATION_REPORT.json#live_cloudflare.first_live_acceptance",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47622901337",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147241"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147241",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624077334",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658"
       ],
-      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it. Actual 25-member first run timed out during round 1, 20 accepted attempts/46 revisions, no completion claim. Scoped repair candidate in isolated branch; verify CI and redeploy only after pass, then repeat bounded workload. DO telemetry empty, not zero. Second live join timed out despite all 25 committed memberships; join parallelization regression CI verified; v3 deployed; bounded live revalidation running.",
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it. Actual 25-member first run timed out during round 1, 20 accepted attempts/46 revisions, no completion claim. Scoped repair candidate in isolated branch; verify CI and redeploy only after pass, then repeat bounded workload. DO telemetry empty, not zero. Second live join timed out despite all 25 committed memberships; join parallelization regression CI verified; v3 deployed; bounded live revalidation running. v3 live HTTP joins all succeeded, concurrent upgrades failed; v4 ACK separation and parallel upgrades passed CI including paused publication and recovery. V4 actual deployment and independent guard PASS; live revalidation pending.",
       "mandatory": true
     },
     {

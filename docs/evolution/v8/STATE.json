@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain two private owner-approved unique variations. Obtain official confirmation of an expressly supported private provisioning capability for prior denied operation; no bypass. Obtain explicit owner decision on supported independently authenticated application-specific admin integration, then validate positive and negative operations. Reuse frozen package only if application inputs unchanged; revalidate affected inputs if implementation changes. No production until release gates pass.",
+  "next": "Obtain two private owner-approved unique aliases and official support clarification of the permitted provisioning capability. Evaluate owner-only Site-hosted MCP integration subject to confirmed account availability, independent backend authentication, zero-cost admission and explicit owner approval; do not create or deploy it yet. Preserve frozen package until affected source is changed; then validate and refreeze. No production until all gates pass.",
   "executionStatus": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -68,5 +68,12 @@
     "provisioning": "HOST_SECURITY_DENIAL_UNRESOLVED",
     "administration": "MISSING_APPLICATION_INTEGRATION_AND_AUTHORIZATION_IMPLEMENTATION",
     "privateAliasesPending": 2
+  },
+  "privateAdminPluginFeasibility": {
+    "status": "PRIVATE_PLUGIN_FEASIBLE_IN_PRINCIPLE_EXECUTION_NOT_AUTHORIZED",
+    "privatePersonalPluginOwnershipVerified": true,
+    "siteHostedAppPlanSupportDocumented": true,
+    "accountSpecificSiteExecutionAndBackendAuthorizationUnverified": true,
+    "ownerApprovalRequired": true
   }
 }

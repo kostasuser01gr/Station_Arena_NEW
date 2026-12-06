@@ -10,7 +10,7 @@
       "id": "V8-ENROLLMENT-DELIVERY",
       "status": "SUPERSEDED_DELIVERY_PROVISIONING_STILL_BLOCKED",
       "scope": "Approved private aliases, stable identity provisioning and individual delivery",
-      "reason": "Owner removed invitation distribution prerequisite. Prior denied private provisioning remains binding; live registry empty, no alternate transport or bypass. Private provisioning helper exists and D1 read/write scopes are granted; host denial is not a missing Cloudflare scope. Exact permitted remedy requires official capability clarification."
+      "reason": "Owner removed invitation distribution prerequisite. Prior denied private provisioning remains binding; live registry empty, no alternate transport or bypass. Private provisioning helper exists and D1 read/write scopes are granted; host denial is not a missing Cloudflare scope. Exact permitted remedy requires official capability clarification. Official app permission guidance confirms safety denial cannot be overridden by saved permissions; sanitized support question recorded, not submitted."
     },
     {
       "id": "V8-LEGACY-LINK",
@@ -46,7 +46,7 @@
       "id": "V8-CHATGPT-ADMIN",
       "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
       "scope": "Independent owner administration",
-      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers. Recovery action inventory exposed no Station Arena-specific action; positive independent mutation remains unverified. Station Arena plugin lookup not installed. Source create/close still requires legacy operator role, whereas self-declared provisioning creates member roles only. Independent application authorization and integration are missing, not merely untested."
+      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers. Recovery action inventory exposed no Station Arena-specific action; positive independent mutation remains unverified. Station Arena plugin lookup not installed. Source create/close still requires legacy operator role, whereas self-declared provisioning creates member roles only. Independent application authorization and integration are missing, not merely untested. Personal private plugin ownership verified; official Sites-hosted MCP support across plans and included Plus hosting documented. Actual account Site availability, backend authorization and zero-cost admission not verified; additional runtime needs approval. No plugin created."
     },
     {
       "id": "V8-UNIQUE-ALIASES",

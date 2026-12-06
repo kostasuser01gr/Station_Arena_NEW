@@ -1430,5 +1430,70 @@
     },
     "noProductionChanges": true,
     "noCIOrMigrationReplay": true
+  },
+  "privateAdminPluginFeasibility": {
+    "status": "PRIVATE_PLUGIN_FEASIBLE_IN_PRINCIPLE_EXECUTION_NOT_AUTHORIZED",
+    "date": "2026-12-06",
+    "sourceCheckpoint": "d7603514b0a179b145e1ec9e3c17e752e6ad9474",
+    "accountEvidence": {
+      "personalPrivatePluginsReadback": 2,
+      "scope": "USER",
+      "discoverability": "PRIVATE",
+      "writeCapabilityVerified": false,
+      "siteEntitlementIndependentlyVerified": false
+    },
+    "officialEvidence": [
+      {
+        "url": "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt",
+        "finding": "Site-hosted MCP app plugins supported on any plan; skill-only and local apps are distinct."
+      },
+      {
+        "url": "https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites",
+        "finding": "Sites hosting included with Plus/Pro, subject to shared usage/storage limits; building/editing counts toward Codex usage; site, plugin and service permissions separate."
+      },
+      {
+        "url": "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+        "finding": "Full custom remote MCP write support documented for Business/Enterprise/Edu."
+      },
+      {
+        "url": "https://developers.openai.com/plugins/build/auth",
+        "finding": "Protected MCP data and writes require authenticated users; OAuth 2.1 standard documented for custom MCP."
+      },
+      {
+        "url": "https://help.openai.com/en/articles/20001495-managing-app-permissions-in-chatgpt",
+        "finding": "Saved permissions do not override safety protections; sensitive actions may be denied."
+      }
+    ],
+    "proposal": {
+      "status": "NOT_APPROVED_NOT_CREATED",
+      "preferredForFurtherEvaluation": "Owner-only Site-hosted private plugin with typed app-specific administrative tools and existing Worker/D1 as canonical backend, contingent on confirmed product availability, supported service authentication and zero incremental cost. Site hosting is an additional runtime and requires explicit approval; no new DB or participant authentication. Not a substitute or workaround for denied provisioning.",
+      "scope": [
+        "registry management",
+        "activation and suspension",
+        "access restoration",
+        "alias management",
+        "sessions",
+        "individual and collective statistics",
+        "announcements",
+        "challenges",
+        "health and resources"
+      ],
+      "mandatory": "Independent owner authority, server-enforced authorization, no participant operator escalation, least privilege, positive/negative tests. No application changes until supported design approved."
+    },
+    "provisioning": {
+      "status": "OFFICIAL_SUPPORT_CLARIFICATION_REQUIRED",
+      "supportQuestion": "For an authorized account using the ChatGPT Cloudflare connector with existing D1 read/write scopes and Allow all actions, a one-time application registry provisioning operation was rejected by tool security controls. It would create 19 preapproved persistent quiz profiles and recognition aliases in an existing D1 database, without passwords, invitation credentials or public publication. Is this operation supported on the current ChatGPT plan and connector? If so, what officially permitted authorization/approval workflow and data-handling capability is required? If not, please confirm the limitation. Can an owner-only Site-hosted MCP plugin provide separately authorized application management on this plan, subject to the same safety controls? We will not retry or use another transport to bypass the denial.",
+      "submitted": false,
+      "deniedOperationRetried": false
+    },
+    "aliases": {
+      "pending": 2,
+      "newOwnerApprovalReceived": false
+    },
+    "applicationSourceChanged": false,
+    "productionChanged": false,
+    "newInfrastructureCreated": false,
+    "pluginCreated": false,
+    "billingChanged": false
   }
 }

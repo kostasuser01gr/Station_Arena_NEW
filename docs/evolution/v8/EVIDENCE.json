@@ -156,5 +156,19 @@
       "V8 full workload reserve, current applicable financial admission",
       "Frozen deployable artifact, validated live additive migrations, actual provider promotion and live acceptance"
     ]
+  },
+  "rosterRecovery": {
+    "status": "ORIGINAL_SOURCE_RECOVERED_PARTIAL",
+    "date": "2026-12-05",
+    "visibleEntries": 19,
+    "visuallyTruncatedFields": 3,
+    "approvalRecovered": true,
+    "rawPrivateFieldsPublished": false,
+    "deliveryAuthorized": false,
+    "qualification": "Original private image inspected; no historical ownership inferred. Exact spellings/aliases and delivery readiness remain unresolved."
+  },
+  "residual": {
+    "status": "PENDING_CI",
+    "scope": "Private fragment invitation, activity history and individual challenge, focus refresh and accessible navigation."
   }
 }

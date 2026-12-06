@@ -4,7 +4,7 @@
       "id": "V8-ROSTER",
       "status": "OPEN_PRODUCTION_BLOCKING",
       "scope": "Real roster population/secure private invite delivery",
-      "reason": "No verified current authoritative alias roster and ownership mapping; synthetic validation allowed. Never infer historical identity."
+      "reason": "Original approved screenshot recovered; 19 visible entries, three truncated fields; exact remaining identity spellings, approved aliases and authorized private delivery unresolved. Never infer ownership."
     },
     {
       "id": "V8-LEGACY-LINK",

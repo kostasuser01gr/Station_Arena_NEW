@@ -81,3 +81,10 @@ export async function reactivateRegistryIdentity(db,id,{now=Date.now(),ttlMs=864
  const row=await q(db,"SELECT 1 FROM v8_activation_invitations i JOIN v8_participant_registry r ON r.player_id=i.player_id WHERE i.player_id=? AND i.verifier=? AND r.state='pending'",id,verifier).first();if(!row)throw Error('Suspended registry identity required');
  return {playerId:id,code,expiresAt:now+ttlMs};
 }
+
+ // Private delivery only; never output this URL to public logs or Git history.
+export function privateInvitationLink(origin,code){
+ const url=new URL(origin);
+ if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash||!/^[a-f0-9]{64}$/.test(code))throw Error('Invalid approved invitation origin or token');
+ url.hash='invite='+code;return url.href;
+}

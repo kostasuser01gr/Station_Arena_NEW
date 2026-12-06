@@ -7,7 +7,7 @@ export function RecoveryEntry({onSessionCreated}:{onSessionCreated:()=>void}){
  const {state}=useApp(),el=state.locale==="el";
  const [code,setCode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
  async function exchange(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError("");try{await api("recovery/exchange",{code:code.trim()});setCode("");onSessionCreated()}catch{setError(el?"Η ανάκτηση απέτυχε. Έλεγξε τον κωδικό ή δοκίμασε αργότερα.":"Recovery failed. Check the code or try again later.")}finally{setBusy(false)}}
- return <details className="recovery-panel"><summary>{el?"Ανάκτηση υπάρχουσας προόδου (προαιρετικά)":"Recover existing progress (optional)"}</summary><form onSubmit={exchange}><label htmlFor="recovery-code">{el?"Μυστικός κωδικός ανάκτησης":"Secret recovery code"}</label><input id="recovery-code" type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/><Button type="submit" disabled={busy||! /^[a-f0-9]{64}$/.test(code.trim())}>{el?"Ανάκτηση":"Recover"}</Button>{error&&<p role="alert">{error}</p>}</form></details>
+ return <details className="recovery-panel"><summary>{el?"Ανάκτηση προόδου":"Recover progress"}</summary><form onSubmit={exchange}><label htmlFor="recovery-code">{el?"Μυστικός κωδικός ανάκτησης":"Secret recovery code"}</label><input id="recovery-code" type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/><Button type="submit" disabled={busy||! /^[a-f0-9]{64}$/.test(code.trim())}>{el?"Ανάκτηση":"Recover"}</Button>{error&&<p role="alert">{error}</p>}</form></details>
 }
 
 export function RecoverySettings(){

@@ -22,11 +22,11 @@ const copy = {
 
 const nav: Array<[RouteId, string]> = [["home", "home"], ["profile","user"], ["team","team"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
-function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
+function PlayerEntry({ onSessionCreated, initialInvitation }: { onSessionCreated: () => void; initialInvitation: string }) {
   const { state } = useApp();
   const [name, setName] = useState("");
-  const [invitation,setInvitation]=useState("");
-  const [activationStep,setActivationStep]=useState(false);
+  const [invitation,setInvitation]=useState(initialInvitation);
+  const [activationStep,setActivationStep]=useState(!!initialInvitation);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
@@ -49,7 +49,8 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
       <form onSubmit={submit} className="entry-form">
         <label htmlFor="player-name">{state.locale === "el" ? "Όνομα" : "First name"}</label>
         <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={state.locale === "el" ? "Το μικρό σου όνομα" : "Your first name"} autoFocus/></div>
-        {activationStep&&<div className="activation-field"><label htmlFor="activation-invitation">{state.locale==="el"?"Ιδιωτική πρόσκληση μίας χρήσης":"Private one-time invitation"}</label><input id="activation-invitation" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required value={invitation} onChange={e=>{setInvitation(e.target.value);setError("");}} autoFocus/></div>}
+        {activationStep&&!!initialInvitation&&invitation===initialInvitation&&<p role="status" className="invite-ready">{state.locale==="el"?"Η ιδιωτική πρόσκληση είναι έτοιμη. Επιβεβαίωσε το μικρό σου όνομα.":"Private invitation ready. Confirm your first name."}</p>}
+        {activationStep&&(!initialInvitation||invitation!==initialInvitation)&&<div className="activation-field"><label htmlFor="activation-invitation">{state.locale==="el"?"Ιδιωτική πρόσκληση μίας χρήσης":"Private one-time invitation"}</label><input id="activation-invitation" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required value={invitation} onChange={e=>{setInvitation(e.target.value);setError("");}} autoFocus/></div>}
         {error && <p className="field-error" role="alert">{error}</p>}
         <Button disabled={busy||!name.trim()||(activationStep&&!/^[a-f0-9]{64}$/.test(invitation.trim()))} type="submit" icon="arrow">{activationStep?(state.locale==="el"?"Ενεργοποίηση προφίλ":"Activate profile"):(state.locale==="el"?"Συνέχεια":"Continue")}</Button>
         <p className="privacy-note">{state.locale==="el"?"Ξεκίνα με το μικρό σου όνομα και την ιδιωτική πρόσκλησή σου. Το όνομα δεν αποδεικνύει ιδιοκτησία. Για υπάρχουσα πρόοδο χρησιμοποίησε την ανάκτηση.":"Start with your first name and private invitation. A name does not prove ownership. Use recovery for existing progress."}</p>
@@ -75,13 +76,16 @@ function Shell() {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, []);
-  const go = (route: RouteId, category?: string, review?: boolean) => { dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const contentRef=useRef<HTMLDivElement>(null);
+  const previousRoute=useRef(state.route);
+  useEffect(()=>{if(previousRoute.current!==state.route){previousRoute.current=state.route;contentRef.current?.focus()}},[state.route]);
+  const go = (route: RouteId, category?: string, review?: boolean) => { dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
   return <div className="app-shell">
     <aside className={`sidebar ${mobileMenu ? "mobile-open" : ""}`}>
       <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
       <nav aria-label="Primary">
         <span className="nav-label">{state.locale === "el" ? "ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ" : "WORKSPACE"}</span>
-        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i>LIVE</i>}</button>)}
+        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i>LIVE</i>}</button>)}
       </nav>
       <div className="sidebar-spacer"/>
       <div className="connection"><span/><div><strong>{state.locale === "el" ? "Συνδεδεμένος" : "Connected"}</strong><small>{state.locale === "el" ? "Συνεδρία διακομιστή" : "Server session"}</small></div></div>
@@ -89,11 +93,11 @@ function Shell() {
     </aside>
     <div className="main-column">
       <header className="topbar">
-        <button className="mobile-brand" onClick={() => setMobileMenu((v) => !v)} aria-label="Menu"><span className="brand-mark">S<span>A</span></span></button>
+        <button className="mobile-brand" onClick={() => setMobileMenu((v) => !v)} aria-label={state.locale==="el"?"Μενού":"Menu"} aria-expanded={mobileMenu}><span className="brand-mark">S<span>A</span></span></button>
         <button className="command-trigger" aria-haspopup="dialog" aria-expanded={palette} onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
-        <div className="top-actions"><span className="status-pill" role="status"><Icon name="wifi" size={15}/>{online?"Online":state.locale==="el"?"Εκτός σύνδεσης":"Offline"}</span><button aria-label="Theme" onClick={() => go("settings")}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
+        <div className="top-actions"><span className="status-pill" role="status"><Icon name="wifi" size={15}/>{online?"Online":state.locale==="el"?"Εκτός σύνδεσης":"Offline"}</span><button aria-label={state.locale==="el"?"Ρυθμίσεις εμφάνισης":"Appearance settings"} onClick={() => go("settings")}><Icon name="sun"/></button><button className="avatar" aria-label={state.locale==="el"?"Ρυθμίσεις προφίλ":"Profile settings"} onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
       </header>
-      <div className="route-content">
+      <div className="route-content" ref={contentRef} tabIndex={-1} aria-label={t[state.route]}>
         {state.route === "home" && <Dashboard go={go}/>}
         {state.route === "profile" && <PersonalWorkspace go={go}/>}
         {state.route === "team" && <TeamHub/>}
@@ -225,7 +229,7 @@ function CommandPalette({ close, go }: { close: () => void; go: (route: RouteId)
   return <div className="modal-backdrop" onMouseDown={close}><div className="command-palette" ref={dialog} role="dialog" aria-modal="true" aria-label={state.locale === "el" ? "Αναζήτηση εντολών" : "Command palette"} onMouseDown={(e) => e.stopPropagation()} onKeyDown={(e) => { if (e.key !== "Tab") return; const targets = Array.from(dialog.current?.querySelectorAll<HTMLElement>("input:not([disabled]), button:not([disabled])") ?? []); if (!targets.length) return; e.preventDefault(); const index = targets.indexOf(document.activeElement as HTMLElement); const next = index < 0 ? (e.shiftKey ? targets.length - 1 : 0) : (index + (e.shiftKey ? -1 : 1) + targets.length) % targets.length; targets[next].focus(); }}><div className="palette-input"><Icon name="search"/><input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={copy[state.locale].search} aria-label={copy[state.locale].search}/><button type="button" className="palette-close" onClick={close} aria-label={state.locale === "el" ? "Κλείσιμο αναζήτησης" : "Close command palette"}><kbd>ESC</kbd></button></div><div className="palette-results"><span>{state.locale === "el" ? "ΠΡΟΤΑΣΕΙΣ" : "SUGGESTIONS"}</span>{items.map((item) => <button key={item.id} onClick={() => { go(item.route); close(); }}><Icon name={item.icon}/><strong>{item.title}</strong><Icon name="arrow" size={16}/></button>)}</div></div></div>;
 }
 
-function Application() {
+function Application({initialInvitation}:{initialInvitation:string}) {
   const { state,dispatch } = useApp();
   const [phase,setPhase]=useState<"loading"|"ready"|"retry">("loading");
   const [revision,setRevision]=useState(0);
@@ -247,9 +251,9 @@ function Application() {
   },[dispatch,revision]);
   if(phase==="loading")return <main role="status" className="entry">{state.locale==="el"?"Φόρτωση συνεδρίας…":"Loading session…"}</main>;
   if(phase==="retry")return <main className="entry"><section className="entry-panel"><p role="alert">{state.locale==="el"?"Η συνεδρία δεν είναι προσωρινά διαθέσιμη. Δοκίμασε ξανά χωρίς νέα εγγραφή.":"Your session is temporarily unavailable. Retry without registering again."}</p><Button onClick={retry}>{state.locale==="el"?"Επανάληψη σύνδεσης":"Retry connection"}</Button></section></main>;
-  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry}/>;
+  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry} initialInvitation={initialInvitation}/>;
 }
 
-export default function App() {
-  return <AppProvider><Application/></AppProvider>;
+export default function App({initialInvitation=""}:{initialInvitation?:string}) {
+  return <AppProvider><Application initialInvitation={initialInvitation}/></AppProvider>;
 }

@@ -40,7 +40,7 @@ function reducer(state: AppState, action: Action): AppState {
     case "SET_ROUTE": return { ...state, route: action.route, practiceCategory: action.category ?? "", practiceReview: action.review ?? false };
     case "SET_LOCALE": return { ...state, locale: action.locale };
     case "SET_THEME": return { ...state, theme: action.theme };
-    case "SET_PREFERENCES": return {...state,preferences:action.preferences,locale:action.preferences.locale,theme:action.preferences.theme,dailyGoal:action.preferences.dailyGoal};
+    case "SET_PREFERENCES": return state.preferences&&state.preferences.revision>action.preferences.revision?state:{...state,preferences:action.preferences,locale:action.preferences.locale,theme:action.preferences.theme,dailyGoal:action.preferences.dailyGoal};
     case "ADD_ATTEMPT": return state.attempts.some(a=>a.id===action.attempt.id)?state:{ ...state, attempts: [...state.attempts, action.attempt].slice(-500), mastered: action.attempt.correct && !state.mastered.some(q=>q.id===action.attempt.questionId) ? [...state.mastered,{id:action.attempt.questionId,category:action.attempt.categoryId}] : state.mastered, totals:{attempts:state.totals.attempts+1,correct:state.totals.correct+Number(action.attempt.correct),xp:state.totals.xp+action.attempt.points} };
     case "TOGGLE_BOOKMARK": return { ...state, bookmarks: state.bookmarks.includes(action.id) ? state.bookmarks.filter((id) => id !== action.id) : [...state.bookmarks, action.id] };
     case "VIEW_ARTICLE": return { ...state, recentArticles: [action.id, ...state.recentArticles.filter((id) => id !== action.id)].slice(0, 8) };

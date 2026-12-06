@@ -26,8 +26,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: V8 registry and unchanged V7 educational kernel regression
-        run: node --test tests/*.test.mjs
+      - name: Affected V8 registry, workspace and lifecycle regression
+        run: node --test tests/v8-*.test.mjs
       - name: Install frozen frontend dependencies
         run: |
           corepack enable

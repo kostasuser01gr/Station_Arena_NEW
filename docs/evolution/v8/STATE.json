@@ -14,15 +14,15 @@
   "workstreams": {
     "P01": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite; actual 25 synthetic stable-ID activations, no live roster"
+      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite; actual 25 synthetic stable-ID activations, no live roster; original screenshot recovered: 19 visible entries, three fields truncated; private delivery unresolved"
     },
     "P02": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending; Chromium/WebKit cross-context recovery passed; actual private enrollment/delivery pending"
+      "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending; Chromium/WebKit cross-context recovery passed; actual private enrollment/delivery pending; fragment-only private invitation link and first-name confirmation candidate"
     },
     "P03": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending; linked private history and immediate resume routing; mixed concurrent practice/room/team and browser resume passed; complete inactive/expired unfinished-activity archive not established"
+      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending; linked private history and immediate resume routing; mixed concurrent practice/room/team and browser resume passed; complete inactive/expired unfinished-activity archive not established; unified paginated activity timeline, individual challenge and focus-based preference refresh candidate"
     },
     "P04": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
@@ -38,7 +38,7 @@
     },
     "P07": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation; eight viewport widths both engines passed, no comprehensive V8 accessibility/visual audit claimed"
+      "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation; eight viewport widths both engines passed, no comprehensive V8 accessibility/visual audit claimed; entry/recovery width, contrast, current navigation, focus and reduced motion corrections candidate"
     },
     "P08": {
       "status": "HOSTED_INTEGRATION_PASS_PRODUCTION_LOCKED",
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Recover and verify private approved roster and delivery/ownership plan. Complete residual candidate acceptance gaps (full unfinished activity history/lifecycle coverage, comprehensive accessibility, full resource envelope), reconcile applicable V8 Free-tier admission, then authorize bounded additive migration, freeze/build/upload, live acceptance and main fast-forward. Retain all unchanged passing evidence; do not redeploy V7 or rerun unaffected tests.",
-  "executionStatus": "BLOCKED_PRODUCTION_ADMISSION"
+  "next": "Verify targeted residual tests, actual browser and resource evidence; corroborate truncated roster entries and private delivery. No provider writes.",
+  "executionStatus": "RESIDUAL_CANDIDATE_VALIDATION"
 }

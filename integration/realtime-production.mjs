@@ -83,11 +83,13 @@ try{
  await until(()=>clients.every(c=>c.view.status==='finished'));
  assert.ok(clients.every(c=>c.view.players.every(p=>p.points===600)));
  const final=await control(roomId,'metrics');measure=false;
+ assert.ok(final.peakAnswerBatches>=2,'Independent authoritative D1 answer batches were serialized behind broadcasts');
+ assert.ok(final.answerBatches-initial.answerBatches>=125);
  const journal=await db.prepare('SELECT revision,operation FROM room_events WHERE room_id=? ORDER BY revision').bind(roomId).all();
  assert.equal(journal.results.length,156);assert.deepEqual(journal.results.map(e=>e.revision),Array.from({length:156},(_,i)=>i+1));assert.equal(new Set(journal.results.map(e=>e.operation)).size,156);
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(roomId).first()).n,125);
  const comparable=initial.generation===final.generation&&initial.complete&&final.complete&&stats.metaComplete;
- console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-integrated',clients:N,rounds:5,elapsedMs:Date.now()-start,requests:stats.http,gets:stats.gets,posts:stats.posts,upgrades:stats.upgrades,frames:stats.frames,logicalEvents:stats.events,uniqueAnswers:125,journalRevisions:156,pointsPerPlayer:600,roundSyncMaxMs:Math.max(...roundLatencies),answerSyncMaxMs:Math.max(...answerLatencies),d1RowsRead:comparable?stats.read+final.read-initial.read:null,d1RowsWritten:comparable?stats.written+final.written-initial.written:null,d1Statements:comparable?stats.statements+final.statements-initial.statements:null,meterGenerationStable:comparable,production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-integrated',clients:N,rounds:5,elapsedMs:Date.now()-start,requests:stats.http,gets:stats.gets,posts:stats.posts,upgrades:stats.upgrades,frames:stats.frames,logicalEvents:stats.events,uniqueAnswers:125,journalRevisions:156,pointsPerPlayer:600,roundSyncMaxMs:Math.max(...roundLatencies),answerSyncMaxMs:Math.max(...answerLatencies),d1RowsRead:comparable?stats.read+final.read-initial.read:null,d1RowsWritten:comparable?stats.written+final.written-initial.written:null,d1Statements:comparable?stats.statements+final.statements-initial.statements:null,meterGenerationStable:comparable,syntheticRemoteAnswerDelayMs:35,peakConcurrentAnswerBatches:final.peakAnswerBatches,answerBatches:final.answerBatches-initial.answerBatches,publicationFlushes:final.publicationFlushes-initial.publicationFlushes,production:false}));
  // Separate synthetic room: forced publication failure cannot erase accepted D1 operations.
  const second=(await call('rooms/create',{},logins[N].cookie)).data.id;
  const a={cookie:logins[N].cookie,room:second,view:null},b={cookie:logins[N+1].cookie,room:second,view:null};clients.push(a,b);

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "parallel_independent_tasks": [
     "R02",
     "R06"
@@ -288,17 +288,57 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Actual realtime application integration, targeted answer query, gateway admission and namespace readback verified and promoted. Obtain remaining account-wide current quota/storage headroom against documented bounded validation reserve (R15, separate from new-resource live measurements R20), authoritative Figma visual reference and explicit public internet first-name distribution/current-policy clearance for reviewed bank; calibrate AUTH-02 against actual workload and existing security constraints. Preserve all five migrations and exact isolated resources. No cloud writes before applicable canonical admission. Test actual provider hibernation and crash-recovery alarm during bounded live acceptance.",
+    "exact_next": "Obtain explicit owner approval or retain existing isolation admission steps 1–2. If approved, apply only the documented admission-method amendment, independently recheck Free/target inventory, use exact frozen source and authorized credential path for isolated synthetic release. Real content and visual gates remain pending. No new architecture.",
     "blocking_dependencies": [
-      "R15 current account-wide remaining Worker/D1/DO daily quota and full DO storage coverage; no need to measure new release before admission or repeat Billing Read merely for Free plan",
-      "R02 relevant visual/source completeness within owner-defined Manual scope",
-      "R04 exact reviewed version public internet first-name distribution and current-policy confirmation; owner attestation preserved",
-      "R06 exact Figma visual acceptance, protected educational integration and evidence-based AUTH-02 calibration",
-      "R16–R24 actual isolated provider resources, live measurements, approved content and final acceptance"
+      "Explicit approval for proposed R15 financial acceptance and R17/R18 synthetic-only sequencing amendment, or satisfy unchanged admission contract",
+      "R02–R04 exact reviewed educational version source coverage, current-policy confirmation and unrestricted internet first-name distribution clearance",
+      "R06 exact visual acceptance and AUTH-02 calibration",
+      "R16–R24 actual provider and live workload evidence"
     ],
     "cloud_writes": 0,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false
+  },
+  "historical_record_baseline": {
+    "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "recorded_date": "2026-12-05",
+    "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
+  },
+  "proposed_admission_amendment": {
+    "id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
+    "status": "PENDING_EXPLICIT_OWNER_APPROVAL",
+    "classification": "Proposed acceptance-method amendment, not a new gate or a waiver; architecture and 25-gate denominator unchanged.",
+    "baseline": "1c2b89b8077e703b77fa55140188cf276778a46e",
+    "verifiedImplementation": "6646fb469447431788894b183e2168fa10b506ca",
+    "financial": {
+      "currentContract": "ISOLATION_CONTRACT.md deployment admission steps 1 and 2, plus DEPLOYMENT_CONTRACT.md; current shared quota headroom must be verified before writes",
+      "proposed": "For a single bounded isolated synthetic-content release, independently confirmed Workers Free, no paid resource or billing changes, provider-enforced hard Free limits, exact target absence and available inventory capacity, observed account-wide analytics and documented bounded reserve constitute financial admission. Missing or delayed telemetry remains unknown, never zero; no guarantee of availability or exact remaining quota. Abort the bounded test on quota or identity failure, do not upgrade or retry indefinitely. Actual live resource measurements remain mandatory R20; R23 remains actual post-deployment release and zero-cost verification. Re-read inventory and Free-plan evidence before writes and reject changed conditions.",
+      "risk": "Shared quotas may be exhausted, causing interruption to this or other account workloads. No paid fallback, no new runtime cap, no guarantee of availability.",
+      "references": [
+        "https://developers.cloudflare.com/changelog/product/d1/",
+        "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+        "https://developers.cloudflare.com/workers/platform/limits/"
+      ],
+      "priorBudgetRef": "VALIDATION_REPORT.json#financial_permission.realtime_validation_budget"
+    },
+    "syntheticRelease": {
+      "currentContract": "Isolation step 2 requires content approval/coverage before provisioning despite step 5 synthetic initial tests.",
+      "proposed": "Permit only the exact CI-verified isolated Worker/D1/SQLite DO to be provisioned and tested with an empty bank or synthetic fixtures before R02–R04 and exact Figma visual acceptance. No private manual, real educational content, participant roster or old application data imported or exposed. Keep R02–R04, R06, R21, R22 and R24 unverified until their actual criteria pass. Real content remains disabled until exact-version current-policy and unrestricted public first-name-only distribution authorization, source completeness and assessment acceptance are evidenced. No production-completion claim for synthetic release.",
+      "scope": {
+        "worker": "station-arena-new",
+        "database": "station-arena-new-db",
+        "binding": "ROOM_EVENTS",
+        "class": "StationArenaRoomEvents",
+        "storage": "sqlite",
+        "entrypoint": "worker/realtime.mjs",
+        "d1Migrations": 5
+      },
+      "risk": "An internet-accessible synthetic-only candidate is not the final training application. External use is subject to existing security and resource protection."
+    },
+    "approved": false,
+    "applied": false,
+    "providerWrites": 0
   }
 }

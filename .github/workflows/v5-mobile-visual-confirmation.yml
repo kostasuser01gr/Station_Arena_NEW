@@ -1,0 +1,55 @@
+name: V5 targeted WebKit mobile visual confirmation
+on:
+  push:
+    branches: [synthetic-admission-approved-20261206]
+    paths: ['.github/workflows/v5-mobile-visual-confirmation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-v5-mobile-visual-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify native mobile viewport and drawer visibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps webkit
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {pathToFileURL} from 'node:url';
+          const {webkit}=await import(pathToFileURL(process.env.RUNNER_TEMP+'/sa-browser/node_modules/playwright/index.mjs').href);
+          const origin='https://station-arena-new.kostasfoskolakis19.workers.dev';
+          const browser=await webkit.launch({headless:true});const context=await browser.newContext({viewport:{width:375,height:812},reducedMotion:'reduce'});const page=await context.newPage();let logged=false;
+          const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+          try{
+            await page.goto(origin);await page.locator('#player-name').fill('Synthetic');await page.locator('#player-name').press('Enter');await page.locator('.app-shell').waitFor({timeout:15000});logged=true;
+            const closed=()=>{const el=document.querySelector('.sidebar');return !!el&&!el.classList.contains('mobile-open')&&el.getBoundingClientRect().right<=1};
+            await page.waitForFunction(closed,{},{timeout:5000});
+            await page.screenshot({path:process.env.RUNNER_TEMP+'/webkit-mobile-native.png',fullPage:true,animations:'disabled'});
+            const getState=()=>page.evaluate(()=>{const el=document.querySelector('.sidebar');const rect=el.getBoundingClientRect();return {left:rect.left,right:rect.right,width:rect.width,transform:getComputedStyle(el).transform,open:el.classList.contains('mobile-open'),viewport:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth+1}});
+            const initial=await getState();assert.ok(!initial.open&&initial.right<=1&&!initial.overflow);
+            await page.getByRole('button',{name:'Menu',exact:true}).click();
+            await page.waitForFunction(()=>{const el=document.querySelector('.sidebar');return el.classList.contains('mobile-open')&&Math.abs(el.getBoundingClientRect().left)<=1},{},{timeout:5000});
+            const opened=await getState();assert.ok(opened.open&&Math.abs(opened.left)<=1);
+            await page.getByRole('navigation',{name:'Primary',exact:true}).getByRole('button',{name:'Αρχική',exact:true}).click();
+            await page.waitForFunction(closed,{},{timeout:5000});
+            const final=await getState();assert.ok(!final.open&&final.right<=1&&!final.overflow);
+            assert.ok(await page.getByRole('navigation',{name:'Mobile navigation',exact:true}).isVisible());assert.equal(errors.length,0);
+            console.log(JSON.stringify({result:'PASS',scenario:'native-webkit-mobile-drawer',initial,opened,final,pageErrors:errors.length}));
+          }finally{if(logged){const r=await page.request.post(origin+'/api/logout',{headers:{Origin:origin},data:{},timeout:8000});assert.equal(r.status(),200);}await context.close();await browser.close();}
+          JS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: station-arena-v5-webkit-mobile-confirmation
+          path: ${{ runner.temp }}/webkit-mobile-native.png
+          retention-days: 7
+          if-no-files-found: error

@@ -1,0 +1,85 @@
+name: Bounded v5 affected live acceptance
+on:
+  push:
+    branches: [synthetic-admission-approved-20261206]
+    paths: ['.github/workflows/v5-live-correction-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-v5-affected-live-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 'f5523cb447b010b26ce221371f2c82c1eb1cdb0d'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Live affected read-only HTTP and asset verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {productionSmoke} from './scripts/production-smoke.mjs';
+          const origin='https://station-arena-new.kostasfoskolakis19.workers.dev';
+          console.log(JSON.stringify(await productionSmoke({origin,expectedHost:new URL(origin).hostname})));
+          for(const [path,sha] of Object.entries({'/':'95eb8a568bf253cbcf25fd95fd04544d910d41b1ba184d94fe8227eb81afc87d','/assets/index-B2dElxz1.css':'05567e77492b4c18859ec7d71a82d8ea0717ff25026c8cb530504cec1b353a95','/assets/index-C10KJqkN.js':'bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9','/favicon.png':'e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522'})){
+            const r=await fetch(origin+path,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+            assert.equal(r.status,200,path);
+            assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'),sha,path);
+            console.log(JSON.stringify({path,assetHash:'PASS'}));
+          }
+          for(const [path,opts,status] of [['/api/health',{method:'PUT'},405],['/api/login',{method:'POST',headers:{Origin:'https://example.invalid','Content-Type':'application/json'},body:'{}'},403],['/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"name":""}'},400],['/api/me',{headers:{Cookie:'__Host-sa_new_session=invalid'}},401],['/api/logout',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'},401]]){
+            const r=await fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(10000),...opts});
+            assert.equal(r.status,status,path);assert.match(r.headers.get('content-type'),/^application\/json/);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal(typeof (await r.json()).error,'string');
+            console.log(JSON.stringify({path,method:opts.method??'GET',status,result:'PASS'}));
+          }
+          JS
+      - name: Bounded browser visual and session check
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          mkdir -p "$RUNNER_TEMP/sa-v5-visual"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {pathToFileURL} from 'node:url';
+          const {chromium,webkit}=await import(pathToFileURL(process.env.RUNNER_TEMP+'/sa-browser/node_modules/playwright/index.mjs').href);
+          const origin='https://station-arena-new.kostasfoskolakis19.workers.dev';
+          for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+            const browser=await engine.launch({headless:true});
+            const ctx=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});const page=await ctx.newPage();let logged=false;const errors=[];
+            page.on('pageerror',e=>errors.push(String(e)));
+            try{
+              await page.goto(origin);await page.locator('#player-name').fill('Synthetic');await page.locator('#player-name').press('Enter');await page.locator('.app-shell').waitFor({timeout:15000});logged=true;
+              const session=(await ctx.cookies()).find(c=>c.name==='__Host-sa_new_session');assert.ok(session?.httpOnly&&session.secure);assert.equal(await page.evaluate(secret=>JSON.stringify({...localStorage,...sessionStorage}).includes(secret),session.value),false);
+              for(const [size,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:375,height:812}]]){
+                await page.setViewportSize(viewport);
+                const badge=page.locator('.demo-badge').first();await badge.waitFor();
+                const style=await badge.evaluate(el=>{const s=getComputedStyle(el);return {family:s.fontFamily,size:s.fontSize,weight:s.fontWeight,color:s.color,background:s.backgroundColor,gap:s.gap,border:s.borderColor,radius:s.borderRadius}});
+                assert.match(style.family,/monospace/i);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
+                const structure=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},theme:document.documentElement.dataset.theme,bodyFont:getComputedStyle(document.body).fontFamily,bodyBackground:getComputedStyle(document.body).backgroundColor,sidebar:!!document.querySelector('.sidebar'),heading:!!document.querySelector('.page-heading'),missionGrid:!!document.querySelector('.mission-grid'),topbar:!!document.querySelector('.topbar')}));
+                await page.screenshot({path:process.env.RUNNER_TEMP+'/sa-v5-visual/'+name+'-'+size+'.png',fullPage:true});
+                console.log(JSON.stringify({result:'PASS',browser:name,size,style,structure,overflow:false}));
+              }
+              const mobileNav=page.getByRole('navigation',{name:'Mobile navigation',exact:true});assert.ok(await mobileNav.isVisible());
+              assert.equal(errors.length,0);console.log(JSON.stringify({browser:name,session:'PASS',secretStorage:'ABSENT',pageErrors:errors.length}));
+            }finally{if(logged){const r=await page.request.post(origin+'/api/logout',{headers:{Origin:origin},data:{},timeout:8000});assert.equal(r.status(),200);}await ctx.close();await browser.close();}
+          }
+          JS
+      - name: Preserve synthetic-only visual evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: station-arena-v5-visual
+          path: ${{ runner.temp }}/sa-v5-visual/*.png
+          retention-days: 7
+          if-no-files-found: error

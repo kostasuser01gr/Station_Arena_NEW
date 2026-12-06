@@ -1,7 +1,7 @@
 name: Station Arena validation
 on:
   push:
-    branches: [main]
+    branches: [main, realtime-convergence-20261206]
     paths:
       - '.github/workflows/ci.yml'
       - 'package.json'
@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: station-arena-ci-main
+  group: station-arena-ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   validate:
@@ -80,5 +80,11 @@ jobs:
           "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/sa-test.key" -out "$RUNNER_TEMP/sa-test.crt"
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt" node tests/browser.e2e.mjs
+      - name: Validate actual production realtime browser integration
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
+          npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/realtime-browser.mjs
       - name: Record acceptance boundary
         run: echo "CI validation only. Production deployment is disabled pending separate content, account, isolation, browser and live Cloudflare acceptance."

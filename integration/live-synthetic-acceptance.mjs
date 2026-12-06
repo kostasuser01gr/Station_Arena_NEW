@@ -63,8 +63,14 @@ try{
  await call('rooms/'+roomId+'/advance',{round:5},cookies[0]);await until(()=>clients.every(c=>c.view.status==='finished'));
  assert.ok(clients.every(c=>c.view.revision===156&&c.view.players.length===25&&c.view.players.every(p=>p.points===600)));
  assert.equal(interruptionRecovered,true);
- const last=clients.at(-1);last.revoking=true;
- await call('logout',{},last.cookie);await until(()=>last.closed);await call('me',undefined,last.cookie,401);
+ // Revocation must be exercised in an ACTIVE room; finished rooms have no future events.
+ const extra=await Promise.all([call('login',{name:prefix+'RecoveryHost'}),call('login',{name:prefix+'RecoveryGuest'})]);cookies.push(...extra.map(x=>x.cookie));
+ const recoveryId=(await call('rooms/create',{},extra[0].cookie)).data.id;
+ const a={cookie:extra[0].cookie,room:recoveryId,view:null,intentional:false,revoking:false},b={cookie:extra[1].cookie,room:recoveryId,view:null,intentional:false,revoking:false};clients.push(a,b);
+ await call('rooms/join',{id:recoveryId},b.cookie);await Promise.all([connect(a),connect(b)]);
+ await call('rooms/'+recoveryId+'/advance',{round:0},a.cookie);await until(()=>a.view.round===1&&b.view.round===1);
+ b.revoking=true;await call('logout',{},b.cookie);await until(()=>b.closed);await call('me',undefined,b.cookie,401);
+ assert.equal(clients[0].view.revision,156);
  console.log(JSON.stringify({result:'PASS',scenario:'live-realtime-25',roomId,participants:N,rounds:5,expectedUniqueAnswers:125,journalRevision:156,pointsPerParticipant:600,elapsedMs:Date.now()-started,roundLatencyMaxMs:Math.max(...roundLatency),answerLatencyMaxMs:Math.max(...answerLatency),requests,gets,posts,upgrades,frames,logicalEvents,interruptionRecovered:true,idleWake:'PASS',forcedEviction:'NOT_MEASURED',logoutRevocation:'PASS',production:true}));
 }finally{
  for(const c of clients){c.intentional=true;try{c.socket?.close(1000,'Synthetic test ended')}catch{}}

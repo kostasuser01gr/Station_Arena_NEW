@@ -346,7 +346,7 @@
     {
       "id": "R20",
       "title": "25 live concurrent active users and resource measurements",
-      "state": "REPAIRING",
+      "state": "VERIFIED",
       "depends_on": [
         "R19"
       ],
@@ -358,9 +358,11 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47622901337",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147241",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624077334",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624877589",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.fourth_live_acceptance"
       ],
-      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it. Actual 25-member first run timed out during round 1, 20 accepted attempts/46 revisions, no completion claim. Scoped repair candidate in isolated branch; verify CI and redeploy only after pass, then repeat bounded workload. DO telemetry empty, not zero. Second live join timed out despite all 25 committed memberships; join parallelization regression CI verified; v3 deployed; bounded live revalidation running. v3 live HTTP joins all succeeded, concurrent upgrades failed; v4 ACK separation and parallel upgrades passed CI including paused publication and recovery. V4 actual deployment and independent guard PASS; live revalidation pending.",
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it. Actual 25-member first run timed out during round 1, 20 accepted attempts/46 revisions, no completion claim. Scoped repair candidate in isolated branch; verify CI and redeploy only after pass, then repeat bounded workload. DO telemetry empty, not zero. Second live join timed out despite all 25 committed memberships; join parallelization regression CI verified; v3 deployed; bounded live revalidation running. v3 live HTTP joins all succeeded, concurrent upgrades failed; v4 ACK separation and parallel upgrades passed CI including paused publication and recovery. V4 actual deployment and independent guard PASS; live revalidation pending. Version 4 actual 25-participant five-round live match PASS, 125 unique accepted answers, 156 consecutive unique journal revisions, all 600 points and finished. Client sync/reconnect/revocation, live Chromium/WebKit, zero healthy polling PASS. Actual Worker/D1/DO resource observations recorded, 26 successful hibernation-type invocations with no hibernation errors; forced eviction count not measured. Provider response stream disconnect status separately retained. No synthetic result represented as real educational acceptance.",
       "mandatory": true
     },
     {
@@ -414,9 +416,10 @@
         "docs/execution/VALIDATION_REPORT.json#content_ingestion",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
         "docs/execution/VALIDATION_REPORT.json#release_readback_preparation",
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.synthetic_fixture_retirement"
       ],
-      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests.",
+      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests. Actual v4 deployment receipt and independent readback verified. Six exact synthetic fixtures disabled on live D1 without deleting history; no enabled content. Real content rollback and final independent account financial verification remain pending.",
       "mandatory": true
     },
     {
@@ -432,7 +435,7 @@
         "R23"
       ],
       "evidence": [],
-      "scope": "All mandatory gates must pass; no production URL currently verified",
+      "scope": "Actual isolated HTTPS URL verified and live synthetic capacity passed. All educational, design, security/privacy and final financial criteria remain mandatory; no production completion claim.",
       "mandatory": true
     }
   ],

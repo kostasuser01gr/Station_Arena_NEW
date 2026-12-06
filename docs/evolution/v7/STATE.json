@@ -29,6 +29,19 @@
         "run": 47647424327,
         "conclusion": "failure",
         "verifiedStep": "Workerd recovery and matched 25-client runtimes PASS; both realtime browser engines PASS; full UI/PWA failed at controller assertion; repair committed"
+      },
+      "browserRepair": {
+        "run": 47648338467,
+        "conclusion": "failure",
+        "chromium": "PASS",
+        "webkit": "503 test fault-injection timeout"
+      },
+      "releasePreflight": {
+        "run": 47648467631,
+        "conclusion": "success",
+        "sourceCommit": "7b50facaec85059c363cace00a53089e13b4d8a4",
+        "manifestEntries": 92,
+        "providerWrites": 0
       }
     }
   },
@@ -51,7 +64,7 @@
       "status": "RUNNING",
       "increment": "Optional one-time recovery token, server verifier, atomic exchange, revocation, bounded rate guard, bilingual UI and synthetic security tests",
       "next": "Verify hosted CI, actual D1 batch/runtime and browser tests; review resource amplification before release.",
-      "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending."
+      "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending. Chromium independent browser recovery and identity equality PASS; WebKit pending."
     },
     "W04": {
       "status": "PASS",
@@ -71,18 +84,19 @@
       "status": "RUNNING",
       "increment": "Deterministic category recommendations and optional bounded server spaced practice",
       "next": "Verify CI, disabled-question and exam isolation, browser UX and performance.",
-      "incrementEvidence": "Synthetic spaced-practice and recommendation tests plus backend command PASS (47646433787)."
+      "incrementEvidence": "Synthetic spaced-practice and recommendation tests plus backend command PASS (47646433787). Chromium recommendation view and responsive layout, existing practice/exam/mistake/campaign behavior PASS; WebKit pending."
     },
     "W07": {
       "status": "RUNNING",
       "increment": "Native focus, responsive recovery controls, reduced motion and feedback polish",
-      "next": "Chromium/WebKit regression and changed-view verification."
+      "next": "Chromium/WebKit regression and changed-view verification.",
+      "incrementEvidence": "Chromium complete eight-width regression, keyboard trap/return, no overflow/page errors PASS; WebKit early keyboard and layout PASS; later fixture repair pending."
     },
     "W08": {
       "status": "RUNNING",
       "increment": "Native manifest, local icons and public-only offline fallback, no private cache or mutation replay",
       "next": "Browser install/update/offline and rollback tests; confirm actual static assets.",
-      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending. Chromium recovery, manifest and icons verified before service-worker control timeout; separate loopback lifecycle repair pending."
+      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending. Chromium recovery, manifest and icons verified before service-worker control timeout; separate loopback lifecycle repair pending. Chromium actual native SW controller, offline shell, no private cache or mutation replay, waiting update, old cache retired and synthetic network-first rollback PASS; WebKit pending."
     }
   },
   "constraints": {
@@ -106,5 +120,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect browser-repair CI on latest branch, preserve exact prior runtime evidence if core sources unchanged, recover generated source manifest and run credential-free release preflight. Do not deploy until admission."
+  "next": "Inspect repaired authenticated fault-injection test on hosted Chromium/WebKit. If pass, update exact test hash in frozen manifest and validate preflight only. No provider writes. Financial admission remains locked."
 }

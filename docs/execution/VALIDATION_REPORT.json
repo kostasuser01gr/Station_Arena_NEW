@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
+  "parent_checkpoint_commit": "5a1999e2be929a484972e8e9710d75b4150eab8f",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4280,6 +4280,63 @@
     "diagnosis": "Harness incorrectly expected correct and points on active exam responses. Exact v5 examSnapshot intentionally returns only position, counts, public question and expiry until completion. Provider D1 confirmed all 25 first answers persisted and points consistent. No application defect demonstrated. Incomplete test exams remain preserved, no deletion or name-based session recovery.",
     "correction": "Targeted test-only continuation with fresh distinct test-session prefix; skip previously passed category/practice/review phase; assert active DTO omits result fields and final DTO includes bounded totals. Continue exam, actual formats, 25 simultaneous WSS, security and browser acceptance. No Worker/build/deploy changes.",
     "providerWrites": "No operator-side provider writes; normal bounded application test traffic only.",
+    "productionComplete": false
+  },
+  "live_educational_private_scoring_20261206": {
+    "event": "live_educational_private_scoring_and_browser_continuation",
+    "date": "2026-12-06",
+    "parent": "5a1999e2be929a484972e8e9710d75b4150eab8f",
+    "run": 47639589781,
+    "job": 146050673018,
+    "runStatusAtCheckpoint": "IN_PROGRESS_API_STEP_BROWSER_PENDING",
+    "scope": "Actual private D1 scoring and historical readback, not a substitute for pending GitHub WSS/browser assertions.",
+    "scoring": {
+      "completedAttempts": 263,
+      "practice": 13,
+      "exam": 125,
+      "multiplayer": 125,
+      "incorrectGradeOrPoints": 0,
+      "formats": [
+        "single",
+        "binary",
+        "multiple",
+        "sequence"
+      ],
+      "partialExamAnswers": 25,
+      "partialExamMismatches": 0,
+      "method": "Provider-side recomputation of selected options versus private authoritative keys and difficulty, aggregate counts only; keys and participant IDs not returned."
+    },
+    "multiplayer": {
+      "finishedRooms": 1,
+      "participants": 25,
+      "rounds": 5,
+      "answers": 125,
+      "journalRows": 156,
+      "consecutive": true,
+      "uniqueOperations": 156
+    },
+    "recoveryRoom": {
+      "status": "active",
+      "participants": 2,
+      "attempts": 0
+    },
+    "priorHistory": {
+      "players": {
+        "count": 109,
+        "sha256": "b83b3cd7a2e699c5e8e69bdaf9b65ee81a4b1fa44027f29c059e8596642fc72f"
+      },
+      "attempts": {
+        "count": 149,
+        "sha256": "e0f2980d0ef2220b84b0208cbaa0da80507e34273241489867371b6a98b17649"
+      },
+      "journal": {
+        "count": 267,
+        "sha256": "dfb6b166b13e20a6a5b733d5507bf69bfc1f1230c1d9b4063ab6bf2ad29ab073"
+      },
+      "preserved": true
+    },
+    "apiTestSessionsStillPresent": 0,
+    "runnerDecision": "API workload and cleanup independently observed, original API step remains in progress and browser step pending; in-progress logs unavailable (404). Start only not-yet-executed browser acceptance separately; do not replay 25-client API workload. No app/runtime change.",
     "productionComplete": false
   }
 }

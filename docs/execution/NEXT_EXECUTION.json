@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
+  "parent_checkpoint_commit": "5a1999e2be929a484972e8e9710d75b4150eab8f",
   "parallel_independent_tasks": [
     "R06",
     "R21"
@@ -359,7 +359,7 @@
   "continuation_boundary": {
     "status": "RUNNING",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "First educational run reached exam assertion after successful category/practice/review and session checks. D1 confirmed 13 practice attempts across 12 categories, 25 active exams with first answer each, zero wrong point calculations. Harness corrected only; continue targeted exam/25-client/security/browser live acceptance, no repeat category phase. Then actual rollback/restore and final financial verification. See docs/execution/VALIDATION_REPORT.json#live_educational_first_run_20261206",
+    "exact_next": "Private live scoring and completed 25-player room/journal verified, old API sessions logged out. Original run 47639589781 API step still in progress (logs unavailable until completion), browser pending. Run bounded browser-only continuation; retrieve original sanitized API assertions when completed; no repeat API workload. Then controlled rollback/restore and final financial evidence.",
     "blocking_dependencies": [
       "R21: actual private importer stage, exact verification, activation and production evidence after financial/provider admission.",
       "R06: actual educational workload and AUTH-02 acceptance.",

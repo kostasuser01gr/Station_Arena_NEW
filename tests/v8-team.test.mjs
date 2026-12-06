@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {normalizeAlias,normalizeRoster,provisionRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
+import {normalizeAlias,normalizeRoster,provisionSelfDeclaredRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
 import {v8Api} from '../worker/v8-api.mjs';
 import {v8Personal} from '../worker/v8-personal.mjs';
 import {v8Team} from '../worker/v8-team.mjs';
@@ -19,7 +19,7 @@ async function setup(){
  const env={DB:adapter(sqlite)};
  for(let i=0;i<7;i++)sqlite.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic',en:'Synthetic'}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic',en:'Synthetic'}),'SYNTHETIC',1);
  const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
- const roster=await provisionRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo'],'operator','test'),fixture(ids[1],'Demo',['Δοκιμή']),fixture(ids[2],'Other',[],'operator','real')]);
+ const roster=await provisionSelfDeclaredRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo One'],'operator','test'),fixture(ids[1],'Demo',['Demo Two']),fixture(ids[2],'Other',[],'operator','real')]);
  async function call(path,data,session,foreign=false){
   const req=new Request(origin+'/api/'+path,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'Content-Type':'application/json',Origin:foreign?'https://other.invalid':origin}),...(session?{Cookie:session}:{})},body:data===undefined?undefined:JSON.stringify(data)});
   const r=(await v8Api(req,env))??(await v8Personal(req,env))??(await v8Team(req,env))??await app.fetch(req,env);
@@ -39,7 +39,7 @@ function seedItem(sqlite,owner,scope,kind='goal'){
 const part=(action,expectedRevision,share=false)=>({operationId:crypto.randomUUID(),action,expectedRevision,share});
 test('team scope, independent admin boundary, unknown legacy denial and no private fields',async()=>{
  const {sqlite,ids,roster,call}=await setup();try{
- const op=await call('login',{name:'Demo',invitation:roster.issued[0].code}),member=await call('login',{name:'Demo',invitation:roster.issued[1].code}),real=await call('login',{name:'Other',invitation:roster.issued[2].code});
+ const op=await call('login',{name:'Demo One'}),member=await call('login',{name:'Demo Two'}),real=await call('login',{name:'Other'});
  assert.equal((await call('v8/team')).status,401);
  const legacy=crypto.randomUUID(),raw='a'.repeat(64);sqlite.prepare('INSERT INTO players(id,name,token_hash) VALUES(?,?,?)').run(legacy,'Legacy unknown',await hash(legacy));sqlite.prepare('INSERT INTO sessions VALUES(?,?,?)').run(await hash(raw),legacy,Date.now()+3600000);
  assert.equal((await call('v8/team',undefined,'__Host-sa_new_session='+raw)).status,403);
@@ -61,7 +61,7 @@ test('team scope, independent admin boundary, unknown legacy denial and no priva
 });
 test('atomic collaboration receipts, duplicate completions, explicit visibility and no XP inflation',async()=>{
  const {sqlite,ids,roster,call}=await setup();try{
- const op=await call('login',{name:'Demo',invitation:roster.issued[0].code}),member=await call('login',{name:'Demo',invitation:roster.issued[1].code});
+ const op=await call('login',{name:'Demo One'}),member=await call('login',{name:'Demo Two'});
  const item=seedItem(sqlite,ids[0],'test'),path='v8/team/items/'+item.data.id+'/participation';
  const join=part('join',0),race=await Promise.all([call(path,join,member.cookie),call(path,join,member.cookie)]);assert.ok(race.every(x=>x.status===200));assert.equal(race[0].data.own.revision,1);
  assert.equal((await call(path,part('complete',1,true),member.cookie)).status,403);

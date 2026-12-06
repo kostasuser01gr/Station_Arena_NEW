@@ -926,12 +926,31 @@
     }
   },
   "selfDeclared": {
-    "status": "CANDIDATE_PENDING_CI",
+    "status": "TARGETED_CI_PASS_INTEGRATED_PENDING",
     "authority": "Owner explicit self-declared quiz access and impersonation risk acceptance",
     "priorCheckpoint": "31741c8715c8ebe0afaf303af1a710f03e1f176e",
     "scope": "Name recognition is not verified identity. Unique registry match only, all alias associations counted including suspended; same profile across devices, no profile creation from login, existing rate cap. No invitation login; private archive joins and legacy link API disabled for self-declared candidate; legacy proof recovery remains separate. No participant admin privilege. Private roster not transmitted or provisioned.",
     "previousIdentityConflict": "RESOLVED_BY_OWNER_POLICY",
     "collisionResolution": "PENDING_EXPLICIT_APPROVED_UNIQUE_VARIATIONS",
-    "productionWrites": 0
+    "productionWrites": 0,
+    "targeted": {
+      "source": "43008f40122b741a2f7d9205b927fb62ef4afedb",
+      "run": 47674470892,
+      "job": 146160937574,
+      "tests": 3,
+      "failures": 0,
+      "typecheck": "PASS",
+      "build": "PASS"
+    },
+    "privateMapping": {
+      "members": 19,
+      "uniqueIds": 19,
+      "collisionKeys": 2,
+      "entriesWithUniqueKey": 17,
+      "entriesWithoutUniqueKey": 2,
+      "rawFieldsOutput": false,
+      "privateReadOnly": true
+    },
+    "testTransition": "Prior invitation and linked-history tests are historical evidence at prior commits; active tests changed to current owner-authorized contracts, retaining unaffected lifecycle assertions. New actual Workerd and browser affected runs only."
   }
 }

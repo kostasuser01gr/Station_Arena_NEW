@@ -2,11 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {normalizeAlias,normalizeRoster,provisionRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
+import {normalizeAlias,normalizeRoster,provisionSelfDeclaredRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
 import {v8Api} from '../worker/v8-api.mjs';
 import {v8Personal} from '../worker/v8-personal.mjs';
 import {v8Activity} from '../worker/v8-activity.mjs';
-import {privateInvitationLink} from '../worker/v8-registry.mjs';
 import app,{hash} from '../worker/index.mjs';
 const origin='https://station-arena.test';
 function adapter(sqlite){
@@ -20,7 +19,7 @@ async function setup(){
  const env={DB:adapter(sqlite)};
  for(let i=0;i<7;i++)sqlite.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic',en:'Synthetic'}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic',en:'Synthetic'}),'SYNTHETIC',1);
  const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
- const roster=await provisionRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo']),fixture(ids[1],'Demo',['Δοκιμή']),fixture(ids[2],'Other')]);
+ const roster=await provisionSelfDeclaredRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo One']),fixture(ids[1],'Demo',['Demo Two']),fixture(ids[2],'Other')]);
  async function call(path,data,session,foreign=false){
   const req=new Request(origin+'/api/'+path,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'Content-Type':'application/json',Origin:foreign?'https://other.invalid':origin}),...(session?{Cookie:session}:{})},body:data===undefined?undefined:JSON.stringify(data)});
   const r=(await v8Api(req,env))??(await v8Personal(req,env))??(await v8Activity(req,env))??await app.fetch(req,env);
@@ -30,14 +29,9 @@ async function setup(){
 }
 
 
-test('fragment-only private link uses exact approved HTTPS origin and token',()=>{
- const code='a'.repeat(64),link=new URL(privateInvitationLink('https://station-arena.test',code));
- assert.equal(link.hash,'#invite='+code);assert.equal(link.search,'');assert.equal(link.pathname,'/');
- for(const bad of ['http://station-arena.test','https://user@station-arena.test','https://station-arena.test/?secret=x','https://station-arena.test/#x'])assert.throws(()=>privateInvitationLink(bad,code));
-});
 test('unified private activity history: expired, interrupted, completed, live, challenge and exact cursor',async()=>{
  const {sqlite,ids,roster,call}=await setup();try{
- const a=await call('login',{name:'Demo',invitation:roster.issued[0].code}),b=await call('login',{name:'Demo',invitation:roster.issued[1].code});
+ const a=await call('login',{name:'Demo One'}),b=await call('login',{name:'Demo Two'});
  assert.equal(a.status,200);const t=Date.now();
  for(const [id,owner,started,expires] of [['expired',ids[0],t-20000,t-10000],['complete',ids[0],t-2000,t+10000],['active',ids[0],t-1000,t+100000],['foreign',ids[1],t-1000,t+100000]])sqlite.prepare('INSERT INTO practice VALUES(?,?,?,?,?)').run(id,owner,'q0',started,expires);
  sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)').run('complete',ids[0],'q0','a',1,120,t-1500);
@@ -57,7 +51,7 @@ test('unified private activity history: expired, interrupted, completed, live, c
 });
 test('individual challenge is idempotent and only completed practice counts; expiry never grants XP',async()=>{
  const {sqlite,ids,roster,call}=await setup();try{
- const a=await call('login',{name:'Demo',invitation:roster.issued[0].code});
+ const a=await call('login',{name:'Demo One'});
  const body={operationId:crypto.randomUUID(),target:1};
  const r=await Promise.all([call('v8/individual-challenge/start',body,a.cookie),call('v8/individual-challenge/start',body,a.cookie)]);assert.ok(r.every(x=>x.status===200));assert.equal(r[0].data.id,r[1].data.id);
  assert.equal((await call('v8/individual-challenge/start',{...body,target:2},a.cookie)).status,409);

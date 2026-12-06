@@ -32,7 +32,7 @@ jobs:
       - name: Preserve migrations and historical acceptance records
         run: git diff --exit-code fbbf8011cf1456c3bb0c08c16e16f640ff54c2ba HEAD -- migrations docs/execution docs/evolution/v7 worker/index.mjs worker/realtime.mjs
       - name: Affected self-declared identity and privacy tests
-        run: node --test tests/v8-self-declared.test.mjs
+        run: node --test tests/v8-self-declared.test.mjs tests/v8-registry.test.mjs tests/v8-personal.test.mjs tests/v8-activity.test.mjs tests/v8-legacy.test.mjs tests/v8-team.test.mjs
       - name: Validate frontend
         run: |
           corepack enable
@@ -40,3 +40,17 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm typecheck
           pnpm build
+
+      - name: Pinned isolated Workerd and browser runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-self" --no-audit --no-fund miniflare@5.20261201.0-beta playwright@1.65.0
+          "$RUNNER_TEMP/sa-self/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa-self.key" -out "$RUNNER_TEMP/sa-self.crt" >/dev/null 2>&1
+          echo "SA_MINIFLARE_MODULE=$RUNNER_TEMP/sa-self/node_modules/miniflare/dist/src/index.js" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/sa-self/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          echo "SA_TEST_TLS_KEY=$RUNNER_TEMP/sa-self.key" >> "$GITHUB_ENV"
+          echo "SA_TEST_TLS_CERT=$RUNNER_TEMP/sa-self.crt" >> "$GITHUB_ENV"
+      - name: Actual affected 25-client self-declared Workerd workload
+        run: node integration/v8-self-declared-runtime.mjs
+      - name: Actual self-declared Chromium and WebKit entry and collaboration
+        run: node tests/v8-self-declared-browser.e2e.mjs

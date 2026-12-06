@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {normalizeAlias,normalizeRoster,provisionRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
+import {normalizeAlias,normalizeRoster,provisionSelfDeclaredRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
 import {v8Api} from '../worker/v8-api.mjs';
 import {v8Personal} from '../worker/v8-personal.mjs';
 import app,{hash} from '../worker/index.mjs';
@@ -18,7 +18,7 @@ async function setup(){
  const env={DB:adapter(sqlite)};
  for(let i=0;i<7;i++)sqlite.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic',en:'Synthetic'}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic',en:'Synthetic'}),'SYNTHETIC',1);
  const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
- const roster=await provisionRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo']),fixture(ids[1],'Demo',['Δοκιμή']),fixture(ids[2],'Other')]);
+ const roster=await provisionSelfDeclaredRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo One']),fixture(ids[1],'Demo',['Demo Two']),fixture(ids[2],'Other')]);
  async function call(path,data,session,foreign=false){
   const req=new Request(origin+'/api/'+path,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'Content-Type':'application/json',Origin:foreign?'https://other.invalid':origin}),...(session?{Cookie:session}:{})},body:data===undefined?undefined:JSON.stringify(data)});
   const r=(await v8Api(req,env))??(await v8Personal(req,env))??await app.fetch(req,env);
@@ -27,25 +27,25 @@ async function setup(){
  return {sqlite,env,ids,roster,call};
 }
 
-test('server preferences persist across device recovery; optimistic conflict and duplicate operation safe',async()=>{
+test('server preferences persist across self-declared sessions; optimistic conflict and duplicate operation safe',async()=>{
  const {sqlite,roster,call}=await setup();try{
- const a=await call('login',{name:'Demo',invitation:roster.issued[0].code});assert.equal(a.status,200);
+ const a=await call('login',{name:'Demo One'});assert.equal(a.status,200);
  const b={operationId:crypto.randomUUID(),expectedRevision:0,locale:'en',theme:'contrast',dailyGoal:12,avatar:'blue',shareContributions:false};
  const competing={...b,operationId:crypto.randomUUID(),dailyGoal:14};
  const r=await Promise.all([call('v8/preferences',b,a.cookie),call('v8/preferences',competing,a.cookie)]);assert.deepEqual(r.map(x=>x.status).sort(),[200,409]);
  const winner=r[0].status===200?b:competing;
  const duplicate=await call('v8/preferences',winner,a.cookie);assert.equal(duplicate.status,200);assert.equal(duplicate.data.replayed,true);assert.equal(duplicate.data.preferences.revision,1);
  assert.equal((await call('v8/preferences',{...winner,dailyGoal:22},a.cookie)).status,409);
- const recovery=await call('recovery/issue',{},a.cookie);const restored=await call('recovery/exchange',{code:recovery.data.code});assert.equal(restored.status,200);
+ const restored=await call('login',{name:'Demo One'});assert.equal(restored.status,200);
  assert.equal((await call('v8/preferences',undefined,restored.cookie)).data.dailyGoal,winner.dailyGoal);
- const other=await call('login',{name:'Demo',invitation:roster.issued[1].code});assert.equal((await call('v8/preferences',undefined,other.cookie)).data.revision,0);
+ const other=await call('login',{name:'Demo Two'});assert.equal((await call('v8/preferences',undefined,other.cookie)).data.revision,0);
  assert.equal((await call('v8/preferences',winner,a.cookie,true)).status,403);
  assert.equal((await call('v8/preferences')).status,401);
  }finally{sqlite.close()}
 });
 test('practice operation replay and simultaneous starts resume one exact pending activity; no duplicate XP',async()=>{
  const {sqlite,roster,call}=await setup();try{
- const a=await call('login',{name:'Demo',invitation:roster.issued[0].code}),b=await call('login',{name:'Demo',invitation:roster.issued[1].code});
+ const a=await call('login',{name:'Demo One'}),b=await call('login',{name:'Demo Two'});
  const op={operationId:crypto.randomUUID(),category:null,review:false,spaced:false};
  const results=await Promise.all([call('practice/new',op,a.cookie),call('practice/new',{...op,operationId:crypto.randomUUID()},a.cookie)]);
  assert.ok(results.every(x=>x.status===200));assert.equal(results[0].data.id,results[1].data.id);
@@ -66,7 +66,7 @@ test('practice operation replay and simultaneous starts resume one exact pending
 });
 test('keyset history is complete, stable with equal timestamps, private, and excludes unfinished room attempts',async()=>{
  const {sqlite,ids,roster,call}=await setup();try{
- const a=await call('login',{name:'Demo',invitation:roster.issued[0].code}),b=await call('login',{name:'Demo',invitation:roster.issued[1].code});
+ const a=await call('login',{name:'Demo One'}),b=await call('login',{name:'Demo Two'});
  const t=Date.now();for(let i=0;i<57;i++)sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)').run('own-'+String(i).padStart(3,'0'),ids[0],'q0','a',1,120,t);
  sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)').run('other-only',ids[1],'q0','b',0,0,t);
  const idsSeen=[];let cursor=null;do{const page=await call('v8/history?limit=13'+(cursor?'&cursor='+encodeURIComponent(cursor):''),undefined,a.cookie);assert.equal(page.status,200);for(const row of page.data.items){assert.equal(Object.hasOwn(row,'answer'),false);idsSeen.push(row.id)}cursor=page.data.nextCursor}while(cursor);

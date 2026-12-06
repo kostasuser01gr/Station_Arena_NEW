@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Verify targeted self-declared tests. Resolve explicitly approved unique variations for colliding participants and supported private provisioning/admin positive mutation. No security bypass, no migration replay. Freeze corrected source and validate affected workload before promotion.",
+  "next": "Recover self-declared affected integration CI. 17/19 have unique approved keys, two require explicit unique variations. Private provisioning and independent positive administration still blocked.",
   "executionStatus": "SELF_DECLARED_CANDIDATE_VALIDATION"
 }

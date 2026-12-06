@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
+  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V5_REAL_EDUCATIONAL_TRAINING_ACCEPTED_FINAL_CHECKS_PENDING",
+  "verdict": "DEPLOYED_V5_REAL_EDUCATIONAL_TRAINING_ACCEPTED_RESPONSIVE_AND_FINANCIAL_CHECKS_PENDING",
   "production_ready": false,
   "counts": {
     "PENDING": 4,
@@ -350,7 +350,21 @@
     "approval": "APPROVED_APPLIED",
     "v5_evidence": "docs/execution/VALIDATION_REPORT.json#v5_dashboard_financial_admission_20261206",
     "account_usage_observed": true,
-    "final_financial_acceptance": false
+    "final_financial_acceptance": false,
+    "postActivationUsage": {
+      "workersRequests": 1770,
+      "workersErrors": 0,
+      "d1RowsRead": 311654,
+      "d1RowsWritten": 9599,
+      "doRequests": 755,
+      "doErrors": 122,
+      "doDurationGbSeconds": 34.70331904,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "providerPeakActiveWebsocketConnections": 25
+    },
+    "rollback": "PASS",
+    "finalFinancialAcceptance": false
   },
   "active_provider_release": {
     "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
@@ -359,7 +373,9 @@
     "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
     "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
     "syntheticFixturesEnabled": 0,
-    "educationalQuestionsEnabled": 196
+    "educationalQuestionsEnabled": 196,
+    "liveRollbackEvidence": "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
+    "educationalEnabled": 196
   },
   "context_recovery_20261206": {
     "checkpoint": "f51e158457ee226bc547bb191927cea336127f09",

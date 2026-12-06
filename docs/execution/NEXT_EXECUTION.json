@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
+  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
   "parallel_independent_tasks": [
     "R06",
     "R23"
@@ -359,14 +359,14 @@
   "continuation_boundary": {
     "status": "RUNNING",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "R21 VERIFIED; actual 196 active, 263 scored attempts zero mismatch, 25 concurrent WSS provider peak, finished room 125 answers/156 journal revisions. See docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206. Obtain pending original run assertions and browser-only continuation result; no repeat API load. Complete final AUTH02 and browser/security evidence, controlled content rollback/restore and post-activation financial verification. Close R06/R22/R23/R24 only with evidence. v5 unchanged.",
+    "exact_next": "Retrieve targeted responsive diagnostic run 47640924991, isolate minimal correction only if reproduced, validate affected production browser views. R04/R21 VERIFIED; no repeat import/activation, API workload or rollback. R23 final independent financial state remains unverified (prior Billing Read 403).",
     "blocking_dependencies": [
-      "R06: pending targeted browser and original WSS/security assertion evidence; actual AUTH02 telemetry obtained.",
-      "R22: final browser/security/privacy acceptance and R06.",
-      "R23: controlled actual content rollback/restore and final financial verification.",
-      "R24: all remaining gates."
+      "R06: observed actual Chromium/WebKit horizontal overflow, target responsive diagnostic; complete affected actual WebKit realtime acceptance.",
+      "R22: R06 and final privacy/security evidence, API scenarios already PASS.",
+      "R23: actual rollback PASS and usage observed; independent final financial state not verified.",
+      "R24: R06/R22/R23."
     ],
-    "cloud_writes": 29,
+    "cloud_writes": 31,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,

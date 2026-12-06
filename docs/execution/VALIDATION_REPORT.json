@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
+  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4439,5 +4439,158 @@
     "ownerLocalActions": 0,
     "newPaidServices": 0,
     "productionComplete": false
+  },
+  "live_final_rollback_security_usage_20261206": {
+    "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+    "activeProviderRelease": 5,
+    "rollback": {
+      "status": "PASS",
+      "guardedWrites": 2,
+      "sessionCountBefore": 0,
+      "exactMatchingRows": 196,
+      "enabledSequence": [
+        196,
+        0,
+        196
+      ],
+      "totalRows": 202,
+      "syntheticEnabled": 0,
+      "historyIdenticalBeforeDisabledRestored": true,
+      "history": {
+        "players": {
+          "count": 163,
+          "sha256": "48c270bc84054575796ccf9eee6a591520a043f9e615875b9b433dfa7b3e9eee"
+        },
+        "attempts": {
+          "count": 432,
+          "sha256": "a725b1d1fb4b9a9f3fdd1dfa2de6b9ca5a8e406592393895025c9253236af1fd"
+        },
+        "room_events": {
+          "count": 432,
+          "sha256": "f7860743550c2533b07a65ccf3fa6ecd2fc9fb1eaa1e3f37cf347a8d504d5980"
+        },
+        "rooms": {
+          "count": 10,
+          "sha256": "433e4f126a62dfc4c8dd62297579a8e948d0bfb37f8a72357f080c260c2a9333"
+        },
+        "exams": {
+          "count": 52,
+          "sha256": "6cdff28ddca5384806d215fad8a49433d3e1ec55aad95e4263898d076829b117"
+        },
+        "exam_items": {
+          "count": 260,
+          "sha256": "c061968fb19620d5645f70de6774e44fb2891b49c21ae5f29e32b38bdbe1c3e2"
+        },
+        "exam_answers": {
+          "count": 160,
+          "sha256": "519b4c47f36d7116d2e777b82abe6b8f46169658fd12ab92d4fdb9df62015666"
+        }
+      }
+    },
+    "api": {
+      "run": 47639589781,
+      "job": 146050673018,
+      "jobConclusion": "cancelled",
+      "qualification": "All three explicit scenario PASS logs emitted before runner cancellation after operation cleanup; job did not terminate normally. No assertion failure in emitted scenarios; do not mislabel job as success.",
+      "exam": {
+        "participants": 25,
+        "formats": [
+          "binary",
+          "multiple",
+          "sequence",
+          "single"
+        ],
+        "examAnswers": 125,
+        "examPracticeIsolation": "PASS",
+        "noEarlyExamResults": "PASS",
+        "profileIsolation": "PASS",
+        "publicDto": "PASS"
+      },
+      "multiplayer": {
+        "participants": 25,
+        "rounds": 5,
+        "expectedUniqueAnswers": 125,
+        "journalRevision": 156,
+        "duplicateAcks": 5,
+        "leaderboard": "PASS",
+        "profileHistory": "PASS",
+        "elapsedMs": 40097,
+        "roundLatencyMaxMs": 3327,
+        "answerLatencyMaxMs": 5091,
+        "requests": 594,
+        "gets": 228,
+        "posts": 337,
+        "upgrades": 29,
+        "frames": 301,
+        "logicalEvents": 3274,
+        "interruptionRecovered": true,
+        "concurrent25Open": true
+      },
+      "security": {
+        "sameNameIsolation": "PASS",
+        "crossSessionPractice": "DENIED",
+        "anonymousRoomUpgrade": "DENIED",
+        "foreignRoom": "DENIED",
+        "foreignOrigin": "DENIED",
+        "clientEventInjection": "DENIED",
+        "logoutRevocation": "PASS",
+        "preAnswerKeyExposure": "NONE"
+      }
+    },
+    "browser": {
+      "run": 47640066277,
+      "job": 146052184135,
+      "conclusion": "failure",
+      "chromium": {
+        "lastStage": "browser_realtime",
+        "failure": "horizontal_overflow",
+        "priorEducationalChecksPassed": true,
+        "reconnectChecksReached": true
+      },
+      "webkit": {
+        "lastStage": "analytics_achievements_and_reload",
+        "failure": "horizontal_overflow",
+        "priorEducationalChecksPassed": true,
+        "realtimeNotReached": true
+      },
+      "diagnosticRun": 47640924991,
+      "diagnosticCommit": "ea3473c1b602965513a902728e345505bacb2388",
+      "qualification": "Responsive defect remains open; diagnostic only, no production change."
+    },
+    "financial": {
+      "latestAccountUtcDay": {
+        "workersRequests": 1770,
+        "workersErrors": 0,
+        "d1RowsRead": 311654,
+        "d1RowsWritten": 9599,
+        "doRequests": 755,
+        "doErrors": 122,
+        "doDurationGbSeconds": 34.70331904,
+        "doRowsRead": 0,
+        "doRowsWritten": 0,
+        "providerPeakActiveWebsocketConnections": 25
+      },
+      "freeDailyReference": {
+        "workersRequests": 100000,
+        "d1RowsRead": 5000000,
+        "d1RowsWritten": 100000,
+        "doRequests": 100000,
+        "doDurationGbSeconds": 13000,
+        "doRowsRead": 5000000,
+        "doRowsWritten": 100000
+      },
+      "observedWithinLimits": true,
+      "dailyEntries": 163,
+      "maxMutationsPerParticipant": 26,
+      "actualWorkload": "25 real simultaneous clients, no new cap or delay; existing 250 admission and 250 per-participant mutation guards maintained; current observations not guaranteed future remaining quota or exact per-room billing",
+      "billingEvidence": "Earlier same-account verified Free plan dashboard and actual post-activation account-wide analytics, no paid provision or billing changes by agent. Prior independent billing API access 403; post-activation invoice/subscription state not independently verified.",
+      "qualification": "Delayed provider metrics; no claim of account-wide final cost verification. Account DO errors not attributed wholesale to Station Arena; target non-success classifications recorded separately.",
+      "newPaidResources": 0,
+      "ownerLocalActions": 0
+    },
+    "R06": "PENDING_RESPONSIVE",
+    "R22": "PENDING_R06",
+    "R23": "PENDING_FINAL_FINANCIAL",
+    "R24": "PENDING_DEPENDENCIES"
   }
 }

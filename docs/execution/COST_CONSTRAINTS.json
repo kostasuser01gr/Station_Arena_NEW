@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
   "maximum_additional_eur": 0,
   "allow_billing_activation": false,
   "allow_paid_runners": false,
@@ -11,17 +11,22 @@
   "independent_subscription_verified": true,
   "account_usage_verified": false,
   "last_billing_read_status": 403,
-  "financial_gate": "V5_ADMISSION_VERIFIED_FINAL_R23_PENDING",
+  "financial_gate": "POST_ACTIVATION_USAGE_VERIFIED_ROLLBACK_PASS_FINAL_BILLING_PENDING",
   "github_ci": "Public repo standard hosted runner only",
   "minimum_financial_read_permission": "Billing Read",
   "subscription_verification_method": "Account-specific owner-authorized PDF alternative; byte hashes and account identity independently checked; not provider-signed billing attestation.",
   "account_usage_observation_verified": true,
   "account_usage_observation": {
-    "workerRequests": 894,
-    "workerErrors": 0,
-    "d1RowsRead": 101637,
-    "d1RowsWritten": 3383,
-    "doRequests": 519
+    "workersRequests": 1770,
+    "workersErrors": 0,
+    "d1RowsRead": 311654,
+    "d1RowsWritten": 9599,
+    "doRequests": 755,
+    "doErrors": 122,
+    "doDurationGbSeconds": 34.70331904,
+    "doRowsRead": 0,
+    "doRowsWritten": 0,
+    "providerPeakActiveWebsocketConnections": 25
   },
   "final_financial_acceptance": false
 }

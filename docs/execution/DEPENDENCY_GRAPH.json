@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
+  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
   "nodes": [
     {
       "id": "R00",

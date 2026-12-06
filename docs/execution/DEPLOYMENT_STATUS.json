@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
   "state": "DEPLOYED_V5_AFFECTED_LIVE_VERIFIED_EDUCATIONAL_PENDING",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",

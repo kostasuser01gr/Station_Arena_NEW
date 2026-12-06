@@ -250,17 +250,17 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
-    "latest_candidate": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
+    "commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "latest_candidate": "6646fb469447431788894b183e2168fa10b506ca",
     "conclusion": "CI_VERIFIED",
-    "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
-    "workerd_commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574",
-    "preflight_commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
-    "backend_tests": 45,
-    "source_manifest_hashes": 59,
+    "canonical_promotion": true,
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
+    "workerd_commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210",
+    "preflight_commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "backend_tests": 46,
+    "source_manifest_hashes": 64,
     "synthetic_clients": 25,
     "production": false,
     "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
@@ -275,7 +275,8 @@
       "status": "CI_VERIFIED"
     },
     "realtime_benchmark": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
-    "transactional_journal": "CI_VERIFIED"
+    "transactional_journal": "CI_VERIFIED",
+    "realtime_production_integration": "CI_VERIFIED"
   },
   "execution_constitution": {
     "authority": "Direct user instruction, 2026-12-05",
@@ -287,13 +288,13 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Atomic D1 room event journal and comparative transport benchmark verified in CI. Integrate production authenticated journal-driven DO gateway and client recovery/revocation; prove frozen-toolchain configuration and exact release binding, remeasure integrated overhead. Resolve R15 account-wide quota headroom and existing Figma/educational distribution holds before R16–R24 production admission.",
+    "exact_next": "Actual realtime application integration, targeted answer query, gateway admission and namespace readback verified and promoted. Obtain remaining account-wide current quota/storage headroom against documented bounded validation reserve (R15, separate from new-resource live measurements R20), authoritative Figma visual reference and explicit public internet first-name distribution/current-policy clearance for reviewed bank; calibrate AUTH-02 against actual workload and existing security constraints. Preserve all five migrations and exact isolated resources. No cloud writes before applicable canonical admission. Test actual provider hibernation and crash-recovery alarm during bounded live acceptance.",
     "blocking_dependencies": [
-      "R15 actual daily quota headroom and deployment-time readback; Free plan verified, no repeat of prior HTTP 403",
-      "R02 relevant visual/source completeness within Manual scope",
-      "R04 exact reviewed version operational/current-policy and unrestricted first-name distribution clearance; owner company authorization attested, no independent approval fabricated",
-      "R06 exact Figma visual and protected educational integration; AUTH-02 remaining workload measurement",
-      "Real-time production transport needs authorized account-wide DO headroom, verified session revocation and journal recovery, exact pinned configuration and release binding readback; test-only benchmark is not deployment."
+      "R15 current account-wide remaining Worker/D1/DO daily quota and full DO storage coverage; no need to measure new release before admission or repeat Billing Read merely for Free plan",
+      "R02 relevant visual/source completeness within owner-defined Manual scope",
+      "R04 exact reviewed version public internet first-name distribution and current-policy confirmation; owner attestation preserved",
+      "R06 exact Figma visual acceptance, protected educational integration and evidence-based AUTH-02 calibration",
+      "R16–R24 actual isolated provider resources, live measurements, approved content and final acceptance"
     ],
     "cloud_writes": 0,
     "owner_local_actions": 0,

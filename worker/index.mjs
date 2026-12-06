@@ -10,7 +10,7 @@ export const hash = async s => hex(await crypto.subtle.digest('SHA-256',encoder.
 const random = () => hex(crypto.getRandomValues(new Uint8Array(32)));
 const documentSecurity = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; worker-src 'self'; manifest-src 'self'",'Permissions-Policy':"camera=(), microphone=(), geolocation=(), payment=(), usb=()"};
 const security = {...documentSecurity,'Cache-Control':'no-store'};
-function protectAsset(response){const headers=new Headers(response.headers);for(const [key,value] of Object.entries(documentSecurity))headers.set(key,value);if(headers.get('content-type')?.toLowerCase().includes('text/html'))headers.set('Cache-Control','no-store');return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
+function protectAsset(response,origin){const headers=new Headers(response.headers);for(const [key,value] of Object.entries(documentSecurity))headers.set(key,value);if(headers.get('content-type')?.toLowerCase().includes('text/html')){headers.set('Cache-Control','no-store');const u=new URL(origin);if(u.protocol==='https:')headers.set('Content-Security-Policy',documentSecurity['Content-Security-Policy'].replace("connect-src 'self'","connect-src 'self' wss://"+u.host));}return new Response(response.body,{status:response.status,statusText:response.statusText,headers});}
 const json = (body,status=200,headers={}) => new Response(JSON.stringify(body),{status,headers:{...security,'Content-Type':'application/json; charset=utf-8',...headers}});
 class HttpError extends Error {constructor(status,message){super(message);this.status=status;}}
 const fail=(s,m)=>{throw new HttpError(s,m)};
@@ -122,7 +122,7 @@ async function examSnapshot(db,id,p){const e=await first(db,'SELECT * FROM exams
 export default {async fetch(r,env){try{
  const u=new URL(r.url), db=env.DB;
  if(u.pathname==='/api')fail(404,'Not found');
- if(!u.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(r.method))fail(405,'Method not allowed');if(!env.ASSETS)fail(404,'Not found');return protectAsset(await env.ASSETS.fetch(r))}
+ if(!u.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(r.method))fail(405,'Method not allowed');if(!env.ASSETS)fail(404,'Not found');return protectAsset(await env.ASSETS.fetch(r),u.origin)}
  await verifyDatabase(db);
  if(!['GET','POST'].includes(r.method))fail(405,'Method not allowed');
  if(r.method==='POST' && r.headers.get('Origin')!==u.origin)fail(403,'Origin rejected');
@@ -192,8 +192,25 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
  }
  if(path==='/api/rooms/join'&&r.method==='POST'){const b=await body(r),id=text(b.id,24);await db.batch([query(db,`INSERT OR IGNORE INTO members(room_id,player_id) SELECT id,? FROM rooms WHERE id=? AND status='lobby' AND created>=? AND (SELECT COUNT(*) FROM members WHERE room_id=?)<25`,p.id,id,now()-3600000,id),memberEvent(db,id,p.id)]);return json(await snapshot(db,id,p));}
  const match=path.match(/^\/api\/rooms\/([a-f0-9]{24})(?:\/(advance|answer))?$/);
- if(match){const [,id,action]=match;const room=await snapshot(db,id,p);if(!action&&r.method==='GET')return json(room);
+ if(match){const [,id,action]=match;
+ // Submissions require only the requesting member and current question, not all room
+ // participants and historical attempts. Keep the final conditional insert authoritative.
+ if(action==='answer'&&r.method==='POST'){
+  const b=await body(r);
+  const room=await first(db,`SELECT r.status,r.round,r.deadline,r.created,r.question_id FROM rooms r JOIN members m ON m.room_id=r.id AND m.player_id=? WHERE r.id=?`,p.id,id);
+  if(!room)fail(404,'Room not found');
+  if(room.status!=='finished'&&room.created<now()-3600000)fail(410,'Room expired');
+  if(room.status!=='active'||b.round!==room.round||!room.question_id)fail(409,'Stale round');
+  const q=await first(db,'SELECT * FROM questions WHERE id=? AND enabled=1',room.question_id);
+  if(!q)fail(409,'Question withdrawn');
+  await answer(db,q,p,`${id}:${room.round}:${p.id}`,b.option,id,room.round,room.deadline-45000,room.deadline);
+  return json({accepted:true});
+ }
+ const room=await snapshot(db,id,p);if(!action&&r.method==='GET')return json(room);
  if(action==='advance'&&r.method==='POST'){if(!room.host)fail(403,'Host only');const b=await body(r);if(b.round!==room.round)fail(409,'Stale round');if(room.status==='finished')fail(409,'Match finished');if(room.round===0){const count=await first(db,'SELECT COUNT(*) n FROM questions WHERE enabled=1');if(count.n<5)fail(409,'Insufficient approved questions');}if(room.status==='active'&&room.deadline>now()&&!room.players.every(x=>x.answered))fail(409,'Round still active');if(room.round>=5){await db.batch([query(db,"UPDATE rooms SET status='finished' WHERE id=? AND round=? AND host=? AND status='active'",id,room.round,p.id),roundEvent(db,id,p.id,5,'finished')])}else{const q=await first(db,`SELECT q.* FROM questions q WHERE q.enabled=1 AND NOT EXISTS (SELECT 1 FROM room_rounds a WHERE a.room_id=? AND a.question_id=q.id) AND q.id<>COALESCE(?, '') ORDER BY RANDOM() LIMIT 1`,id,room.question?.id??null);if(!q)fail(409,'Insufficient approved questions');await db.batch([query(db,"INSERT OR IGNORE INTO room_rounds(room_id,round,question_id) SELECT id,round+1,? FROM rooms WHERE id=? AND host=? AND round=? AND status<>'finished'",q.id,id,p.id,room.round),query(db,"UPDATE rooms SET status='active',round=round+1,question_id=(SELECT question_id FROM room_rounds WHERE room_id=? AND round=?),deadline=? WHERE id=? AND host=? AND round=? AND status<>'finished'",id,room.round+1,now()+45000,id,p.id,room.round),roundEvent(db,id,p.id,room.round+1,'active')])}return json(await snapshot(db,id,p));}
- if(action==='answer'&&r.method==='POST'){const b=await body(r);if(room.status!=='active'||b.round!==room.round||!room.question)fail(409,'Stale round');const q=await first(db,'SELECT * FROM questions WHERE id=? AND enabled=1',room.question.id);if(!q)fail(409,'Question withdrawn');const result=await answer(db,q,p,`${id}:${room.round}:${p.id}`,b.option,id,room.round,room.deadline-45000,room.deadline);return json({accepted:true});}}
+ }
  fail(404,'Not found');
  }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}}};
+
+// Internal helpers used only by the authenticated room event gateway.
+export {auth,verifyDatabase,snapshot,body,cookie,json,HttpError};

@@ -17,15 +17,16 @@ export async function verifyReleaseReadback({receipt,request}){
  const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(x);
  const hex=(x,n)=>typeof x==='string'&&x.length===n&&/^[a-f0-9]+$/i.test(x);
  const r=receipt;
- assert.ok(r&&typeof request==='function'&&hex(r.accountId,32)&&uuid(r.databaseId)&&uuid(r.versionId)&&uuid(r.deploymentId)&&hex(r.sourceCommit,40)&&hex(r.bundleSha256,64)&&typeof r.providerEtag==='string'&&r.providerEtag.length>0&&r.providerEtag.length<=256,'Trusted release receipt required');
+ assert.ok(r&&typeof request==='function'&&hex(r.accountId,32)&&hex(r.namespaceId,32)&&hex(r.configSha256,64)&&r.classLifecycle==='StationArenaRoomEvents:created:sqlite'&&uuid(r.databaseId)&&uuid(r.versionId)&&uuid(r.deploymentId)&&hex(r.sourceCommit,40)&&hex(r.bundleSha256,64)&&typeof r.providerEtag==='string'&&r.providerEtag.length>0&&r.providerEtag.length<=256,'Trusted release receipt required');
  const origin=approvedOrigin(r.origin,r.expectedHost);
  const base='/accounts/'+r.accountId,worker=base+'/workers/scripts/station-arena-new';
  let requests=0;
- const get=async path=>{
+ const get=async (path,inventory=false)=>{
   let envelope;
   try{envelope=await request({method:'GET',path})}catch{throw Error('Cloudflare release readback unavailable')}
   requests++;
   assert.ok(envelope?.success===true&&Object.hasOwn(envelope,'result'),'Cloudflare release readback failed');
+  if(inventory){assert.ok(Array.isArray(envelope.result)&&Number.isSafeInteger(envelope.result_info?.total_count)&&envelope.result_info.total_count===envelope.result.length,'Incomplete namespace inventory');}
   return envelope.result;
  };
  const database=await get(base+'/d1/database/'+r.databaseId);
@@ -41,10 +42,15 @@ export async function verifyReleaseReadback({receipt,request}){
  const version=await get(worker+'/versions/'+r.versionId);
  assert.ok(version?.id===r.versionId&&version.resources?.script?.etag===r.providerEtag,'Uploaded version receipt mismatch');
  const bindings=version.resources?.bindings;
- assert.ok(Array.isArray(bindings)&&bindings.length===2,'Unexpected release bindings');
+ assert.ok(Array.isArray(bindings)&&bindings.length===3,'Unexpected release bindings');
  const db=bindings.find(b=>b.name==='DB'&&b.type==='d1'),assets=bindings.find(b=>b.name==='ASSETS'&&b.type==='assets');
  assert.ok(db&&assets&&(db.database_id??db.id)===r.databaseId&&(db.id===undefined||db.id===r.databaseId)&&(db.database_id===undefined||db.database_id===r.databaseId),'Isolated binding mismatch');
- return {result:'PASS',scope:'Provider resource and upload-receipt identity only; financial, asset, migration and live acceptance remain separate',requests,origin,sourceCommit:r.sourceCommit,bundleSha256:r.bundleSha256,versionId:r.versionId,deploymentId:r.deploymentId};
+ const events=bindings.find(b=>b.name==='ROOM_EVENTS'&&b.type==='durable_object_namespace');
+ assert.ok(events&&events.namespace_id===r.namespaceId&&events.class_name==='StationArenaRoomEvents'&&(events.script_name===undefined||events.script_name==='station-arena-new')&&(events.environment===undefined||events.environment==='production')&&events.dispatch_namespace===undefined,'Isolated Durable Object binding mismatch');
+ const namespaces=await get(base+'/workers/durable_objects/namespaces?page=1&per_page=100',true);
+ const isolated=namespaces.filter(n=>n.script==='station-arena-new'&&n.class==='StationArenaRoomEvents');
+ assert.ok(isolated.length===1&&isolated[0].id===r.namespaceId&&isolated[0].use_sqlite===true,'Isolated SQLite Durable Object namespace mismatch');
+ return {result:'PASS',scope:'Provider resource, SQLite class lifecycle result and upload-receipt identity only; financial, asset, D1 migration and live acceptance remain separate',requests,origin,sourceCommit:r.sourceCommit,bundleSha256:r.bundleSha256,configSha256:r.configSha256,versionId:r.versionId,deploymentId:r.deploymentId,namespaceId:r.namespaceId,classLifecycle:r.classLifecycle};
 }
 
 function security(response){

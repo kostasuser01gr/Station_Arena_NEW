@@ -276,4 +276,4 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
  }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}}};
 
 // Internal helpers used only by the authenticated room event gateway.
-export {auth,verifyDatabase,snapshot,body,cookie,json,HttpError};
+export {auth,verifyDatabase,snapshot,body,cookie,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation};

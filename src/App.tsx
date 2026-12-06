@@ -10,13 +10,15 @@ import { api, ApiError, type ProfileData } from "./services/api";
 import { exportProgress } from "./services/storage";
 import { RecoveryEntry, RecoverySettings } from "./features/Recovery";
 import { recommendations } from "./engines/recommendations";
+import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
+import type {Preferences} from "./domain/models";
 
 const copy = {
-  el: { home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
-  en: { home: "Home", learn: "Learn", practice: "Practice", arena: "Arena", manual: "Manual", analytics: "Insights", settings: "Settings", search: "Search or command…", greeting: "Good morning", station: "Heraklion Airport Station", goal: "Today’s goal", question: "questions", start: "Start practice" },
+  el: { profile:"Προφίλ", home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
+  en: { profile:"My profile", home: "Home", learn: "Learn", practice: "Practice", arena: "Arena", manual: "Manual", analytics: "Insights", settings: "Settings", search: "Search or command…", greeting: "Good morning", station: "Heraklion Airport Station", goal: "Today’s goal", question: "questions", start: "Start practice" },
 };
 
-const nav: Array<[RouteId, string]> = [["home", "home"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
+const nav: Array<[RouteId, string]> = [["home", "home"], ["profile","user"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
 function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   const { state } = useApp();
@@ -81,16 +83,17 @@ function Shell() {
       </nav>
       <div className="sidebar-spacer"/>
       <div className="connection"><span/><div><strong>{state.locale === "el" ? "Συνδεδεμένος" : "Connected"}</strong><small>{state.locale === "el" ? "Συνεδρία διακομιστή" : "Server session"}</small></div></div>
-      <button className="profile-chip" onClick={() => go("settings")}><span>{state.profile?.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale === "el" ? "Μαθητευόμενος" : "Learner"}</small></div><Icon name="settings" size={17}/></button>
+      <button className="profile-chip" onClick={() => go("profile")}><span>{state.profile?.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale === "el" ? "Μαθητευόμενος" : "Learner"}</small></div><Icon name="settings" size={17}/></button>
     </aside>
     <div className="main-column">
       <header className="topbar">
         <button className="mobile-brand" onClick={() => setMobileMenu((v) => !v)} aria-label="Menu"><span className="brand-mark">S<span>A</span></span></button>
         <button className="command-trigger" aria-haspopup="dialog" aria-expanded={palette} onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
-        <div className="top-actions"><span className="status-pill" role="status"><Icon name="wifi" size={15}/>{online?"Online":state.locale==="el"?"Εκτός σύνδεσης":"Offline"}</span><button aria-label="Theme" onClick={() => dispatch({ type: "SET_THEME", theme: state.theme === "light" ? "dark" : "light" })}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
+        <div className="top-actions"><span className="status-pill" role="status"><Icon name="wifi" size={15}/>{online?"Online":state.locale==="el"?"Εκτός σύνδεσης":"Offline"}</span><button aria-label="Theme" onClick={() => go("settings")}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
       </header>
       <div className="route-content">
         {state.route === "home" && <Dashboard go={go}/>}
+        {state.route === "profile" && <PersonalWorkspace go={go}/>}
         {state.route === "learn" && <Learning go={go}/>}
         {state.route === "practice" && <CloudPractice/>}
         {state.route === "arena" && <CloudArena/>}
@@ -188,8 +191,7 @@ function Settings() {
   const { state, dispatch } = useApp();
   
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ" : "PERSONAL SPACE"}</p><h1>{state.locale === "el" ? "Ρυθμίσεις" : "Settings"}</h1></div></div><div className="settings-layout">
-    <section className="settings-card"><h2>{state.locale === "el" ? "Εμφάνιση" : "Appearance"}</h2><p>{state.locale === "el" ? "Επίλεξε θέμα με άμεση τοπική εφαρμογή." : "Choose a theme applied locally."}</p><div className="theme-grid">{(["light", "dark", "oled", "contrast"] as const).map((theme) => <button key={theme} onClick={() => dispatch({ type: "SET_THEME", theme })} className={state.theme === theme ? "active" : ""}><span className={`theme-preview ${theme}`}/><strong>{theme === "light" ? "Light" : theme === "dark" ? "Dark" : theme === "oled" ? "OLED" : "High contrast"}</strong>{state.theme === theme && <Icon name="check" size={16}/>}</button>)}</div></section>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Γλώσσα" : "Language"}</h2><p>{state.locale === "el" ? "Η επιλογή αποθηκεύεται σε αυτή τη συσκευή." : "Your choice is saved on this device."}</p><div className="segmented"><button className={state.locale === "el" ? "active" : ""} onClick={() => dispatch({ type: "SET_LOCALE", locale: "el" })}>Ελληνικά</button><button className={state.locale === "en" ? "active" : ""} onClick={() => dispatch({ type: "SET_LOCALE", locale: "en" })}>English</button></div></section>
+    <PersonalPreferences/>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
     <RecoverySettings/>
     <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
@@ -226,10 +228,12 @@ function Application() {
   const retry=()=>{setPhase("loading");setRevision(v=>v+1)};
   useEffect(()=>{
     let active=true;
-    api<ProfileData>("me").then(data=>{
+    api<ProfileData>("me").then(async data=>{
       if(!active)return;
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
-      dispatch({type:"HYDRATE",data});setPhase("ready");
+      const preferences=await api<Preferences>("v8/preferences");
+      if(!active)return;
+      dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}

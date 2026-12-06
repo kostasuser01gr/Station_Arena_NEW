@@ -1,6 +1,6 @@
 export type Locale = "el" | "en";
 export type Theme = "light" | "dark" | "oled" | "contrast";
-export type RouteId = "home" | "learn" | "practice" | "arena" | "manual" | "analytics" | "settings";
+export type RouteId = "home" | "learn" | "practice" | "arena" | "manual" | "analytics" | "settings" | "profile";
 
 export interface PlayerProfile {
   id: string;
@@ -68,6 +68,9 @@ export interface Mission {
   xp: number;
 }
 
+export type AvatarColor = 'mint'|'blue'|'amber'|'violet';
+export interface Preferences {locale:Locale;theme:Theme;dailyGoal:number;avatar:AvatarColor;shareContributions:boolean;revision:number;updatedAt:number;}
+
 export interface AppState {
   profile: PlayerProfile | null;
   locale: Locale;
@@ -79,6 +82,7 @@ export interface AppState {
   bookmarks: string[];
   recentArticles: string[];
   dailyGoal: number;
+  preferences: Preferences | null;
   counts: {category:string;n:number}[];
   mastered: {id:string;category:string}[];
   totals: {attempts:number;correct:number;xp:number};

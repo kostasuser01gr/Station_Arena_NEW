@@ -13,18 +13,20 @@
   },
   "workstreams": {
     "P01": {
-      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "status": "PARTIAL_CANDIDATE_TESTED",
       "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved"
     },
     "P02": {
-      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "status": "PARTIAL_CANDIDATE_TESTED",
       "scope": "Candidate Worker entry intercepts /api/login; atomic pending invitation activation, first-name-first UI, reuses existing recovery; verified legacy link and actual browser/runtime acceptance pending"
     },
     "P03": {
-      "status": "PENDING"
+      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending"
     },
     "P04": {
-      "status": "PENDING"
+      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links"
     },
     "P05": {
       "status": "PENDING"
@@ -33,7 +35,8 @@
       "status": "PENDING"
     },
     "P07": {
-      "status": "PENDING"
+      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending"
     },
     "P08": {
       "status": "PENDING"
@@ -45,5 +48,5 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Read hosted candidate CI. Continue P03 server-authoritative history/preferences and safe resume; secure legacy ownership linking, lifecycle/roles, personal/team UI and integrated tests. Do not populate production or deploy until private approved roster/delivery and V8 admission verified."
+  "next": "Verify increment CI. Implement approved registry-scoped team hub, collaboration, role/visibility privacy and verified legacy linking; verify actual runtime/browser/mixed workload. Keep V7 active."
 }

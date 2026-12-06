@@ -15,7 +15,7 @@ export function normalizeRoster(entries){
  if(!Array.isArray(entries)||!entries.length||entries.length>25)throw Error('Invalid bounded roster');
  const seen=new Set(),aliasIndex=new Map();
  const normalized=entries.map(e=>{
-  if(!e||typeof e.registryId!=='string'||!/^[a-f0-9-]{36}$/.test(e.registryId)||seen.has(e.registryId)||!['member','operator'].includes(e.role)||!['real','test'].includes(e.classification)||typeof e.evidenceRef!=='string'||!e.evidenceRef.trim()||e.evidenceRef.length>160||!Array.isArray(e.aliases)||e.aliases.length>12)throw Error('Invalid approved roster entry');
+  if(!e||typeof e.registryId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(e.registryId)||seen.has(e.registryId)||!['member','operator'].includes(e.role)||!['real','test'].includes(e.classification)||typeof e.evidenceRef!=='string'||!e.evidenceRef.trim()||e.evidenceRef.length>160||!Array.isArray(e.aliases)||e.aliases.length>12)throw Error('Invalid approved roster entry');
   seen.add(e.registryId);
   const displayName=typeof e.displayName==='string'?e.displayName.trim().normalize('NFC'):'';
   const keys=[...new Set([displayName,...e.aliases].map(normalizeAlias))];
@@ -42,7 +42,9 @@ export async function provisionRegistry(db,entries,{now=Date.now(),ttlMs=8640000
  // D1 batch is atomic. Keep roster batches small; never emit invite material to CI/public logs.
  if(statements.length>100)throw Error('Provision in smaller authorized batches');
  await db.batch(statements);
- return {issued,collisionCount:roster.collisionCount};
+ // Count collisions across the complete private registry, including prior provision batches.
+ const collisions=await db.prepare('SELECT COUNT(*) n FROM (SELECT alias_key FROM v8_participant_aliases GROUP BY alias_key HAVING COUNT(*)>1)').bind().first();
+ return {issued,collisionCount:collisions.n};
 }
 export async function replacePendingInvitation(db,id,{now=Date.now(),ttlMs=86400000}={}){
  if(!Number.isSafeInteger(now)||now<=0||!Number.isSafeInteger(ttlMs)||ttlMs<60000||ttlMs>604800000)throw Error('Invalid invitation window');

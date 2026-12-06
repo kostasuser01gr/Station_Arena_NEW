@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useReducer } from "react";
-import type { AppState, Attempt, Locale, PlayerProfile, RouteId, Theme } from "../domain/models";
+import type { AppState, Attempt, Locale, PlayerProfile, RouteId, Theme, Preferences } from "../domain/models";
 import type {ProfileData} from "../services/api";
 import { loadState, saveState } from "../services/storage";
 
@@ -9,6 +9,7 @@ type Action =
   | { type: "SET_ROUTE"; route: RouteId; category?: string; review?: boolean }
   | { type: "SET_LOCALE"; locale: Locale }
   | { type: "SET_THEME"; theme: Theme }
+  | { type: "SET_PREFERENCES"; preferences: Preferences }
   | { type: "ADD_ATTEMPT"; attempt: Attempt }
   | { type: "TOGGLE_BOOKMARK"; id: string }
   | { type: "VIEW_ARTICLE"; id: string }
@@ -25,7 +26,8 @@ const initialState: AppState = {
   attempts: [],
   bookmarks: [],
   recentArticles: [],
-  dailyGoal: saved.dailyGoal ?? 5,
+  dailyGoal: 5,
+  preferences: null,
   counts: [],
   mastered: [],
   totals: {attempts:0,correct:0,xp:0},
@@ -34,10 +36,11 @@ const initialState: AppState = {
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case "HYDRATE": return {...state,...action.data};
-    case "SET_PROFILE": return { ...state, profile: action.profile, practiceCategory: "", practiceReview: false, attempts: [], counts: [], mastered: [], totals:{attempts:0,correct:0,xp:0}, bookmarks: [], recentArticles: [] };
+    case "SET_PROFILE": return { ...state, profile: action.profile, preferences:null, dailyGoal:5, practiceCategory: "", practiceReview: false, attempts: [], counts: [], mastered: [], totals:{attempts:0,correct:0,xp:0}, bookmarks: [], recentArticles: [] };
     case "SET_ROUTE": return { ...state, route: action.route, practiceCategory: action.category ?? "", practiceReview: action.review ?? false };
     case "SET_LOCALE": return { ...state, locale: action.locale };
     case "SET_THEME": return { ...state, theme: action.theme };
+    case "SET_PREFERENCES": return {...state,preferences:action.preferences,locale:action.preferences.locale,theme:action.preferences.theme,dailyGoal:action.preferences.dailyGoal};
     case "ADD_ATTEMPT": return state.attempts.some(a=>a.id===action.attempt.id)?state:{ ...state, attempts: [...state.attempts, action.attempt].slice(-500), mastered: action.attempt.correct && !state.mastered.some(q=>q.id===action.attempt.questionId) ? [...state.mastered,{id:action.attempt.questionId,category:action.attempt.categoryId}] : state.mastered, totals:{attempts:state.totals.attempts+1,correct:state.totals.correct+Number(action.attempt.correct),xp:state.totals.xp+action.attempt.points} };
     case "TOGGLE_BOOKMARK": return { ...state, bookmarks: state.bookmarks.includes(action.id) ? state.bookmarks.filter((id) => id !== action.id) : [...state.bookmarks, action.id] };
     case "VIEW_ARTICLE": return { ...state, recentArticles: [action.id, ...state.recentArticles.filter((id) => id !== action.id)].slice(0, 8) };

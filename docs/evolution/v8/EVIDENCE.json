@@ -23,5 +23,20 @@
     "tests": "PENDING hosted CI",
     "providerWrites": 0
   },
-  "roster": "No complete authoritative private roster/ownership mapping recovered; do not infer from names."
+  "roster": "No complete authoritative private roster/ownership mapping recovered; do not infer from names.",
+  "increment01": {
+    "commit": "c1ad01b89f998c4af67e575442e6556df60cd856",
+    "run": 47663105990,
+    "job": 146124905541,
+    "conclusion": "success",
+    "tests": 66,
+    "failures": 0,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "qualification": "SQLite adapter tests and candidate frontend build; actual V8 Workerd/browser pending."
+  },
+  "increment02": {
+    "status": "PENDING_CI",
+    "scope": "Personal persistence and workspace, no production mutations"
+  }
 }

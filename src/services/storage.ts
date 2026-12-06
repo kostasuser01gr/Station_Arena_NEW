@@ -13,7 +13,7 @@ export function loadState(): Partial<AppState> {
 
 export function saveState(state: AppState) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({locale:state.locale,theme:state.theme,dailyGoal:state.dailyGoal}));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({locale:state.locale,theme:state.theme}));
   } catch {
     // The in-memory application remains usable when storage is unavailable.
   }

@@ -1,11 +1,14 @@
 name: Cloudflare runtime compatibility
 on:
   push:
-    branches: [main]
+    branches: [main, realtime-convergence-20261206]
     paths:
       - 'integration/workerd.mjs'
       - 'integration/realtime-worker.mjs'
       - 'integration/realtime-compare.mjs'
+      - 'integration/realtime-production.mjs'
+      - 'integration/realtime-production-fixture.mjs'
+      - 'docs/SOURCE_MANIFEST.json'
       - 'scripts/private-content-import.mjs'
       - '.github/workflows/workerd.yml'
       - 'worker/**'
@@ -14,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: station-arena-workerd
+  group: station-arena-workerd-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
@@ -36,7 +39,7 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/workerd.mjs
-      - name: Compare five-second polling and hibernation event transport (synthetic only)
+      - name: Validate actual production event transport and failure recovery (synthetic only)
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
-          node integration/realtime-compare.mjs
+          node integration/realtime-production.mjs

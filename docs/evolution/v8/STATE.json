@@ -14,7 +14,7 @@
   "workstreams": {
     "P01": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite; actual 25 synthetic stable-ID activations, no live roster; original screenshot recovered: 19 visible entries, three fields truncated; private delivery unresolved"
+      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite; actual 25 synthetic stable-ID activations, no live roster; original screenshot recovered: 19 visible entries, three fields corroborated privately by exact employee identifier; membership 19/19; private alias/delivery unresolved"
     },
     "P02": {
       "status": "SCOPED_CANDIDATE_VALIDATED",
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Verify targeted residual tests, actual browser and resource evidence; corroborate truncated roster entries and private delivery. No provider writes.",
+  "next": "Read targeted resource-envelope and residual browser acceptance. Record independently verified original membership and remaining private delivery. Keep production locked until V8 admission and private individual enrollment.",
   "executionStatus": "RESIDUAL_CANDIDATE_VALIDATION"
 }

@@ -158,17 +158,32 @@
     ]
   },
   "rosterRecovery": {
-    "status": "ORIGINAL_SOURCE_RECOVERED_PARTIAL",
+    "status": "MEMBERSHIP_VERIFIED_19_OF_19",
     "date": "2026-12-05",
     "visibleEntries": 19,
     "visuallyTruncatedFields": 3,
-    "approvalRecovered": true,
+    "corroboratedTruncatedFields": 3,
+    "uniqueApprovedMembership": 19,
+    "sourceMethod": "Original approved roster screenshot plus private Europcar scheduling rows matched by employee identifier; additional schedule rows excluded.",
+    "explicitAliases": "Individual alternate spellings not recovered; canonical spellings verified, existing deterministic case/accent normalization and explicit alias mechanism retained.",
     "rawPrivateFieldsPublished": false,
     "deliveryAuthorized": false,
-    "qualification": "Original private image inspected; no historical ownership inferred. Exact spellings/aliases and delivery readiness remain unresolved."
+    "qualification": "Membership is not historical identity ownership or delivery authority."
   },
   "residual": {
+    "commit": "dd6161d3607a477babc18f20fd6db376cfb83d84",
+    "run": 47667142014,
+    "job": 146137623661,
+    "status": "TARGETED_TEST_PASS",
+    "tests": 16,
+    "failures": 0,
+    "newTests": 3,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "qualification": "Historical 74-test evidence preserved; scoped affected V8 tests including three new cases."
+  },
+  "resourceContinuation": {
     "status": "PENDING_CI",
-    "scope": "Private fragment invitation, activity history and individual challenge, focus refresh and accessible navigation."
+    "scope": "Full size-matched synthetic Workerd lifecycle; direct migration/provision and D1 gateway/DO meters; actual two-engine browser invitation/accessibility checks."
   }
 }

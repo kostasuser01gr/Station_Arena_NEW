@@ -326,3 +326,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 :root{--faint:#52645a}[data-theme="dark"]{--faint:#a1ada7}[data-theme="oled"]{--faint:#b0bab4}[data-theme="contrast"]{--faint:#eee}
 @media(max-width:600px){.v8-challenge-form{grid-template-columns:minmax(0,1fr)}.v8-challenge-form label{grid-column:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+
+:root{--muted:#52645a;--faint:#52645a}[data-theme='dark']{--muted:#b0beb6;--faint:#a1ada7}[data-theme='oled']{--muted:#b9c5be;--faint:#b0bab4}[data-theme='contrast']{--muted:#fff;--faint:#eee}
+.entry-panel>.recovery-panel summary:hover{color:var(--text)}.entry-form .button.ghost{min-height:44px}.v8-activity .v8-history article small{display:block;line-height:1.55}

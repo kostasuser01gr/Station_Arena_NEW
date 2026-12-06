@@ -1,0 +1,14 @@
+# V8.2 production admission and deployment evidence
+
+- Frozen application source: a440305aadc300d59abb6d9fa35b52a9ca67e59a
+- GitHub Actions: https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47688847856
+- Workerd/D1 job 146206464783 PASS: 25 synthetic open profiles and concurrent sockets, replay/transaction rollback and session renewal, same-name isolation, zero duplicate profiles and scoring, optional recovery, collaboration and administrative denial.
+- Browser job 146206464560 PASS: Chromium and WebKit, eight widths each, reopening, recovery and distinct same-name profiles, public-only PWA offline cache.
+- Frozen job 146206751265 PASS: 11 files, 508985 bytes, 54 ordered transfer chunks. Recovered and independently checked every file and transfer SHA-256 `4b7f0a669be9304ed013d9da63e1d68a95b0b6506f97115409d909d583a6c241`.
+- R04 content distribution: canonical scope at 7e8766c9e32c0634669e7536838dbe480d05e54f, existing URL and exact approved 196-question bank only. No raw manuals, rosters, bulk answer keys or unrelated records.
+- R23 financial admission: existing Free conditions and resources, no added provisioning or paid work. New registration uses one additional preparatory request per new browser attempt and at most six logical writes for a committed profile. Original 1500 requests / 400000 D1 reads / 8000 D1 writes / 150 GB-s DO planning envelope remains applicable to the bounded 25-session test. Operational quotas still apply; not a subscription or future billing guarantee.
+- Production URL: https://station-arena-new.kostasfoskolakis19.workers.dev
+- Worker version `6268b960-3c25-49fd-a338-372718d45612`, deployment `543adf5b-e76e-4b76-98c9-1664b344d947` independently read back at 100%. Same ASSETS, D1 and SQLite ROOM_EVENTS bindings. Retained V7 rollback version `967e6c2e-dd1d-42d0-b23c-e44dc7f30b29`.
+- A staged predecessor was rejected for missing declarative DO export metadata. It never received traffic. The active version reuses byte-identical frozen code/assets and verified the existing namespace and export with no schema migration.
+- Live smoke: exact matching bytes for HTML, JS, CSS, manifest, public offline shell and SW; health 200; no anonymous profile or team access; legacy gate denied; secure HttpOnly temporary preparation cookie; invalid name rejected. D1 readback: 196 live questions, 621 options, 12 categories, zero FK violations, zero new V8.2 profiles or elevated V8.2 identities at the readback. No synthetic production accounts or scores were created.
+- This is not terminal Core acceptance. Real valid registration, persistent and recovered profile, an authorized live 25-session non-scoring workload, and resulting live functional acceptance remain pending. Only after they pass synchronize main. Independent ChatGPT Administration is not operational and does not block this Core deployment.

@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'integration/workerd.mjs'
+      - 'integration/realtime-worker.mjs'
+      - 'integration/realtime-compare.mjs'
       - 'scripts/private-content-import.mjs'
       - '.github/workflows/workerd.yml'
       - 'worker/**'
@@ -34,3 +36,7 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/workerd.mjs
+      - name: Compare five-second polling and hibernation event transport (synthetic only)
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          node integration/realtime-compare.mjs

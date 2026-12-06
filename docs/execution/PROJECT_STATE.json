@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
+  "parent_checkpoint_commit": "fad70f159cae89a5d1811aa8f77124eefd97ecad",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V5_OPERATOR_ACCEPTED_COMPANY_AUTHORIZATION_PENDING",
+  "verdict": "DEPLOYED_V5_COMPANY_APPROVAL_ATTESTED_SCOPE_PENDING",
   "production_ready": false,
   "counts": {
     "PENDING": 6,
@@ -292,7 +292,7 @@
     "options": 621,
     "categories": 12,
     "activated": 0,
-    "approval": "TECHNICAL_AND_OPERATOR_ACCEPTED_COMPANY_AUTHORIZATION_PENDING",
+    "approval": "TECHNICAL_OPERATOR_ACCEPTED_COMPANY_APPROVAL_ATTESTED_SCOPE_UNCONFIRMED",
     "approval_request_sha256": "fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1",
     "archive_sha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
     "parent_content_version": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
@@ -302,7 +302,9 @@
     "operator_acceptance": true,
     "company_current_policy_confirmed": false,
     "unrestricted_name_only_distribution_authorized": false,
-    "operator_acceptance_evidence": "docs/execution/VALIDATION_REPORT.json#exact_version_operator_acceptance_20261206"
+    "operator_acceptance_evidence": "docs/execution/VALIDATION_REPORT.json#exact_version_operator_acceptance_20261206",
+    "company_approval_operator_attested": true,
+    "company_approval_attestation_evidence": "docs/execution/VALIDATION_REPORT.json#company_authorization_attestation_reconciled_20261206"
   },
   "current_authorization": {
     "status": "AFFECTED_TASKS_FROZEN",

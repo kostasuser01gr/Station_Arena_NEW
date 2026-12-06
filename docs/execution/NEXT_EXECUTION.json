@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
+  "parent_checkpoint_commit": "fad70f159cae89a5d1811aa8f77124eefd97ecad",
   "parallel_independent_tasks": [
     "R04",
     "R06"
@@ -18,12 +18,12 @@
     "archive_name": "Station-Arena-private-content-196.zip",
     "sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
     "import_allowed": false,
-    "reason": "Exact-version operator acceptance recorded; only genuine applicable company current-policy and unrestricted public name-only distribution authorization remain for R04. Existing approval packet remains unaltered and is not final importer approval.",
+    "reason": "Company approval existence attested by operator; existing training-use authorization retained. Only current-policy and unrestricted public first-name-only scope not expressly established.",
     "questions": 196,
     "archive_sha256": "30a968d64a2aac4c3debb8d5f2369a6857b2c5d87b9563a0c90f4d264d3370e7",
     "archive_storage": "Private conversation artifact only; no questions or answer keys in public repository",
     "all_disabled": true,
-    "approval": "TECHNICAL_AND_OPERATOR_ACCEPTED_COMPANY_AUTHORIZATION_PENDING",
+    "approval": "TECHNICAL_OPERATOR_ACCEPTED_COMPANY_APPROVAL_ATTESTED_SCOPE_UNCONFIRMED",
     "review_package": {
       "name": "Station-Arena-private-review-package-196.zip",
       "sha256": "dbfcfb917ff9cb42d7e22abb548ac929b69f60c2ccea82bd565b464cae32a969",
@@ -359,9 +359,9 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": false,
-    "exact_next": "Exact version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b technically and explicitly operator accepted. Do not ask for repeat operator acceptance or repeat technical validation. See docs/execution/VALIDATION_REPORT.json#exact_version_operator_acceptance_20261206. Obtain one genuine company-authorized confirmation of applicable current company policies and unrestricted public first-name-only distribution for the exact 196-question version. Preserve prior training-use authorization; do not broaden it by inference. After genuine evidence, complete R04 and existing trusted approval, stage disabled through canonical importer, verify and activate exact authorized content, then actual R06/R21–R24 functionality, AUTH-02, 25 simultaneous participants, privacy/security, rollback and final financial acceptance. Existing v5 unchanged; no CI/build/recovery replay.",
+    "exact_next": "Use docs/execution/VALIDATION_REPORT.json#company_authorization_attestation_reconciled_20261206. Exact version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b technically and explicitly operator accepted, company approval existence attested. Do not repeat searches or request training/operator acceptance or impose a new documentary format. Establish only the actual granted scope for current operational policies and unrestricted public first-name-only distribution, as a genuine accurately attributed confirmation. If both covered, reconcile R04 and existing approval guard, then stage disabled, verify, activate and complete actual R06/R21–R24 including AUTH-02, 25 simultaneous participants, privacy/security, rollback and final financial verification. Otherwise do not expose content outside granted scope. Preserve v5, 19/25, R15–R20.",
     "blocking_dependencies": [
-      "R04: only applicable current-company-policy confirmation and unrestricted public first-name-only distribution authorization remain; technical and exact-version operator acceptance recorded.",
+      "R04: company approval existence attested; precise applicable current-policy and unrestricted public first-name-only distribution scope not established. No new documentary requirement.",
       "R06: actual authorized educational workload, feature and AUTH-02 validation.",
       "R21: genuine R04 authorization before live stage/activation.",
       "R22–R24: actual approved content, functionality/security/privacy, controlled rollback and post-activation financial verification."
@@ -370,7 +370,7 @@
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,
-    "qualification": "Current independently executable operator acceptance and bounded external evidence reconciliation complete. All remaining live content work is dependent on genuine external authorization; no new gates."
+    "qualification": "Current attestation recorded and prior scope reconciled. No repeated search, technical validation, provider mutation or new approval requirement. Further activation depends on actual granted scope."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",

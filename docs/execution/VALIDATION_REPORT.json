@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
+  "parent_checkpoint_commit": "fad70f159cae89a5d1811aa8f77124eefd97ecad",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4017,6 +4017,69 @@
         "R06"
       ],
       "scope": "Current canonical record consistency; no repeated CI or content validation."
+    }
+  },
+  "company_authorization_attestation_reconciled_20261206": {
+    "event": "company_authorization_attestation_reconciled",
+    "date": "2026-12-06",
+    "parent": "fad70f159cae89a5d1811aa8f77124eefd97ecad",
+    "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "activeVersion": 5,
+    "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+    "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+    "questions": 196,
+    "options": 621,
+    "categories": 12,
+    "operatorAttestation": {
+      "status": "RECORDED",
+      "statement": "The project operator confirms that company approval exists and states it has previously been explicitly communicated.",
+      "provenance": "Direct current user instruction; operator-provided attestation, not independently authenticated company correspondence.",
+      "independentCompanyEvidenceClaimed": false
+    },
+    "scopeReconciliation": {
+      "trainingUse": {
+        "status": "ATTESTED_PRESERVED",
+        "basis": "Prior company training-use attestation recorded at VALIDATION_REPORT.json#private_content.reconstruction.reviewed_revision.owner_authorization; current general confirmation consistent with it."
+      },
+      "currentOperationalPolicies": {
+        "status": "SCOPE_NOT_EXPLICITLY_CONFIRMED",
+        "basis": "Manual-based technical fidelity verified; general existence of company approval does not specifically confirm current applicability of all policies in the exact version."
+      },
+      "unrestrictedPublicNameOnlyDistribution": {
+        "status": "SCOPE_NOT_EXPLICITLY_CONFIRMED",
+        "basis": "Prior record expressly marks public internet first-name-only distribution scope NOT_ESTABLISHED; current attestation does not explicitly identify unrestricted audience. Do not equate company training permission with unrestricted distribution."
+      },
+      "exactVersionOperatorAcceptance": "ACCEPTED_PRESERVED",
+      "technicalAcceptance": "VERIFIED_AGENT_PRESERVED",
+      "documentaryRequirement": "No new documentary form or independent human review requirement imposed. A genuine explicit scope confirmation may be recorded as operator-provided attestation, accurately labeled, if the operator actually knows and is authorized to convey it. No assumption of authority or scope."
+    },
+    "priorEvidenceSearch": "Preserved at VALIDATION_REPORT.json#exact_version_operator_acceptance_20261206; not repeated.",
+    "remainingRequest": "Confirm only whether the already granted company approval actually covers both (1) applicability of current operational policies represented in the exact final 196-question version and (2) unrestricted access to those questions on the existing public HTTPS URL by any visitor entering a first name without verification of employment. If the actual grant is narrower, identify its limits. No repeat training or operator acceptance and no new document format required.",
+    "importer": {
+      "guardUnchanged": true,
+      "approvalPackageUnchanged": true,
+      "importAllowed": false,
+      "stageExecuted": false,
+      "activationExecuted": false
+    },
+    "gates": {
+      "verified": 19,
+      "pending": 6,
+      "denominator": 25
+    },
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
+    "productionComplete": false,
+    "crossRecordValidation": {
+      "result": "PASS",
+      "verified": 19,
+      "pending": 6,
+      "eligible": [
+        "R04",
+        "R06"
+      ],
+      "denominator": 25
     }
   }
 }

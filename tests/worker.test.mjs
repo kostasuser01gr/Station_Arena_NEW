@@ -195,3 +195,23 @@ test('transactional room journal records ordered, idempotent and private-data-fr
   t.diagnostic(JSON.stringify({transactionalEventJournal:'PASS',rollbackAtomic:true,duplicateEventsPrevented:true,monotonicRevisions:true,roomIsolation:true,privateAnswerFieldsAbsent:true}));
  }finally{sqlite.close()}
 });
+
+
+test('AUTH-02 invalid and unauthenticated requests reject before D1 quota consumption',async()=>{
+ let prepares=0;
+ const env={DB:{prepare(){prepares++;throw new Error('D1 must not be accessed by rejected requests')}}};
+ const send=async(path,init,expected)=>{const response=await worker.fetch(new Request(origin+'/api/'+path,init),env);assert.equal(response.status,expected,await response.text());assert.equal(prepares,0)};
+ await send('health',{method:'PUT'},405);
+ await send('login',{method:'POST',headers:{Origin:'https://other.invalid','Content-Type':'application/json'},body:'{}'},403);
+ await send('login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"name":""}'},400);
+ await send('login',{method:'POST',headers:{Origin:origin,'Content-Type':'text/plain'},body:'{}'},415);
+ await send('me',{},401);
+ await send('me',{headers:{Cookie:'__Host-sa_new_session=invalid'}},401);
+ await send('practice/new',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'},401);
+ await send('logout',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{}'},401);
+ // The deployment identity boundary still runs for a legitimate health or login request.
+ assert.equal((await worker.fetch(new Request(origin+'/api/health'),env)).status,503);
+ assert.equal(prepares,1);
+ assert.equal((await worker.fetch(new Request(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"name":"Synthetic"}'}),env)).status,503);
+ assert.equal(prepares,2);
+});

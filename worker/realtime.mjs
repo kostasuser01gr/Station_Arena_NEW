@@ -10,6 +10,7 @@ const safeError=e=>e instanceof HttpError?json({error:e.message},e.status):json(
 // Refuse unauthenticated/unknown room traffic before invoking a DO namespace.
 // The object independently revalidates the operation at its authoritative boundary.
 async function admitRoom(request,db,id,join=false){
+ if(!cookie(request))return json({error:'Sign in required'},401);
  await verifyDatabase(db);
  const p=await auth(request,db);
  const r=await first(db,'SELECT r.status,r.created,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
@@ -211,6 +212,7 @@ export default {async fetch(request,env){
    return await env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(id)).fetch(request);
   }
   if(path==='/api/logout'&&request.method==='POST'&&request.headers.get('Origin')===url.origin){
+   if(!cookie(request))return json({error:'Sign in required'},401);
    await verifyDatabase(env.DB);const p=await auth(request,env.DB),session=await hash(cookie(request));
    const rooms=await read(env.DB,"SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id AND m.player_id=? WHERE r.status<>'finished' AND r.created>=?",p.id,Date.now()-3600000);
    const response=await app.fetch(request,env);

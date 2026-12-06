@@ -123,16 +123,17 @@ export default {async fetch(r,env){try{
  const u=new URL(r.url), db=env.DB;
  if(u.pathname==='/api')fail(404,'Not found');
  if(!u.pathname.startsWith('/api/')){if(!['GET','HEAD'].includes(r.method))fail(405,'Method not allowed');if(!env.ASSETS)fail(404,'Not found');return protectAsset(await env.ASSETS.fetch(r),u.origin)}
- await verifyDatabase(db);
+ // Reject requests which cannot access application data before spending D1 quota.
  if(!['GET','POST'].includes(r.method))fail(405,'Method not allowed');
  if(r.method==='POST' && r.headers.get('Origin')!==u.origin)fail(403,'Origin rejected');
  const path=u.pathname;
- if(path==='/api/health'&&r.method==='GET')return json({status:'ok',application:'station-arena-new'});
+ if(path==='/api/health'&&r.method==='GET'){await verifyDatabase(db);return json({status:'ok',application:'station-arena-new'});}
  if(path==='/api/login'&&r.method==='POST'){
   const b=await body(r);
   if(Object.keys(b).length!==1||!Object.hasOwn(b,'name'))fail(400,'Enter a name only');
   const name=text(b.name,96).normalize('NFC');
   if(!name||/[\p{Cc}\p{Cf}]/u.test(name))fail(400,'Invalid name');
+  await verifyDatabase(db);
   const current=cookie(r);
   if(current){
    const existing=await first(db,'SELECT p.id,p.name FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(current),now());
@@ -150,6 +151,8 @@ export default {async fetch(r,env){try{
   if(!await first(db,'SELECT id FROM players WHERE id=?',id))fail(429,'Daily registration capacity reached');
   return json({profile:publicPlayer({id,name})},200,{'Set-Cookie':sessionCookie(secret,86400)});
  }
+ if(!cookie(r))fail(401,'Sign in required');
+ await verifyDatabase(db);
  const p=await auth(r,db);
  if(r.method==='POST'&&path!=='/api/logout'){const day=new Date().toISOString().slice(0,10);const q=await run(db,`INSERT INTO daily_budget VALUES(?,?,1) ON CONFLICT(player_id,day) DO UPDATE SET mutations=mutations+1 WHERE mutations<250`,p.id,day);if(!q.meta.changes)fail(429,'Daily activity limit reached');}
 

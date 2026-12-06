@@ -461,6 +461,23 @@
       "amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
       "amendment_status": "PENDING_EXPLICIT_OWNER_APPROVAL",
       "provider_writes": 0
+    },
+    {
+      "event": "owner_approved_synthetic_admission",
+      "amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
+      "contract_revision": "13fa026d8624e348a123bee48384082dbd39d890",
+      "financial_gate": "VERIFIED",
+      "release_transfer_ci": 47620347389,
+      "counts": {
+        "PENDING": 11,
+        "RUNNING": 0,
+        "FAILED": 0,
+        "REPAIRING": 0,
+        "BLOCKED": 2,
+        "VERIFIED": 12
+      },
+      "production": false,
+      "provider_writes": 0
     }
   ],
   "tasks": [
@@ -623,10 +640,11 @@
     },
     {
       "id": "R15",
-      "state": "BLOCKED",
+      "state": "VERIFIED",
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ]

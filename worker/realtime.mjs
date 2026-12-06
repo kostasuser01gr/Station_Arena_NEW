@@ -23,23 +23,23 @@ function withCapability(response){
 }
 function close(ws,code=1011,reason='Reconnect'){try{ws.close(code,reason)}catch{}}
 export class StationArenaRoomEvents extends DurableObject {
- constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.inFlightAnswers=0;this.answerArm=null;this.dirty=false;this.publication=null}
+ constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.inFlightMutations=0;this.mutationArm=null;this.dirty=false;this.publication=null}
  serial(work){const result=this.tail.then(work);this.tail=result.catch(()=>{});return result}
  sockets(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===1)}
- // Do not serialize independent D1 answer transactions behind remote broadcast reads.
- // D1's conditional attempt insert and journal append still share one atomic batch.
+ // Do not serialize independent D1 membership and answer transactions behind remote broadcast reads.
+ // D1's conditional membership/attempt inserts and journal append still share one atomic batch.
  // Only alarm setup, connections, round transitions and publication are serialized.
- async submitAnswer(request,id){
-  this.inFlightAnswers++;
+ async submitMutation(request,id){
+  this.inFlightMutations++;
   let response;
   try{
-   if(!this.answerArm)this.answerArm=this.serial(async()=>{
+   if(!this.mutationArm)this.mutationArm=this.serial(async()=>{
     if(this.sockets().length)await this.arm(Date.now()+5000);
    });
-   await this.answerArm;
+   await this.mutationArm;
    response=await app.fetch(request,this.env);
   }catch(e){response=safeError(e)}
-  finally{this.inFlightAnswers--;if(!this.inFlightAnswers)this.answerArm=null}
+  finally{this.inFlightMutations--;if(!this.inFlightMutations)this.mutationArm=null}
   // Mark the journal dirty before any await. The shared drain covers mutations
   // committed during a flush as well as a lost/duplicate submission response.
   if(this.sockets().length)await this.publish(id);
@@ -64,7 +64,12 @@ export class StationArenaRoomEvents extends DurableObject {
  }
  async fetch(request){
   const match=new URL(request.url).pathname.match(roomPattern);
-  if(match?.[2]==='answer'&&request.method==='POST')return this.submitAnswer(request,match[1]);
+  if(request.method==='POST'){
+   if(match?.[2]==='answer')return this.submitMutation(request,match[1]);
+   if(new URL(request.url).pathname==='/api/rooms/join'){
+    try{const id=(await body(request.clone())).id;if(!validId(id))return json({error:'Room not found'},404);return this.submitMutation(request,id)}catch(e){return safeError(e)}
+   }
+  }
   return this.serial(async()=>{
   try{
    const url=new URL(request.url),match=url.pathname.match(roomPattern);
@@ -89,7 +94,7 @@ export class StationArenaRoomEvents extends DurableObject {
     }catch{close(server);return json({error:'Synchronization temporarily unavailable'},503)}
     return new Response(null,{status:101,webSocket:client});
    }
-   if(request.method!=='POST'||!(url.pathname==='/api/rooms/join'||match?.[2]==='advance'))return json({error:'Not found'},404);
+   if(request.method!=='POST'||match?.[2]!=='advance')return json({error:'Not found'},404);
    // Arm a durable recovery alarm before any D1 mutation with live listeners.
    // If the process disappears after committing, the alarm recovers from D1.
    if(this.sockets().length)await this.arm(Date.now()+5000);
@@ -109,7 +114,7 @@ export class StationArenaRoomEvents extends DurableObject {
   if(!sockets.length){if(await this.ctx.storage.getAlarm()!==null)await this.ctx.storage.deleteAlarm();return}
   // Do not replace the durable recovery alarm while a mutation is in flight or an
   // unflushed commit is queued. This is a one-shot recovery alarm, not polling.
-  if(this.inFlightAnswers||this.dirty){await this.arm(Date.now()+5000);return}
+  if(this.inFlightMutations||this.dirty){await this.arm(Date.now()+5000);return}
   const earliest=Math.min(...sockets.map(s=>{const a=s.deserializeAttachment();return a?Math.min(a.expires,a.roomExpires):Date.now()}));
   const when=Math.max(Date.now()+1,earliest);
   if(await this.ctx.storage.getAlarm()!==when)await this.ctx.storage.setAlarm(when);

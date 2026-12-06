@@ -11,12 +11,12 @@ const smoke=await productionSmoke({origin:base,expectedHost:host});console.log(J
 const pins={'/favicon.png':'e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522','/assets/index-BHghRQSf.js':'bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9','/assets/index-CjNkHAHO.css':'22c2b660f0b2c12fff77b5cb7fa11610f818aa8def081b499d213882cf3ef9ea'};
 for(const [path,pin] of Object.entries(pins)){const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(r.status,200);assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'),pin)}
 console.log(JSON.stringify({scenario:'live-assets',result:'PASS',exactAssetsVerified:3,production:true}));
-let failure=null,requests=7,frames=0,logicalEvents=0,upgrades=0,gets=0,posts=0;const clients=[],cookies=[];const N=25,prefix='SyntheticLive20261206';
+let failure=null,requests=7,frames=0,logicalEvents=0,upgrades=0,gets=0,posts=0;const clients=[],cookies=[];const N=25,prefix='SyntheticLiveRepair20261206';
 const check=()=>{if(failure)throw failure;if(requests>=1800)throw Error('Bounded validation reserve reached')};
 async function until(test,timeout=30000){const end=Date.now()+timeout;while(!test()){check();if(Date.now()>end)throw Error('Timed out waiting for consistent live state');await sleep(25)}check()}
 async function call(path,body,cookie,status=200){
  check();requests++;body===undefined?gets++:posts++;
- const r=await fetch(base+'/api/'+path,{method:body===undefined?'GET':'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+ let r;try{r=await fetch(base+'/api/'+path,{method:body===undefined?'GET':'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)})}catch(e){console.error(JSON.stringify({scenario:'live-request-failure',route:path.split('/').at(-1),round:body?.round??null,error:e.name,requests}));throw e}
  assert.equal(r.status,status,'Unexpected status for '+path.split('/')[0]);
  const data=await r.json();return {data,cookie:r.headers.get('set-cookie')?.split(';')[0]}
 }

@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain official permitted private production provisioning capability evidence. Cloudflare connector feedback submitted; no authorization granted. OpenAI host clarification remains necessary if denial is host-side. Do not retry denied operation or use alternate transport. Once authorized, fresh bounded admission, exact private production roster readback, frozen release deployment, affected live acceptance, main promotion. Administration independent.",
+  "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization.",
   "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -213,11 +213,17 @@
       "observedAt": "2026-12-06T16:44:31.033Z",
       "qualification": "Historical canonical readback only, not a new provider check"
     },
-    "next": "Obtain official permitted private production provisioning capability evidence. Cloudflare connector feedback submitted; no authorization granted. OpenAI host clarification remains necessary if denial is host-side. Do not retry denied operation or use alternate transport. Once authorized, fresh bounded admission, exact private production roster readback, frozen release deployment, affected live acceptance, main promotion. Administration independent.",
+    "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization.",
     "provisioningCapabilityFeedback": {
       "status": "PROVIDER_FEEDBACK_SUBMITTED_AUTHORIZATION_UNRESOLVED",
       "submissionId": "797b7c2d-06a2-4830-93e1-dc07f4fecdc4",
       "authorizationGranted": false
+    },
+    "providerNativeEnrollmentAssessment": {
+      "status": "PROVIDER_NATIVE_CAPABILITY_DOCUMENTED_SPECIFIC_ENROLLMENT_UNVERIFIED",
+      "nativeConsoleDocumented": true,
+      "specificEnrollmentAuthorized": false,
+      "atomicDashboardEnrollmentVerified": false
     }
   },
   "chatGPTAdministration": {

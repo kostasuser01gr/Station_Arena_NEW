@@ -1703,5 +1703,28 @@
     "productionMutations": 0,
     "additionalPaidOperations": 0,
     "qualification": "Feedback receipt only. Not a support response, approval, entitlement or remediation. No assumption of future response. Core remains blocked until official supported authorization evidence is established."
+  },
+  "providerNativeEnrollmentAssessment": {
+    "status": "PROVIDER_NATIVE_CAPABILITY_DOCUMENTED_SPECIFIC_ENROLLMENT_UNVERIFIED",
+    "date": "2026-12-06",
+    "sourceCheckpoint": "fb761810f319ef30f4c6a217c45fdc45792379d3",
+    "officialReferences": [
+      "https://developers.cloudflare.com/d1/sql-api/sql-statements/",
+      "https://developers.cloudflare.com/d1/best-practices/query-d1/",
+      "https://developers.cloudflare.com/workers/authorization/",
+      "https://developers.cloudflare.com/support/contacting-cloudflare-support/"
+    ],
+    "findings": {
+      "nativeDashboardSqlConsole": true,
+      "providerRoleBasedAuthorization": true,
+      "localInstallationRequiredForConsole": false,
+      "atomicWorkerBindingBatchDocumented": true,
+      "atomicDashboardEnrollmentContractVerified": false,
+      "specificIndependentOwnerEnrollmentAuthorizationVerified": false,
+      "hostDenialRemainsBinding": true,
+      "freeTechnicalSupportCaseAvailable": false
+    },
+    "qualification": "Provider-native console capability is distinct from authorization of a specific previously denied agent operation. Separately authorized owner operation is not categorically prohibited by generic product documentation, but no specific permitted procedure, safe atomic enrollment contract or actual production enrollment is established here. Do not instruct or delegate execution of a denied agent action via another route. No actual roster, SQL payload, secrets or participant identifiers published. No new resource, paid service, migration, build, validation or production mutation.",
+    "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization."
   }
 }

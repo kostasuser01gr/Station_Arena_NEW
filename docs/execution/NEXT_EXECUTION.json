@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
+  "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
   "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "parallel_independent_tasks": [
     "R16",
@@ -149,10 +149,10 @@
     }
   },
   "active_workflow": {
-    "run_id": 47624077334,
+    "run_id": 47624877589,
     "kind": "live-synthetic",
     "status": "IN_PROGRESS",
-    "deployed_source": "b9c94345b2e5faa2656811429b04ea87c0d47b3a"
+    "deployed_source": "2a630d3ae8ea13a8594abb3228c463bf4bacafca"
   },
   "workerd_result": {
     "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -257,15 +257,15 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
-    "latest_candidate": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
+    "commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "latest_candidate": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
     "conclusion": "CI_VERIFIED_DEPLOYED_SYNTHETIC_ONLY",
     "canonical_promotion": true,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147283",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147241",
-    "workerd_commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147280",
-    "preflight_commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442695",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658",
+    "workerd_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442682",
+    "preflight_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
     "backend_tests": 46,
     "source_manifest_hashes": 64,
     "synthetic_clients": 25,
@@ -295,13 +295,13 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Observe actual run 47624077334 for version 3; if timeout persists inspect committed operations and publication acknowledgement boundary. Preserve all provider identities. No real content pending approval.",
+    "exact_next": "Observe actual run 47624877589 for v4. Confirm 25 active, 125 attempts, 156 revisions, consistent score, browser and provider observations; do not activate real educational content without exact approval.",
     "blocking_dependencies": [
       "R02–R04 real educational source coverage, current-policy and public first-name-only distribution clearance",
       "R06 exact visual acceptance and AUTH-02 calibration",
       "R17–R24 actual isolated provider and live workload evidence"
     ],
-    "cloud_writes": 15,
+    "cloud_writes": 17,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false

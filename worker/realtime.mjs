@@ -1,0 +1,144 @@
+// Production room transport. D1 owns all authoritative state and the event journal.
+// The DO holds only connection attachments and a bounded recovery/expiry alarm.
+import {DurableObject} from 'cloudflare:workers';
+import app,{auth,verifyDatabase,snapshot,body,cookie,hash,json,HttpError} from './index.mjs';
+const roomPattern=/^\/api\/rooms\/([a-f0-9]{24})(?:\/(events|advance|answer))?$/;
+const validId=id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id);
+const read=async(db,sql,...params)=>(await db.prepare(sql).bind(...params).all()).results;
+const first=(db,sql,...params)=>db.prepare(sql).bind(...params).first();
+const safeError=e=>e instanceof HttpError?json({error:e.message},e.status):json({error:'Synchronization temporarily unavailable'},503);
+function withCapability(response){
+ if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))return response;
+ return response.json().then(data=>data?.id&&Array.isArray(data.players)?json({...data,realtime:true},response.status):json(data,response.status));
+}
+function close(ws,code=1011,reason='Reconnect'){try{ws.close(code,reason)}catch{}}
+export class StationArenaRoomEvents extends DurableObject {
+ constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve()}
+ serial(work){const result=this.tail.then(work);this.tail=result.catch(()=>{});return result}
+ sockets(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===1)}
+ async fetch(request){return this.serial(async()=>{
+  try{
+   const url=new URL(request.url),match=url.pathname.match(roomPattern);
+   let id=match?.[1];
+   if(url.pathname==='/api/rooms/join'&&request.method==='POST')id=(await body(request.clone())).id;
+   if(!validId(id))return json({error:'Room not found'},404);
+   if(match?.[2]==='events'){
+    if(request.method!=='GET'||request.headers.get('Origin')!==url.origin||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'Origin or upgrade rejected'},403);
+    await verifyDatabase(this.env.DB);
+    const p=await auth(request,this.env.DB),view=await snapshot(this.env.DB,id,p);
+    if(view.status==='finished')return json({error:'Match finished'},409);
+    const room=await first(this.env.DB,'SELECT created FROM rooms WHERE id=?',id);
+    const expires=room.created+3600000;
+    if(expires<=Date.now())return json({error:'Room expired'},410);
+    const [client,server]=Object.values(new WebSocketPair());
+    const session=await hash(cookie(request));
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
+    try{
+     server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
+     await this.schedule();
+    }catch{close(server);return json({error:'Synchronization temporarily unavailable'},503)}
+    return new Response(null,{status:101,webSocket:client});
+   }
+   if(request.method!=='POST'||!(url.pathname==='/api/rooms/join'||['advance','answer'].includes(match?.[2])))return json({error:'Not found'},404);
+   // Arm a durable recovery alarm before any D1 mutation with live listeners.
+   // If the process disappears after committing, the alarm recovers from D1.
+   if(this.sockets().length)await this.arm(Date.now()+5000);
+   const response=await app.fetch(request,this.env);
+   // Even failed/duplicate mutation responses may follow an earlier committed operation.
+   // Never replace an accepted authoritative response with a publication error.
+   if(this.sockets().length){
+    try{await this.flush(id);await this.schedule()}
+    catch{for(const socket of this.sockets())close(socket);try{await this.schedule()}catch{}}
+   }
+   return withCapability(response);
+  }catch(e){return safeError(e)}
+ })}
+ async arm(at){const existing=await this.ctx.storage.getAlarm();if(existing===null||existing>at)await this.ctx.storage.setAlarm(at)}
+ async schedule(){
+  const sockets=this.sockets();
+  if(!sockets.length){if(await this.ctx.storage.getAlarm()!==null)await this.ctx.storage.deleteAlarm();return}
+  const earliest=Math.min(...sockets.map(s=>{const a=s.deserializeAttachment();return a?Math.min(a.expires,a.roomExpires):Date.now()}));
+  const when=Math.max(Date.now()+1,earliest);
+  if(await this.ctx.storage.getAlarm()!==when)await this.ctx.storage.setAlarm(when);
+ }
+ async flush(id){
+  const db=this.env.DB;await verifyDatabase(db);
+  const sockets=this.sockets(),now=Date.now();
+  const candidates=sockets.map(ws=>({ws,a:ws.deserializeAttachment()})).filter(({ws,a})=>{
+   if(!a||a.room!==id||!Number.isSafeInteger(a.revision)||a.roomExpires<=now){close(ws,1008,'Session or room expired');return false}return true
+  });
+  if(!candidates.length)return;
+  // Validate current D1 session and room membership once per bounded group, not once per event.
+  // Never rely on cached authorization after hibernation.
+  const ids=[...new Set(candidates.map(x=>x.a.session))],allowed=new Map();
+  for(let i=0;i<ids.length;i+=40){
+   const part=ids.slice(i,i+40),marks=part.map(()=>'?').join(',');
+   const rows=await read(db,'SELECT s.id session,s.player_id player,s.expires FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1 JOIN members m ON m.player_id=s.player_id AND m.room_id=? WHERE s.expires>? AND s.id IN ('+marks+')',id,now,...part);
+   for(const r of rows)allowed.set(r.session,r);
+  }
+  const live=candidates.filter(({ws,a})=>{
+   const auth=allowed.get(a.session);
+   if(!auth||auth.player!==a.player||auth.expires<=Date.now()){close(ws,1008,'Session ended');return false}
+   a.expires=auth.expires;return true
+  });
+  if(!live.length)return;
+  const min=Math.min(...live.map(x=>x.a.revision));
+  // The journal is indexed by (room_id, revision). It contains no scores or answer keys.
+  const rows=await read(db,'SELECT e.revision,e.operation,e.kind,e.player_id playerId,e.round,e.status,CASE WHEN e.kind=\'membership\' THEN p.name ELSE NULL END playerName FROM room_events e LEFT JOIN players p ON p.id=e.player_id WHERE e.room_id=? AND e.revision>? ORDER BY e.revision LIMIT 256',id,min);
+  for(const {ws,a} of live){
+   if(a.expires<=Date.now()||a.roomExpires<=Date.now()){close(ws,1008,'Session or room expired');continue}
+   const events=rows.filter(e=>e.revision>a.revision);
+   if(events.some((e,i)=>e.revision!==a.revision+i+1)){close(ws,1011,'Revision gap');continue}
+   try{
+    if(events.length){
+     ws.send(JSON.stringify({version:1,kind:'events',room:id,events}));
+     a.revision=events[events.length-1].revision;
+    }
+    ws.serializeAttachment(a);
+   }catch{close(ws)}
+  }
+ }
+ async alarm(){return this.serial(async()=>{
+  const sockets=this.sockets();
+  const ids=[...new Set(sockets.map(s=>s.deserializeAttachment()?.room).filter(validId))];
+  try{for(const id of ids)await this.flush(id)}
+  catch{for(const s of sockets)close(s)}
+  await this.schedule();
+ })}
+ async revoke(session){return this.serial(async()=>{
+  for(const ws of this.sockets())if(ws.deserializeAttachment()?.session===session)close(ws,1008,'Session ended');
+  await this.schedule();
+ })}
+ webSocketMessage(ws){close(ws,1008,'Read-only event stream')}
+ webSocketClose(ws,code){close(ws,code===1006?1011:code,'Closed')}
+ webSocketError(ws){close(ws)}
+}
+export default {async fetch(request,env){
+ try{
+  const url=new URL(request.url),path=url.pathname,match=path.match(roomPattern);
+  if(!env.ROOM_EVENTS)return json({error:'Room coordination unavailable'},503);
+  // Only authenticated same-origin upgrades are forwarded. The object rechecks
+  // the actual session and membership, never trusts client-supplied identity headers.
+  if(match?.[2]==='events'){
+   if(request.method!=='GET'||request.headers.get('Origin')!==url.origin||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'Origin or upgrade rejected'},403);
+   return await env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(match[1])).fetch(request);
+  }
+  if(request.method==='POST'&&(path==='/api/rooms/join'||['advance','answer'].includes(match?.[2]))){
+   if(request.headers.get('Origin')!==url.origin)return json({error:'Origin rejected'},403);
+   const id=match?.[1]??(await body(request.clone())).id;
+   if(!validId(id))return json({error:'Room not found'},404);
+   return await env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(id)).fetch(request);
+  }
+  if(path==='/api/logout'&&request.method==='POST'&&request.headers.get('Origin')===url.origin){
+   await verifyDatabase(env.DB);const p=await auth(request,env.DB),session=await hash(cookie(request));
+   const rooms=await read(env.DB,"SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id AND m.player_id=? WHERE r.status<>'finished' AND r.created>=?",p.id,Date.now()-3600000);
+   const response=await app.fetch(request,env);
+   if(response.ok)await Promise.allSettled(rooms.map(r=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(r.id)).revoke(session)));
+   return response;
+  }
+  const response=await app.fetch(request,env);
+  if((match&&!match[2]&&request.method==='GET')||(path==='/api/rooms/create'&&request.method==='POST'))return withCapability(response);
+  return response;
+ }catch(e){return safeError(e)}
+}};

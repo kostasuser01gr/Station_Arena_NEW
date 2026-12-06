@@ -1,0 +1,189 @@
+name: V7 one-shot controlled live acceptance
+on:
+  push:
+    branches: [v7-evolution]
+    paths: ['.github/workflows/v7-live-controlled-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-v7-live-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      SA_LIVE_APPROVED: '1'
+      SA_DEPLOYMENT_ORIGIN: 'https://station-arena-new.kostasfoskolakis19.workers.dev'
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exact production assets and security boundary
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/v7-assets.mjs" <<'SA_ASSETS'
+          import {createHash} from 'node:crypto';
+          const base=process.env.SA_DEPLOYMENT_ORIGIN, assets=[{"path":"/assets/index-CHPtDuyV.js","sha256":"60ce61d28db14503a54d2104cbb61762ffa1c2e6fb9cb2126d092fd4de1c1bd2","bytes":254443},{"path":"/assets/index-DfeVggfp.css","sha256":"efefc18ed37c0f596f8742a0d780825b36f5e9c0adebd6a1860d0821c109028f","bytes":46483},{"path":"/favicon.png","sha256":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","bytes":2410},{"path":"/","sha256":"459b94499535f824fd628443460bf3f6f2dc09165c852d4bf1649188e701a113","bytes":692},{"path":"/manifest.webmanifest","sha256":"f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675","bytes":479},{"path":"/offline.html","sha256":"079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9","bytes":1005},{"path":"/pwa-icon-192.png","sha256":"271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742","bytes":9497},{"path":"/pwa-icon-512.png","sha256":"2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf","bytes":66142},{"path":"/sa-offline-sw.js","sha256":"b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f","bytes":1501}];
+          try{for(const a of assets){const r=await fetch(base+a.path,{redirect:'manual',signal:AbortSignal.timeout(20000),headers:{'Cache-Control':'no-cache'}});const b=Buffer.from(await r.arrayBuffer());if(r.status!==200||b.length!==a.bytes||createHash('sha256').update(b).digest('hex')!==a.sha256)throw Error('asset_integrity_'+a.path.replace(/[^a-zA-Z0-9]/g,'_')+'_status_'+r.status);if(r.headers.get('x-content-type-options')!=='nosniff'||!r.headers.get('content-security-policy'))throw Error('asset_security_headers');}const h=await fetch(base+'/api/health',{redirect:'manual'}),a=await fetch(base+'/api/me',{redirect:'manual'});if(h.status!==200||a.status!==401||a.headers.get('cache-control')!=='no-store')throw Error('api_smoke');console.log(JSON.stringify({scenario:'v7_frozen_live_assets',result:'PASS',assets:9,health:200,anonymous:401}));}catch(e){console.error(JSON.stringify({scenario:'v7_frozen_live_assets',result:'FAIL',code:/^[a-zA-Z0-9_]+$/.test(e.message)?e.message:'sanitized_failure'}));process.exitCode=1;}
+          SA_ASSETS
+          node "$RUNNER_TEMP/v7-assets.mjs"
+      - name: Bounded live API and 25 simultaneous active clients
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-ws" --no-audit --no-fund --save-exact ws@8.23.0
+          export SA_WS_MODULE="$RUNNER_TEMP/sa-ws/node_modules/ws/wrapper.mjs"
+          cat > "$RUNNER_TEMP/v7-api.mjs" <<'SA_API'
+          // Targeted acceptance of authorized educational content, not a deployment or load attack.
+          // Public output is aggregate only. Never log response bodies, options, feedback, session cookies or answer keys.
+          import {createHash} from 'node:crypto';
+          const digest=x=>createHash('sha256').update(x).digest('hex'),allSessions=new Set();
+          import {setTimeout as sleep} from 'node:timers/promises';
+          import {pathToFileURL} from 'node:url';
+          const base='https://station-arena-new.kostasfoskolakis19.workers.dev';
+          if(process.env.SA_LIVE_APPROVED!=='1'||process.env.SA_DEPLOYMENT_ORIGIN!==base)throw Error('Explicit live admission required');
+          const {default:WebSocket}=await import(pathToFileURL(process.env.SA_WS_MODULE).href);
+          const N=25,prefix='SAV7Live20261206',clients=[],cookies=[],kinds=new Set(),categories=new Set(),roundLatencies=[],answerLatencies=[];
+          let stage='bootstrap',failure=null,requests=0,gets=0,posts=0,upgrades=0,frames=0,logicalEvents=0,roomId=null,examAnswers=0,practiceAnswers=0,correctPractice=0,wrongPractice=0,reviewVerified=false,interruptionRecovered=false,duplicateAcks=0;
+          const check=(x,code)=>{if(!x)throw Error(code)};
+          const budget=()=>{if(failure)throw failure;if(requests>=1600)throw Error('bounded_reserve_reached')};
+          async function until(test,timeout=30000){const end=Date.now()+timeout;while(!test()){budget();if(Date.now()>end)throw Error('authoritative_state_timeout');await sleep(25)}budget()}
+          async function call(path,body,cookie,status=200){
+           budget();requests++;body===undefined?gets++:posts++;
+           let r;try{r=await fetch(base+'/api/'+path,{method:body===undefined?'GET':'POST',redirect:'error',signal:AbortSignal.timeout(20000),headers:{...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)})}catch{throw Error('http_transport_failure')}
+           check(r.status===status,'http_status_'+r.status+'_expected_'+status);check(r.headers.get('cache-control')==='no-store','api_cache_boundary');
+           const data=await r.json(),setCookie=r.headers.get('set-cookie');const session=setCookie?.split(';')[0];if(status===200&&(path==='login'||path==='recovery/exchange')){if(session)allSessions.add(session);if(path==='login')console.log('SA_V7_TEST_ID_SHA256 '+digest(data.profile.id));}return {data,cookie:session,setCookie};
+          }
+          function question(q){
+           check(q&&/^om-\d+$/.test(q.id),'non_educational_question');
+           check(Object.keys(q).every(k=>['id','categoryId','difficulty','prompt','options','kind'].includes(k)),'public_question_whitelist');
+           check(typeof q.prompt?.el==='string'&&q.prompt.el.trim()&&typeof q.prompt?.en==='string'&&q.prompt.en.trim(),'bilingual_prompt');
+           check(Object.keys(q.prompt).every(k=>['el','en'].includes(k)),'localized_prompt_whitelist');
+           check(Array.isArray(q.options)&&q.options.length>=2&&new Set(q.options.map(o=>o.id)).size===q.options.length,'option_integrity');
+           for(const o of q.options){check(Object.keys(o).every(k=>['id','text'].includes(k))&&typeof o.id==='string'&&typeof o.text?.el==='string'&&typeof o.text?.en==='string'&&Object.keys(o.text).every(k=>['el','en'].includes(k)),'public_option_whitelist')}
+           const kind=q.kind??(q.options.length===2?'binary':'single');check(['single','binary','multiple','sequence'].includes(kind),'question_format');kinds.add(kind);return q;
+          }
+          function choose(q,i=0){question(q);const ids=q.options.map(o=>o.id);return q.kind==='sequence'?(i%2?ids.slice().reverse():ids):q.kind==='multiple'?(i%2?ids.slice(0,2):[ids[0]]):ids[i%ids.length]}
+          function grade(q,selected,feedback){const key=q.kind?feedback.correctOptionIds:[feedback.correctOptionId],given=q.kind?selected:[selected];check(Array.isArray(key)&&key.length>0&&key.every(k=>q.options.some(o=>o.id===k)),'feedback_key_shape');const equal=q.kind==='multiple'?given.length===key.length&&given.every(k=>key.includes(k)):given.length===key.length&&given.every((k,i)=>k===key[i]);check(feedback.attempt.correct===equal&&feedback.attempt.points===(equal?80+40*q.difficulty:0)&&feedback.attempt.questionId===q.id,'authoritative_practice_grade');check(typeof feedback.explanation?.el==='string'&&typeof feedback.explanation?.en==='string','bilingual_feedback');return {correct:equal,key:q.kind?key:key[0]}}
+          async function practice(c,cat,review=false,key=null,expectedId=null){
+           const {data:r}=await call('practice/new',{category:cat,review},c.cookie);question(r.question);check(!cat||r.question.categoryId===cat,'category_mismatch');if(expectedId)check(r.question.id===expectedId,'mistake_review_question');categories.add(r.question.categoryId);
+           const selected=key??choose(r.question,c.index),result=(await call('practice/answer',{id:r.id,option:selected},c.cookie)).data,verified=grade(r.question,selected,result);practiceAnswers++;if(verified.correct)correctPractice++;else wrongPractice++;return {question:r.question,...verified};
+          }
+          function profile(p,c){check(p.profile.id===c.id,'profile_identity');check(p.counts.length===12&&p.counts.reduce((n,x)=>n+x.n,0)===196,'enabled_bank_profile_count');check(Array.isArray(p.attempts)&&Array.isArray(p.mastered)&&Number.isInteger(p.totals.attempts)&&p.totals.xp>=0,'profile_shape');check(p.attempts.every(a=>Object.keys(a).every(k=>['id','questionId','categoryId','correct','points','created','responseMs','completedAt'].includes(k))),'profile_attempt_whitelist');return p}
+          function apply(c,view){check(view.id===c.room&&view.realtime===true&&Number.isSafeInteger(view.revision),'room_snapshot');if(view.question)question(view.question);check(view.players.every(p=>Object.keys(p).every(k=>['id','name','points','answered'].includes(k))),'room_player_whitelist');if(!c.view||view.revision>=c.view.revision)c.view=view}
+          async function refresh(c){apply(c,(await call('rooms/'+c.room,undefined,c.cookie)).data)}
+          async function connect(c){
+           budget();requests++;upgrades++;const ws=new WebSocket(base.replace('https:','wss:')+'/api/rooms/'+c.room+'/events',{origin:base,headers:{Cookie:c.cookie},handshakeTimeout:15000});
+           c.socket=ws;c.ready=false;c.closed=false;c.chain=Promise.resolve();
+           ws.on('error',()=>{if(c.socket===ws&&!c.intentional&&!c.revoking)failure=Error('unexpected_websocket_error')});
+           ws.on('close',()=>{if(c.socket===ws){c.closed=true;if(!c.intentional&&!c.revoking&&c.view?.status!=='finished')failure=Error('unexpected_websocket_close')}});
+           ws.on('message',raw=>{frames++;c.chain=c.chain.then(async()=>{
+            if(c.socket!==ws)return;const f=JSON.parse(raw.toString());check(f.version===1&&f.room===c.room,'frame_identity');
+            if(f.kind==='snapshot'){check(f.revision===f.snapshot.revision,'initial_revision');apply(c,f.snapshot);c.ready=true;return}
+            check(f.kind==='events'&&Array.isArray(f.events)&&f.events.length,'event_shape');logicalEvents+=f.events.length;
+            for(const e of f.events){check(!Object.hasOwn(e,'answer')&&!Object.hasOwn(e,'points')&&!Object.hasOwn(e,'correctOptionIds'),'event_secret_boundary');if(e.revision<=c.view.revision)continue;
+             if(e.revision!==c.view.revision+1||e.kind==='round'){await refresh(c);check(c.view.revision>=e.revision,'journal_gap');continue}
+             if(e.kind==='answered'){check(e.round===c.view.round,'answered_round');c.view={...c.view,revision:e.revision,players:c.view.players.map(p=>p.id===e.playerId?{...p,answered:1}:p)}}
+             else if(e.kind==='membership'){check(c.view.status==='lobby','membership_state');c.view={...c.view,revision:e.revision,players:[...c.view.players,{id:e.playerId,name:e.playerName,points:0,answered:0}]}}
+             else throw Error('unknown_event');
+            }
+           }).catch(()=>{failure=Error('frame_reconciliation_failure')})});await until(()=>c.ready);return c;
+          }
+          async function disconnect(c){c.intentional=true;c.socket.close(1000,'Bounded validation interruption');await until(()=>c.closed);await c.chain;c.intentional=false}
+          async function deniedUpgrade(room,cookie,origin,status){budget();requests++;upgrades++;await new Promise((ok,no)=>{const ws=new WebSocket(base.replace('https:','wss:')+'/api/rooms/'+room+'/events',{origin,headers:cookie?{Cookie:cookie}:{},handshakeTimeout:12000});ws.on('unexpected-response',(_,res)=>{res.resume();if(res.statusCode===status)ok();else no(Error('upgrade_denial_status_'+res.statusCode))});ws.on('open',()=>{ws.close();no(Error('unauthorized_upgrade_opened'))});ws.on('error',()=>no(Error('upgrade_denial_transport')));})}
+          try{
+           stage='login_and_isolation';
+           await call('me',undefined,undefined,401);
+           const login=await Promise.all(Array.from({length:N},(_,i)=>call('login',{name:prefix+(i<2?'Same':String(i+1))})));
+           for(let i=0;i<N;i++){const l=login[i];check(l.cookie?.startsWith('__Host-sa_new_session=')&&/HttpOnly/i.test(l.setCookie)&&/Secure/i.test(l.setCookie)&&/SameSite=Strict/i.test(l.setCookie),'secure_session_cookie');cookies.push(l.cookie);clients.push({id:l.data.profile.id,cookie:l.cookie,index:i,view:null,intentional:false,revoking:false})}
+           check(new Set(clients.map(c=>c.id)).size===25,'same_name_identity_collision');
+           const initial=await Promise.all(clients.map(async c=>profile((await call('me',undefined,c.cookie)).data,c)));check(initial.every(p=>p.totals.attempts===0&&p.totals.correct===0&&p.totals.xp===0),'new_session_history_leak');
+           const cats=initial[0].counts.map(c=>c.category);check(new Set(cats).size===12,'category_count');
+           await call('admin',undefined,cookies[0],404);
+           // Category practice, isolated ownership and mistake review passed in the first bounded live run.
+           stage='recovery_and_spaced_practice';
+           const a0=clients[0];let code=(await call('recovery/issue',{},a0.cookie)).data.code;check(/^[a-f0-9]{64}$/.test(code),'recovery_code_shape');
+           await call('recovery/exchange',{code},a0.cookie,409);await call('recovery/revoke',{},a0.cookie);await call('recovery/exchange',{code},undefined,401);
+           const p=(await call('practice/new',{category:null,spaced:true,review:false},a0.cookie)).data;const option=choose(p.question,0);
+           await call('practice/answer',{id:p.id,option},clients[1].cookie,404);grade(p.question,option,(await call('practice/answer',{id:p.id,option},a0.cookie)).data);
+           const before=profile((await call('me',undefined,a0.cookie)).data,a0);check(before.totals.attempts===1,'lifetime_practice_total');
+           code=(await call('recovery/issue',{},a0.cookie)).data.code;await call('logout',{},a0.cookie);await call('me',undefined,a0.cookie,401);
+           const recovered=await call('recovery/exchange',{code});a0.cookie=recovered.cookie;cookies[0]=recovered.cookie;check(recovered.data.profile.id===a0.id,'recovery_identity');
+           await call('recovery/exchange',{code},undefined,401);check(JSON.stringify(profile((await call('me',undefined,a0.cookie)).data,a0).totals)===JSON.stringify(before.totals),'recovery_totals');
+           let ex=(await call('exams/start',{},a0.cookie)).data;await call('practice/new',{category:null,spaced:true},a0.cookie,409);
+           for(let pos=1;pos<=5;pos++){check(ex.position===pos,'exam_position');ex=(await call('exams/'+ex.id+'/answer',{position:pos,option:choose(ex.question,pos)},a0.cookie)).data;if(pos<5)check(!Object.hasOwn(ex,'correct')&&!Object.hasOwn(ex,'points'),'no_early_exam_results');}
+           check(ex.status==='finished','exam_finished');const preRoom=await Promise.all(clients.map(async c=>profile((await call('me',undefined,c.cookie)).data,c)));check(preRoom[0].totals.attempts===6,'lifetime_exam_total');
+           console.log(JSON.stringify({scenario:'v7_recovery_spaced_lifetime',result:'PASS',recovery:'PASS',revoke:'PASS',replay:'DENIED',sameIdentity:true,spacedPractice:'PASS',examIsolation:'PASS',crossSessionPractice:'DENIED',lifetimeTotals:'PASS'}));
+           stage='multiplayer_join';
+           roomId=(await call('rooms/create',{},cookies[0])).data.id;check(/^[a-f0-9]{24}$/.test(roomId),'room_id');console.log('SA_V7_TEST_ROOM_SHA256 '+digest(roomId));
+           for(const c of clients){c.room=roomId;c.view=null;}
+           await call('rooms/'+roomId,undefined,cookies[24],404);
+           await deniedUpgrade(roomId,undefined,base,401);await deniedUpgrade(roomId,cookies[24],base,404);await deniedUpgrade(roomId,cookies[0],'https://example.invalid',403);
+           await connect(clients[0]);await Promise.all(clients.slice(1).map(c=>call('rooms/join',{id:roomId},c.cookie)));await until(()=>clients[0].view.players.length===25);
+           await Promise.all(clients.slice(1).map(connect));await until(()=>clients.every(c=>c.view.players.length===25&&c.view.revision===25));
+           const started=Date.now();check(clients.every(c=>c.socket.readyState===WebSocket.OPEN),'concurrent_25_open');
+           stage='multiplayer_rounds';
+           for(let round=1;round<=5;round++){
+            let t=Date.now();await call('rooms/'+roomId+'/advance',{round:round-1},cookies[0]);await until(()=>clients.every(c=>c.view?.round===round));roundLatencies.push(Date.now()-t);
+            const interrupted=round===3?clients[1]:null;if(interrupted)await disconnect(interrupted);
+            t=Date.now();await Promise.all(clients.map(async c=>{const r=(await call('rooms/'+roomId+'/answer',{round,option:choose(c.view.question,c.index+round)},c.cookie)).data;check(Object.keys(r).length===1&&r.accepted===true,'answer_ack_boundary')}));
+            const duplicate=(await call('rooms/'+roomId+'/answer',{round,option:choose(clients[0].view.question,round)},cookies[0])).data;check(duplicate.accepted===true,'idempotent_ack');duplicateAcks++;
+            if(interrupted){await connect(interrupted);await until(()=>interrupted.view.players.every(p=>p.answered));interruptionRecovered=true}
+            await until(()=>clients.every(c=>c.view?.round===round&&c.view.players.every(p=>p.answered)));answerLatencies.push(Date.now()-t);
+           }
+           await call('rooms/'+roomId+'/advance',{round:5},cookies[0]);await until(()=>clients.every(c=>c.view.status==='finished'));
+           check(interruptionRecovered&&clients.every(c=>c.view.revision===156&&c.view.players.length===25),'final_journal_revision');
+           const finalView=clients[0].view.players.map(x=>({id:x.id,points:x.points})).sort((a,b)=>a.id.localeCompare(b.id));
+           check(clients.every(c=>JSON.stringify(c.view.players.map(x=>({id:x.id,points:x.points})).sort((a,b)=>a.id.localeCompare(b.id)))===JSON.stringify(finalView)),'leaderboard_convergence');
+           stage='multiplayer_progress';
+           const after=await Promise.all(clients.map(async c=>profile((await call('me',undefined,c.cookie)).data,c)));
+           check(after.every((p,i)=>p.totals.attempts===preRoom[i].totals.attempts+5&&p.totals.xp===preRoom[i].totals.xp+finalView.find(x=>x.id===p.profile.id).points),'history_and_xp_room_reconciliation');
+           console.log(JSON.stringify({result:'PASS',scenario:'live_educational_realtime_25',participants:N,rounds:5,expectedUniqueAnswers:125,journalRevision:156,duplicateAcks,leaderboard:'PASS',profileHistory:'PASS',elapsedMs:Date.now()-started,roundLatencyMaxMs:Math.max(...roundLatencies),answerLatencyMaxMs:Math.max(...answerLatencies),requests,gets,posts,upgrades,frames,logicalEvents,interruptionRecovered,concurrent25Open:true,production:true}));
+           stage='active_room_security';
+           for(const c of clients){c.intentional=true;try{c.socket?.close(1000,'Completed validation match')}catch{}}
+           const a=clients[0],b=clients[1];const recoveryId=(await call('rooms/create',{},a.cookie)).data.id;console.log('SA_V7_TEST_ROOM_SHA256 '+digest(recoveryId));await call('rooms/join',{id:recoveryId},b.cookie);
+           for(const c of [a,b]){c.room=recoveryId;c.view=null;c.intentional=false;c.revoking=false;}await Promise.all([connect(a),connect(b)]);
+           await call('rooms/'+recoveryId+'/advance',{round:0},a.cookie);await until(()=>a.view.round===1&&b.view.round===1);
+           b.intentional=true;b.socket.send(JSON.stringify({kind:'answer',points:999}));await until(()=>b.closed);b.intentional=false;await connect(b);
+           b.revoking=true;await call('logout',{},b.cookie);await until(()=>b.closed);await call('me',undefined,b.cookie,401);await deniedUpgrade(recoveryId,b.cookie,base,401);
+           console.log(JSON.stringify({result:'PASS',scenario:'live_educational_security',sameNameIsolation:'PASS',crossSessionPractice:'DENIED',anonymousRoomUpgrade:'DENIED',foreignRoom:'DENIED',foreignOrigin:'DENIED',clientEventInjection:'DENIED',logoutRevocation:'PASS',preAnswerKeyExposure:'NONE',production:true,requests}));
+          }catch(e){console.error(JSON.stringify({result:'FAIL',stage,code:/^[a-zA-Z0-9_]+$/.test(String(e.message))?String(e.message):'sanitized_failure',requests}));process.exitCode=1}
+          finally{for(const c of clients){c.intentional=true;try{c.socket?.close(1000,'Validation ended')}catch{}}await Promise.allSettled([...allSessions].map(cookie=>fetch(base+'/api/logout',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Origin:base,Cookie:cookie,'Content-Type':'application/json'},body:'{}'})))}
+          
+          SA_API
+          node "$RUNNER_TEMP/v7-api.mjs"
+      - name: Affected live browser recovery and offline acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs"
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          cat > "$RUNNER_TEMP/v7-browser.mjs" <<'SA_BROWSER'
+          import {createHash} from 'node:crypto';
+          import {pathToFileURL} from 'node:url';
+          const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+          const url=process.env.SA_DEPLOYMENT_ORIGIN;
+          const check=(x,c)=>{if(!x)throw Error(c)};
+          const me=p=>p.evaluate(async()=>await (await fetch('/api/me',{cache:'no-store'})).json());
+          const overflow=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
+          for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+           let browser,ctx,restored,stage='launch';
+           try{
+           browser=await engine.launch({headless:true});ctx=await browser.newContext({viewport:{width:375,height:844},reducedMotion:'reduce',serviceWorkers:'allow'});restored=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'allow'});
+           const a=await ctx.newPage(),b=await restored.newPage();for(const p of [a,b])p.setDefaultTimeout(20000);
+           stage='login';await a.goto(url);await a.locator('#player-name').waitFor();check(await a.locator('.entry-form input').count()===1,'name_only');await a.locator('#player-name').fill('SAV7Browser'+name);
+           const login=a.waitForResponse(r=>r.url().endsWith('/api/login')&&r.request().method()==='POST');await a.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();
+           const d=await (await login).json();console.log('SA_V7_TEST_ID_SHA256 '+createHash('sha256').update(d.profile.id).digest('hex'));await a.locator('.app-shell').waitFor();const original=await me(a);
+           stage='recovery';await a.locator('.top-actions .avatar').click();await a.getByRole('button',{name:'Δημιουργία / αντικατάσταση'}).click();const issued=a.locator('#issued-recovery');await issued.waitFor();const code=await issued.inputValue();check(/^[a-f0-9]{64}$/.test(code),'recovery_shape');check(!(await a.evaluate(s=>JSON.stringify({...localStorage,...sessionStorage}).includes(s),code)),'secret_storage');check(await overflow(a),'mobile_overflow');await a.getByRole('button',{name:'Απόκρυψη',exact:true}).click();
+           await b.goto(url);await b.locator('#player-name').waitFor();await b.locator('.recovery-panel summary').click();await b.locator('#recovery-code').fill(code);await b.getByRole('button',{name:'Ανάκτηση',exact:true}).click();await b.locator('.app-shell').waitFor();check((await me(b)).profile.id===original.profile.id,'identity');
+           stage='recommendations';await b.getByRole('navigation',{name:'Primary',exact:true}).getByRole('button',{name:'Μάθηση',exact:true}).click();await b.locator('.recommendation-card').waitFor();check(await overflow(b),'desktop_overflow');await b.setViewportSize({width:375,height:844});check(await overflow(b),'recommendation_overflow');
+           stage='manifest';const m=await a.evaluate(async()=>await(await fetch('/manifest.webmanifest')).json());check(m.display==='standalone'&&m.scope==='/'&&m.icons.length===2,'manifest');for(const icon of m.icons){const size=await a.evaluate(async src=>{const i=new Image();i.src=src;await i.decode();return [i.naturalWidth,i.naturalHeight]},icon.src);check(size.join('x')===icon.sizes,'icon');}
+           stage='service_worker';await a.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration('/'))?.active,{},{timeout:20000});await a.reload();await a.waitForFunction(()=>!!navigator.serviceWorker.controller);const cached=await a.evaluate(async()=>{const out=[];for(const k of await caches.keys())for(const r of await(await caches.open(k)).keys())out.push(new URL(r.url).pathname);return out.sort()});check(JSON.stringify(cached)==='["/offline.html"]','public_only_cache');check((await me(a)).profile.id===original.profile.id,'online_identity');
+           stage='offline';await ctx.setOffline(true);await a.goto(url);await a.getByRole('heading',{name:'Εκτός σύνδεσης / Offline'}).waitFor();await ctx.setOffline(false);await a.goto(url);await a.locator('.app-shell').waitFor();check((await me(a)).profile.id===original.profile.id,'restored_identity');
+           console.log(JSON.stringify({scenario:'v7_live_browser',browser:name,result:'PASS',recovery:'PASS',recommendation:'PASS',responsive:'PASS',manifest:'PASS',serviceWorker:'PASS',offline:'PASS',publicOnlyCache:'PASS'}));
+           }catch(e){console.error(JSON.stringify({scenario:'v7_live_browser',browser:name,result:'FAIL',stage,code:/^[a-zA-Z0-9_]+$/.test(String(e.message))?e.message:'sanitized_failure'}));process.exitCode=1;break}
+           finally{for(const c of [ctx,restored])if(c){await c.setOffline(false).catch(()=>{});await c.request.post(url+'/api/logout',{headers:{Origin:url},data:{},timeout:8000}).catch(()=>{});await c.close().catch(()=>{})}await browser?.close().catch(()=>{})}
+          }
+          SA_BROWSER
+          node "$RUNNER_TEMP/v7-browser.mjs"

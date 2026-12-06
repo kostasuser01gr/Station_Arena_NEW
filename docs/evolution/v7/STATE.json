@@ -108,6 +108,50 @@
       "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
       "productionReady": false,
       "projectDone": false
+    },
+    "controlledMigration": {
+      "status": "PASS",
+      "observedAt": "2026-12-06T13:48:16.467Z",
+      "migrationHashes": [
+        "efbdd6c0615b2a59f935e669903349eb1616dc4db9b2b49c3b107e5b177cef1b",
+        "9b20aa2bc22a298afa0a1867615f58ba9da2c5d460a01ab2e24a7e2a1e775304",
+        "0f40b24737f960751fe46b5eb0005c5f063145ace8c18bb2e6075be77ad78efa"
+      ],
+      "statements": [
+        3,
+        2,
+        7
+      ],
+      "objects": [
+        3,
+        5,
+        12
+      ],
+      "historyIdenticalAfterEveryBatch": true,
+      "foreignKeyViolations": 0,
+      "beforeAfterFingerprint": "a7f0a217f9c387cff7b538fc559bd3034650f29ef5c5d18569b56dd36287e5b9",
+      "counts": {
+        "attempts": 440,
+        "daily_budget": 171,
+        "exam_answers": 160,
+        "exam_items": 260,
+        "exams": 52,
+        "members": 143,
+        "players": 171,
+        "practice": 21,
+        "questions": 202,
+        "room_events": 456,
+        "room_rounds": 27,
+        "rooms": 14,
+        "sa_new_identity": 1,
+        "sessions": 0
+      },
+      "enabledQuestions": 196,
+      "options": 621,
+      "categories": 12,
+      "rowsRead": 15693,
+      "rowsWritten": 22,
+      "preflightParserCorrection": "First attempt stopped before any D1 query/write; corrected delimiter handling only; exact frozen bytes verified."
     }
   },
   "workstreams": {
@@ -189,5 +233,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Verify DB baseline fingerprints and exact pending migrations; apply 0005–0007 sequentially with V6 active, then exact package upload, provider readback, controlled promotion and affected live acceptance. Stop on any discrepancy; no paid fallback."
+  "next": "Do not repeat migrations. 0005–0007 applied and verified (12 additive objects). V6 remains active. Upload exact frozen release via existing Worker assets/version APIs, verify identity and contents before promotion, then affected live acceptance. Stop on quota, charge, identity or security error."
 }

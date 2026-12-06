@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain official supported private production provisioning capability without retrying or circumventing prior host denial; no new infrastructure. Once established, reconcile fresh bounded resource admission, verify exact 19 real production identities and 37 approved keys, verify frozen transfer and bindings, deploy Core to existing Worker, complete affected live gates and fast-forward main. Independent ChatGPT administration does not block Core. Preserve prior hosted evidence and frozen release; do not replay migrations.",
+  "next": "Obtain official permitted private production provisioning capability evidence. Cloudflare connector feedback submitted; no authorization granted. OpenAI host clarification remains necessary if denial is host-side. Do not retry denied operation or use alternate transport. Once authorized, fresh bounded admission, exact private production roster readback, frozen release deployment, affected live acceptance, main promotion. Administration independent.",
   "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -213,7 +213,12 @@
       "observedAt": "2026-12-06T16:44:31.033Z",
       "qualification": "Historical canonical readback only, not a new provider check"
     },
-    "next": "Obtain official supported private production provisioning capability without retrying or circumventing prior host denial; no new infrastructure. Once established, reconcile fresh bounded resource admission, verify exact 19 real production identities and 37 approved keys, verify frozen transfer and bindings, deploy Core to existing Worker, complete affected live gates and fast-forward main. Independent ChatGPT administration does not block Core. Preserve prior hosted evidence and frozen release; do not replay migrations."
+    "next": "Obtain official permitted private production provisioning capability evidence. Cloudflare connector feedback submitted; no authorization granted. OpenAI host clarification remains necessary if denial is host-side. Do not retry denied operation or use alternate transport. Once authorized, fresh bounded admission, exact private production roster readback, frozen release deployment, affected live acceptance, main promotion. Administration independent.",
+    "provisioningCapabilityFeedback": {
+      "status": "PROVIDER_FEEDBACK_SUBMITTED_AUTHORIZATION_UNRESOLVED",
+      "submissionId": "797b7c2d-06a2-4830-93e1-dc07f4fecdc4",
+      "authorizationGranted": false
+    }
   },
   "chatGPTAdministration": {
     "status": "BLOCKED_INDEPENDENT_AUTHORIZATION",

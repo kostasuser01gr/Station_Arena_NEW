@@ -1686,5 +1686,22 @@
       "unchangedAdminDomain": "PASS",
       "qualification": "One-round exact-cardinality actual synthetic Workerd transport test, not a production roster, full lifecycle retest, live 25-client acceptance or financial certification. Prior 25-profile multi-round and both browser tests retained."
     }
+  },
+  "provisioningCapabilityFeedback": {
+    "status": "PROVIDER_FEEDBACK_SUBMITTED_AUTHORIZATION_UNRESOLVED",
+    "submissionId": "797b7c2d-06a2-4830-93e1-dc07f4fecdc4",
+    "date": "2026-12-06",
+    "provider": "Cloudflare",
+    "channel": "Official connector feedback",
+    "classification": "friction / blocked",
+    "purpose": "Clarify supported private D1 registry provisioning procedure and provider versus host authorization boundary",
+    "personalDataDisclosed": false,
+    "credentialsDisclosed": false,
+    "authorizationGranted": false,
+    "supportTicketConfirmed": false,
+    "priorDenialRetried": false,
+    "productionMutations": 0,
+    "additionalPaidOperations": 0,
+    "qualification": "Feedback receipt only. Not a support response, approval, entitlement or remediation. No assumption of future response. Core remains blocked until official supported authorization evidence is established."
   }
 }

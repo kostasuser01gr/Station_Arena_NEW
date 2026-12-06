@@ -12,7 +12,7 @@
       "id": "V8-ENROLLMENT-DELIVERY",
       "status": "BLOCKED_SUPPORTED_PRIVATE_PROVISIONING",
       "scope": "Private production provisioning",
-      "reason": "Invitation distribution superseded; private recognition mapping verified 19/19. Prior host security denial remains binding despite provider D1 scopes. Official permitted capability unresolved; no retry or bypass.",
+      "reason": "Invitation distribution superseded; private recognition mapping verified 19/19. Prior host security denial remains binding despite provider D1 scopes. Official permitted capability unresolved; no retry or bypass. Official Cloudflare connector feedback submitted (797b7c2d-06a2-4830-93e1-dc07f4fecdc4) requesting permitted capability and clarification of host/provider boundary. Receipt is not authorization or support resolution.",
       "workstream": "A_V8_CORE",
       "blocksCore": true
     },

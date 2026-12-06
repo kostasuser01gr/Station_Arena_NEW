@@ -1277,6 +1277,17 @@
         ],
         "production": false
       }
+    },
+    "terminal_release_transfer": {
+      "source": "6646fb469447431788894b183e2168fa10b506ca",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47620347389",
+      "status": "SUCCESS",
+      "envelopeSha256": "7bd0a4402b213cfffb8c40c1df94376595ab1c1d3ab6d5113a3aec1f58a5d01d",
+      "filesVerified": 6,
+      "bytesVerified": 333138,
+      "bundleSha256": "f8d0ffa02335803d6b6366f3fa261deb79d248c57e8b425c84330e30142ebfc9",
+      "scope": "Frozen exact preflight plus independently verified public bundle/asset bytes in authorized Cloudflare connector. API schema confirms D1, asset upload session, static asset upload, Worker multipart and subdomain operations. No synthetic UUID may be used for actual binding. Actual provider upload and receipt remain R18/R23; no credentials or private content in transfer.",
+      "providerWrites": 0
     }
   },
   "content_ingestion": {

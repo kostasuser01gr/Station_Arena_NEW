@@ -32,6 +32,49 @@
       "pwa": "Optional installation requests, static offline shell fetch and SW updates; no polling or background sync."
     },
     "currentObservations": "See EVIDENCE.json providerObservation, providerProjectObservation, storageObservation. Exact DO storage reserve and current plan unresolved.",
-    "releaseAdmission": "LOCKED; no provider mutations, billing activation or paid fallback; current historical R23 acceptance not automatically extended to V7."
+    "releaseAdmission": "LOCKED; no provider mutations, billing activation or paid fallback; current historical R23 acceptance not automatically extended to V7.",
+    "r23Assessment": {
+      "methodScope": "V6 final project-attributable expenditure only; not a current full-account billing or V7 pre-write admission attestation.",
+      "historicalPlan": "Prior account-matched Free $0 dashboard exports (2026-12-05 16:23; 2026-12-06 10:58/10:59) independently hash/identity verified in preserved V6 record. No new historical search.",
+      "currentBilling": "UNAVAILABLE; historical 403/404 not repeated.",
+      "inventory": "Same 9 Workers, 6 D1, 5 DO namespaces; no V7 provider mutation. Six D1 file sizes sum 1613824 bytes.",
+      "newRuntimeEvidence": "Matched workerd 25-client V7 delta +680 D1 rows read, +25 written, unchanged statements/requests; optional recovery and practice workload not equivalent to this room scenario.",
+      "priorReserveIllustration": {
+        "nominal": {
+          "workersRequests": 100000,
+          "d1RowsRead": 5000000,
+          "d1RowsWritten": 100000,
+          "doDurationGbSeconds": 13000,
+          "doRowsRead": 5000000,
+          "doRowsWritten": 100000
+        },
+        "observation": {
+          "workersRequests": 1916,
+          "d1RowsRead": 339593,
+          "d1RowsWritten": 9883,
+          "doDurationGbSeconds": 38.977592192,
+          "doRowsRead": 0,
+          "doRowsWritten": 0
+        },
+        "priorReserve": {
+          "workersRequests": 2000,
+          "d1RowsRead": 400000,
+          "d1RowsWritten": 10000,
+          "doDurationGbSeconds": 1000,
+          "doRowsRead": 10000,
+          "doRowsWritten": 10000
+        },
+        "residual": {
+          "workersRequests": 96084,
+          "d1RowsRead": 4260407,
+          "d1RowsWritten": 80117,
+          "doDurationGbSeconds": 11961.022407808,
+          "doRowsRead": 4990000,
+          "doRowsWritten": 90000
+        },
+        "qualification": "Historical reserve applied only as arithmetic comparison, not a fresh V7 bounded admission or exact remaining quota. DO request metric excluded because raw invocations are not verified quota-equivalent. Exact full-account DO storage and current plan unresolved. Reassess new workload and migration before writes."
+      },
+      "disposition": "No paid-resource changes, no automatic waiver of V7 release admission, no demand for unavailable full-account ledger as an independent final R23 gate. Hold until genuine successor admission; no billing retry or owner-local action."
+    }
   }
 }

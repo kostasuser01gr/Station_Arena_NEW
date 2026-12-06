@@ -304,6 +304,12 @@
         ],
         "production": false
       }
+    },
+    {
+      "commit": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
+      "run": 47648676397,
+      "conclusion": "success",
+      "scope": "complete candidate unit/backend regression; test-only authenticated fixture isolation"
     }
   ],
   "providerInventory": {

@@ -42,6 +42,12 @@
         "sourceCommit": "7b50facaec85059c363cace00a53089e13b4d8a4",
         "manifestEntries": 92,
         "providerWrites": 0
+      },
+      "authenticatedBrowserRepair": {
+        "run": 47648676401,
+        "conclusion": "in_progress",
+        "sourceCommit": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
+        "unchangedPreviouslyValidatedRuntimeInputs": true
       }
     }
   },
@@ -120,5 +126,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect repaired authenticated fault-injection test on hosted Chromium/WebKit. If pass, update exact test hash in frozen manifest and validate preflight only. No provider writes. Financial admission remains locked."
+  "next": "Read exact hosted run 47648676401 and job 146079471137 logs; resolve browser failures or close W03/W06/W07/W08 only on actual evidence. Recover final test hash from SA_V7_MANIFEST log, update frozen manifest and run affected credential-free preflight. Re-evaluate release admission using R23 scope and new risk evidence. No live mutation before admission."
 }

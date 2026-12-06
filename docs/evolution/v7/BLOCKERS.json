@@ -5,7 +5,7 @@
       "id": "V7-RELEASE-PLAN",
       "scope": "production admission only",
       "status": "UNRESOLVED",
-      "reason": "Current account subscriptions GET returned 403; current applicable plan and all resource reserves not independently established"
+      "reason": "New successor pre-write admission not established: existing historical Free evidence and R23 alternative retained; current applicable plan and successor-specific bounded migration/validation reserve incomplete, including DO quota-basis/storage uncertainty. Missing full-account ledger is not by itself a final R23 blocker."
     },
     {
       "id": "V7-PROVENANCE",
@@ -32,7 +32,7 @@
       "pwa": "Optional installation requests, static offline shell fetch and SW updates; no polling or background sync."
     },
     "currentObservations": "See EVIDENCE.json providerObservation, providerProjectObservation, storageObservation. Exact DO storage reserve and current plan unresolved.",
-    "releaseAdmission": "LOCKED; no provider mutations, billing activation or paid fallback; current historical R23 acceptance not automatically extended to V7.",
+    "releaseAdmission": "LOCKED; candidate implementation 8/8 and frozen preflight PASS. Successor-specific pre-write financial admission unresolved; no provider mutations. Historical R23 method is retained, no automatic waiver and no fabricated account billing readback.",
     "r23Assessment": {
       "methodScope": "V6 final project-attributable expenditure only; not a current full-account billing or V7 pre-write admission attestation.",
       "historicalPlan": "Prior account-matched Free $0 dashboard exports (2026-12-05 16:23; 2026-12-06 10:58/10:59) independently hash/identity verified in preserved V6 record. No new historical search.",

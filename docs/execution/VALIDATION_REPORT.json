@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
+  "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
   "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
@@ -150,14 +150,14 @@
       "status": "DEPLOYED_SYNTHETIC_ONLY",
       "worker": "station-arena-new",
       "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
-      "sourceCommit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
-      "versionId": "21d92b28-da85-43eb-ab5d-abd9179f80bb",
-      "deploymentId": "827a1eef-072a-4db6-8902-cb6ff9b15189",
-      "createdOn": "2026-12-06T07:40:08.938586Z",
+      "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+      "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
+      "deploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+      "createdOn": "2026-12-06T07:50:18.677712Z",
       "activeTrafficPercent": 100,
       "previewUrls": false,
-      "providerEtag": "35661d168cfe59c3e5d21bb8fb79492b40514be7c31f2522a5b906ad822819ea",
-      "bundleSha256": "1e53430bc6d776458ab1f30d085d898dcdbfd0fff22dda37aa54621c8e6463a3",
+      "providerEtag": "9f71e09426d021ea62a4635c5d3748313ecd8a7c22a1c81ae146aa4e91a77b0d",
+      "bundleSha256": "ff9bb9541c2941c4c4a7d93dc9292e483ff24bf7d42791dd9a940d96daba024a",
       "configSha256": "f610a590591ea09b78fb928ce52ed8fbad999ce5afe39ec32543c8755c985b35",
       "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
       "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
@@ -185,8 +185,8 @@
         "source": "SYNTHETIC_LIVE_20261206",
         "rowsWritten": 18
       },
-      "scope": "Exact join repair CI build deployed. Six verified transfer files, no asset reupload, no namespace changes, guard PASS. Live test running; not terminal acceptance.",
-      "versionNumber": 3
+      "scope": "Exact ACK/upgrade repair CI build deployed. Six verified transfer files, no asset reupload or namespace changes, guard PASS. Live test running; not terminal acceptance.",
+      "versionNumber": 4
     },
     "first_live_acceptance": {
       "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
@@ -365,6 +365,48 @@
         },
         "scope": "Exact join repair CI build deployed. Six verified transfer files, no asset reupload, no namespace changes, guard PASS. Live test running; not terminal acceptance.",
         "versionNumber": 3
+      },
+      {
+        "status": "DEPLOYED_SYNTHETIC_ONLY",
+        "worker": "station-arena-new",
+        "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+        "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+        "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
+        "deploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+        "createdOn": "2026-12-06T07:50:18.677712Z",
+        "activeTrafficPercent": 100,
+        "previewUrls": false,
+        "providerEtag": "9f71e09426d021ea62a4635c5d3748313ecd8a7c22a1c81ae146aa4e91a77b0d",
+        "bundleSha256": "ff9bb9541c2941c4c4a7d93dc9292e483ff24bf7d42791dd9a940d96daba024a",
+        "configSha256": "f610a590591ea09b78fb928ce52ed8fbad999ce5afe39ec32543c8755c985b35",
+        "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+        "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
+        "classLifecycle": "StationArenaRoomEvents:created:sqlite",
+        "bindings": [
+          "DB:d1",
+          "ASSETS:assets",
+          "ROOM_EVENTS:durable_object_namespace"
+        ],
+        "assetFiles": 4,
+        "headersInMetadata": true,
+        "exactProviderGuard": {
+          "result": "PASS",
+          "requests": 6,
+          "scope": "Existing verifyReleaseReadback logic with equivalent assertion adapter executed against actual Cloudflare API; version and deployment IDs obtained from actual provider readback correlated with upload timestamp and ETag, not invented."
+        },
+        "usageModel": "standard",
+        "workerCount": 9,
+        "d1Count": 6,
+        "doNamespaces": 5,
+        "privateContentImported": false,
+        "syntheticFixtures": {
+          "count": 6,
+          "enabled": 6,
+          "source": "SYNTHETIC_LIVE_20261206",
+          "rowsWritten": 18
+        },
+        "scope": "Exact ACK/upgrade repair CI build deployed. Six verified transfer files, no asset reupload or namespace changes, guard PASS. Live test running; not terminal acceptance.",
+        "versionNumber": 4
       }
     ],
     "second_live_acceptance": {
@@ -391,8 +433,39 @@
     },
     "third_live_acceptance": {
       "run": 47624077334,
-      "status": "IN_PROGRESS",
+      "result": "FAIL_UPGRADE_CLOSURE",
+      "production": true,
       "sourceCommit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
+      "loginSuccess": 25,
+      "joinSuccess": 24,
+      "joinMaxMs": 3338,
+      "room": {
+        "participants": 25,
+        "revisions": 25,
+        "round": 0,
+        "sessionsAfterCleanup": 0
+      },
+      "failure": "Unexpected websocket closure during simultaneous upgrades; exact close code not captured. Serial snapshot reads suspected; no claim of proven provider root cause.",
+      "smoke": "PASS",
+      "assets": "PASS"
+    },
+    "latest_usage_observation": {
+      "workersRequests": 388,
+      "workersErrors": 0,
+      "d1RowsRead": 25946,
+      "d1RowsWritten": 1551,
+      "doRequests": 272,
+      "doDurationRaw": 20.512836736000004,
+      "doInboundWebsocketMessages": 0,
+      "doOutboundWebsocketMessages": 669,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "qualification": "Cumulative delayed provider observations for isolated resources; not exact complete workload usage or proof of hibernation."
+    },
+    "fourth_live_acceptance": {
+      "run": 47624877589,
+      "status": "IN_PROGRESS",
+      "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
       "production": true
     }
   },
@@ -978,8 +1051,8 @@
     "canonical_promotion": false
   },
   "latest_technical_ci": {
-    "commit": "b9c94345b2e5faa2656811429b04ea87c0d47b3a",
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147283",
+    "commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442695",
     "conclusion": "success",
     "backend": {
       "passed": 46,
@@ -995,8 +1068,11 @@
     ],
     "browser_page_errors": 0,
     "canonical_promotion": true,
-    "runtime": 47623147241,
-    "preflight": 47623147280
+    "runtime": 47624442658,
+    "preflight": 47624442682,
+    "ackBeforePublication": "PASS",
+    "publicationFailureRecovery": "PASS",
+    "peakSnapshotReads": 24
   },
   "resume_regression": {
     "schema_version": 1,

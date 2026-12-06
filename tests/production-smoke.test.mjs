@@ -40,15 +40,15 @@ test('smoke harness fails closed on missing security headers, wrong app identity
 });
 
 function releaseFixture(){
- const receipt={accountId:'a'.repeat(32),databaseId:'11111111-1111-4111-8111-111111111111',versionId:'22222222-2222-4222-8222-222222222222',deploymentId:'33333333-3333-4333-8333-333333333333',sourceCommit:'b'.repeat(40),bundleSha256:'c'.repeat(64),providerEtag:'synthetic-upload-etag',origin,expectedHost:host};
+ const receipt={accountId:'a'.repeat(32),namespaceId:'d'.repeat(32),configSha256:'e'.repeat(64),classLifecycle:'StationArenaRoomEvents:created:sqlite',databaseId:'11111111-1111-4111-8111-111111111111',versionId:'22222222-2222-4222-8222-222222222222',deploymentId:'33333333-3333-4333-8333-333333333333',sourceCommit:'b'.repeat(40),bundleSha256:'c'.repeat(64),providerEtag:'synthetic-upload-etag',origin,expectedHost:host};
  const base='/accounts/'+receipt.accountId,worker=base+'/workers/scripts/station-arena-new';
- const data=new Map([[base+'/d1/database/'+receipt.databaseId,{name:'station-arena-new-db',uuid:receipt.databaseId}],[base+'/workers/subdomain',{subdomain:'synthetic-test'}],[worker+'/subdomain',{enabled:true,previews_enabled:false}],[worker+'/deployments',{deployments:[{id:receipt.deploymentId,versions:[{version_id:receipt.versionId,percentage:100}]}]}],[worker+'/versions/'+receipt.versionId,{id:receipt.versionId,resources:{script:{etag:receipt.providerEtag},bindings:[{name:'DB',type:'d1',database_id:receipt.databaseId},{name:'ASSETS',type:'assets'}]}}]]);
+ const data=new Map([[base+'/d1/database/'+receipt.databaseId,{name:'station-arena-new-db',uuid:receipt.databaseId}],[base+'/workers/subdomain',{subdomain:'synthetic-test'}],[worker+'/subdomain',{enabled:true,previews_enabled:false}],[worker+'/deployments',{deployments:[{id:receipt.deploymentId,versions:[{version_id:receipt.versionId,percentage:100}]}]}],[worker+'/versions/'+receipt.versionId,{id:receipt.versionId,resources:{script:{etag:receipt.providerEtag},bindings:[{name:'DB',type:'d1',database_id:receipt.databaseId},{name:'ASSETS',type:'assets'},{name:'ROOM_EVENTS',type:'durable_object_namespace',namespace_id:receipt.namespaceId,class_name:'StationArenaRoomEvents'}]}}],[base+'/workers/durable_objects/namespaces?page=1&per_page=100',[{id:receipt.namespaceId,script:'station-arena-new',class:'StationArenaRoomEvents',use_sqlite:true}]]]);
  const calls=[];
- return {receipt,data,base,worker,calls,request:async({method,path})=>{assert.equal(method,'GET');assert.ok(data.has(path));calls.push(path);return {success:true,result:data.get(path)}}};
+ return {receipt,data,base,worker,calls,request:async({method,path})=>{assert.equal(method,'GET');assert.ok(data.has(path));calls.push(path);return {success:true,result:data.get(path),...(path.includes('/durable_objects/namespaces?')?{result_info:{total_count:data.get(path).length}}:{})}}};
 }
 test('release readback binds active version, isolated DB and hostname to trusted receipt without writes',async()=>{
  const f=releaseFixture(),r=await verifyReleaseReadback(f);
- assert.equal(r.result,'PASS');assert.equal(r.requests,5);assert.equal(r.origin,origin);assert.equal(r.sourceCommit,f.receipt.sourceCommit);assert.equal(f.calls.length,5);
+ assert.equal(r.result,'PASS');assert.equal(r.requests,6);assert.equal(r.origin,origin);assert.equal(r.sourceCommit,f.receipt.sourceCommit);assert.equal(r.namespaceId,f.receipt.namespaceId);assert.equal(f.calls.length,6);
 });
 test('release readback rejects wrong DB, account hostname, preview, mixed deployment, wrong ETag and unexpected bindings',async()=>{
  for(const failure of ['database','host','preview','deployment','etag','binding','extra','provider']){
@@ -67,5 +67,18 @@ test('release readback rejects wrong DB, account hostname, preview, mixed deploy
 test('release readback refuses malformed or unrelated receipts before network access',async()=>{
  for(const bad of [{accountId:'invalid'},{origin:'https://unrelated.example'},{bundleSha256:'invalid'},{deploymentId:'invalid'}]){
   const f=releaseFixture();Object.assign(f.receipt,bad);await assert.rejects(verifyReleaseReadback(f));assert.equal(f.calls.length,0);
+ }
+});
+
+test('release readback rejects wrong DO identity, class, external Worker, backend and partial inventory',async()=>{
+ for(const failure of ['namespace','class','external','backend','inventory','duplicate']){
+  const f=releaseFixture(),v=f.data.get(f.worker+'/versions/'+f.receipt.versionId),ns=f.data.get(f.base+'/workers/durable_objects/namespaces?page=1&per_page=100');
+  if(failure==='namespace')v.resources.bindings[2].namespace_id='f'.repeat(32);
+  if(failure==='class')v.resources.bindings[2].class_name='OtherClass';
+  if(failure==='external')v.resources.bindings[2].script_name='other-worker';
+  if(failure==='backend')ns[0].use_sqlite=false;
+  if(failure==='duplicate')ns.push({...ns[0],id:'f'.repeat(32)});
+  if(failure==='inventory'){const request=f.request;f.request=async a=>{const r=await request(a);if(a.path.includes('/durable_objects/namespaces?'))r.result_info.total_count++;return r}}
+  await assert.rejects(verifyReleaseReadback(f),undefined,failure);
  }
 });

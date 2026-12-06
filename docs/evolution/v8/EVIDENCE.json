@@ -1795,5 +1795,459 @@
     "qualification": "Actual ephemeral D1/Workerd transaction, not production enrollment or dashboard atomicity. Strict zero-collision input gate and serialized initial admission are required. Sequential replay protection is fail-closed rejection, not successful idempotent retry or concurrent-writer exclusion.",
     "productionMutations": 0,
     "additionalPaidOperations": 0
+  },
+  "enrollmentHardening": {
+    "status": "STRICT_ROSTER_AND_ATOMIC_INITIAL_ADMISSION_SYNTHETIC_PASS_REFROZEN",
+    "base": "c5f5ea7770426d951b46f8ffde7dd0d6dff8af75",
+    "implementationSource": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+    "testSource": "076218e8a2474c13622b5d5d3e3e46e17265c75f",
+    "run": 47682545962,
+    "job": 146186705701,
+    "conclusion": "success",
+    "scenarios": [
+      {
+        "scenario": "strict-production-invariants",
+        "result": "PASS",
+        "synthetic": true,
+        "production": false,
+        "rejectedCases": 8,
+        "batchCalls": 0,
+        "profiles": 19,
+        "keys": 37
+      },
+      {
+        "scenario": "identical-competing-rosters",
+        "result": "PASS",
+        "synthetic": true,
+        "production": false,
+        "competingBatches": 2,
+        "successfulBatches": 1,
+        "rejectedBatches": 1,
+        "profiles": 19,
+        "keys": 37,
+        "loserPartialRecords": 0,
+        "historicalTables": 18,
+        "foreignKeyViolations": 0,
+        "sequentialReplayRejected": true
+      },
+      {
+        "scenario": "different-competing-rosters",
+        "result": "PASS",
+        "synthetic": true,
+        "production": false,
+        "competingBatches": 2,
+        "successfulBatches": 1,
+        "rejectedBatches": 1,
+        "profiles": 19,
+        "keys": 37,
+        "loserPartialRecords": 0,
+        "historicalTables": 18,
+        "foreignKeyViolations": 0,
+        "sequentialReplayRejected": true
+      },
+      {
+        "scenario": "late-failure-competing-valid-batch",
+        "result": "PASS",
+        "synthetic": true,
+        "production": false,
+        "validWinner": true,
+        "failedBatchPartialRows": 0,
+        "historicalTables": 18
+      },
+      {
+        "scenario": "unknown-outcome-reconciliation",
+        "result": "PASS",
+        "synthetic": true,
+        "production": false,
+        "beforeSubmissionUnchanged": true,
+        "committedReadbackExact": true,
+        "automaticRetries": 0,
+        "sequentialReplayRejected": true
+      }
+    ],
+    "affectedRuns": [
+      {
+        "run": 47682441244,
+        "job": 146186392330,
+        "name": "Enrollment transaction fixture compatibility",
+        "source": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+        "conclusion": "success"
+      },
+      {
+        "run": 47682441254,
+        "job": 146186392294,
+        "name": "Isolated admin fixture compatibility",
+        "source": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+        "conclusion": "success"
+      },
+      {
+        "run": 47682441269,
+        "job": 146186392303,
+        "name": "Exact roster concurrency fixture compatibility",
+        "source": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+        "conclusion": "success"
+      },
+      {
+        "run": 47682441233,
+        "job": 146186392388,
+        "name": "Affected registry/Workerd/Chromium/WebKit candidate",
+        "source": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+        "conclusion": "success"
+      }
+    ],
+    "previousEvidenceRetained": [
+      47681897019,
+      47680205386,
+      47679067958
+    ],
+    "frozen": {
+      "status": "PASS",
+      "source": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+      "validatedApplicationInputs": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+      "run": 47682699904,
+      "job": 146187170112,
+      "conclusion": "success",
+      "preflight": {
+        "result": "PASS",
+        "scope": "synthetic dry-run build evidence only",
+        "sourceCommit": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+        "dependencyInputs": [
+          {
+            "path": "deployment/package.json",
+            "sha256": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2"
+          },
+          {
+            "path": "deployment/pnpm-lock.yaml",
+            "sha256": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab"
+          }
+        ],
+        "files": [
+          {
+            "path": ".cloudflare/output/v1/config.json",
+            "sha256": "d729a2ace1a6dc196821baa7ee185c0841b59f4010de7ca6579836e59c3ef31d",
+            "bytes": 125
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/_headers",
+            "sha256": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
+            "bytes": 465
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/assets/index-BX2K73O-.css",
+            "sha256": "83dcf4fd6ce43880fc01bc9e1c26b8627afbe03673ba4d1fe6ddacfc4bb01af3",
+            "bytes": 52142
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/assets/index-Vt1g2YXK.js",
+            "sha256": "d6d7e67d6b13064698bf2cae46ffeb456d69255856a2c8118fda8d20bf04267e",
+            "bytes": 276007
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/favicon.png",
+            "sha256": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
+            "bytes": 2410
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/index.html",
+            "sha256": "cacf72e4c5ca955d11a5e6d6e7afd8f500597ccc4b078eea1350910c2b7acb7c",
+            "bytes": 692
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/manifest.webmanifest",
+            "sha256": "f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675",
+            "bytes": 479
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/offline.html",
+            "sha256": "079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9",
+            "bytes": 1005
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/pwa-icon-192.png",
+            "sha256": "271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742",
+            "bytes": 9497
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/pwa-icon-512.png",
+            "sha256": "2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf",
+            "bytes": 66142
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/assets/sa-offline-sw.js",
+            "sha256": "b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f",
+            "bytes": 1501
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/bundle/index.js",
+            "sha256": "2bbd5e31935117056e97e47489bf8acf7083c22991539efe3c7ba160402b9158",
+            "bytes": 84200
+          },
+          {
+            "path": ".cloudflare/output/v1/workers/default/worker.config.json",
+            "sha256": "a36eab5041c1fdea199e8e2b5bb772c1b99aa8c66b422270eef71b8de7046c9c",
+            "bytes": 583
+          }
+        ],
+        "migrations": [
+          {
+            "path": "migrations/0000_isolation.sql",
+            "sha256": "51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa"
+          },
+          {
+            "path": "migrations/0001.sql",
+            "sha256": "8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0"
+          },
+          {
+            "path": "migrations/0002.sql",
+            "sha256": "5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16"
+          },
+          {
+            "path": "migrations/0003_daily_budget_day.sql",
+            "sha256": "3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5"
+          },
+          {
+            "path": "migrations/0004_room_event_journal.sql",
+            "sha256": "f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317"
+          },
+          {
+            "path": "migrations/0005_participant_provenance.sql",
+            "sha256": "efbdd6c0615b2a59f935e669903349eb1616dc4db9b2b49c3b107e5b177cef1b"
+          },
+          {
+            "path": "migrations/0006_recovery.sql",
+            "sha256": "9b20aa2bc22a298afa0a1867615f58ba9da2c5d460a01ab2e24a7e2a1e775304"
+          },
+          {
+            "path": "migrations/0007_incremental_totals.sql",
+            "sha256": "0f40b24737f960751fe46b5eb0005c5f063145ace8c18bb2e6075be77ad78efa"
+          },
+          {
+            "path": "migrations/0008_v8_registry.sql",
+            "sha256": "edf728e6ca309cd7ef09e71c8d24bd4a1625cc0c6f55eb36e6b77b54816c7f6b"
+          },
+          {
+            "path": "migrations/0009_v8_personal.sql",
+            "sha256": "1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115"
+          },
+          {
+            "path": "migrations/0010_v8_team.sql",
+            "sha256": "e301f3b335115b8038fabf8119dbb03a600719fa6c6fa19865f26120c293a74e"
+          },
+          {
+            "path": "migrations/0011_v8_legacy_links.sql",
+            "sha256": "cd9cc5266dfa8bad744a4f22468e1ff4892ba892ee157915762bdaa6df637115"
+          },
+          {
+            "path": "migrations/0012_v8_individual_challenges.sql",
+            "sha256": "c898f5da19d879e717a2be888a9dd3d9ed15e07463dc333d5922fe200ebd837d"
+          }
+        ],
+        "production": false
+      },
+      "transferSha256": "49521fa1bbd71644b19322b12db75c28e285b156ab44083af2de775bc1d643b6",
+      "chunks": 53,
+      "encodedBytes": 213904,
+      "releaseFiles": 11,
+      "releaseBytes": 494540,
+      "previousSource": "9c73eb65bbf92cdbddff2f24a2545cf6f82e0518",
+      "previousTransferSha256": "beb2a9c2e4837eee25d0a22acc704dda93560cd813fed860476283c0b418c7c8",
+      "independentTransferDigestVerified": true,
+      "allDeployableFileHashesIdentical": true,
+      "allCompressedFileBytesIdentical": true,
+      "roundTripVerifiedInCI": true,
+      "normalizedConfigurationIdentical": true,
+      "configuration": {
+        "html_handling": "none",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true,
+        "compatibility_date": "2026-07-30",
+        "workersDev": true,
+        "previewUrls": false
+      },
+      "qualification": "Changed private enrollment source is not exposed by the deployed bundle. New preflight confirms all 11 deployable file hashes and compressed payloads exactly match prior independently decompressed freeze; only synthetic D1 UUID in generated config changed. No provider upload or production authorization."
+    },
+    "productionAuthorization": false,
+    "productionMutations": 0,
+    "additionalPaidOperations": 0,
+    "migrationChanges": 0,
+    "limits": [
+      "The private helper is not a production invocation route or authorization grant.",
+      "Exact approved identity-to-key mapping must be compared privately, not inferred from counts.",
+      "Provider-native dashboard transaction semantics remain unverified.",
+      "Guard applies to this helper's initial transaction, not arbitrary independently privileged SQL writers.",
+      "Unknown outcome requires independent readback; no automatic replay."
+    ],
+    "decisions": [
+      "Use existing registry state CHECK within first registry insert, no new migration or lock table.",
+      "Strict production entrypoint requires real member provenance, exactly 19 IDs and 37 distinct keys; explicit synthetic helper for test fixtures.",
+      "Affected fixture imports and CI integrity guards updated; previous evidence remains pinned to historical commits.",
+      "Re-freeze affected source; all deployable bytes independently matched previous freeze."
+    ]
+  },
+  "activeFrozenCore": {
+    "status": "PASS",
+    "source": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+    "validatedApplicationInputs": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+    "run": 47682699904,
+    "job": 146187170112,
+    "conclusion": "success",
+    "preflight": {
+      "result": "PASS",
+      "scope": "synthetic dry-run build evidence only",
+      "sourceCommit": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+      "dependencyInputs": [
+        {
+          "path": "deployment/package.json",
+          "sha256": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2"
+        },
+        {
+          "path": "deployment/pnpm-lock.yaml",
+          "sha256": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab"
+        }
+      ],
+      "files": [
+        {
+          "path": ".cloudflare/output/v1/config.json",
+          "sha256": "d729a2ace1a6dc196821baa7ee185c0841b59f4010de7ca6579836e59c3ef31d",
+          "bytes": 125
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/_headers",
+          "sha256": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
+          "bytes": 465
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/assets/index-BX2K73O-.css",
+          "sha256": "83dcf4fd6ce43880fc01bc9e1c26b8627afbe03673ba4d1fe6ddacfc4bb01af3",
+          "bytes": 52142
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/assets/index-Vt1g2YXK.js",
+          "sha256": "d6d7e67d6b13064698bf2cae46ffeb456d69255856a2c8118fda8d20bf04267e",
+          "bytes": 276007
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/favicon.png",
+          "sha256": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
+          "bytes": 2410
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/index.html",
+          "sha256": "cacf72e4c5ca955d11a5e6d6e7afd8f500597ccc4b078eea1350910c2b7acb7c",
+          "bytes": 692
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/manifest.webmanifest",
+          "sha256": "f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675",
+          "bytes": 479
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/offline.html",
+          "sha256": "079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9",
+          "bytes": 1005
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/pwa-icon-192.png",
+          "sha256": "271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742",
+          "bytes": 9497
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/pwa-icon-512.png",
+          "sha256": "2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf",
+          "bytes": 66142
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/sa-offline-sw.js",
+          "sha256": "b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f",
+          "bytes": 1501
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/bundle/index.js",
+          "sha256": "2bbd5e31935117056e97e47489bf8acf7083c22991539efe3c7ba160402b9158",
+          "bytes": 84200
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/worker.config.json",
+          "sha256": "a36eab5041c1fdea199e8e2b5bb772c1b99aa8c66b422270eef71b8de7046c9c",
+          "bytes": 583
+        }
+      ],
+      "migrations": [
+        {
+          "path": "migrations/0000_isolation.sql",
+          "sha256": "51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa"
+        },
+        {
+          "path": "migrations/0001.sql",
+          "sha256": "8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0"
+        },
+        {
+          "path": "migrations/0002.sql",
+          "sha256": "5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16"
+        },
+        {
+          "path": "migrations/0003_daily_budget_day.sql",
+          "sha256": "3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5"
+        },
+        {
+          "path": "migrations/0004_room_event_journal.sql",
+          "sha256": "f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317"
+        },
+        {
+          "path": "migrations/0005_participant_provenance.sql",
+          "sha256": "efbdd6c0615b2a59f935e669903349eb1616dc4db9b2b49c3b107e5b177cef1b"
+        },
+        {
+          "path": "migrations/0006_recovery.sql",
+          "sha256": "9b20aa2bc22a298afa0a1867615f58ba9da2c5d460a01ab2e24a7e2a1e775304"
+        },
+        {
+          "path": "migrations/0007_incremental_totals.sql",
+          "sha256": "0f40b24737f960751fe46b5eb0005c5f063145ace8c18bb2e6075be77ad78efa"
+        },
+        {
+          "path": "migrations/0008_v8_registry.sql",
+          "sha256": "edf728e6ca309cd7ef09e71c8d24bd4a1625cc0c6f55eb36e6b77b54816c7f6b"
+        },
+        {
+          "path": "migrations/0009_v8_personal.sql",
+          "sha256": "1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115"
+        },
+        {
+          "path": "migrations/0010_v8_team.sql",
+          "sha256": "e301f3b335115b8038fabf8119dbb03a600719fa6c6fa19865f26120c293a74e"
+        },
+        {
+          "path": "migrations/0011_v8_legacy_links.sql",
+          "sha256": "cd9cc5266dfa8bad744a4f22468e1ff4892ba892ee157915762bdaa6df637115"
+        },
+        {
+          "path": "migrations/0012_v8_individual_challenges.sql",
+          "sha256": "c898f5da19d879e717a2be888a9dd3d9ed15e07463dc333d5922fe200ebd837d"
+        }
+      ],
+      "production": false
+    },
+    "transferSha256": "49521fa1bbd71644b19322b12db75c28e285b156ab44083af2de775bc1d643b6",
+    "chunks": 53,
+    "encodedBytes": 213904,
+    "releaseFiles": 11,
+    "releaseBytes": 494540,
+    "previousSource": "9c73eb65bbf92cdbddff2f24a2545cf6f82e0518",
+    "previousTransferSha256": "beb2a9c2e4837eee25d0a22acc704dda93560cd813fed860476283c0b418c7c8",
+    "independentTransferDigestVerified": true,
+    "allDeployableFileHashesIdentical": true,
+    "allCompressedFileBytesIdentical": true,
+    "roundTripVerifiedInCI": true,
+    "normalizedConfigurationIdentical": true,
+    "configuration": {
+      "html_handling": "none",
+      "not_found_handling": "single-page-application",
+      "run_worker_first": true,
+      "compatibility_date": "2026-07-30",
+      "workersDev": true,
+      "previewUrls": false
+    },
+    "qualification": "Changed private enrollment source is not exposed by the deployed bundle. New preflight confirms all 11 deployable file hashes and compressed payloads exactly match prior independently decompressed freeze; only synthetic D1 UUID in generated config changed. No provider upload or production authorization."
   }
 }

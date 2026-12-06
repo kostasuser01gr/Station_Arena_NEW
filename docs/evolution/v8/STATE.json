@@ -42,7 +42,7 @@
     },
     "P08": {
       "status": "SELF_DECLARED_FROZEN_CANDIDATE_PASS_PRODUCTION_LOCKED",
-      "scope": "Corrected frozen Core retained; unique private mapping verified. New exact-cardinality Workerd test 19 synthetic profiles / 37 keys / 25 clients PASS; no duplicate answers. Supported private production provisioning, fresh financial admission and affected live acceptance remain outstanding; administration independent."
+      "scope": "Hardened enrollment source and exact-cardinality transaction safety passed synthetic D1/Workerd; affected fixture/runtime/browser CI passed; refrozen source with 11 deployable bytes identical to prior package. Supported production provisioning, fresh financial admission, live acceptance remain outstanding. Administration separate."
     }
   },
   "implementationDone": false,
@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Verify targeted strict roster and concurrent synthetic CI, affected fixture compatibility and corrected frozen package. Prior production authorization denial remains binding; no production writes.",
+  "next": "Obtain genuine supported private production enrollment authorization and permitted invocation for the hardened helper. No prior denial retry or alternate transport. Strict roster and atomic admission 5/5 PASS; affected fixture/runtime/browser validation and refreeze PASS; reuse current frozen 11-file package. Reconcile fresh bounded financial admission, independently verify exact approved private mapping, complete legitimate enrollment, production readback, deploy, safe affected live acceptance, main promotion. Administration independent.",
   "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -110,7 +110,7 @@
         "dependsOn": [
           "CORE-01"
         ],
-        "evidence": "V8-ENROLLMENT-DELIVERY; previous host denial binding; no alternate transport"
+        "evidence": "V8-ENROLLMENT-DELIVERY: strict and atomic helper validated synthetically; supported production authorization and permitted private invocation remain unavailable; no retry or alternate transport."
       },
       {
         "id": "CORE-03",
@@ -136,9 +136,9 @@
       {
         "id": "CORE-06",
         "requirement": "Frozen corrected release byte integrity and unchanged application inputs",
-        "status": "AFFECTED_REFREEZE_REQUIRED",
+        "status": "HARDENED_SOURCE_REFREEZE_PASS",
         "dependsOn": [],
-        "evidence": "EVIDENCE.selfDeclared.frozen; 11 files, 494540 bytes, source 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518; only docs/admin isolation/test paths differ. Reverify transfer bytes/bindings at authorized upload"
+        "evidence": "CI 47682699904 job 146187170112; hardened source 87469c80f5806ab45cb6ccd776da17aa5bc1daa7; 11 deployable files byte-identical to prior verified freeze; independently verified transfer digest; synthetic D1 config UUID only changed."
       },
       {
         "id": "CORE-07",
@@ -158,7 +158,8 @@
           "CORE-03",
           "CORE-06",
           "CORE-07"
-        ]
+        ],
+        "evidence": "Strict roster invariants and atomic first-registry admission validated 5/5; exact approved private mapping, independent authorized production invocation, fresh financial admission and production readback remain required."
       },
       {
         "id": "CORE-09",
@@ -213,7 +214,7 @@
       "observedAt": "2026-12-06T16:44:31.033Z",
       "qualification": "Historical canonical readback only, not a new provider check"
     },
-    "next": "Verify targeted strict roster and concurrent synthetic CI, affected fixture compatibility and corrected frozen package. Prior production authorization denial remains binding; no production writes.",
+    "next": "Obtain genuine supported private production enrollment authorization and permitted invocation for the hardened helper. No prior denial retry or alternate transport. Strict roster and atomic admission 5/5 PASS; affected fixture/runtime/browser validation and refreeze PASS; reuse current frozen 11-file package. Reconcile fresh bounded financial admission, independently verify exact approved private mapping, complete legitimate enrollment, production readback, deploy, safe affected live acceptance, main promotion. Administration independent.",
     "provisioningCapabilityFeedback": {
       "status": "PROVIDER_FEEDBACK_SUBMITTED_AUTHORIZATION_UNRESOLVED",
       "submissionId": "797b7c2d-06a2-4830-93e1-dc07f4fecdc4",
@@ -236,15 +237,25 @@
       "batchStatements": 94
     },
     "enrollmentHardening": {
-      "status": "SYNTHETIC_HARDENING_PASS_REFREEZE_PENDING",
+      "status": "STRICT_ROSTER_AND_ATOMIC_INITIAL_ADMISSION_SYNTHETIC_PASS_REFROZEN",
       "source": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
-      "productionAuthorization": false,
-      "strictCoreRoster": true,
-      "atomicTransactionAdmission": true,
-      "noMigration": true,
       "run": 47682545962,
       "job": 146186705701,
-      "scenariosPassed": "5/5"
+      "scenariosPassed": "5/5",
+      "strictCoreRoster": true,
+      "atomicTransactionAdmission": true,
+      "productionAuthorization": false,
+      "noMigration": true,
+      "refreezeRun": 47682699904
+    },
+    "frozenRelease": {
+      "source": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+      "run": 47682699904,
+      "job": 146187170112,
+      "transferSha256": "49521fa1bbd71644b19322b12db75c28e285b156ab44083af2de775bc1d643b6",
+      "releaseFiles": 11,
+      "releaseBytes": 494540,
+      "deployableBytesUnchanged": true
     }
   },
   "chatGPTAdministration": {

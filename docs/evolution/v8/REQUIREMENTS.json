@@ -183,5 +183,11 @@
       }
     ],
     "entireProjectRequiresBoth": true
+  },
+  "enrollmentHardening": {
+    "strictProductionRoster": "Exactly 19 real member IDs, exactly 37 distinct normalized recognition keys, zero shared keys, no invitations or legacy merges. No admin role. Exact private mapping independent verification.",
+    "atomicInitialAdmission": "First registry insert checks emptiness within atomic D1 batch, existing state constraint aborts whole transaction; no automatic retry after uncertain outcome.",
+    "syntheticFixtureScope": "Explicit separate synthetic fixture helper, no production authority.",
+    "productionAuthorizationRequired": true
   }
 }

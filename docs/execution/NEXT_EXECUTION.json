@@ -9,7 +9,7 @@
     "R06"
   ],
   "next_eligible_tasks": [
-    "R19",
+    "R20",
     "R02",
     "R06"
   ],
@@ -290,7 +290,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Execute bounded live smoke, actual assets verification and 25-client concurrency on exact verified HTTPS origin, then read back resource consumption and synthetic history. Keep real educational activation blocked.",
+    "exact_next": "R19 actual smoke/asset readback PASS. R20 first live test failed at client timeout, 20/25 accepted round-one attempts. Complete scoped repair CI, then verify exact revised bytes and deploy only new version of existing isolated Worker if pass; repeat bounded test. Preserve first failure and existing resource IDs. No private content.",
     "blocking_dependencies": [
       "R02–R04 real educational source coverage, current-policy and public first-name-only distribution clearance",
       "R06 exact visual acceptance and AUTH-02 calibration",

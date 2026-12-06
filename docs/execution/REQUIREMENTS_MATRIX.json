@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "requirements": [
     {
       "id": "R00",
@@ -262,7 +262,7 @@
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ],
-      "scope": "Account-specific 2026-12-05 dashboard verifies Workers Free, $0 and no payment method; 8/100 Workers, 5/10 D1, 643072 reported bytes; successful GraphQL weekly positive control. Empty daily groups are not exact zero consumption; current daily headroom and deployment-time readback remain unresolved. Do not request Billing Read solely to reproduce subscription evidence. SQLite-backed DO nominal Free compatibility and 4 existing namespaces verified; weekly analytics positive, exact current daily headroom and storage sum unresolved. No new namespace. Existing-account quota readback repeated 2026-12-06: 8 Workers, 5 D1, 4 SQLite DO namespaces, exact targets absent; 3/4 DO storage groups report maxima totaling 307200 bytes. Current-day usage groups empty, not measured zero. Conservative bounded validation reserve established; pre-existing account headroom at R15 is distinct from new-release live consumption at R20. No Billing Read repeat or waiver.",
+      "scope": "Account-specific 2026-12-05 dashboard verifies Workers Free, $0 and no payment method; 8/100 Workers, 5/10 D1, 643072 reported bytes; successful GraphQL weekly positive control. Empty daily groups are not exact zero consumption; current daily headroom and deployment-time readback remain unresolved. Do not request Billing Read solely to reproduce subscription evidence. SQLite-backed DO nominal Free compatibility and 4 existing namespaces verified; weekly analytics positive, exact current daily headroom and storage sum unresolved. No new namespace. Existing-account quota readback repeated 2026-12-06: 8 Workers, 5 D1, 4 SQLite DO namespaces, exact targets absent; 3/4 DO storage groups report maxima totaling 307200 bytes. Current-day usage groups empty, not measured zero. Conservative bounded validation reserve established; pre-existing account headroom at R15 is distinct from new-release live consumption at R20. No Billing Read repeat or waiver. Current mandatory shared-headroom methodology remains in force. Proposed hard-cap/observed-analytics/bounded-budget admission amendment recorded for explicit owner approval; availability risk distinguished from financial exposure. Empty telemetry remains unknown.",
       "mandatory": true
     },
     {
@@ -302,8 +302,10 @@
         "R15",
         "R16"
       ],
-      "evidence": [],
-      "scope": "No existing database reuse; only station-arena-new-db",
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+      ],
+      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval.",
       "mandatory": true
     },
     {
@@ -314,8 +316,10 @@
         "R17",
         "R16"
       ],
-      "evidence": [],
-      "scope": "Only station-arena-new; no existing Worker, routes or settings reused",
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+      ],
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation.",
       "mandatory": true
     },
     {
@@ -340,9 +344,10 @@
         "R19"
       ],
       "evidence": [
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ],
-      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured.",
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it.",
       "mandatory": true
     },
     {
@@ -395,9 +400,10 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
         "docs/execution/VALIDATION_REPORT.json#content_ingestion",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
-        "docs/execution/VALIDATION_REPORT.json#release_readback_preparation"
+        "docs/execution/VALIDATION_REPORT.json#release_readback_preparation",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ],
-      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required.",
+      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests.",
       "mandatory": true
     },
     {
@@ -416,5 +422,11 @@
       "scope": "All mandatory gates must pass; no production URL currently verified",
       "mandatory": true
     }
-  ]
+  ],
+  "historical_record_baseline": {
+    "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "recorded_date": "2026-12-05",
+    "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
+  }
 }

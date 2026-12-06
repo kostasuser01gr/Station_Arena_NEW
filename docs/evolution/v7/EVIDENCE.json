@@ -310,6 +310,109 @@
       "run": 47648676397,
       "conclusion": "success",
       "scope": "complete candidate unit/backend regression; test-only authenticated fixture isolation"
+    },
+    {
+      "commit": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
+      "run": 47648676401,
+      "conclusion": "success",
+      "scope": "complete Chromium/WebKit UI, eight responsive widths, recovery, native PWA browser lifecycle; prior exact runtime inputs unchanged, no repeated runtime test",
+      "browserEvidence": [
+        {
+          "browser": "chromium",
+          "sessionBootstrap503Recovery": "PASS",
+          "identityPreserved": true,
+          "noDuplicatePlayer": true
+        },
+        {
+          "browser": "chromium",
+          "scenario": "v7-recovery-manifest",
+          "result": "PASS",
+          "recovery": "PASS",
+          "manifest": "PASS",
+          "icons": "PASS"
+        },
+        {
+          "browser": "chromium",
+          "scenario": "v7-pwa-lifecycle",
+          "result": "PASS",
+          "actualController": true,
+          "offlinePublicOnly": true,
+          "privateCacheAbsent": true,
+          "mutationReplay": false,
+          "updateWaiting": true,
+          "oldCacheRetired": true,
+          "rollbackNetworkFirst": true,
+          "qualification": "secure loopback browser lifecycle; synthetic rollback HTML, not provider deployment"
+        },
+        {
+          "browser": "chromium",
+          "result": "PASS",
+          "widths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1024,
+            1440,
+            1920
+          ],
+          "practice": 1,
+          "examAnswers": 5,
+          "multiplayerBrowserParticipants": 2,
+          "reconnect": "PASS",
+          "persistentXP": 720,
+          "pageErrors": 0
+        },
+        {
+          "browser": "webkit",
+          "sessionBootstrap503Recovery": "PASS",
+          "identityPreserved": true,
+          "noDuplicatePlayer": true
+        },
+        {
+          "browser": "webkit",
+          "scenario": "v7-recovery-manifest",
+          "result": "PASS",
+          "recovery": "PASS",
+          "manifest": "PASS",
+          "icons": "PASS"
+        },
+        {
+          "browser": "webkit",
+          "scenario": "v7-pwa-lifecycle",
+          "result": "PASS",
+          "actualController": true,
+          "offlinePublicOnly": true,
+          "privateCacheAbsent": true,
+          "mutationReplay": false,
+          "updateWaiting": true,
+          "oldCacheRetired": true,
+          "rollbackNetworkFirst": true,
+          "qualification": "secure loopback browser lifecycle; synthetic rollback HTML, not provider deployment"
+        },
+        {
+          "browser": "webkit",
+          "result": "PASS",
+          "widths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1024,
+            1440,
+            1920
+          ],
+          "practice": 1,
+          "examAnswers": 5,
+          "multiplayerBrowserParticipants": 2,
+          "reconnect": "PASS",
+          "persistentXP": 720,
+          "pageErrors": 0
+        }
+      ],
+      "qualification": "Synthetic HTTPS auth and secure loopback native browser SW; no actual device OS installation or provider deployment/rollback asserted."
     }
   ],
   "providerInventory": {

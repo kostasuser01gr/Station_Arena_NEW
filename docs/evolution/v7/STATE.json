@@ -20,8 +20,8 @@
   "candidate": {
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
-    "verifiedWorkstreams": 4,
-    "validatedCommit": "337e13656175b267c031fde3b7af99b117cdc40c",
+    "verifiedWorkstreams": 8,
+    "validatedCommit": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
     "ci": {
       "run": 47647424247,
       "conclusion": "success",
@@ -41,15 +41,20 @@
         "conclusion": "success",
         "sourceCommit": "7b50facaec85059c363cace00a53089e13b4d8a4",
         "manifestEntries": 92,
-        "providerWrites": 0
+        "providerWrites": 0,
+        "finalManifestRecheck": "PENDING_TEST_ONLY_HASH_UPDATE"
       },
       "authenticatedBrowserRepair": {
         "run": 47648676401,
-        "conclusion": "in_progress",
+        "conclusion": "success",
         "sourceCommit": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
-        "unchangedPreviouslyValidatedRuntimeInputs": true
+        "unchangedPreviouslyValidatedRuntimeInputs": true,
+        "chromium": "PASS",
+        "webkit": "PASS"
       }
-    }
+    },
+    "implementationDone": true,
+    "productionReady": false
   },
   "workstreams": {
     "W01": {
@@ -67,10 +72,11 @@
       "acceptanceScope": "Candidate operator intelligence; current billing and complete reserve remain release-only blockers"
     },
     "W03": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Optional one-time recovery token, server verifier, atomic exchange, revocation, bounded rate guard, bilingual UI and synthetic security tests",
       "next": "Verify hosted CI, actual D1 batch/runtime and browser tests; review resource amplification before release.",
-      "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending. Chromium independent browser recovery and identity equality PASS; WebKit pending."
+      "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending. Chromium independent browser recovery and identity equality PASS; WebKit pending. Both Chromium and WebKit isolated-context recovery, preserved profile ID, hidden token and no token persistence PASS; server workerd atomic one-time exchange and backend rate/replay tests PASS.",
+      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
     },
     "W04": {
       "status": "PASS",
@@ -87,22 +93,25 @@
       "acceptanceScope": "Candidate implementation only; production admission remains locked"
     },
     "W06": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Deterministic category recommendations and optional bounded server spaced practice",
       "next": "Verify CI, disabled-question and exam isolation, browser UX and performance.",
-      "incrementEvidence": "Synthetic spaced-practice and recommendation tests plus backend command PASS (47646433787). Chromium recommendation view and responsive layout, existing practice/exam/mistake/campaign behavior PASS; WebKit pending."
+      "incrementEvidence": "Synthetic spaced-practice and recommendation tests plus backend command PASS (47646433787). Chromium recommendation view and responsive layout, existing practice/exam/mistake/campaign behavior PASS; WebKit pending. Both engines recommendation rendering and mobile overflow PASS; server spaced-practice and existing exam/scoring isolation tests PASS. No content source changes.",
+      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
     },
     "W07": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Native focus, responsive recovery controls, reduced motion and feedback polish",
       "next": "Chromium/WebKit regression and changed-view verification.",
-      "incrementEvidence": "Chromium complete eight-width regression, keyboard trap/return, no overflow/page errors PASS; WebKit early keyboard and layout PASS; later fixture repair pending."
+      "incrementEvidence": "Chromium complete eight-width regression, keyboard trap/return, no overflow/page errors PASS; WebKit early keyboard and layout PASS; later fixture repair pending. Both engines full eight-width UI regression PASS, reduced-motion contexts, keyboard focus/trap/return, zero page errors. Existing visual identity retained; no actual OS device pixel/contrast certification implied.",
+      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
     },
     "W08": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Native manifest, local icons and public-only offline fallback, no private cache or mutation replay",
       "next": "Browser install/update/offline and rollback tests; confirm actual static assets.",
-      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending. Chromium recovery, manifest and icons verified before service-worker control timeout; separate loopback lifecycle repair pending. Chromium actual native SW controller, offline shell, no private cache or mutation replay, waiting update, old cache retired and synthetic network-first rollback PASS; WebKit pending."
+      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending. Chromium recovery, manifest and icons verified before service-worker control timeout; separate loopback lifecycle repair pending. Chromium actual native SW controller, offline shell, no private cache or mutation replay, waiting update, old cache retired and synthetic network-first rollback PASS; WebKit pending. Both engines actual secure-loopback SW controller, offline shell, private-cache absence, mutation non-replay, waiting update, retired old cache and synthetic V6 network-first rollback PASS. Manifest and icon dimensions verified; OS install and provider-specific lifecycle remain live/device validation, not claimed.",
+      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
     }
   },
   "constraints": {
@@ -126,5 +135,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Read exact hosted run 47648676401 and job 146079471137 logs; resolve browser failures or close W03/W06/W07/W08 only on actual evidence. Recover final test hash from SA_V7_MANIFEST log, update frozen manifest and run affected credential-free preflight. Re-evaluate release admission using R23 scope and new risk evidence. No live mutation before admission."
+  "next": "Verify final frozen source-manifest-only preflight run; then evaluate V7 release-specific financial/reserve admission using existing R23 methodology, no repeat historical searches or denied endpoints. Keep V6 production until genuine admission; no provider write or live synthetic identities on approved bank before admission."
 }

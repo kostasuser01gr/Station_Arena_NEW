@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
   "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "gates": [
     {
@@ -207,7 +207,7 @@
     {
       "id": "R16",
       "title": "Validate exact Cloudflare configuration and CI/CD deployment integration",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
         "cloudflare.config.ts",
@@ -222,47 +222,61 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269268",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47620347389",
+        "docs/execution/VALIDATION_REPORT.json#deployment_preflight"
       ],
-      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending. Read-only isolated provider receipt and active version guard implemented and synthetic CI verified; no actual resource readback. Additive migration and frozen preflight verified at current technical candidate; actual provider release remains gated. DO configuration requires pinned-toolchain proof, authorized isolated namespace identity and updated release binding checks before activation; no production DO binding added. Final integrated source passes credential-free pinned-toolchain preflight with exact ROOM_EVENTS binding and SQLite class lifecycle declaration; provider readback guard updated and tested. Real resource identities and financial admission remain pending. Existing frozen-toolchain CI verifies exact pre-provision configuration and deployment integration for frozen source; actual provider receipt/binding identity remains R18/R23. R16 gate pending until authorized upload path is verified."
+      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending. Read-only isolated provider receipt and active version guard implemented and synthetic CI verified; no actual resource readback. Additive migration and frozen preflight verified at current technical candidate; actual provider release remains gated. DO configuration requires pinned-toolchain proof, authorized isolated namespace identity and updated release binding checks before activation; no production DO binding added. Final integrated source passes credential-free pinned-toolchain preflight with exact ROOM_EVENTS binding and SQLite class lifecycle declaration; provider readback guard updated and tested. Real resource identities and financial admission remain pending. Existing frozen-toolchain CI verifies exact pre-provision configuration and deployment integration for frozen source; actual provider receipt/binding identity remains R18/R23. R16 gate pending until authorized upload path is verified. Frozen source artifact byte transfer and provider API deployment contract verified; R16 pre-provision configuration/integration satisfied under approved synthetic admission. Actual live provider upload, binding/namespace identity and release receipt remain mandatory R18/R23."
     },
     {
       "id": "R17",
       "title": "Provision new isolated D1 and verify identity/migrations",
-      "state": "BLOCKED",
+      "state": "VERIFIED",
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.d1_provisioning"
       ],
-      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval. Synthetic-only provisioning authorized by explicit amendment; no education/visual prerequisite for synthetic candidate. Await R16."
+      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval. Synthetic-only provisioning authorized by explicit amendment; no education/visual prerequisite for synthetic candidate. Await R16. R15 and R16 prerequisite verification completed; exact fresh isolated D1 creation now eligible. Actual new D1 provisioned, exact UUID and fresh empty schema independently read back, five exact hash-verified migrations applied and identity/empty app state confirmed. No previous application touched."
     },
     {
       "id": "R18",
       "title": "Provision new isolated Worker and static assets",
-      "state": "BLOCKED",
+      "state": "VERIFIED",
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.release"
       ],
-      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation."
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation. Exact fresh D1 admitted; deploy only frozen byte-verified Worker/assets and same-Worker SQLite class. Actual exact frozen Worker and assets uploaded; new same-Worker SQLite namespace created, active version 100% and six-call release identity guard PASS. Preview disabled. Synthetic fixtures only; R19–R24 remain open."
     },
     {
       "id": "R19",
       "title": "Bounded synthetic live runtime smoke test",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
-        "scripts/production-smoke.mjs"
+        "scripts/production-smoke.mjs",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.first_live_acceptance"
       ],
-      "scope": "Bounded four-request smoke harness tested against synthetic Worker only; actual isolated HTTPS deployment not yet verified."
+      "scope": "Bounded four-request smoke harness tested against synthetic Worker only; actual isolated HTTPS deployment not yet verified. Existing productionSmoke executed against exact live HTTPS origin: 4/4 GET, security, D1 health, boundary, unauthenticated denial PASS; actual 3 public asset hashes matched."
     },
     {
       "id": "R20",
       "title": "25 live concurrent active users and resource measurements",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.first_live_acceptance",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47622901337",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47623147241",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624077334",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624877589",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.fourth_live_acceptance"
       ],
-      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it."
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it. Actual 25-member first run timed out during round 1, 20 accepted attempts/46 revisions, no completion claim. Scoped repair candidate in isolated branch; verify CI and redeploy only after pass, then repeat bounded workload. DO telemetry empty, not zero. Second live join timed out despite all 25 committed memberships; join parallelization regression CI verified; v3 deployed; bounded live revalidation running. v3 live HTTP joins all succeeded, concurrent upgrades failed; v4 ACK separation and parallel upgrades passed CI including paused publication and recovery. V4 actual deployment and independent guard PASS; live revalidation pending. Version 4 actual 25-participant five-round live match PASS, 125 unique accepted answers, 156 consecutive unique journal revisions, all 600 points and finished. Client sync/reconnect/revocation, live Chromium/WebKit, zero healthy polling PASS. Actual Worker/D1/DO resource observations recorded, 26 successful hibernation-type invocations with no hibernation errors; forced eviction count not measured. Provider response stream disconnect status separately retained. No synthetic result represented as real educational acceptance."
     },
     {
       "id": "R21",
@@ -297,16 +311,17 @@
         "docs/execution/VALIDATION_REPORT.json#content_ingestion",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388483",
         "docs/execution/VALIDATION_REPORT.json#release_readback_preparation",
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.synthetic_fixture_retirement"
       ],
-      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests."
+      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests. Actual v4 deployment receipt and independent readback verified. Six exact synthetic fixtures disabled on live D1 without deleting history; no enabled content. Real content rollback and final independent account financial verification remain pending."
     },
     {
       "id": "R24",
       "title": "Final production acceptance",
       "state": "PENDING",
       "evidence": [],
-      "scope": "All mandatory gates must pass; no production URL currently verified"
+      "scope": "Actual isolated HTTPS URL verified and live synthetic capacity passed. All educational, design, security/privacy and final financial criteria remain mandatory; no production completion claim."
     }
   ],
   "production_condition": "Every mandatory gate verified with appropriate evidence",

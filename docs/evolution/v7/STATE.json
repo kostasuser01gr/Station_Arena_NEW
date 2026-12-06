@@ -152,6 +152,29 @@
       "rowsRead": 15693,
       "rowsWritten": 22,
       "preflightParserCorrection": "First attempt stopped before any D1 query/write; corrected delimiter handling only; exact frozen bytes verified."
+    },
+    "controlledUpload": {
+      "status": "VERIFIED_UNPROMOTED",
+      "observedAt": "2026-12-06T13:51:03.929Z",
+      "versionId": "c45749fd-2368-411c-875e-484ac904bdb7",
+      "versionNumber": 7,
+      "source": "36000dddac98b5a05701074148f84f1abfc05bc7",
+      "files": 11,
+      "assets": 9,
+      "uploaded": 9,
+      "workerSha256": "c472f688c8ea2b5e8e912d29963a5695f0a51743ecd0054ebd14566994425f3f",
+      "headersSha256": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
+      "providerModuleHashesMatch": true,
+      "bindingsMatch": true,
+      "activeV6": true,
+      "assetConfig": {
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true,
+        "base_path": "/"
+      },
+      "compatibilityDate": "2026-07-30",
+      "newDoLifecycleChanges": null
     }
   },
   "workstreams": {
@@ -233,5 +256,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Do not repeat migrations. 0005–0007 applied and verified (12 additive objects). V6 remains active. Upload exact frozen release via existing Worker assets/version APIs, verify identity and contents before promotion, then affected live acceptance. Stop on quota, charge, identity or security error."
+  "next": "Do not repeat migration or upload. Exact V7 version 7 is verified unpromoted; V6 remains active. Promote with rollback guard and verify live assets, security, affected functionality, resource observations, and 25 simultaneous active clients before terminal acceptance."
 }

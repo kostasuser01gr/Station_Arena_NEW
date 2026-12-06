@@ -5,19 +5,8 @@
   "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "blockers": [
     {
-      "id": "R15",
-      "scope": "Account-specific 2026-12-05 dashboard verifies Workers Free, $0 and no payment method; 8/100 Workers, 5/10 D1, 643072 reported bytes; successful GraphQL weekly positive control. Empty daily groups are not exact zero consumption; current daily headroom and deployment-time readback remain unresolved. Do not request Billing Read solely to reproduce subscription evidence. SQLite-backed DO nominal Free compatibility and 4 existing namespaces verified; weekly analytics positive, exact current daily headroom and storage sum unresolved. No new namespace. Existing-account quota readback repeated 2026-12-06: 8 Workers, 5 D1, 4 SQLite DO namespaces, exact targets absent; 3/4 DO storage groups report maxima totaling 307200 bytes. Current-day usage groups empty, not measured zero. Conservative bounded validation reserve established; pre-existing account headroom at R15 is distinct from new-release live consumption at R20. No Billing Read repeat or waiver. Current mandatory shared-headroom methodology remains in force. Proposed hard-cap/observed-analytics/bounded-budget admission amendment recorded for explicit owner approval; availability risk distinguished from financial exposure. Empty telemetry remains unknown.",
-      "depends_on": [],
-      "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#financial_permission",
-        "docs/execution/VALIDATION_REPORT.json#cloudflare_readback",
-        "docs/execution/VALIDATION_REPORT.json#financial_permission",
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
-      ]
-    },
-    {
       "id": "R17",
-      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval.",
+      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval. Synthetic-only provisioning authorized by explicit amendment; no education/visual prerequisite for synthetic candidate. Await R16.",
       "depends_on": [
         "R14",
         "R15",
@@ -29,7 +18,7 @@
     },
     {
       "id": "R18",
-      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation.",
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation.",
       "depends_on": [
         "R17",
         "R16"
@@ -40,6 +29,7 @@
     }
   ],
   "independent_work": [
+    "R16",
     "R02",
     "R03",
     "R04",

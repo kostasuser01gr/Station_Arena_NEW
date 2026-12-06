@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization.",
+  "next": "Complete targeted synthetic enrollment contract CI; preserve frozen source. Obtain genuine supported independent enrollment authorization with atomic single-writer contract and fresh resource admission before live writes. Follow ENROLLMENT_READINESS.md; no denied retry or alternate transport.",
   "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -213,7 +213,7 @@
       "observedAt": "2026-12-06T16:44:31.033Z",
       "qualification": "Historical canonical readback only, not a new provider check"
     },
-    "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization.",
+    "next": "Complete targeted synthetic enrollment contract CI; preserve frozen source. Obtain genuine supported independent enrollment authorization with atomic single-writer contract and fresh resource admission before live writes. Follow ENROLLMENT_READINESS.md; no denied retry or alternate transport.",
     "provisioningCapabilityFeedback": {
       "status": "PROVIDER_FEEDBACK_SUBMITTED_AUTHORIZATION_UNRESOLVED",
       "submissionId": "797b7c2d-06a2-4830-93e1-dc07f4fecdc4",
@@ -223,6 +223,12 @@
       "status": "PROVIDER_NATIVE_CAPABILITY_DOCUMENTED_SPECIFIC_ENROLLMENT_UNVERIFIED",
       "nativeConsoleDocumented": true,
       "specificEnrollmentAuthorized": false,
+      "atomicDashboardEnrollmentVerified": false
+    },
+    "enrollmentReadiness": {
+      "status": "TARGETED_SYNTHETIC_ENROLLMENT_VALIDATION_PENDING",
+      "contract": "docs/evolution/v8/ENROLLMENT_READINESS.md",
+      "productionAuthorization": false,
       "atomicDashboardEnrollmentVerified": false
     }
   },

@@ -1726,5 +1726,25 @@
     },
     "qualification": "Provider-native console capability is distinct from authorization of a specific previously denied agent operation. Separately authorized owner operation is not categorically prohibited by generic product documentation, but no specific permitted procedure, safe atomic enrollment contract or actual production enrollment is established here. Do not instruct or delegate execution of a denied agent action via another route. No actual roster, SQL payload, secrets or participant identifiers published. No new resource, paid service, migration, build, validation or production mutation.",
     "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization."
+  },
+  "enrollmentReadiness": {
+    "status": "TARGETED_SYNTHETIC_ENROLLMENT_VALIDATION_PENDING",
+    "sourceCheckpoint": "1e92c8b56e9e8056005315dc60224daf8659b47c",
+    "contract": "docs/evolution/v8/ENROLLMENT_READINESS.md",
+    "test": "integration/core-v8-enrollment-contract.mjs",
+    "scope": [
+      "late constraint failure rollback",
+      "historical row preservation",
+      "strict cardinality and zero collisions",
+      "sequential replay rejection"
+    ],
+    "limitations": [
+      "Generic helper allows partly ambiguous rosters; strict zero-collision input gate required.",
+      "Empty-registry precheck precedes batch; independently concurrent writers not excluded.",
+      "Native dashboard atomicity and independent enrollment authorization remain unverified."
+    ],
+    "productionWrites": 0,
+    "privateDataPublished": false,
+    "frozenInputsChanged": false
   }
 }

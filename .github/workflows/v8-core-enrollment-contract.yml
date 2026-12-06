@@ -1,0 +1,35 @@
+name: V8 Core enrollment contract
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - 'integration/core-v8-enrollment-contract.mjs'
+      - '.github/workflows/v8-core-enrollment-contract.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Preserve frozen release and prior acceptance code
+        run: |
+          git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7
+          git diff --exit-code f9f5717a786a4ad13078453b5f2db71d655c0967 HEAD -- integration/core-v8-19x25.mjs .github/workflows/v8-core-roster-concurrency.yml
+          git diff --exit-code 78767cdf2a505a2e078ee40c947262535d2f6765 HEAD -- admin tests/admin-v8-domain.test.mjs .github/workflows/v8-admin-domain.yml
+      - name: Pinned isolated D1 runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-enrollment" --no-audit --no-fund miniflare@5.20261201.0-beta
+          echo "SA_MINIFLARE_MODULE=$RUNNER_TEMP/sa-enrollment/node_modules/miniflare/dist/src/index.js" >> "$GITHUB_ENV"
+      - name: Enrollment atomicity and strict contract on synthetic records
+        run: node integration/core-v8-enrollment-contract.mjs
+      - name: Evidence boundary
+        run: echo "Ephemeral synthetic database only. No provider authorization, dashboard transaction guarantee, private roster, production credentials or deployment."

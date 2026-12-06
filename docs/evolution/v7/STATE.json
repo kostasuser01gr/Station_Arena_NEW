@@ -313,6 +313,59 @@
         "api25": "IN_PROGRESS",
         "browser": "PENDING",
         "terminalAcceptance": false
+      },
+      "interimLiveObservation": {
+        "observedAt": "2026-12-06T14:19:24.484Z",
+        "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+        "deployment": "4fc67e82-9995-4104-8474-c8251e278b22",
+        "bank": {
+          "enabled": 196,
+          "options": 621,
+          "categories": 12
+        },
+        "foreignKeyViolations": 0,
+        "inventory": {
+          "workers": 9,
+          "d1": 6,
+          "doNamespaces": 5,
+          "d1Bytes": 1789952
+        },
+        "cache": {
+          "profiles": 25,
+          "attempts": 131,
+          "correct": 43,
+          "xp": 6880
+        },
+        "completed25MemberRoomsAccountTotal": 3,
+        "aggregateAt141724": {
+          "profiles": 196,
+          "attempts": 571,
+          "rooms": 16,
+          "roomEvents": 615,
+          "sessions": 0,
+          "dailyEntries": 196,
+          "provenance": 0
+        },
+        "accountObservation": {
+          "observedAt": "2026-12-06T14:18:10.034Z",
+          "workersRequests": 2444,
+          "workerErrors": 0,
+          "d1Reads": 419925,
+          "d1Writes": 11159,
+          "doRawRequests": 1032,
+          "doErrors": 162,
+          "doRowsRead": 0,
+          "doRowsWritten": 0
+        },
+        "qualification": "Provider readback corroborates expected synthetic workload. Exact test ID hashes, actual concurrency assertion logs and browser result remain pending. Delayed analytics and raw DO invocations are not exact billing/quota balances. No new resource/paid provisioning. No historical classification inferred from names.",
+        "workflow": {
+          "run": 47659764448,
+          "job": 146114371975,
+          "assetStep": "SUCCESS",
+          "apiStep": "IN_PROGRESS",
+          "browserStep": "PENDING",
+          "logs": "Unavailable while running (404 BlobNotFound)"
+        }
       }
     }
   },
@@ -401,7 +454,7 @@
       "reason": "Authorized provider HTML handling none; existing version 8 at 100%; exact affected route/asset step passed, terminal API/browser acceptance remains pending."
     }
   ],
-  "next": "Read existing live run 47659764448/job 146114371975; no rerun. Finish remaining acceptance and exact hashed test-ID provenance, verify aggregate bank/history/usage/inventory and reconcile. Restore retained V6 on material failure.",
+  "next": "Resume existing run 47659764448, job 146114371975; wait for its terminal evidence without repeating migrations, upload, routing change, or live tests. If the run's API assertions completed but runner exit hangs, inspect complete logs and resolve only the demonstrated harness issue; do not re-run accepted workload. Browser gate, stable-ID provenance and final usage/terminal records remain. Restore V6 on material regression.",
   "production": {
     "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
     "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",

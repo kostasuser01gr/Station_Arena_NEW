@@ -15,7 +15,7 @@ function config(raw,now){
   if(typeof raw!=='string'||raw.length>500)return null;
   const c=JSON.parse(raw);
   if(!validHex(c.run,32)||!validHex(c.bearerHash,64)||!validHex(c.internalKey,64)||
-   !Number.isSafeInteger(c.starts)||!Number.isSafeInteger(c.ends)||c.ends-c.starts>600000||
+   !Number.isSafeInteger(c.starts)||!Number.isSafeInteger(c.ends)||c.ends-c.starts>750000||
    c.ends-c.starts<60000||now<c.starts||now>=c.ends+120000)return null;
   return c;
  }catch{return null;}

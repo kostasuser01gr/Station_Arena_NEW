@@ -11,13 +11,14 @@ const origin = process.env.SA_DEPLOYMENT_ORIGIN;
 const bearer = process.env.SA_TEST_BEARER;
 const holdMs = Number(process.env.SA_TEST_HOLD_MS ?? 10000);
 const start = Date.now();
-const hardEnd = start + 600000;
+const hardEnd = start + 735000;
 const ordinaryEnd = hardEnd - 15000;
 const routes = Object.freeze({ login:'POST', me:'GET', lobby:'POST', join:'POST', room:'GET', logout:'POST', finish:'POST' });
 const open = [];
 const clients = Array.from({ length:N }, (_, slot) => ({ slot, auth:null, socket:null, view:null, allowClose:false }));
 const stats = { httpRequests:0, socketUpgrades:0, receivedFrames:0, journalMembershipEvents:0, simultaneousSockets:0, maxOverlapMs:0 };
 let WebSocket, room, fault, admitted = false, finish = false, stage = 'configuration';
+let websocketAgent=null;
 
 class GateError extends Error {
   constructor(code) { super(code); this.safe = true; }
@@ -126,7 +127,7 @@ async function connect(c) {
   c.view = null;
   c.allowClose = false;
   const ws = new WebSocket(origin.replace(/^http/, 'ws') + PREFIX + 'events', {
-    headers:slotHeaders(c), followRedirects:false, handshakeTimeout:8000, maxPayload:262144,
+    headers:slotHeaders(c), followRedirects:false, handshakeTimeout:8000, maxPayload:262144,...(websocketAgent?{agent:websocketAgent}:{}),
   });
   open.push(ws);
   c.socket = ws;
@@ -135,7 +136,8 @@ async function connect(c) {
     try { readEvent(c,raw); }
     catch (e) { fault ??= e?.safe ? e : new GateError('FRAME_CHECK'); }
   });
-  ws.on('error', () => { if (c.socket === ws && !c.allowClose) fault ??= new GateError('WEBSOCKET_ERROR'); });
+  ws.on('pong',()=>{if(c.socket===ws)c.lastPong=Date.now();});
+  ws.on('error', e => { if (c.socket === ws && !c.allowClose) fault ??= new GateError('WEBSOCKET_ERROR_'+(typeof e?.code==='string'&&/^[A-Z_0-9]{2,30}$/.test(e.code)?e.code:'UNCLASSIFIED')); });
   ws.on('close', () => { if (c.socket === ws && !c.allowClose) fault ??= new GateError('UNEXPECTED_SOCKET_CLOSE'); });
   await until(() => ws.readyState === WebSocket.OPEN && c.view, 'SOCKET_SNAPSHOT_TIMEOUT');
 }
@@ -169,8 +171,17 @@ async function run() {
   expect(typeof origin === 'string' && (synthetic ? /^http:\/\/(?:127\.0\.0\.1|localhost):[1-9]\d{0,4}$/.test(origin) : origin === PROD && process.env.SA_LIVE_APPROVED === '1'), 'TARGET_NOT_ADMITTED');
   expect(typeof bearer === 'string' && /^[A-Za-z0-9_-]{32,160}$/.test(bearer), 'TEST_GRANT_REQUIRED');
   expect(typeof process.env.SA_WS_MODULE === 'string', 'WS_MODULE_REQUIRED');
-  expect(Number.isInteger(holdMs) && holdMs >= 1000 && holdMs <= 450000, 'HOLD_OUTSIDE_BOUND');
-  try { ({ default:WebSocket } = await import(pathToFileURL(process.env.SA_WS_MODULE).href)); }
+  expect(Number.isInteger(holdMs) && holdMs >= 1000 && holdMs <= 600000, 'HOLD_OUTSIDE_BOUND');
+  try {
+    ({ default:WebSocket } = await import(pathToFileURL(process.env.SA_WS_MODULE).href));
+    if(process.env.SA_WS_PROXY_MODULE){
+      expect(!synthetic,'UNEXPECTED_LOOPBACK_PROXY');
+      const proxy=process.env.WSS_PROXY ?? process.env.HTTPS_PROXY;
+      expect(typeof proxy==='string' && /^https?:\/\//.test(proxy),'APPROVED_PROXY_REQUIRED');
+      const {HttpsProxyAgent}=await import(pathToFileURL(process.env.SA_WS_PROXY_MODULE).href);
+      websocketAgent=new HttpsProxyAgent(proxy);
+    }
+  }
   catch { throw new GateError('WS_MODULE_UNAVAILABLE'); }
   expect(typeof WebSocket === 'function', 'WS_MODULE_INVALID');
 
@@ -229,8 +240,13 @@ async function run() {
   await until(() => clients.every(c=>exact(c,ids,truth.rev)), 'RECONNECT_DIVERGENCE');
 
   stage = 'sustained_overlap';
-  const at = Date.now();
+  const at = Date.now();let nextPing=at;
   await until(() => {
+    const now=Date.now();
+    if(now>=nextPing){
+      for(const c of clients){if(nextPing!==at)expect(c.lastPong>=nextPing-30000,'SOCKET_HEARTBEAT_MISSING');c.socket.ping();}
+      nextPing=now+30000;
+    }
     expect(clients.every(c=>exact(c,ids,truth.rev)), 'SOCKET_DROPPED_DURING_HOLD');
     return Date.now()-at >= holdMs;
   }, 'OVERLAP_TIMEOUT', holdMs + 2000);

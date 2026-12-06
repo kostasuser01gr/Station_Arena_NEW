@@ -2,7 +2,7 @@
 
 This overlay does not replace the ordinary V8.2 application or assets.
 Use the same Worker, D1 and existing SQLite DO namespace. It provides only
-a ten-minute, fixed-slot, non-scoring check. Its scope is not an administrator.
+a ten-minute sustained, fixed-slot, non-scoring check, with a bounded 150-second setup allowance. Its scope is not an administrator.
 
 * Production configuration is a short-lived secret, never in the repository
   or workflow. The independent random bearer grants only the test allowlist;

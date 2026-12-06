@@ -9,23 +9,42 @@
     "trafficPercent": 100,
     "verifiedHistoricalGates": 25,
     "providerReadback": "VERIFIED",
-    "rollback": "V6 unchanged"
+    "rollback": "V6 unchanged",
+    "inventoryReadback": {
+      "workers": 9,
+      "d1": 6,
+      "durableObjectNamespaces": 5,
+      "qualification": "Counts returned by single provider list requests; matched previous inventory"
+    }
   },
   "candidate": {
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
-    "verifiedWorkstreams": 0
+    "verifiedWorkstreams": 0,
+    "validatedCommit": "ff57b5347874654048c7e0f03af24be97efddc24",
+    "ci": {
+      "run": 47645360067,
+      "job": 146068935157,
+      "status": "completed",
+      "conclusion": "success",
+      "commands": [
+        "node --test tests/v7-*.test.mjs",
+        "node --test tests/*.test.mjs"
+      ]
+    }
   },
   "workstreams": {
     "W01": {
       "status": "RUNNING",
       "increment": "Additive operator provenance registry and completed-attempt aggregate views; synthetic test added",
-      "next": "Inspect CI; establish trusted stable-ID provenance and production smoke policy; integrate only applicable global analytics"
+      "next": "Establish exact stable-ID provenance from trusted private operation records; unknown remains unknown. Review safe future smoke enrollment; no public classification API. Existing room scores remain intact; no cross-room leaderboard endpoint found.",
+      "incrementEvidence": "Synthetic provenance and existing backend regression commands PASS; operator-only views, no historical classification inferred"
     },
     "W02": {
       "status": "RUNNING",
       "increment": "Pure scoped quota advisory report and synthetic tests; provider release readback",
-      "next": "Inspect CI; collect bounded sanitized telemetry, implement operator runbook and verify plan evidence"
+      "next": "Validate corrected report CI; obtain current provider aggregate metrics with verified basis and plan. Never treat missing data as zero.",
+      "incrementEvidence": "Initial advisory tests PASS; official limits rechecked; DO raw analytics vs billing basis correction candidate added"
     },
     "W03": {
       "status": "PLANNED"
@@ -67,5 +86,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Read candidate push CI results; repair failures before workstream advancement. Then W01 trusted provenance and W02 telemetry. No production writes."
+  "next": "Inspect CI for corrected W02 metric-basis guard; then continue W01 trusted provenance and W03 optional recovery security design, followed by W04–W08. Hold production."
 }

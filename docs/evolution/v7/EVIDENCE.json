@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "baseline": {
+    "main": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+    "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "trafficPercent": 100,
+    "bindings": "MATCH",
+    "historicalAcceptance": 25,
+    "providerMutationCount": 0
+  },
+  "increments": [
+    {
+      "commit": "ff57b5347874654048c7e0f03af24be97efddc24",
+      "run": 47645360067,
+      "job": 146068935157,
+      "conclusion": "success",
+      "newSyntheticTests": "PASS",
+      "backendRegressionCommand": "PASS",
+      "limitations": "No new browser, workerd, benchmark, live migration or deployment acceptance"
+    }
+  ],
+  "providerInventory": {
+    "workers": 9,
+    "d1": 6,
+    "durableObjectNamespaces": 5,
+    "qualification": "Counts returned by single provider list requests; matched previous inventory"
+  },
+  "financial": {
+    "subscriptionHttpStatus": 403,
+    "currentPlan": "UNRESOLVED",
+    "productionAdmission": "LOCKED",
+    "paidResourcesCreated": 0
+  },
+  "officialLimits": [
+    "https://developers.cloudflare.com/workers/platform/limits/",
+    "https://developers.cloudflare.com/d1/platform/pricing/",
+    "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+  ],
+  "decision": "DO raw analytics cannot be equated to quota-equivalent billed requests without verified matching basis; correction requires new CI."
+}

@@ -36,7 +36,10 @@ export function resourceReport(input, { now, maxAgeMs = 900000 } = {}) {
       Number.isFinite(t) && t <= clock;
     const stale = valid && (clock-t > maxAgeMs || (period === 'utc-day' && m.observedAt.slice(0,10) !== now.slice(0,10)));
     const status = !valid ? 'UNAVAILABLE' : stale ? 'STALE' : 'OBSERVED';
-    const comparable = status === 'OBSERVED' && m.scope === 'account' && planVerified && limit !== null;
+    // Raw Durable Object analytics differ from billable requests (WebSocket message weighting).
+    // Never equate raw invocation counts to quota consumption without a verified matching basis.
+    const matchingBasis = metric !== 'doRequests' || m?.basis === 'verified-quota-equivalent';
+    const comparable = status === 'OBSERVED' && m.scope === 'account' && planVerified && limit !== null && matchingBasis;
     const percentage = comparable ? m.value / limit * 100 : null;
     const advisory = percentage === null ? null : percentage >= 95 ? 'CRITICAL' : percentage >= 80 ? 'HIGH' : percentage >= 60 ? 'WATCH' : 'NORMAL';
     rows.push({metric, value:valid ? m.value : null, scope:valid ? m.scope : null, observedAt:valid ? m.observedAt : null, period, unit, status, limit:comparable ? limit : null, percentage, advisory});

@@ -27,3 +27,10 @@ test('unverified or stale plan never yields quota percentages, and missing is no
   }
   assert.throws(()=>resourceReport({},{}));
 });
+
+test('raw DO analytics are not a billable quota measurement',()=>{
+  const r=resourceReport({plan,metrics:{doRequests:metric(90000)}},{now});
+  assert.equal(row(r,'doRequests').percentage,null);
+  const verified=resourceReport({plan,metrics:{doRequests:{...metric(90000),basis:'verified-quota-equivalent'}}},{now});
+  assert.equal(row(verified,'doRequests').percentage,90);
+});

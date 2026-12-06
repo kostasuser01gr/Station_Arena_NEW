@@ -673,5 +673,73 @@
     "delivery": 0,
     "activation": 0,
     "legacyLinks": 0
+  },
+  "controlledMigration": {
+    "status": "PASS",
+    "firstPreflight": "BLOCKED_NO_WRITES_INDEX_VALIDATOR",
+    "secondPreflight": "BLOCKED_NO_QUERIES_INDEX_TARGET_DIGIT_VALIDATOR",
+    "migrationSource": "de74e80c5db111e360f8970c51df7f40be1e9668",
+    "applied": [
+      {
+        "migration": "0008",
+        "objects": 5
+      },
+      {
+        "migration": "0009",
+        "objects": 9
+      },
+      {
+        "migration": "0010",
+        "objects": 14
+      },
+      {
+        "migration": "0011",
+        "objects": 16
+      },
+      {
+        "migration": "0012",
+        "objects": 18
+      }
+    ],
+    "exactMigrationHashesVerified": true,
+    "preexistingTables": 18,
+    "preexistingFingerprint": "bdb58db97f3a33ab7b93e6547005733c9e38fbb98780a4a9a0ffcc9b8efcdfbb",
+    "postFingerprint": "bdb58db97f3a33ab7b93e6547005733c9e38fbb98780a4a9a0ffcc9b8efcdfbb",
+    "eachMigrationFingerprintMatched": true,
+    "foreignKeyViolations": 0,
+    "rowsRead": 77009,
+    "rowsWritten": 615,
+    "initialReadOnlyPreflightRowsRead": 8054,
+    "initialReadOnlyPreflightRowsWritten": 0,
+    "bank": {
+      "questions": 196,
+      "options": 621,
+      "categories": 12
+    },
+    "historicalProfiles": {
+      "unknown": 171,
+      "test": 27
+    },
+    "historicalCounts": {
+      "attempts": 571,
+      "daily_budget": 198,
+      "exam_answers": 165,
+      "exam_items": 265,
+      "exams": 53,
+      "members": 170,
+      "participant_provenance": 27,
+      "player_lifetime_totals": 27,
+      "players": 198,
+      "practice": 22,
+      "questions": 202,
+      "recovery_budget": 1,
+      "recovery_credentials": 0,
+      "room_events": 615,
+      "room_rounds": 33,
+      "rooms": 16,
+      "sa_new_identity": 1,
+      "sessions": 0
+    },
+    "qualification": "Full preexisting row snapshots in provider execution only; exact hashes and counts preserved after each of five additive batches. First two validation attempts wrote nothing. No migration rerun."
   }
 }

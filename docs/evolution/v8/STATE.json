@@ -49,8 +49,8 @@
   "productionReady": false,
   "projectDone": false,
   "canonicalMainSynchronized": false,
-  "productionMutation": false,
-  "migrationsApplied": false,
-  "next": "Apply pending additive 0008–0012 after exact live baseline and full preexisting row fingerprint check. Prepare 19 private owner-mediated activation handoffs, verify registry, upload exact frozen version, execute one-shot synthetic acceptance and rollback on failure.",
-  "executionStatus": "V8_CONTROLLED_ADMISSION_GRANTED_PENDING_MIGRATIONS"
+  "productionMutation": true,
+  "migrationsApplied": true,
+  "next": "Prepare owner-only private invitations and provision exactly 19 permanent identities. Never repeat 0008–0012. Then frozen upload, isolated synthetic live acceptance and terminal closure.",
+  "executionStatus": "V8_MIGRATIONS_VERIFIED_PRIVATE_ENROLLMENT_NEXT"
 }

@@ -1,23 +1,33 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "state": "NOT_DEPLOYED",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+  "state": "DEPLOYED_V5_AFFECTED_LIVE_VERIFIED_EDUCATIONAL_PENDING",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",
   "db_binding": "DB",
   "assets_binding": "ASSETS",
-  "url": null,
-  "production_commit": null,
-  "cloud_resources_created_by_project": false,
-  "live_concurrency": null,
+  "url": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+  "production_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+  "cloud_resources_created_by_project": true,
+  "live_concurrency": 25,
   "legacy_reuse": "FORBIDDEN",
-  "deployment_pipeline": "DRY_RUN_VERIFIED_LIVE_PROMOTION_PENDING",
+  "deployment_pipeline": "EXACT_CI_VERIFIED_V5_DEPLOYED_AFFECTED_LIVE_PASS",
   "preflight": {
     "commit": "f28e137a41c3a487253fd5441163350c6860c043",
     "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
     "cloud_writes": 0,
     "synthetic": true
-  }
+  },
+  "live_concurrency_evidence": {
+    "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "versionNumber": 4,
+    "participants": 25,
+    "qualification": "Accepted prior live synthetic workload; v5 affected regression checks passed; no new 25-client replay."
+  },
+  "version_number": 5,
+  "version_id": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+  "deployment_id": "faf449e8-00b3-4354-8ce0-94539b474162",
+  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v5_live_acceptance_20261206"
 }

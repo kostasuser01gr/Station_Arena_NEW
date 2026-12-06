@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
-  "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
+  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -3170,6 +3170,388 @@
       "reason": "Current owner authorization covers bounded v5 release and financial evidence, not independent exact-version semantic, operational, linguistic, assessment or unrestricted public distribution approval. Do not infer this or import content."
     },
     "gateStatesUnchanged": true,
+    "productionComplete": false
+  },
+  "terminal_education_and_state_reconciliation_20261206": {
+    "event": "terminal_education_review_auth02_calibration_and_v5_state_reconciliation",
+    "date": "2026-12-06",
+    "parent": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+    "requestedCheckpoint": "7182f6e2faaad09c17ff4746cdfdc9f5aec3c155",
+    "actualHeadReconciliation": {
+      "status": "FAST_FORWARD_ACCEPTED_AFTER_DIFF",
+      "head": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+      "reason": "PR #2 merge adds/updates only three previously executed credential-free transfer/live validation workflows. No deployed source, schema, requirements, educational content or provider change."
+    },
+    "sourceCandidate": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "version": 5,
+    "education": {
+      "contentVersion": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+      "archiveSha256": "cc5aac9f7bbe2e12f936e959922d755e614d92abbc4ebdb3db7344d8225971bc",
+      "questionCount": 196,
+      "options": 621,
+      "categories": 12,
+      "unchangedRows": 182,
+      "correctedRowsReviewed": 14,
+      "priorReviewsPreserved": true,
+      "technicalReview": "Changed rows checked against exact native source paragraphs, bilingual keyed choice alignment and relevant native menu/form visuals. No demonstrated factual contradiction requiring a new bank; two assessment precision qualifications (less categorical wording than source; broad liability choice). Independent operational/current-policy, translation, assessment and source-completeness approval NOT inferred. Prior parent-version classification retained as historical, not automatically valid for changed rows.",
+      "headingOverlap": {
+        "before": {
+          "Heading1": "11/12",
+          "Heading2": "8/9",
+          "Heading3": "28/35"
+        },
+        "after": {
+          "Heading1": "11/12",
+          "Heading2": "8/9",
+          "Heading3": "34/35"
+        },
+        "remaining": "One introductory purpose/administrative section, one general customer-satisfaction objective, one heading-only terms section; not automatically distinct operational quiz objectives. Independent reviewer to confirm scope including manual-use obligation. No irrelevant external workbook presumed required.",
+        "qualification": "Structural overlap not semantic completeness."
+      },
+      "nativeVisualCorroboration": "Relevant native menu/form references inspected privately; no source content or examples published.",
+      "approvalPacket": {
+        "name": "Station-Arena-Exact-Version-Approval-Request-79df780c.json",
+        "sha256": "502dfd0ee910ae5352a793672261a7a7dbc6c3eec15ad178083e78bb064e5475",
+        "bytes": 130696,
+        "records": 196,
+        "privateLibraryReadback": "PASS",
+        "approvedIds": 0,
+        "fields": {
+          "operational": false,
+          "translation": false,
+          "assessment": false,
+          "sourceCompleteness": false,
+          "nameOnlyDistributionCleared": false
+        },
+        "scope": "Single private exact-version request; authorized reviewer roles, date and genuine approval evidence required. Prior company training attestation preserved; unrestricted public first-name-only distribution not independently authorized."
+      },
+      "activation": false,
+      "bankMutations": 0
+    },
+    "auth02": {
+      "status": "MEASURED_CALIBRATION_COMPLETE_EXISTING_POLICY_AND_WORST_CASE_AVAILABILITY_UNRESOLVED",
+      "productionReadOnly": {
+        "participants": 109,
+        "attempts": 149,
+        "enabledBank": 0,
+        "dailyEntries": 109,
+        "dailyMutations": 275,
+        "maxDailyMutations": 17,
+        "maxAttemptsPerPlayer": 5,
+        "selectedSampleRowsRead": {
+          "profileTotals": 11,
+          "mastery": 1,
+          "adaptiveRecent": 10,
+          "adaptiveSelection": 1
+        },
+        "rowsWritten": 0,
+        "qualification": "Actual provider D1 query metadata for current maximum-history sample, no participant IDs returned. Mastery and selection sample is disabled bank; not representative of activated 196 rows."
+      },
+      "queryPlans": "Actual D1 EXPLAIN confirmed enabled/category, player/question/correct, player/created and room primary-key indexes. Lifetime totals scan per-player history; adaptive selection scans eligible questions with correlated indexed history count. Existing 500-attempt profile/mistake window does not bound lifetime totals or adaptive history.",
+      "syntheticComplexity": {
+        "sqlite": "3.46.1",
+        "dummyQuestions": 196,
+        "foreignKeyCheck": "PASS",
+        "historyRows": [
+          0,
+          5,
+          125,
+          500,
+          5000,
+          20000
+        ],
+        "profileTotalsVmSteps": [
+          27,
+          94,
+          2089,
+          8315,
+          83145,
+          332520
+        ],
+        "masteryVmSteps": [
+          6172,
+          6196,
+          7177,
+          8900,
+          9254,
+          9254
+        ],
+        "adaptiveRecentVmSteps": [
+          19,
+          84,
+          182,
+          143,
+          143,
+          143
+        ],
+        "adaptiveSelectionVmSteps": [
+          7422,
+          7576,
+          8611,
+          11814,
+          51267,
+          182541
+        ],
+        "qualification": "Synthetic subset of exact indexed schema and four active SQL queries; mixed history. VM instructions, not Cloudflare billed rows, throughput, CPU time or provider latency. Adaptive selection includes random tie breaker; instruction counts illustrative."
+      },
+      "observedAccountUtcDay": {
+        "workerRequests": 894,
+        "workerErrors": 0,
+        "d1RowsRead": 101637,
+        "d1RowsWritten": 3383,
+        "doRequests": 519
+      },
+      "observedPrior25": {
+        "workerRequests": 460,
+        "d1RowsRead": 30133,
+        "d1RowsWritten": 1105,
+        "doRequests": 191,
+        "doDurationGbSeconds": 4.816088704
+      },
+      "reserve": {
+        "workers": 2000,
+        "d1Reads": 400000,
+        "d1Writes": 10000,
+        "doRequests": 2000
+      },
+      "nominalResidualAfterReserve": {
+        "workers": 97106,
+        "d1Reads": 4498363,
+        "d1Writes": 86617,
+        "doRequests": 97481
+      },
+      "equivalentPriorWorkloadsIllustration": {
+        "workers": 211,
+        "d1Reads": 149,
+        "d1Writes": 78,
+        "doRequests": 510,
+        "qualification": "Arithmetic only, minimum 78 on these four dimensions under identical observed historical workload; excludes current DO duration/SQL dimensions, delayed usage, other concurrent workloads, 196-question activation and lifetime history growth. Not capacity guarantee, daily participation limit or admission decision."
+      },
+      "actualProtection": "Free provider financial boundary independently evidenced before v5; invalid request early rejection live verified; current room event stream read-only, WebSocket immediate, healthy continuous polling zero from prior accepted evidence; client authoritative acknowledgement/derived state retained.",
+      "unresolved": "250 daily entry and mutation safeguards are not comprehensive shared-quota protection. Registration checks distinct activity rows only for new registrations; existing sessions can insert rows independently, GETs and logout outside mutation counter. No safe exact account-wide remaining-quota oracle available; no legitimate replacement arbitrary participant cap inferred. No current measured capacity deficit for approved 25-client workload; speculative aggregate-cache/migration not admitted. Keep existing safeguards pending evidence-based scoped policy resolution; final real educational workload acceptance required.",
+      "sourceChanges": 0,
+      "providerMutations": 0
+    },
+    "stateReconciliation": {
+      "classification": "CORRECTION to existing canonical current-state fields only",
+      "previousTopLevelMetadata": {
+        "PROJECT_STATE": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "NEXT_EXECUTION": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "BLOCKER_REGISTRY": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "VALIDATION_REPORT": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "EXECUTION_LEDGER": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "REQUIREMENTS_MATRIX": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "ACCEPTANCE_GATES": {
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e"
+        },
+        "DEPLOYMENT_STATUS": {
+          "recorded_date": "2026-12-05",
+          "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+          "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e"
+        },
+        "DEPENDENCY_GRAPH": {
+          "recorded_date": "2026-12-05",
+          "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+          "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e"
+        },
+        "COST_CONSTRAINTS": {
+          "recorded_date": "2026-12-05",
+          "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+          "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e"
+        }
+      },
+      "previousCurrentAliases": {
+        "active_provider_release": {
+          "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
+          "deploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+          "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+          "syntheticFixturesEnabled": 0,
+          "educationalQuestionsEnabled": 0
+        },
+        "latest_technical_revision": {
+          "commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "latest_candidate": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "conclusion": "CI_VERIFIED_DEPLOYED_SYNTHETIC_ONLY",
+          "canonical_promotion": true,
+          "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442695",
+          "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658",
+          "workerd_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442682",
+          "preflight_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+          "backend_tests": 46,
+          "source_manifest_hashes": 64,
+          "synthetic_clients": 25,
+          "production": false,
+          "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
+          "frozen_preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47525704743",
+          "frozen_toolchain_status": "CI_VERIFIED",
+          "session_bootstrap_ci": {
+            "run_id": 47531269197,
+            "status": "SUCCESS"
+          },
+          "pressure_recovery_ci": {
+            "run_id": 47614045527,
+            "status": "CI_VERIFIED"
+          },
+          "realtime_benchmark": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
+          "transactional_journal": "CI_VERIFIED",
+          "realtime_production_integration": "CI_VERIFIED"
+        },
+        "verdict": "LIVE_SYNTHETIC_ACCEPTED_EDUCATIONAL_PENDING",
+        "deployment_status": {
+          "schema_version": 1,
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+          "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+          "state": "DEPLOYED_V5_AFFECTED_LIVE_VERIFIED_EDUCATIONAL_PENDING",
+          "worker_target": "station-arena-new",
+          "d1_target": "station-arena-new-db",
+          "db_binding": "DB",
+          "assets_binding": "ASSETS",
+          "url": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+          "production_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+          "cloud_resources_created_by_project": true,
+          "live_concurrency": 25,
+          "legacy_reuse": "FORBIDDEN",
+          "deployment_pipeline": "EXACT_CI_VERIFIED_V5_DEPLOYED_AFFECTED_LIVE_PASS",
+          "preflight": {
+            "commit": "f28e137a41c3a487253fd5441163350c6860c043",
+            "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
+            "cloud_writes": 0,
+            "synthetic": true
+          },
+          "live_concurrency_evidence": {
+            "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+            "versionNumber": 4,
+            "participants": 25,
+            "qualification": "Accepted prior live synthetic workload; v5 affected regression checks passed; no new 25-client replay."
+          },
+          "version_number": 5,
+          "version_id": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+          "deployment_id": "faf449e8-00b3-4354-8ce0-94539b474162",
+          "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v5_live_acceptance_20261206"
+        },
+        "cost_constraints": {
+          "schema_version": 1,
+          "recorded_date": "2026-12-06",
+          "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+          "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+          "maximum_additional_eur": 0,
+          "allow_billing_activation": false,
+          "allow_paid_runners": false,
+          "allow_paid_overages": false,
+          "owner_attested_workers_free": true,
+          "independent_subscription_verified": true,
+          "account_usage_verified": false,
+          "last_billing_read_status": 403,
+          "financial_gate": "V5_ADMISSION_VERIFIED_FINAL_R23_PENDING",
+          "github_ci": "Public repo standard hosted runner only",
+          "minimum_financial_read_permission": "Billing Read",
+          "subscription_verification_method": "Account-specific owner-authorized PDF alternative; byte hashes and account identity independently checked; not provider-signed billing attestation.",
+          "account_usage_observation_verified": true,
+          "account_usage_observation": {
+            "workerRequests": 894,
+            "workerErrors": 0,
+            "d1RowsRead": 101637,
+            "d1RowsWritten": 3383,
+            "doRequests": 519
+          },
+          "final_financial_acceptance": false
+        },
+        "dependency_validation": {
+          "evidence": "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+          "nodes": 25,
+          "edges": 42,
+          "acyclic": true,
+          "graph_matches_matrix": true,
+          "verified_gates_with_unverified_prerequisites": 0,
+          "eligible_pending": [
+            "R02",
+            "R06"
+          ],
+          "eligible_blocked": [
+            "R15"
+          ],
+          "final_gate_transitive_pending": [
+            "R02",
+            "R03",
+            "R04",
+            "R06",
+            "R15",
+            "R16",
+            "R17",
+            "R18",
+            "R19",
+            "R20",
+            "R21",
+            "R22",
+            "R23"
+          ]
+        },
+        "next_eligible_tasks": [
+          "R02",
+          "R03",
+          "R04",
+          "R06",
+          "R21",
+          "R22",
+          "R23",
+          "R24"
+        ]
+      },
+      "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "activeVersion": 5,
+      "previousLiveConcurrencyEvidenceSource": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+      "qualification": "Historical nested test evidence, old commits and actual prior live 25-client source remain unchanged. Current source metadata refers to v5, not a claim prior tests ran on v5.",
+      "crossRecordValidation": {
+        "result": "PASS",
+        "records": 10,
+        "requirements": 25,
+        "counts": {
+          "PENDING": 8,
+          "RUNNING": 0,
+          "FAILED": 0,
+          "REPAIRING": 0,
+          "BLOCKED": 0,
+          "VERIFIED": 17
+        },
+        "dependencyEligibility": [
+          "R02",
+          "R06"
+        ],
+        "method": "Equivalent direct invariant checks to canonical verify.mjs; no application CI replay."
+      }
+    },
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
     "productionComplete": false
   }
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
   "nodes": [
     {
       "id": "R00",
@@ -197,7 +197,7 @@
   ],
   "acyclic_validated": true,
   "latest_validation": {
-    "evidence": "docs/execution/CONCURRENCY_RECOVERY_AUDIT_20261205.json",
+    "evidence": "docs/execution/VALIDATION_REPORT.json#terminal_education_and_state_reconciliation_20261206",
     "nodes": 25,
     "edges": 42,
     "acyclic": true,
@@ -207,20 +207,12 @@
       "R02",
       "R06"
     ],
-    "eligible_blocked": [
-      "R15"
-    ],
+    "eligible_blocked": [],
     "final_gate_transitive_pending": [
       "R02",
       "R03",
       "R04",
       "R06",
-      "R15",
-      "R16",
-      "R17",
-      "R18",
-      "R19",
-      "R20",
       "R21",
       "R22",
       "R23"

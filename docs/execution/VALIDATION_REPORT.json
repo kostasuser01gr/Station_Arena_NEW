@@ -828,6 +828,51 @@
     "figma_latest": {
       "unresolved_comments": 0,
       "visual_parity": "NOT_VERIFIED: Figma Make rendering unsupported"
+    },
+    "live_visual": {
+      "run": 47624877589,
+      "artifactId": 15976904677,
+      "archive": "Station-Arena-live-synthetic-visual-20261206.zip",
+      "archiveSha256": "e935d2654e212847478d34840b1c73f4e98a5ad88ea55c9e4a7f41298ce2d0d0",
+      "bytes": 565415,
+      "privateLibraryCopy": "UPLOAD_SUCCEEDED",
+      "zipIntegrity": "PASS",
+      "reviewedImages": 4,
+      "files": [
+        {
+          "name": "chromium-desktop.png",
+          "size": [
+            1440,
+            1398
+          ],
+          "sha256": "35f82d1d58b4d6f013b8e5c986e9541944e011981f0f1f6bb7e3476f67df376b"
+        },
+        {
+          "name": "chromium-mobile.png",
+          "size": [
+            375,
+            2534
+          ],
+          "sha256": "93e8c6f7432c7435432ed82ee2b1743f81ecd773becc0b05d18280e271d295ad"
+        },
+        {
+          "name": "webkit-desktop.png",
+          "size": [
+            1440,
+            1398
+          ],
+          "sha256": "bde466665f6f6c1344b2654ad525e4c97467dd0222c995afd20572c5fef26844"
+        },
+        {
+          "name": "webkit-mobile.png",
+          "size": [
+            375,
+            2534
+          ],
+          "sha256": "36f956fe96be196894f19814f4ca886903f33ef1c7513104cabbf8b922e8ebe4"
+        }
+      ],
+      "observations": "Direct review: dark station rail, mint primary action, amber candidate label, responsive single-column mobile cards, bottom navigation, dashboard hierarchy consistent with DESIGN_SYSTEM.md. Four live homepage captures only; not exhaustive visual parity. Exact approved Figma Make rendering is unavailable via supported connector, so R06 remains pending."
     }
   },
   "execution_ledger_ci": {
@@ -1996,6 +2041,42 @@
       "financialAdmission": "VERIFIED_UNDER_APPROVED_METHOD",
       "liveUsageAndPostCost": "PENDING_R20_R23",
       "scope": "One synthetic-only release; actual provider permissions still apply; stop on quota/identity error."
+    },
+    "post_deployment_observation": {
+      "date": "2026-12-06",
+      "scope": "Account-wide UTC-day adaptive/provider telemetry after live validation; delayed, not final invoice or exact instantaneous quota",
+      "workersRequests": 856,
+      "workersErrors": 0,
+      "d1RowsRead": 98135,
+      "d1RowsWritten": 3353,
+      "doRequests": 518,
+      "doDurationGbSeconds": 28.537152,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "paidChangesPerformed": 0,
+      "finalFinancialAcceptance": "PENDING"
+    },
+    "auth02_workload_assessment": {
+      "status": "EVIDENCE_RECORDED_NOT_RESOLVED",
+      "observedLive25": {
+        "workersRequests": 460,
+        "d1RowsRead": 30133,
+        "d1RowsWritten": 1105,
+        "doRequests": 191,
+        "doDurationGbSeconds": 4.816088704
+      },
+      "tenEquivalentWorkloadsIllustration": {
+        "workersRequests": 4600,
+        "d1RowsRead": 301330,
+        "d1RowsWritten": 11050,
+        "doRequests": 1910,
+        "doDurationGbSeconds": 48.16088704,
+        "qualification": "Linear arithmetic scenario only; includes partial browser/cleanup observations; no upper bound, no approval of 250 distinct daily cap."
+      },
+      "currentDailyDistinctRegistrationGuard": 250,
+      "currentPerParticipantMutationGuard": 250,
+      "observedPlayers": 106,
+      "conclusion": "25 concurrent live match is verified; available measurements do not establish worst-case across login abuse, practice/exam mixes, concurrent rooms, historical data growth, other workloads, and all 250 activity mutations. Exact shared admission cap not proven necessary, neither unconditional removal nor a new arbitrary cap is justified. Retain existing protection pending scoped quota-aware calibration; no runtime change."
     }
   },
   "canonical_reconciliation": {

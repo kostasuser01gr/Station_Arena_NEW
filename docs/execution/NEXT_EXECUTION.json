@@ -9,7 +9,7 @@
     "R06"
   ],
   "next_eligible_tasks": [
-    "R18",
+    "R19",
     "R02",
     "R06"
   ],
@@ -290,13 +290,13 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "R17 verified. Deploy only the exact frozen Worker bundle/static assets to station-arena-new with verified D1 UUID and isolated SQLite class. Read back actual binding, namespace and active release; smoke then bounded synthetic tests.",
+    "exact_next": "Execute bounded live smoke, actual assets verification and 25-client concurrency on exact verified HTTPS origin, then read back resource consumption and synthetic history. Keep real educational activation blocked.",
     "blocking_dependencies": [
       "R02–R04 real educational source coverage, current-policy and public first-name-only distribution clearance",
       "R06 exact visual acceptance and AUTH-02 calibration",
       "R17–R24 actual isolated provider and live workload evidence"
     ],
-    "cloud_writes": 6,
+    "cloud_writes": 11,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false

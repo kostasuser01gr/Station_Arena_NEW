@@ -251,7 +251,7 @@
   },
   "latest_technical_revision": {
     "commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
-    "latest_candidate": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
+    "latest_candidate": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
     "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
@@ -273,7 +273,9 @@
     "pressure_recovery_ci": {
       "run_id": 47614045527,
       "status": "CI_VERIFIED"
-    }
+    },
+    "realtime_benchmark": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
+    "transactional_journal": "CI_NOT_FULLY_VERIFIED"
   },
   "execution_constitution": {
     "authority": "Direct user instruction, 2026-12-05",
@@ -285,12 +287,13 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Client-first acknowledgement, day-leading index and bounded resource-pressure recovery verified in CI. Reconcile actual account-wide remaining daily quotas, exact Figma visual acceptance and distribution scope of approved private content; calibrate AUTH-02 using actual workload evidence; follow R16–R24 isolated production gates. Vercel Git connections verified absent. No unrelated mutations.",
+    "exact_next": "Complete any pending journal CI; implement production authenticated D1-journal-driven event gateway and bounded recovery, session revocation and client reconciliation without changing authoritative grading. Validate with pinned toolchain and remeasure overhead, then resolve R15 account-wide actual quota evidence, existing Figma and content-distribution holds and R16–R24 production gates.",
     "blocking_dependencies": [
       "R15 actual daily quota headroom and deployment-time readback; Free plan verified, no repeat of prior HTTP 403",
       "R02 relevant visual/source completeness within Manual scope",
       "R04 exact reviewed version operational/current-policy and unrestricted first-name distribution clearance; owner company authorization attested, no independent approval fabricated",
-      "R06 exact Figma visual and protected educational integration; AUTH-02 remaining workload measurement"
+      "R06 exact Figma visual and protected educational integration; AUTH-02 remaining workload measurement",
+      "Real-time production transport needs authorized account-wide DO headroom, verified session revocation and journal recovery, exact pinned configuration and release binding readback; test-only benchmark is not deployment."
     ],
     "cloud_writes": 0,
     "owner_local_actions": 0,

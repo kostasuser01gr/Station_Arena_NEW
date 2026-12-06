@@ -1,0 +1,31 @@
+name: Authorized responsive acceptance v6
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live-responsive-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-responsive-acceptance
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SA_LIVE_APPROVED: '1'
+      SA_DEPLOYMENT_ORIGIN: 'https://station-arena-new.kostasfoskolakis19.workers.dev'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify actual deployed responsive correction and reconnect
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/live-responsive-acceptance.mjs

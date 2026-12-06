@@ -17,7 +17,7 @@
       "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite"
     },
     "P02": {
-      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "status": "PARTIAL_CANDIDATE_TESTED",
       "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending"
     },
     "P03": {
@@ -37,11 +37,12 @@
       "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
     },
     "P07": {
-      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "status": "PARTIAL_CANDIDATE_TESTED",
       "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation"
     },
     "P08": {
-      "status": "PENDING"
+      "status": "INTEGRATION_PENDING",
+      "scope": "Hosted actual Workerd synthetic mixed 25 clients and Chromium/WebKit fixtures; no production authorization."
     }
   },
   "implementationDone": false,
@@ -50,5 +51,5 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Verify legacy and resume CI. Execute actual V8 hosted Workerd and browser acceptance, privacy aggregation and mixed 25-client tests. Resolve genuine regressions only. Production roster/private delivery and V8 admission remain blockers."
+  "next": "Read V8 hosted integrated acceptance results; fix verified regressions. Real roster and V8 admission remain release gates."
 }

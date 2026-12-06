@@ -108,5 +108,9 @@
   "migrations/0011_v8_legacy_links.sql": "cd9cc5266dfa8bad744a4f22468e1ff4892ba892ee157915762bdaa6df637115",
   "worker/v8-legacy.mjs": "1145fa0be566aa2cef9da87d9e9de0106555fd3d4fcd6728f7a57f9c3c36613f",
   "src/features/LegacyLinkSettings.tsx": "21ebbccb612bacde5fbafe02d6e811f71f70fea605004d1b644fda744b932fdc",
-  "tests/v8-legacy.test.mjs": "fe4f8e34fb2605d12e5bcbe1cc680d17ed3a17f803eec1c2ecd3683eeb0ecfab"
+  "tests/v8-legacy.test.mjs": "fe4f8e34fb2605d12e5bcbe1cc680d17ed3a17f803eec1c2ecd3683eeb0ecfab",
+  "integration/v8-runtime.mjs": "216bed9e615161171b8b8616624908c3dad28a0b223179e0c84847a0b032a196",
+  "integration/v8-runtime-fixture.mjs": "cd686b59a03104aa18edea829e0dd5ab8cfdb674af3d5c4246b86ee03111bfa2",
+  "tests/v8-browser.e2e.mjs": "ce12dca5819bd076dd316f14b7b0fa73b9fbe4b11e157b8781e0e20fa11a7e79",
+  ".github/workflows/v8-integration.yml": "cfbd3e3111461d305f3a94ea03af2af83c401df9ae806bf8a5e47a5663a91f23"
 }

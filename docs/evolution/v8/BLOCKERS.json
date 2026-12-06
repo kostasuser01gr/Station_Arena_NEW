@@ -8,9 +8,9 @@
     },
     {
       "id": "V8-LEGACY-LINK",
-      "status": "IMPLEMENTED_PENDING_VALIDATION",
+      "status": "SYNTHETIC_TESTED",
       "scope": "Verified legacy ownership",
-      "reason": "Exact verified legacy code + active registry session, no historical merge or reclassification; hosted validation pending."
+      "reason": "Ownership linking tests pass; real ownership evidence remains necessary per participant."
     },
     {
       "id": "V8-ADMISSION",

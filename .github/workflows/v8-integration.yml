@@ -1,0 +1,47 @@
+name: V8 hosted integrated acceptance
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - '.github/workflows/v8-integration.yml'
+      - 'integration/v8-runtime*.mjs'
+      - 'tests/v8-browser.e2e.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v8-integrated
+  cancel-in-progress: true
+jobs:
+  integration:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Preserve accepted release records
+        run: git diff --exit-code d4559af48953e9488dc06595361a973a9b3d5c4a HEAD -- docs/execution docs/evolution/v7
+      - name: Isolated runtime dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-v8" --no-audit --no-fund miniflare@5.20261201.0-beta playwright@1.65.0
+          "$RUNNER_TEMP/sa-v8/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa-v8.key" -out "$RUNNER_TEMP/sa-v8.crt" >/dev/null 2>&1
+          echo "SA_MINIFLARE_MODULE=$RUNNER_TEMP/sa-v8/node_modules/miniflare/dist/src/index.js" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/sa-v8/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          echo "SA_TEST_TLS_KEY=$RUNNER_TEMP/sa-v8.key" >> "$GITHUB_ENV"
+          echo "SA_TEST_TLS_CERT=$RUNNER_TEMP/sa-v8.crt" >> "$GITHUB_ENV"
+      - name: 25 concurrent mixed V8 clients on Workerd
+        run: node integration/v8-runtime.mjs
+      - name: Build candidate with frozen dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.11.0 --activate
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Chromium and WebKit isolated acceptance
+        run: node tests/v8-browser.e2e.mjs

@@ -58,7 +58,18 @@
     "qualification": "SQLite adapter, typecheck and build, not live/browser"
   },
   "increment04": {
+    "commit": "4d12bf0037956cf54413ed925f49984cd1aa1d9b",
+    "run": 47664748919,
+    "job": 146130049300,
+    "conclusion": "success",
+    "tests": 74,
+    "failures": 0,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "qualification": "SQLite adapter, typecheck and build, not live/browser"
+  },
+  "integration": {
     "status": "PENDING_CI",
-    "scope": "Verified private legacy association, combined history and lifecycle, no production mutations"
+    "scope": "Workerd WSS plus mixed collaborative workload; actual Chromium and WebKit on isolated fixtures"
   }
 }

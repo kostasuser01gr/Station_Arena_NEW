@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -1316,7 +1316,7 @@
     "prior_http_status": 403,
     "minimum_read_only_permission": null,
     "scope": "Only the connected Cloudflare account; subscriptions and billing usage read endpoints",
-    "required": "Current account-wide remaining daily Worker requests and D1 rows allowance, with analytics latency acknowledged; no Billing Read request solely to reprove Free plan.",
+    "required": "Existing mandatory pre-write shared quota headroom requirement is not satisfied by empty telemetry groups. Proposed hard-cap financial admission method and synthetic-release sequencing require explicit owner amendment; no provider writes before applicable admission.",
     "spending_authorized": false,
     "provider_mutation_authorized": false,
     "no_repeat_without_changed_scope": true,
@@ -1419,6 +1419,41 @@
         "https://developers.cloudflare.com/d1/reference/faq/"
       ],
       "production": false
+    },
+    "proposed_admission_method": {
+      "id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
+      "status": "PENDING_EXPLICIT_OWNER_APPROVAL",
+      "classification": "Proposed acceptance-method amendment, not a new gate or a waiver; architecture and 25-gate denominator unchanged.",
+      "baseline": "1c2b89b8077e703b77fa55140188cf276778a46e",
+      "verifiedImplementation": "6646fb469447431788894b183e2168fa10b506ca",
+      "financial": {
+        "currentContract": "ISOLATION_CONTRACT.md deployment admission steps 1 and 2, plus DEPLOYMENT_CONTRACT.md; current shared quota headroom must be verified before writes",
+        "proposed": "For a single bounded isolated synthetic-content release, independently confirmed Workers Free, no paid resource or billing changes, provider-enforced hard Free limits, exact target absence and available inventory capacity, observed account-wide analytics and documented bounded reserve constitute financial admission. Missing or delayed telemetry remains unknown, never zero; no guarantee of availability or exact remaining quota. Abort the bounded test on quota or identity failure, do not upgrade or retry indefinitely. Actual live resource measurements remain mandatory R20; R23 remains actual post-deployment release and zero-cost verification. Re-read inventory and Free-plan evidence before writes and reject changed conditions.",
+        "risk": "Shared quotas may be exhausted, causing interruption to this or other account workloads. No paid fallback, no new runtime cap, no guarantee of availability.",
+        "references": [
+          "https://developers.cloudflare.com/changelog/product/d1/",
+          "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+          "https://developers.cloudflare.com/workers/platform/limits/"
+        ],
+        "priorBudgetRef": "VALIDATION_REPORT.json#financial_permission.realtime_validation_budget"
+      },
+      "syntheticRelease": {
+        "currentContract": "Isolation step 2 requires content approval/coverage before provisioning despite step 5 synthetic initial tests.",
+        "proposed": "Permit only the exact CI-verified isolated Worker/D1/SQLite DO to be provisioned and tested with an empty bank or synthetic fixtures before R02–R04 and exact Figma visual acceptance. No private manual, real educational content, participant roster or old application data imported or exposed. Keep R02–R04, R06, R21, R22 and R24 unverified until their actual criteria pass. Real content remains disabled until exact-version current-policy and unrestricted public first-name-only distribution authorization, source completeness and assessment acceptance are evidenced. No production-completion claim for synthetic release.",
+        "scope": {
+          "worker": "station-arena-new",
+          "database": "station-arena-new-db",
+          "binding": "ROOM_EVENTS",
+          "class": "StationArenaRoomEvents",
+          "storage": "sqlite",
+          "entrypoint": "worker/realtime.mjs",
+          "d1Migrations": 5
+        },
+        "risk": "An internet-accessible synthetic-only candidate is not the final training application. External use is subject to existing security and resource protection."
+      },
+      "approved": false,
+      "applied": false,
+      "providerWrites": 0
     }
   },
   "canonical_reconciliation": {
@@ -1438,7 +1473,12 @@
     ],
     "authority_promotion": true,
     "authorization_hold_preserved": true,
-    "reason": "Exact source branch tested in all three CI pipelines and fast-forwarded to main; no production gate or external approval promoted."
+    "reason": "Exact source branch tested in all three CI pipelines and fast-forwarded to main; no production gate or external approval promoted.",
+    "current_authoritative_tested_source": "6646fb469447431788894b183e2168fa10b506ca",
+    "prior_checkpoint": "1c2b89b8077e703b77fa55140188cf276778a46e",
+    "source_change_since_verified_commit": "Only canonical execution records; no release input drift",
+    "historical_baselines_preserved": true,
+    "gate_denominator": 25
   },
   "first_name_entry": {
     "commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
@@ -1838,5 +1878,11 @@
       "scope": "Actual gateway/React integration; core D1 answer path replaces full room snapshots with targeted member/current question queries; monotonic event deltas; no continuous polling when realtime capability present; legacy core compatibility retained. No scoring moved to clients. No new runtime dependency or fifth-party provider.",
       "production": false
     }
+  },
+  "historical_record_baseline": {
+    "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "recorded_date": "2026-12-05",
+    "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
   }
 }

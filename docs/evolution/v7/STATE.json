@@ -21,9 +21,9 @@
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
     "verifiedWorkstreams": 0,
-    "validatedCommit": "0d621f86a579895713f11628b6a5ec55c5659f4f",
+    "validatedCommit": "6d8c37ed41e824456eb3b1d035e3dd6e1db42872",
     "ci": {
-      "run": 47646009261,
+      "run": 47646126905,
       "conclusion": "success"
     }
   },
@@ -49,21 +49,29 @@
     "W04": {
       "status": "RUNNING",
       "increment": "Client event batch reduction preserving ordered revision semantics; parity tests and 25-player frame microbenchmark",
-      "next": "Inspect hosted microbenchmark and full 25-client runtime; reject slower candidates."
+      "next": "Inspect hosted microbenchmark and full 25-client runtime; reject slower candidates.",
+      "incrementEvidence": "Parity PASS; 20k loops of 25-player batch median 145.68ms -> 44.87ms, synthetic CPU only. End-to-end pending."
     },
     "W05": {
       "status": "RUNNING",
       "increment": "Reproducible six-history-size SQL covering-index comparison and room-finish parity; no candidate index migration",
-      "next": "Inspect evidence; compare write amplification and incremental aggregate approach before selecting."
+      "next": "Inspect evidence; compare write amplification and incremental aggregate approach before selecting.",
+      "incrementEvidence": "Covering index exact parity and synthetic timings, 20k rows 203.05ms -> 161.68ms; unbounded scan remains, not selected."
     },
     "W06": {
-      "status": "PLANNED"
+      "status": "RUNNING",
+      "increment": "Deterministic category recommendations and optional bounded server spaced practice",
+      "next": "Verify CI, disabled-question and exam isolation, browser UX and performance."
     },
     "W07": {
-      "status": "PLANNED"
+      "status": "RUNNING",
+      "increment": "Native focus, responsive recovery controls, reduced motion and feedback polish",
+      "next": "Chromium/WebKit regression and changed-view verification."
     },
     "W08": {
-      "status": "PLANNED"
+      "status": "RUNNING",
+      "increment": "Native manifest, local icons and public-only offline fallback, no private cache or mutation replay",
+      "next": "Browser install/update/offline and rollback tests; confirm actual static assets."
     }
   },
   "constraints": {
@@ -87,5 +95,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect W04/W05 CI; continue independent W06–W08; W01/W02 evidence remains unresolved."
+  "next": "Inspect W06–W08 candidate CI; build and run browser/workerd integration; W05 incremental aggregates candidate and W01/W02 independent remaining work."
 }

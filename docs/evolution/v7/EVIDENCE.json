@@ -29,6 +29,30 @@
       "run": 47646009261,
       "conclusion": "success",
       "scope": "synthetic recovery and backend regression; browser and workerd pending"
+    },
+    {
+      "commit": "6d8c37ed41e824456eb3b1d035e3dd6e1db42872",
+      "run": 47646126905,
+      "conclusion": "success",
+      "scope": "client delta parity and SQLite covering-index comparison",
+      "measurements": {
+        "clientFrameBaselineMs": [
+          149.240437,
+          145.680185,
+          143.657088
+        ],
+        "candidateMs": [
+          44.873632,
+          44.920553,
+          44.781224
+        ],
+        "loops": 20000,
+        "sqlite20000": {
+          "baselineMs": 203.054737,
+          "candidateMs": 161.677712
+        },
+        "qualification": "Synthetic CPU/wall-clock microbenchmarks, not end-to-end or billed rows; covering index not deployed"
+      }
     }
   ],
   "providerInventory": {

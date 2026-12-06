@@ -9,6 +9,7 @@ import { CloudPractice, CloudArena } from "./features/CloudPlay";
 import { api, ApiError, type ProfileData } from "./services/api";
 import { exportProgress } from "./services/storage";
 import { RecoveryEntry, RecoverySettings } from "./features/Recovery";
+import { recommendations } from "./engines/recommendations";
 
 const copy = {
   el: { home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
@@ -54,6 +55,8 @@ function Shell() {
   const t = copy[state.locale];
   const [palette, setPalette] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [online,setOnline]=useState(navigator.onLine);
+  useEffect(()=>{const update=()=>setOnline(navigator.onLine);window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{window.removeEventListener('online',update);window.removeEventListener('offline',update)}},[]);
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalette((v) => !v); }
@@ -78,7 +81,7 @@ function Shell() {
       <header className="topbar">
         <button className="mobile-brand" onClick={() => setMobileMenu((v) => !v)} aria-label="Menu"><span className="brand-mark">S<span>A</span></span></button>
         <button className="command-trigger" aria-haspopup="dialog" aria-expanded={palette} onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
-        <div className="top-actions"><span className="status-pill"><Icon name="wifi" size={15}/>{state.locale === "el" ? "Online" : "Online"}</span><button aria-label="Theme" onClick={() => dispatch({ type: "SET_THEME", theme: state.theme === "light" ? "dark" : "light" })}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
+        <div className="top-actions"><span className="status-pill" role="status"><Icon name="wifi" size={15}/>{online?"Online":state.locale==="el"?"Εκτός σύνδεσης":"Offline"}</span><button aria-label="Theme" onClick={() => dispatch({ type: "SET_THEME", theme: state.theme === "light" ? "dark" : "light" })}><Icon name="sun"/></button><button className="avatar" onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
       </header>
       <div className="route-content">
         {state.route === "home" && <Dashboard go={go}/>}
@@ -154,6 +157,7 @@ function Achievements(){
 function Learning({ go }: { go: (route: RouteId, category?: string) => void }) {
   const { state } = useApp();
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "12 ΔΙΑΔΡΟΜΕΣ" : "12 LEARNING PATHS"}</p><h1>{state.locale === "el" ? "Βιβλιοθήκη μάθησης" : "Learning library"}</h1><p>{state.locale === "el" ? "Η δομή είναι έτοιμη για εγκεκριμένο περιεχόμενο. Τα διαθέσιμα παραδείγματα επισημαίνονται καθαρά." : "The structure is ready for approved content. Available examples are clearly labeled."}</p></div><Button onClick={() => go("practice")} icon="bolt">{state.locale === "el" ? "Γρήγορη εξάσκηση" : "Quick practice"}</Button></div>
+    <section className="settings-card recommendation-card" aria-label={state.locale==="el"?"Προτάσεις μάθησης":"Learning recommendations"}><h2>{state.locale==="el"?"Η επόμενη αποστολή σου":"Your next learning mission"}</h2><p>{state.locale==="el"?"Προτάσεις από την πρόσφατη ολοκληρωμένη πρόοδο. Η επιλογή παραμένει δική σου.":"Recommendations from recent completed progress. The choice remains yours."}</p>{recommendations(state.attempts,state.counts,state.mastered,Date.now()).slice(0,3).map(r=>{const path=learningPaths.find(p=>p.id===r.category);if(!path)return null;return <div className="recommendation-row" key={r.category}><div><strong>{path.title[state.locale]}</strong><p>{r.due>0?(state.locale==="el"?"Πιθανές επαναλήψεις: ":"Suggested reviews: ")+r.due:(state.locale==="el"?"Κάλυψη γνώσης: ":"Mastered coverage: ")+r.coverage+"%"}</p></div><Button variant="secondary" onClick={()=>go("practice",r.category)}>{state.locale==="el"?"Εξάσκηση":"Practice"}</Button></div>})}</section>
     <CampaignSummary go={go}/><section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const total=state.counts.find(q=>q.category===path.id)?.n??0;const mastered=Math.min(total,state.mastered.filter(q=>q.category===path.id).length);const available=total>0; return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0}/><p data-testid={"campaign-"+path.id}>{mastered}/{total} {state.locale==="el"?"ερωτήσεις κατακτημένες":"questions mastered"}{total>0&&mastered===total?(state.locale==="el"?" · Ολοκληρώθηκε":" · Completed"):""}</p><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice", path.id)}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
   </main>;
 }

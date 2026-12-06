@@ -247,3 +247,15 @@ test('optional recovery: same-name isolation, one-time exchange, revocation, ori
   eq(await call('login',{name:'Normal'}),200);
  }finally{sqlite.close()}
 });
+
+test('optional spaced practice preserves enabled question and exam boundaries',async()=>{
+ const {sqlite,call,login}=await setup();
+ try{
+ const a=await login(0),t=Date.now()-8*86400000;
+ sqlite.prepare("INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?)").run('old','p0','q0',null,null,'b',0,0,t);
+ for(let i=1;i<=5;i++)sqlite.prepare("INSERT INTO attempts VALUES(?,?,?,?,?,?,?,?,?)").run('recent'+i,'p0','q'+i,null,null,'a',1,120,t+i);
+ const r=eq(await call('practice/new',{category:'synthetic',spaced:true},a),200);assert.equal(r.question.id,'q0');noKeys(r.question);
+ eq(await call('practice/new',{review:true,spaced:true},a),400);
+ eq(await call('exams/start',{},a),200);eq(await call('practice/new',{spaced:true},a),409);
+ }finally{sqlite.close()}
+});

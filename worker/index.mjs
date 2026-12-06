@@ -103,6 +103,26 @@ async function pick(db,p,category){
  const filter=category?' AND q.category=?':'';
  return first(db,`SELECT q.* FROM questions q WHERE q.enabled=1${filter} ORDER BY CASE WHEN q.id IN (SELECT a.question_id FROM attempts a WHERE a.player_id=? AND ${completed} ORDER BY a.created DESC LIMIT 5) THEN 1 ELSE 0 END, ABS(q.difficulty-?), (SELECT COUNT(*) FROM attempts a WHERE a.player_id=? AND a.question_id=q.id AND a.correct=1 AND ${completed}), RANDOM() LIMIT 1`,...(category?[category,p.id,target,p.id]:[p.id,target,p.id]));
 }
+// Opt-in spaced practice. Bounded completed history, no client authority, no answer exposure.
+async function pickSpaced(db,p,category,t){
+ const filter=category?' AND q.category=?':'';
+ const row=await first(db,`WITH recent AS (
+ SELECT a.question_id,a.correct,a.created,a.id FROM attempts a
+ WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
+ ORDER BY a.created DESC,a.id DESC LIMIT 500
+ ), ranked AS (
+ SELECT question_id,correct,created,id,ROW_NUMBER() OVER(PARTITION BY question_id ORDER BY created DESC,id DESC) pos FROM recent
+ ), latest AS (
+ SELECT a.question_id,a.created + CASE WHEN a.correct=0 THEN 0
+ WHEN b.correct=1 AND c.correct=1 THEN 604800000 WHEN b.correct=1 THEN 259200000 ELSE 86400000 END due
+ FROM ranked a LEFT JOIN ranked b ON a.question_id=b.question_id AND b.pos=2
+ LEFT JOIN ranked c ON a.question_id=c.question_id AND c.pos=3 WHERE a.pos=1
+ )
+ SELECT q.* FROM questions q JOIN latest l ON l.question_id=q.id
+ WHERE q.enabled=1 AND l.due<=? AND q.id NOT IN(SELECT question_id FROM recent ORDER BY created DESC,id DESC LIMIT 5)${filter}
+ ORDER BY l.due,q.id LIMIT 1`,...(category?[p.id,t,category]:[p.id,t]));
+ return row??pick(db,p,category);
+}
 async function pickMistake(db,p,category){
  const filter=category?' AND q.category=?':'';
  // Only the authenticated player's completed history. Bounded by the same 500-attempt profile window.
@@ -216,7 +236,7 @@ LEFT JOIN exam_answers prev ON prev.exam_id=e.id AND prev.position=i.position-1
 ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id,q.category,EXISTS(SELECT 1 FROM attempts a WHERE a.player_id=? AND a.question_id=q.id AND a.correct=1 AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))) mastered FROM questions q WHERE q.enabled=1 ORDER BY q.category,q.id`,p.id);const categoryCounts=new Map();for(const q of enabled)categoryCounts.set(q.category,(categoryCounts.get(q.category)||0)+1);const counts=Array.from(categoryCounts,([category,n])=>({category,n}));const mastered=enabled.filter(q=>q.mastered).map(({id,category})=>({id,category}));return json({profile:publicPlayer(p),attempts:rows.reverse().map(a=>({...a,correct:!!a.correct,completedAt:new Date(a.created).toISOString()})),counts,mastered,totals},200,continuationHeaders);}
  if(path==='/api/resume'&&r.method==='GET'){const t=now();const e=await first(db,"SELECT id FROM exams WHERE player_id=? AND status='active' AND expires>=? ORDER BY created DESC LIMIT 1",p.id,t);const room=await first(db,"SELECT r.id FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND r.created>=? ORDER BY r.created DESC LIMIT 1",p.id,t-3600000);return json({examId:e?.id??null,roomId:room?.id??null});}
  if(path==='/api/logout'&&r.method==='POST'){await run(db,'DELETE FROM sessions WHERE id=?',await hash(cookie(r)));return json({ok:true},200,{'Set-Cookie':sessionCookie('',0)});}
- if(path==='/api/practice/new'&&r.method==='POST'){await enforcePracticeIsolation(db,p);const b=await body(r),category=b.category?text(b.category,40):null;if(b.review!==undefined&&typeof b.review!=='boolean')fail(400,'Invalid review mode');const q=b.review?await pickMistake(db,p,category):await pick(db,p,category);if(!q)fail(404,b.review?'No mistakes to review':'No approved questions');const id=crypto.randomUUID(),t=now();await run(db,'INSERT INTO practice VALUES(?,?,?,?,?)',id,p.id,q.id,t,t+900000);return json({id,question:publicQuestion(q,id)});}
+ if(path==='/api/practice/new'&&r.method==='POST'){await enforcePracticeIsolation(db,p);const b=await body(r),category=b.category?text(b.category,40):null;if((b.review!==undefined&&typeof b.review!=='boolean')||(b.spaced!==undefined&&typeof b.spaced!=='boolean')||(b.review&&b.spaced))fail(400,'Invalid review mode');const q=b.review?await pickMistake(db,p,category):b.spaced?await pickSpaced(db,p,category,now()):await pick(db,p,category);if(!q)fail(404,b.review?'No mistakes to review':'No approved questions');const id=crypto.randomUUID(),t=now();await run(db,'INSERT INTO practice VALUES(?,?,?,?,?)',id,p.id,q.id,t,t+900000);return json({id,question:publicQuestion(q,id)});}
  if(path==='/api/practice/answer'&&r.method==='POST'){await enforcePracticeIsolation(db,p);const b=await body(r),id=text(b.id,64),opt=b.option;const a=await first(db,'SELECT * FROM practice WHERE id=? AND player_id=?',id,p.id);if(!a)fail(404,'Attempt not found');const q=await first(db,'SELECT * FROM questions WHERE id=? AND enabled=1',a.question_id);if(!q)fail(409,'Question withdrawn');const result=await answer(db,q,p,id,opt,null,null,a.started,a.expires);await enforcePracticeIsolation(db,p);return json(result);}
  if(path==='/api/exams/start'&&r.method==='POST'){
   const existing=await activeExam(db,p);if(existing)return json(await examSnapshot(db,existing.id,p));

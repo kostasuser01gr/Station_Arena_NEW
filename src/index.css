@@ -287,3 +287,21 @@
 .page-heading h1 { overflow-wrap:anywhere; }
 .player-list > div { grid-template-columns:36px minmax(0,1fr) auto; }
 .player-list p { min-width:0; overflow-wrap:anywhere; }
+
+/* V7: native accessible feedback; no external assets or blocking motion. */
+.recovery-panel { margin-block: 16px; min-width:0; overflow-wrap:anywhere; }
+.recovery-panel summary { cursor:pointer; padding:12px 0; min-height:44px; font-weight:650; }
+.recovery-panel form,.recovery-panel > div { display:grid; gap:10px; min-width:0; }
+.recovery-panel input { width:100%; min-width:0; min-height:44px; border:1px solid var(--border); border-radius:12px; padding:10px; background:var(--surface-2); color:var(--text); font-family:ui-monospace,monospace; }
+.recovery-panel .settings-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.recommendation-card { margin-bottom:20px; }
+.recommendation-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-block:12px; border-top:1px solid var(--border); }
+.recommendation-row > div { min-width:0; overflow-wrap:anywhere; }
+.recommendation-row p { margin:4px 0 0; color:var(--muted); }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+.answers button,.button { transition:transform 130ms ease, background-color 130ms ease, border-color 130ms ease; }
+@media (hover:hover) { .answers button:not(:disabled):hover,.button:not(:disabled):hover { transform:translateY(-1px); } }
+.answers button:not(:disabled):active,.button:not(:disabled):active { transform:scale(.985); }
+.explanation { animation:sa-feedback-in 160ms ease-out both; }
+@keyframes sa-feedback-in { from {opacity:.85;transform:translateY(3px)} to {opacity:1;transform:translateY(0)} }
+@media (prefers-reduced-motion:reduce) { .answers button,.button,.explanation { animation:none!important;transition:none!important;transform:none!important; } }

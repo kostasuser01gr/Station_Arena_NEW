@@ -13,8 +13,8 @@
     "RUNNING": 0,
     "FAILED": 0,
     "REPAIRING": 0,
-    "BLOCKED": 3,
-    "VERIFIED": 11
+    "BLOCKED": 2,
+    "VERIFIED": 12
   },
   "scope": "Public implementation and sanitized evidence only",
   "authority": "Explicit approved pending tasks only; immutable requirements and acceptance gates; no implied scope changes; ambiguity blocks affected task only",
@@ -329,7 +329,7 @@
       "AUTH-04_SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY"
     ],
     "admission_amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
-    "amendment_status": "PENDING_EXPLICIT_OWNER_APPROVAL"
+    "amendment_status": "APPROVED_APPLIED"
   },
   "current_participant_admission": {
     "registration": "first-name-only",
@@ -338,8 +338,8 @@
     "scope": "Existing verified source; AUTH-02 remains pending"
   },
   "current_financial_method": {
-    "status": "BLOCKED",
+    "status": "VERIFIED",
     "amendment_id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
-    "approval": "PENDING_EXPLICIT_OWNER_APPROVAL"
+    "approval": "APPROVED_APPLIED"
   }
 }

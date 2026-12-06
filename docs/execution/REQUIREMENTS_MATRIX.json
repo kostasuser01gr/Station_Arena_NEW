@@ -113,9 +113,12 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
         "docs/execution/VALIDATION_REPORT.json#realtime_transport",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
+        "docs/execution/VALIDATION_REPORT.json#realtime_transport"
       ],
-      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery verified in Chromium and WebKit: 503 retry preserves identity, XP, player count. Category challenge, mistake review, mastery, achievement persistence, analytics, solo/exams, multiplayer reconnect and network interruption, answer formats, keyboard dialog and eight viewports passed; final exact Figma visual/design acceptance and protected educational distribution remain pending. Client-first authoritative acknowledgement verified; additive day-leading budget index verified; bounded pressure recovery CI_VERIFIED. No changed admission limit or client scoring. Figma exact visual and protected distribution pending. Measured synthetic WebSocket/DO transport benefit established (437 vs 312 HTTP requests; 127058 vs 86063 D1 rows read; 5036 vs 37 ms round P95). Atomic D1 journal candidate CI_VERIFIED. Production gateway, revocation/recovery and browser integration not yet accepted.",
+      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery verified in Chromium and WebKit: 503 retry preserves identity, XP, player count. Category challenge, mistake review, mastery, achievement persistence, analytics, solo/exams, multiplayer reconnect and network interruption, answer formats, keyboard dialog and eight viewports passed; final exact Figma visual/design acceptance and protected educational distribution remain pending. Client-first authoritative acknowledgement verified; additive day-leading budget index verified; bounded pressure recovery CI_VERIFIED. No changed admission limit or client scoring. Figma exact visual and protected distribution pending. Measured synthetic WebSocket/DO transport benefit established (437 vs 312 HTTP requests; 127058 vs 86063 D1 rows read; 5036 vs 37 ms round P95). Atomic D1 journal candidate CI_VERIFIED. Production gateway, revocation/recovery and browser integration not yet accepted. Production-candidate authenticated journal-driven hibernatable WebSocket gateway and real React client integrated and CI verified, including 25-client runtime, recovery, ordered revisions and two-browser zero healthy polling. Actual provider hibernation/usage, Figma exact parity, protected distribution and AUTH-02 remain pending.",
       "mandatory": true
     },
     {
@@ -127,9 +130,11 @@
       ],
       "evidence": [
         "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
+        "6646fb469447431788894b183e2168fa10b506ca",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185"
       ],
-      "scope": "Latest successful application CI revision reconciled descriptively with actual source; unresolved authorization holds retained, no automatic canonical promotion.",
+      "scope": "Exact realtime convergence source promoted by verified fast-forward after three successful CI pipelines; production authorization holds preserved.",
       "mandatory": true
     },
     {
@@ -157,9 +162,11 @@
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210"
       ],
-      "scope": "54/54 source hashes and dependency audit verified in latest application CI; frozen deployment preflight separately successful.",
+      "scope": "64/64 source hashes and frozen application/deployment dependency parity and audits passed; dependency lock unchanged.",
       "mandatory": true
     },
     {
@@ -171,9 +178,10 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185"
       ],
-      "scope": "Semantic typecheck and production frontend build verified in latest application CI; not live deployment.",
+      "scope": "Semantic typecheck and production frontend build verified on exact integrated revision; not live deployment.",
       "mandatory": true
     },
     {
@@ -185,9 +193,10 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185"
       ],
-      "scope": "43/43 backend regression tests passed in latest application CI.",
+      "scope": "46/46 backend/operator regression tests passed on integrated source; provider identity guard now includes SQLite namespace.",
       "mandatory": true
     },
     {
@@ -200,9 +209,10 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185"
       ],
-      "scope": "Chromium and WebKit pass on eight viewports; 503 retry preserves profile, XP and player count; zero browser page errors.",
+      "scope": "Prior eight-viewport browser regression plus real gateway/React WebSocket browser integration passed in Chromium and WebKit; zero healthy polling GETs, reconnect PASS, zero page errors.",
       "mandatory": true
     },
     {
@@ -214,9 +224,10 @@
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
-        "integration/workerd.mjs"
+        "integration/workerd.mjs",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211"
       ],
-      "scope": "25 concurrent synthetic multiplayer and 25 independent concurrent exams passed in workerd/D1; 196 synthetic content import and rollback also verified. Not live production.",
+      "scope": "25 concurrent synthetic multiplayer and 25 independent concurrent exams passed in workerd/D1; 196 synthetic content import and rollback also verified. Not live production. Actual production-candidate gateway/class sustained 25 synthetic concurrent participants, five rounds, 125 unique accepted answers and 156 ordered journal revisions; publication failure recovery, revocation and isolation passed.",
       "mandatory": true
     },
     {
@@ -234,9 +245,10 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211"
       ],
-      "scope": "Original 0000–0002 isolated migration baseline unchanged; additive 0003 day-leading index verified by application and workerd tests, no destructive history changes. Production migration not executed. Additive 0004 room event journal committed; CI_VERIFIED; no production migration.",
+      "scope": "Original 0000–0002 isolated migration baseline unchanged; additive 0003 day-leading index verified by application and workerd tests, no destructive history changes. Production migration not executed. Additive 0004 room event journal committed; CI_VERIFIED; no production migration. All five D1 migrations preserved and exercised by latest integrated runtime CI.",
       "mandatory": true
     },
     {
@@ -247,9 +259,10 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#cloudflare_readback",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ],
-      "scope": "Account-specific 2026-12-05 dashboard verifies Workers Free, $0 and no payment method; 8/100 Workers, 5/10 D1, 643072 reported bytes; successful GraphQL weekly positive control. Empty daily groups are not exact zero consumption; current daily headroom and deployment-time readback remain unresolved. Do not request Billing Read solely to reproduce subscription evidence. SQLite-backed DO nominal Free compatibility and 4 existing namespaces verified; weekly analytics positive, exact current daily headroom and storage sum unresolved. No new namespace.",
+      "scope": "Account-specific 2026-12-05 dashboard verifies Workers Free, $0 and no payment method; 8/100 Workers, 5/10 D1, 643072 reported bytes; successful GraphQL weekly positive control. Empty daily groups are not exact zero consumption; current daily headroom and deployment-time readback remain unresolved. Do not request Billing Read solely to reproduce subscription evidence. SQLite-backed DO nominal Free compatibility and 4 existing namespaces verified; weekly analytics positive, exact current daily headroom and storage sum unresolved. No new namespace. Existing-account quota readback repeated 2026-12-06: 8 Workers, 5 D1, 4 SQLite DO namespaces, exact targets absent; 3/4 DO storage groups report maxima totaling 307200 bytes. Current-day usage groups empty, not measured zero. Conservative bounded validation reserve established; pre-existing account headroom at R15 is distinct from new-release live consumption at R20. No Billing Read repeat or waiver.",
       "mandatory": true
     },
     {
@@ -273,9 +286,11 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47529388515",
         "docs/execution/VALIDATION_REPORT.json#release_readback_preparation",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269268",
-        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574"
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185"
       ],
-      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending. Read-only isolated provider receipt and active version guard implemented and synthetic CI verified; no actual resource readback. Additive migration and frozen preflight verified at current technical candidate; actual provider release remains gated. DO configuration requires pinned-toolchain proof, authorized isolated namespace identity and updated release binding checks before activation; no production DO binding added.",
+      "scope": "Frozen isolated deployment manifest and transitive lock, application dependency parity, integrity, security audit, Worker/asset bundle and synthetic Cloudflare dry-run verified in CI. Actual provider identity and financially gated deployment/promotion remain pending. Read-only isolated provider receipt and active version guard implemented and synthetic CI verified; no actual resource readback. Additive migration and frozen preflight verified at current technical candidate; actual provider release remains gated. DO configuration requires pinned-toolchain proof, authorized isolated namespace identity and updated release binding checks before activation; no production DO binding added. Final integrated source passes credential-free pinned-toolchain preflight with exact ROOM_EVENTS binding and SQLite class lifecycle declaration; provider readback guard updated and tested. Real resource identities and financial admission remain pending.",
       "mandatory": true
     },
     {
@@ -324,8 +339,10 @@
       "depends_on": [
         "R19"
       ],
-      "evidence": [],
-      "scope": "Measure latency, synchronization, errors, quota usage and recovery",
+      "evidence": [
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211"
+      ],
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured.",
       "mandatory": true
     },
     {

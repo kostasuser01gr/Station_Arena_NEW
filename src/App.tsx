@@ -12,6 +12,7 @@ import { RecoveryEntry, RecoverySettings } from "./features/Recovery";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
 import {TeamHub} from "./features/TeamHub";
+import {LegacyLinkSettings} from "./features/LegacyLinkSettings";
 import type {Preferences} from "./domain/models";
 
 const copy = {
@@ -196,6 +197,7 @@ function Settings() {
     <PersonalPreferences/>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
     <RecoverySettings/>
+    <LegacyLinkSettings/>
     <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>ID {state.profile?.id.slice(0, 8)}…</small></div><Button variant="ghost" onClick={async () => {try{await api("logout",{});dispatch({type:"SET_PROFILE",profile:null});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
   </div></main>;

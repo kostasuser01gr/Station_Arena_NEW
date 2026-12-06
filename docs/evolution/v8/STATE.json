@@ -14,26 +14,26 @@
   "workstreams": {
     "P01": {
       "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved"
+      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite"
     },
     "P02": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Candidate Worker entry intercepts /api/login; atomic pending invitation activation, first-name-first UI, reuses existing recovery; verified legacy link and actual browser/runtime acceptance pending"
+      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending"
     },
     "P03": {
       "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending"
+      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending; linked private history and immediate resume routing"
     },
     "P04": {
       "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links"
+      "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links; combined owned history, lifetime totals, mastery and adaptive question selection"
     },
     "P05": {
-      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "status": "PARTIAL_CANDIDATE_TESTED",
       "scope": "Real registry-scoped team directory, goals/challenges/activities/announcements, operator creation/closure, transactional participant-reported completion and opt-in feed"
     },
     "P06": {
-      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "status": "PARTIAL_CANDIDATE_TESTED",
       "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
     },
     "P07": {
@@ -50,5 +50,5 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Verify team CI and privacy boundaries. Implement verified legacy linking and direct safe resume; exercise V8 actual worker runtime, integrated browser, mixed concurrent workload, migration/resource checks. Production remains V7 pending roster and V8 financial admission."
+  "next": "Verify legacy and resume CI. Execute actual V8 hosted Workerd and browser acceptance, privacy aggregation and mixed 25-client tests. Resolve genuine regressions only. Production roster/private delivery and V8 admission remain blockers."
 }

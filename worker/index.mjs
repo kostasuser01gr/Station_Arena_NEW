@@ -96,20 +96,22 @@ async function snapshot(db,id,p){
 }
 async function activeExam(db,p){return first(db,"SELECT id FROM exams WHERE player_id=? AND status='active' AND expires>=? ORDER BY created DESC,id LIMIT 1",p.id,now());}
 async function enforcePracticeIsolation(db,p){if(await activeExam(db,p))fail(409,'Finish the active exam before practicing');}
-async function pick(db,p,category){
+async function pick(db,p,category,linked=false){
+ const scope=linked?'a.player_id IN (SELECT ? UNION ALL SELECT legacy_player_id FROM v8_legacy_links WHERE registry_player_id=?)':'a.player_id=?',ids=linked?[p.id,p.id]:[p.id];
  const completed="(a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))";
- const recent=await all(db,`SELECT a.question_id,a.correct FROM attempts a WHERE a.player_id=? AND ${completed} ORDER BY a.created DESC LIMIT 8`,p.id);
+ const recent=await all(db,`SELECT a.question_id,a.correct FROM attempts a WHERE ${scope} AND ${completed} ORDER BY a.created DESC LIMIT 8`,...ids);
  const accuracy=recent.length?recent.reduce((n,a)=>n+a.correct,0)/recent.length:0;
  const target=recent.length<3?1:accuracy>=.85?3:accuracy>=.6?2:1;
  const filter=category?' AND q.category=?':'';
- return first(db,`SELECT q.* FROM questions q WHERE q.enabled=1${filter} ORDER BY CASE WHEN q.id IN (SELECT a.question_id FROM attempts a WHERE a.player_id=? AND ${completed} ORDER BY a.created DESC LIMIT 5) THEN 1 ELSE 0 END, ABS(q.difficulty-?), (SELECT COUNT(*) FROM attempts a WHERE a.player_id=? AND a.question_id=q.id AND a.correct=1 AND ${completed}), RANDOM() LIMIT 1`,...(category?[category,p.id,target,p.id]:[p.id,target,p.id]));
+ return first(db,`SELECT q.* FROM questions q WHERE q.enabled=1${filter} ORDER BY CASE WHEN q.id IN (SELECT a.question_id FROM attempts a WHERE ${scope} AND ${completed} ORDER BY a.created DESC LIMIT 5) THEN 1 ELSE 0 END, ABS(q.difficulty-?), (SELECT COUNT(*) FROM attempts a WHERE ${scope} AND a.question_id=q.id AND a.correct=1 AND ${completed}), RANDOM() LIMIT 1`,...(category?[category,...ids,target,...ids]:[...ids,target,...ids]));
 }
 // Opt-in spaced practice. Bounded completed history, no client authority, no answer exposure.
-async function pickSpaced(db,p,category,t){
+async function pickSpaced(db,p,category,t,linked=false){
+ const scope=linked?'a.player_id IN (SELECT ? UNION ALL SELECT legacy_player_id FROM v8_legacy_links WHERE registry_player_id=?)':'a.player_id=?',ids=linked?[p.id,p.id]:[p.id];
  const filter=category?' AND q.category=?':'';
  const row=await first(db,`WITH recent AS (
  SELECT a.question_id,a.correct,a.created,a.id FROM attempts a
- WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
+ WHERE ${scope} AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
  ORDER BY a.created DESC,a.id DESC LIMIT 500
  ), ranked AS (
  SELECT question_id,correct,created,id,ROW_NUMBER() OVER(PARTITION BY question_id ORDER BY created DESC,id DESC) pos FROM recent
@@ -121,22 +123,23 @@ async function pickSpaced(db,p,category,t){
  )
  SELECT q.* FROM questions q JOIN latest l ON l.question_id=q.id
  WHERE q.enabled=1 AND l.due<=? AND q.id NOT IN(SELECT question_id FROM recent ORDER BY created DESC,id DESC LIMIT 5)${filter}
- ORDER BY l.due,q.id LIMIT 1`,...(category?[p.id,t,category]:[p.id,t]));
- return row??pick(db,p,category);
+ ORDER BY l.due,q.id LIMIT 1`,...(category?[...ids,t,category]:[...ids,t]));
+ return row??pick(db,p,category,linked);
 }
-async function pickMistake(db,p,category){
+async function pickMistake(db,p,category,linked=false){
+ const scope=linked?'a.player_id IN (SELECT ? UNION ALL SELECT legacy_player_id FROM v8_legacy_links WHERE registry_player_id=?)':'a.player_id=?',ids=linked?[p.id,p.id]:[p.id];
  const filter=category?' AND q.category=?':'';
  // Only the authenticated player's completed history. Bounded by the same 500-attempt profile window.
  return first(db,`WITH recent AS (
  SELECT a.question_id,a.correct,a.created,a.id FROM attempts a
- WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
+ WHERE ${scope} AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
  ORDER BY a.created DESC,a.id DESC LIMIT 500
  ), ranked AS (
  SELECT question_id,correct,created,ROW_NUMBER() OVER (PARTITION BY question_id ORDER BY created DESC,id DESC) AS position FROM recent
  )
  SELECT q.* FROM ranked a JOIN questions q ON q.id=a.question_id
  WHERE a.position=1 AND a.correct=0 AND q.enabled=1${filter}
- ORDER BY a.created ASC,q.id ASC LIMIT 1`,...(category?[p.id,category]:[p.id]));
+ ORDER BY a.created ASC,q.id ASC LIMIT 1`,...(category?[...ids,category]:ids));
 }
 async function answer(db,q,p,id,submitted,room=null,round=null,started=now(),deadline=now()+1){const {option,correct,feedback}=gradeQuestion(q,submitted);const points=correct?80+40*q.difficulty:0;const at=now();let result;if(room){await db.batch([query(db,`INSERT OR IGNORE INTO attempts(id,player_id,question_id,room_id,round,answer,correct,points,created) SELECT ?,?,?,?,?,?,?,?,? FROM rooms r JOIN members m ON r.id=m.room_id WHERE r.id=? AND m.player_id=? AND r.status='active' AND r.round=? AND r.question_id=? AND r.deadline>=?`,id,p.id,q.id,room,round,option,Number(correct),points,at,room,p.id,round,q.id,at),answerEvent(db,id,room,p.id,round)])}else{result=await run(db,`INSERT OR IGNORE INTO attempts(id,player_id,question_id,answer,correct,points,created) SELECT ?,?,?,?,?,?,? FROM practice WHERE id=? AND player_id=? AND question_id=? AND expires>=? AND NOT EXISTS (SELECT 1 FROM exams e WHERE e.player_id=? AND e.status='active' AND e.expires>=?)`,id,p.id,q.id,option,Number(correct),points,at,id,p.id,q.id,at,p.id,at)}const a=await first(db,'SELECT * FROM attempts WHERE id=? AND player_id=?',id,p.id);if(!a)fail(409,'Answer window closed');return {attempt:{id:a.id,questionId:a.question_id,categoryId:q.category,correct:!!a.correct,responseMs:Math.max(0,a.created-started),points:a.points,completedAt:new Date(a.created).toISOString()},...feedback,explanation:JSON.parse(q.explanation),source:q.source};}
 async function examSnapshot(db,id,p){const e=await first(db,'SELECT * FROM exams WHERE id=? AND player_id=?',id,p.id);if(!e)fail(404,'Exam not found');if(e.status==='active'&&e.expires<now())fail(410,'Exam expired');const total=await first(db,'SELECT COUNT(*) n FROM exam_items WHERE exam_id=?',id);const answered=await first(db,'SELECT COUNT(*) n,COALESCE(SUM(correct),0) correct,COALESCE(SUM(points),0) points FROM exam_answers WHERE exam_id=?',id);if(e.status==='finished')return {id,status:e.status,total:total.n,answered:answered.n,correct:answered.correct,points:answered.points,question:null};const item=await first(db,`SELECT i.position,q.* FROM exam_items i JOIN questions q ON q.id=i.question_id WHERE i.exam_id=? AND NOT EXISTS(SELECT 1 FROM exam_answers a WHERE a.exam_id=i.exam_id AND a.position=i.position) ORDER BY i.position LIMIT 1`,id);if(!item)fail(409,'Exam state requires recovery');if(!item.enabled)fail(409,'Question withdrawn');return {id,status:e.status,total:total.n,answered:answered.n,position:item.position,question:publicQuestion(item,`${id}:${item.position}`),expires:e.expires};}

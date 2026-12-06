@@ -62,3 +62,22 @@ export async function suspendRegistryIdentity(db,id){
  q(db,"DELETE FROM v8_activation_invitations WHERE player_id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=? AND state='suspended')",id,id)
  ]);
 }
+
+export async function replaceRegistryAliases(db,id,displayName,aliases){
+ if(!Array.isArray(aliases)||aliases.length>12||typeof displayName!=='string')throw Error('Explicit approved aliases required');
+ const name=displayName.trim().normalize('NFC'),keys=[...new Set([name,...aliases].map(normalizeAlias))];if(keys.includes(null))throw Error('Invalid approved alias');
+ const existing=await q(db,'SELECT player_id FROM v8_participant_registry WHERE player_id=?',id).first();if(!existing)throw Error('Registry identity required');
+ await db.batch([q(db,'UPDATE players SET name=? WHERE id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=?)',name,id,id),q(db,'DELETE FROM v8_participant_aliases WHERE player_id=?',id),...keys.map(key=>q(db,'INSERT INTO v8_participant_aliases(alias_key,player_id) VALUES(?,?)',key,id))]);
+ return {collisionCount:(await q(db,'SELECT COUNT(*) n FROM (SELECT alias_key FROM v8_participant_aliases GROUP BY alias_key HAVING COUNT(*)>1)').first()).n};
+}
+export async function reactivateRegistryIdentity(db,id,{now=Date.now(),ttlMs=86400000}={}){
+ if(!Number.isSafeInteger(now)||now<=0||!Number.isSafeInteger(ttlMs)||ttlMs<60000||ttlMs>604800000)throw Error('Invalid invitation window');
+ const code=token(),verifier=await inviteVerifier(code);
+ await db.batch([
+ q(db,"INSERT INTO v8_activation_invitations(player_id,verifier,issued_at,expires_at) SELECT player_id,?,?,? FROM v8_participant_registry WHERE player_id=? AND state='suspended' ON CONFLICT(player_id) DO NOTHING",verifier,now,now+ttlMs,id),
+ q(db,"UPDATE players SET active=1 WHERE id=? AND EXISTS(SELECT 1 FROM v8_activation_invitations i JOIN v8_participant_registry r ON r.player_id=i.player_id WHERE i.player_id=? AND i.verifier=? AND r.state='suspended')",id,id,verifier),
+ q(db,"UPDATE v8_participant_registry SET state='pending',activated_at=NULL WHERE player_id=? AND state='suspended' AND EXISTS(SELECT 1 FROM v8_activation_invitations i WHERE i.player_id=? AND i.verifier=?)",id,id,verifier)
+ ]);
+ const row=await q(db,"SELECT 1 FROM v8_activation_invitations i JOIN v8_participant_registry r ON r.player_id=i.player_id WHERE i.player_id=? AND i.verifier=? AND r.state='pending'",id,verifier).first();if(!row)throw Error('Suspended registry identity required');
+ return {playerId:id,code,expiresAt:now+ttlMs};
+}

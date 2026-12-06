@@ -47,7 +47,18 @@
     "qualification": "SQLite adapter, typecheck and build, not live/browser"
   },
   "increment03": {
+    "commit": "dcbce0406ee244fb1ac3ab02aa416bf9ec6a4906",
+    "run": 47664298161,
+    "job": 146128652934,
+    "conclusion": "success",
+    "tests": 71,
+    "failures": 0,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "qualification": "SQLite adapter, typecheck and build, not live/browser"
+  },
+  "increment04": {
     "status": "PENDING_CI",
-    "scope": "Registry-gated collaboration and privacy, no production mutations"
+    "scope": "Verified private legacy association, combined history and lifecycle, no production mutations"
   }
 }

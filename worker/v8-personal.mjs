@@ -35,14 +35,14 @@ const completed="(a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=
 async function history(db,p,url){
  const raw=url.searchParams.get('limit')??'25';
  if(!/^\d{1,2}$/.test(raw)||Number(raw)<1||Number(raw)>50)fail(400,'Invalid history page size');
- const limit=Number(raw),cursor=url.searchParams.get('cursor');let args=[p.id],where='';
+ const limit=Number(raw),cursor=url.searchParams.get('cursor');let args=[p.id,p.id],where='';
  if(cursor!==null){
   if(cursor.length>240)fail(400,'Invalid history cursor');
   let c;try{c=JSON.parse(cursor)}catch{fail(400,'Invalid history cursor')}
   if(!Array.isArray(c)||c.length!==2||!Number.isSafeInteger(c[0])||c[0]<0||typeof c[1]!=='string'||c[1].length>160)fail(400,'Invalid history cursor');
   where=' AND (a.created<? OR (a.created=? AND a.id<?))';args.push(c[0],c[0],c[1]);
  }
- const rows=await all(db,"SELECT a.id,a.created,a.question_id questionId,q.category categoryId,a.correct,a.points,CASE WHEN a.room_id IS NOT NULL THEN 'multiplayer' WHEN a.id LIKE 'exam:%' THEN 'exam' ELSE 'practice' END mode FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.player_id=? AND "+completed+where+" ORDER BY a.created DESC,a.id DESC LIMIT ?",...args,limit+1);
+ const rows=await all(db,"SELECT a.id,a.created,a.question_id questionId,q.category categoryId,a.correct,a.points,CASE WHEN a.room_id IS NOT NULL THEN 'multiplayer' WHEN a.id LIKE 'exam:%' THEN 'exam' ELSE 'practice' END mode FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.player_id IN (SELECT ? UNION ALL SELECT legacy_player_id FROM v8_legacy_links WHERE registry_player_id=?) AND "+completed+where+" ORDER BY a.created DESC,a.id DESC LIMIT ?",...args,limit+1);
  const items=rows.slice(0,limit),last=items.at(-1);
  return json({items:items.map(x=>({...x,correct:!!x.correct,completedAt:new Date(x.created).toISOString()})),nextCursor:rows.length>limit?JSON.stringify([last.created,last.id]):null});
 }
@@ -65,7 +65,7 @@ async function startPractice(db,p,b){
  await enforcePracticeIsolation(db,p);await reserveMutation(db,p.id);
  const t=Date.now(),id=crypto.randomUUID();
  const existing=await pendingPractice(db,p,t);
- const selected=existing?null:review?await pickMistake(db,p,category):spaced?await pickSpaced(db,p,category,t):await pick(db,p,category);
+ const selected=existing?null:review?await pickMistake(db,p,category,true):spaced?await pickSpaced(db,p,category,t,true):await pick(db,p,category,true);
  if(!existing&&!selected)fail(404,review?'No mistakes to review':'No approved questions');
  const batch=[];
  if(selected)batch.push(q(db,"INSERT INTO practice(id,player_id,question_id,started,expires) SELECT ?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM v8_practice_operations WHERE player_id=? AND operation_id=?) AND NOT EXISTS(SELECT 1 FROM practice pr JOIN questions q ON q.id=pr.question_id AND q.enabled=1 WHERE pr.player_id=? AND pr.expires>=? AND NOT EXISTS(SELECT 1 FROM attempts a WHERE a.id=pr.id AND a.player_id=pr.player_id)) AND NOT EXISTS(SELECT 1 FROM exams WHERE player_id=? AND status='active' AND expires>=?)",id,p.id,selected.id,t,t+900000,p.id,b.operationId,p.id,t,p.id,t));

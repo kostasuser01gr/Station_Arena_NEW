@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
+  "parent_checkpoint_commit": "490774f6c894f8de845adf168d1b161a0d47b9e3",
   "parallel_independent_tasks": [
     "R06",
     "R21"
@@ -359,13 +359,13 @@
   "continuation_boundary": {
     "status": "RUNNING",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Exact authorized version staged disabled and all 196 rows match canonical importer; see docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206. Do not replay staging. Use unchanged approval guard and separately constructed trusted operator approval for all 196 exact IDs, activate one guarded statement, independently read back, verify real educational acceptance and controlled history-preserving rollback/restore and post-activation financial verification. Preserve v5 and 20 verified gates.",
+    "exact_next": "Exact authorized version ACTIVATED_VERIFIED; 196/621/12, 6 synthetic disabled, history preserved. See docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206. Do not replay staging or activation. Run bounded actual educational functionality, security/privacy and 25-client real workload with sanitized public runner output (no private answer keys or content), verify actual resource consumption and controlled importer rollback/restore preserving all history, then close R21/R06/R22/R23/R24 only with evidence. v5 remains deployed.",
     "blocking_dependencies": [
       "R21: actual private importer stage, exact verification, activation and production evidence after financial/provider admission.",
       "R06: actual educational workload and AUTH-02 acceptance.",
       "R22–R24: actual functionality/security/privacy, controlled rollback and post-activation financial verification."
     ],
-    "cloud_writes": 28,
+    "cloud_writes": 29,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,

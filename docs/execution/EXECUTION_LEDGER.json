@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
+  "parent_checkpoint_commit": "490774f6c894f8de845adf168d1b161a0d47b9e3",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -2156,6 +2156,52 @@
       "ownerLocalActions": 0,
       "newPaidServices": 0,
       "productionComplete": false
+    },
+    {
+      "event": "live_educational_activation",
+      "date": "2026-12-06",
+      "parent": "490774f6c894f8de845adf168d1b161a0d47b9e3",
+      "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+      "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "activeVersion": 5,
+      "authorizationBasis": "R04 verified operator scope attestation and exact-version operator acceptance, previously approved agent technical validation; trusted operator approval constructed separately for all exact pinned 196 IDs.",
+      "status": "ACTIVATED_VERIFIED",
+      "canonicalImporterGuard": "PASS",
+      "exactMatching": 196,
+      "approvedIds": 196,
+      "activated": 196,
+      "options": 621,
+      "categories": 12,
+      "syntheticEnabled": 0,
+      "totalQuestions": 202,
+      "providerWrites": 1,
+      "history": {
+        "preserved": true,
+        "players": {
+          "count": 109,
+          "sha256": "b83b3cd7a2e699c5e8e69bdaf9b65ee81a4b1fa44027f29c059e8596642fc72f"
+        },
+        "attempts": {
+          "count": 149,
+          "sha256": "e0f2980d0ef2220b84b0208cbaa0da80507e34273241489867371b6a98b17649"
+        },
+        "journal": {
+          "count": 267,
+          "sha256": "dfb6b166b13e20a6a5b733d5507bf69bfc1f1230c1d9b4063ab6bf2ad29ab073"
+        }
+      },
+      "admission": {
+        "observed": {
+          "workers": 894,
+          "d1RowsRead": 104756,
+          "d1RowsWritten": 3971,
+          "doRequests": 519
+        },
+        "qualification": "Existing verified Free-plan evidence and observed reserve, not guarantee of remaining quota."
+      },
+      "ownerLocalActions": 0,
+      "newPaidServices": 0,
+      "productionComplete": false
     }
   ],
   "tasks": [
@@ -2401,7 +2447,8 @@
         "scripts/private-content-import.mjs",
         "docs/execution/VALIDATION_REPORT.json#content_ingestion",
         "docs/execution/VALIDATION_REPORT.json#private_content",
-        "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206"
+        "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206",
+        "docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206"
       ]
     },
     {

@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
+  "parent_checkpoint_commit": "490774f6c894f8de845adf168d1b161a0d47b9e3",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V5_EXACT_EDUCATIONAL_BANK_STAGED_DISABLED",
+  "verdict": "DEPLOYED_V5_EXACT_EDUCATIONAL_BANK_ACTIVE_LIVE_ACCEPTANCE_PENDING",
   "production_ready": false,
   "counts": {
     "PENDING": 5,
@@ -291,7 +291,7 @@
     "questions": 196,
     "options": 621,
     "categories": 12,
-    "activated": 0,
+    "activated": 196,
     "approval": "EXACT_VERSION_ACCEPTED_COMPANY_SCOPE_OPERATOR_ATTESTED",
     "approval_request_sha256": "fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1",
     "archive_sha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
@@ -308,8 +308,9 @@
     "company_scope_attestation_evidence": "docs/execution/VALIDATION_REPORT.json#company_scope_explicit_operator_attestation_20261206",
     "company_scope_confirmation_method": "Explicit operator-provided attestation; not independent corporate authentication.",
     "staged": 196,
-    "stage_status": "STAGED_VERIFIED_DISABLED",
-    "stage_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206"
+    "stage_status": "ACTIVATED_VERIFIED",
+    "stage_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206",
+    "activation_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206"
   },
   "current_authorization": {
     "status": "AFFECTED_TASKS_FROZEN",
@@ -356,7 +357,7 @@
     "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
     "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
     "syntheticFixturesEnabled": 0,
-    "educationalQuestionsEnabled": 0
+    "educationalQuestionsEnabled": 196
   },
   "context_recovery_20261206": {
     "checkpoint": "f51e158457ee226bc547bb191927cea336127f09",

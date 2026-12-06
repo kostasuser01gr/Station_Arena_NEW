@@ -181,11 +181,10 @@
       "privateContentImported": false,
       "syntheticFixtures": {
         "count": 6,
-        "enabled": 6,
-        "source": "SYNTHETIC_LIVE_20261206",
-        "rowsWritten": 18
+        "enabled": 0,
+        "source": "SYNTHETIC_LIVE_20261206"
       },
-      "scope": "Exact ACK/upgrade repair CI build deployed. Six verified transfer files, no asset reupload or namespace changes, guard PASS. Live test running; not terminal acceptance.",
+      "scope": "Live synthetic match and browser validation PASS; synthetic fixtures retired history-preservingly; educational application has no enabled questions until authorized exact version import.",
       "versionNumber": 4
     },
     "first_live_acceptance": {
@@ -401,11 +400,10 @@
         "privateContentImported": false,
         "syntheticFixtures": {
           "count": 6,
-          "enabled": 6,
-          "source": "SYNTHETIC_LIVE_20261206",
-          "rowsWritten": 18
+          "enabled": 0,
+          "source": "SYNTHETIC_LIVE_20261206"
         },
-        "scope": "Exact ACK/upgrade repair CI build deployed. Six verified transfer files, no asset reupload or namespace changes, guard PASS. Live test running; not terminal acceptance.",
+        "scope": "Live synthetic match and browser validation PASS; synthetic fixtures retired history-preservingly; educational application has no enabled questions until authorized exact version import.",
         "versionNumber": 4
       }
     ],
@@ -463,10 +461,100 @@
       "qualification": "Cumulative delayed provider observations for isolated resources; not exact complete workload usage or proof of hibernation."
     },
     "fourth_live_acceptance": {
-      "run": 47624877589,
-      "status": "IN_PROGRESS",
+      "result": "PASS",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624877589",
+      "production": true,
       "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
-      "production": true
+      "roomId": "92e7ca811ba25b3cc7b681fb",
+      "participants": 25,
+      "rounds": 5,
+      "uniqueAcceptedSubmissions": 125,
+      "pointsPerParticipant": 600,
+      "finished": true,
+      "journal": {
+        "count": 156,
+        "uniqueRevisions": 156,
+        "min": 1,
+        "max": 156,
+        "uniqueOperations": 156
+      },
+      "client": {
+        "elapsedMs": 122308,
+        "roundLatencyMaxMs": 3671,
+        "answerLatencyMaxMs": 5742,
+        "requests": 380,
+        "gets": 153,
+        "posts": 192,
+        "upgrades": 28,
+        "frames": 305,
+        "logicalEvents": 3276,
+        "interruptionRecovered": true,
+        "idleWake": "PASS",
+        "logoutRevocation": "PASS",
+        "forcedEviction": "NOT_MEASURED"
+      },
+      "browser": {
+        "chromium": "PASS",
+        "webkit": "PASS",
+        "healthyPollingGets": 0,
+        "pageErrors": 0,
+        "mobileOverflow": false,
+        "reconnect": "PASS"
+      },
+      "providerObservations": {
+        "scope": "Isolated resource observations, v4 interval beginning 2026-12-06T07:50:18Z; adaptive/periodic datasets may lag, not exact billing totals",
+        "workersRequests": 460,
+        "workersErrors": 0,
+        "workersCpuP50Raw": 1261,
+        "workersCpuP99Raw": 3291,
+        "d1RowsRead": 30133,
+        "d1RowsWritten": 1105,
+        "doRequestsObserved": 191,
+        "doDurationGbSeconds": 4.816088704,
+        "doInboundWebsocketMessages": 0,
+        "doOutboundWebsocketMessages": 327,
+        "doRowsRead": 0,
+        "doRowsWritten": 0,
+        "roomSpecific": {
+          "successfulHibernationTypeInvocations": 26,
+          "hibernationErrors": 0,
+          "successfulHttpInvocations": 160,
+          "httpResponseStreamDisconnected": 26,
+          "disconnectedStatusErrors": 26,
+          "qualification": "Stream disconnected status recorded separately; client acceptance reported no unexpected disconnections. Provider hibernation-type invocation evidence supports behavior, not independent proof of a forced eviction or count of evictions.",
+          "activeTimeMicroseconds": 37625693,
+          "cpuTimeMicroseconds": 402829,
+          "exceededCpuErrors": 0,
+          "exceededMemoryErrors": 0,
+          "fatalInternalErrors": 0,
+          "observedDurationGbSeconds": 4.816088704
+        }
+      },
+      "syntheticSessionsAfterCleanup": 0
+    },
+    "synthetic_fixture_retirement": {
+      "result": "PASS",
+      "operation": "exact scoped UPDATE enabled=0 only after verifying no active sessions; no DELETE, exact fixture IDs/source and database marker verified",
+      "disabled": 6,
+      "rowsWritten": 12,
+      "enabled": 0,
+      "privateQuestionsImported": 0,
+      "before": {
+        "players": 106,
+        "attempts": 149,
+        "events": 267,
+        "questions": 6,
+        "activeSessions": 0
+      },
+      "after": {
+        "players": 106,
+        "attempts": 149,
+        "events": 267,
+        "questions": 6,
+        "activeSessions": 0
+      },
+      "historyPreserved": true,
+      "qualification": "Live synthetic fixture disable verified; actual real-content activation/rollback remains gated. No claim of release rollback execution."
     }
   },
   "ledger_checks": [

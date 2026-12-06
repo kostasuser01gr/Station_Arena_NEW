@@ -197,7 +197,9 @@
     "releaseTransferRun": 47629721145,
     "releaseTransferJob": 146019222625,
     "releaseEnvelopeSha256": "8f516e7dcf4184cee4839fa7cab280e7988887d6a685237c4873644a3e5dc41b",
-    "status": "ALL_CI_AND_RELEASE_TRANSFER_SUCCESS"
+    "status": "V5_DEPLOYED_AND_AFFECTED_LIVE_CHECKS_SUCCESS",
+    "liveRun": 47631470208,
+    "nativeMobileRun": 47631783730
   },
   "workerd_result": {
     "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -340,13 +342,12 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Version 5 deployed at existing URL; provider readback PASS. Use VALIDATION_REPORT.json#v5_actual_deployment_20261206. Perform only affected live regression and source/live visual alternative checks; no repeated CI or release transfer. No real educational content import until independent exact-version R04 and unrestricted distribution authorization. AUTH-02 account-wide availability calibration and R23 final cost/rollback evidence remain open.",
+    "exact_next": "Version 5 active, 100% traffic, exact source f5523cb447b010b26ce221371f2c82c1eb1cdb0d. All CI, transfer, deployment, affected live HTTP/asset/browser and native WebKit drawer checks completed. Do not replay. See VALIDATION_REPORT.json#v5_live_acceptance_20261206. Financial v5 admission approved and hash-verified; post-deploy usage observed, final R23 financial and actual content rollback pending. No new infrastructure or paid changes. Complete remaining independent exact corrected educational version semantic/source/operational/linguistic/assessment review and unrestricted public first-name-only distribution authorization; freeze bank, no regeneration. R06 alternative live visual checks passed; account-wide availability AUTH-02 calibration and final real feature acceptance still pending. Import disabled only after R04; then verify exact version, activate legitimately authorized rows, perform real functionality/security/privacy/history-preserving content rollback and final cost verification. Preserve 17/25 current verified gates and R15-R20.",
     "blocking_dependencies": [
-      "R02–R04: independent source/assessment/current-policy/linguistic and public distribution approval of exact corrected version; no irrelevant appendix requirement",
-      "R06: exact Figma or approved alternative live comparison and account-wide AUTH-02 availability calibration",
-      "Release admission: current Free-plan and financial evidence plus bounded release scope; billing profile HTTP 403",
-      "R21: exact-version authorization before import/activation",
-      "R22–R24: final live functionality, privacy/security, actual cost and history-preserving rollback"
+      "R02–R04: independent exact-version source/operational/linguistic/assessment and unrestricted public name-only distribution approval",
+      "R06: AUTH-02 shared-quota availability calibration and real feature acceptance; affected visual checks passed",
+      "R21: exact-version educational authorization before live import/activation",
+      "R22–R24: actual educational functionality, security/privacy, history-preserving content rollback and final financial verification"
     ],
     "cloud_writes": 18,
     "owner_local_actions": 0,

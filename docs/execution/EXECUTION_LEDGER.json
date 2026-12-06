@@ -997,6 +997,132 @@
       "liveHttpAcceptance": "PENDING",
       "financialPostVerification": "PENDING",
       "productionComplete": false
+    },
+    {
+      "event": "v5_actual_live_acceptance_and_visual_confirmation",
+      "date": "2026-12-06",
+      "sourceCandidate": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "version": 5,
+      "versionId": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+      "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
+      "actualNormalizedProviderConfigurationSha256": "9c57d3a5199458fc0e2aec0ed0101391425dd0c3f08e519673eee0611f63780e",
+      "configurationHashMethod": "SHA256 of recursively key-sorted JSON of provider version resources.script_runtime and resources.bindings; not synthetic build configuration hash",
+      "hostnameMatch": true,
+      "previewsEnabled": false,
+      "live": {
+        "run": 47631470208,
+        "job": 146024769355,
+        "workflowCommit": "e5c0eb933dbd312f49cb8c82d65d78bb2a7f57d4",
+        "status": "SUCCESS",
+        "smoke": "PASS",
+        "assetHashes": "4/4 PASS",
+        "httpRejectionChecks": "5/5 PASS",
+        "session": "Chromium/WebKit PASS, Secure HttpOnly cookie, absent from local/sessionStorage, logout PASS",
+        "pageErrors": 0,
+        "qualification": "Initial connector direct HTTP fetch returned 403 for all paths including favicon and no application headers; independent actual GitHub runner successfully reached production and verified expected responses and asset hashes. No application outage inferred from connector result. No full CI or 25-client test replay."
+      },
+      "visual": {
+        "method": "Owner refers to approved alternative source/live method in current instruction; canonical design tokens and source comparison previously recorded; new actual computed browser styles and equivalent viewport dashboard screenshots inspected. No exact Figma rendering or pixel-perfect claim.",
+        "viewports": [
+          "1440x900",
+          "375x812"
+        ],
+        "browserEngines": [
+          "Chromium",
+          "WebKit"
+        ],
+        "metadataFontFamily": "Roboto Mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "metadataFontSize": "9px",
+        "metadataWeight": "600",
+        "metadataColor": "rgb(237, 170, 53)",
+        "bodyBackground": "rgb(18, 24, 21)",
+        "horizontalOverflow": false,
+        "observations": "Dark navigation, header, dashboard hero, level panel, metrics, mission and achievement cards preserved; mobile bottom navigation and stacked cards. Resized WebKit capture showed visible drawer; dedicated native mobile confirmation performed, closed/open/closed rects [-300,0], [0,300], [-300,0], no overflow or errors. Native capture visually inspected. No source modification required. Scope dashboard and drawer plus prior technical interaction evidence; final educational feature acceptance not established.",
+        "archive": {
+          "file": "Station-Arena-v5-live-visual-20261206.zip",
+          "sha256": "196540bed68b90d89da69bd3d3f00a2e0260dde2426b7e1bcb90a2f7b34fa158",
+          "artifactId": 15979837503,
+          "privateLibraryPreserved": true
+        },
+        "nativeMobile": {
+          "run": 47631783730,
+          "job": 146025761837,
+          "workflowCommit": "21db31ebda07b6fddc1dddae32184b36655865ee",
+          "status": "SUCCESS",
+          "artifactId": 15979354096,
+          "archive": "Station-Arena-v5-webkit-mobile-confirmation-20261206.zip",
+          "sha256": "72b171a50282bae4daa79deb80964e96c4c8afe3097caee74dcc451d22666f54",
+          "pngSha256": "272334a6addbba29c6f6c84fe815c1712903ecd849242067925e3b54340c7875",
+          "privateLibraryPreserved": true
+        },
+        "status": "AFFECTED_LIVE_VISUAL_CHECKS_PASS_ALTERNATIVE_METHOD"
+      },
+      "history": {
+        "pre": {
+          "participants": 106,
+          "attempts": 149,
+          "journalRows": 267,
+          "questions": 6,
+          "enabled": 0
+        },
+        "post": {
+          "participants": 109,
+          "attempts": 149,
+          "journalRows": 267,
+          "questions": 6,
+          "enabled": 0
+        },
+        "newSyntheticParticipantRecords": 3,
+        "identityMatch": true,
+        "qualification": "Three synthetic visual/session test registrations; all tested sessions logged out; no history deletions, synthetic questions remain disabled."
+      },
+      "rollback": {
+        "version4Deployable": true,
+        "version4Id": "62451a59-5d2f-4cea-ab81-09a385b998da",
+        "version5Deployable": true,
+        "actualRollbackExecuted": false,
+        "qualification": "Provider confirms both deployable. Do not disrupt active release solely to claim full rollback; actual real-content rollback evidence remains gated."
+      },
+      "financial": {
+        "admission": "Owner-authorized account-specific PDF alternative independently hash/identity verified; no billing endpoint retry.",
+        "postDeploymentObservedUtcDay": {
+          "workerRequests": 883,
+          "workerErrors": 0,
+          "d1RowsRead": 99968,
+          "d1RowsWritten": 3373,
+          "doRequests": 519
+        },
+        "nominalFreeQuotaPercentObserved": {
+          "workerRequests": 0.883,
+          "d1RowsRead": 1.99936,
+          "d1RowsWritten": 3.373,
+          "doRequests": 0.519
+        },
+        "newPaidServices": 0,
+        "billingChanges": 0,
+        "inventory": {
+          "workers": 9,
+          "d1": 6,
+          "durableObjectNamespaces": 5
+        },
+        "qualification": "Provider observations after deployment; delayed and account-wide. No payment or paid plan change, no new infrastructure. Pre-release invoice PDF is not post-release billable usage or proof of no delayed charges. Final R23 not closed."
+      },
+      "auth02": {
+        "status": "EARLY_REJECTION_LIVE_PASS_ACCOUNT_WIDE_AVAILABILITY_NOT_PROVEN",
+        "financial": "Current Free plan evidenced by PDFs; provider quotas limit availability rather than authorizing paid fallback.",
+        "availability": "Prior 25-client production workload retained, no relevant synchronization protocol change; 5/5 affected HTTP rejection checks and previous runtime CI pass. Current 250-entry/250-mutation safeguards preserved, no new restrictions, no claim of worst-case shared-quota headroom. Account-wide availability calibration remains unresolved."
+      },
+      "education": {
+        "version": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+        "questions": 196,
+        "options": 621,
+        "unchangedRows": 182,
+        "correctedRows": 14,
+        "activation": false,
+        "reason": "Current owner authorization covers bounded v5 release and financial evidence, not independent exact-version semantic, operational, linguistic, assessment or unrestricted public distribution approval. Do not infer this or import content."
+      },
+      "gateStatesUnchanged": true,
+      "productionComplete": false
     }
   ],
   "tasks": [

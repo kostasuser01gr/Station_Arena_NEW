@@ -363,10 +363,12 @@
   },
   "current_source_candidate": {
     "commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-    "status": "DEPLOYED_V5_PROVIDER_READBACK_PASS_LIVE_CHECK_PENDING",
+    "status": "DEPLOYED_V5_AFFECTED_LIVE_CHECKS_PASS",
     "deployedSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
     "productionVersion": 5,
     "scope": "Pre-D1 invalid request rejection and monospace fallback; active release unchanged.",
-    "releaseTransferRun": 47629721145
+    "releaseTransferRun": 47629721145,
+    "liveRun": 47631470208,
+    "nativeMobileRun": 47631783730
   }
 }

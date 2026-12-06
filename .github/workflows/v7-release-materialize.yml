@@ -1,0 +1,64 @@
+name: V7 frozen release byte materialization (no provider writes)
+on:
+  push:
+    branches: [v7-evolution]
+    paths:
+      - '.github/workflows/v7-release-materialize.yml'
+permissions:
+  contents: read
+concurrency:
+  group: v7-release-materialize
+  cancel-in-progress: false
+jobs:
+  materialize:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 36000dddac98b5a05701074148f84f1abfc05bc7
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Materialize only the frozen release; no repeat of acceptance tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "36000dddac98b5a05701074148f84f1abfc05bc7"
+          mkdir -p "$RUNNER_TEMP/sa-v7-materialize"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/sa-v7-materialize"
+          cd "$RUNNER_TEMP/sa-v7-materialize"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import crypto from 'node:crypto';
+          const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json','utf8'));
+          if(Object.keys(manifest).length!==92)throw Error('Frozen manifest entry count drift');
+          for(const [p,h] of Object.entries(manifest))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('Frozen input hash mismatch: '+p);
+          JS
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          cp deployment/vite.config.ts vite.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import zlib from 'node:zlib';
+          const root='.cloudflare/output/v1/workers/default';
+          const expected=[{"path":"assets/_headers","sha256":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","bytes":465},{"path":"assets/assets/index-CHPtDuyV.js","sha256":"60ce61d28db14503a54d2104cbb61762ffa1c2e6fb9cb2126d092fd4de1c1bd2","bytes":254443},{"path":"assets/assets/index-DfeVggfp.css","sha256":"efefc18ed37c0f596f8742a0d780825b36f5e9c0adebd6a1860d0821c109028f","bytes":46483},{"path":"assets/favicon.png","sha256":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","bytes":2410},{"path":"assets/index.html","sha256":"459b94499535f824fd628443460bf3f6f2dc09165c852d4bf1649188e701a113","bytes":692},{"path":"assets/manifest.webmanifest","sha256":"f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675","bytes":479},{"path":"assets/offline.html","sha256":"079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9","bytes":1005},{"path":"assets/pwa-icon-192.png","sha256":"271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742","bytes":9497},{"path":"assets/pwa-icon-512.png","sha256":"2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf","bytes":66142},{"path":"assets/sa-offline-sw.js","sha256":"b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f","bytes":1501},{"path":"bundle/index.js","sha256":"c472f688c8ea2b5e8e912d29963a5695f0a51743ecd0054ebd14566994425f3f","bytes":47246}];
+          const walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>{const f=path.join(p,e.name);if(e.isSymbolicLink())throw Error('Unexpected symlink');if(e.isDirectory())return walk(f);if(!e.isFile())throw Error('Unexpected file type');return [f]});
+          const actual=walk(root+'/assets').map(p=>p.slice(root.length+1)).concat('bundle/index.js').sort();
+          if(JSON.stringify(actual)!==JSON.stringify(expected.map(f=>f.path).sort()))throw Error('Output path drift');
+          const payload={schema:1,source:'36000dddac98b5a05701074148f84f1abfc05bc7',files:expected.map(f=>{
+            const b=fs.readFileSync(root+'/'+f.path);
+            if(b.length!==f.bytes||crypto.createHash('sha256').update(b).digest('hex')!==f.sha256)throw Error('Frozen byte mismatch: '+f.path);
+            return {...f,gzip:zlib.gzipSync(b,{level:9}).toString('base64')};
+          })};
+          const encoded=Buffer.from(JSON.stringify(payload)).toString('base64');
+          if(encoded.length>600000)throw Error('Transfer payload exceeds bounded log budget');
+          const chunks=encoded.match(/.{1,4096}/g);
+          console.log('SA_V7_RELEASE_COUNT '+chunks.length+' '+crypto.createHash('sha256').update(encoded).digest('hex'));
+          chunks.forEach((c,i)=>console.log('SA_V7_RELEASE_CHUNK '+i+' '+c));
+          console.log('SA_V7_RELEASE_MATERIALIZED '+payload.files.length+' frozen files; no provider writes');
+          JS

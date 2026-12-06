@@ -76,5 +76,12 @@
       },
       "disposition": "No paid-resource changes, no automatic waiver of V7 release admission, no demand for unavailable full-account ledger as an independent final R23 gate. Hold until genuine successor admission; no billing retry or owner-local action."
     }
+  },
+  "timeoutRecovery": {
+    "plan": "UNRESOLVED; empty entitlements, unavailable browser context, no billing-category audit evidence",
+    "doRequestBasis": "PARTIALLY_RESOLVED; observed invocation breakdown and message semantics recorded; no exact remaining quota claim",
+    "doStorage": "UNAVAILABLE; zero samples in bounded one-day/seven-day queries, not zero usage",
+    "frozenBytes": "No artifact or transfer chunks retained; one-time credential-free materialization will recover exact bytes",
+    "decision": "Keep V6 active, no schema writes or deployment until genuine admission."
   }
 }

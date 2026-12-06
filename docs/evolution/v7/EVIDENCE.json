@@ -646,5 +646,89 @@
     "newPaidServices": 0,
     "projectAttributableNewExpenditureEur": 0,
     "qualification": "Public standard CI, read-only provider calls; no claim of current full-account invoice or OS device installation. Production admission and actual live validation not executed."
+  },
+  "timeoutRecovery": {
+    "date": "2026-12-06",
+    "recoveredHead": "bcca00e63df054cb941e5177dc3b8a75a1e5e481",
+    "validatedApplicationSource": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
+    "frozenSource": "36000dddac98b5a05701074148f84f1abfc05bc7",
+    "sourceDrift": "NONE; documentation only since frozen commit",
+    "ci": {
+      "browser": 47648676401,
+      "preflight": 47649033467,
+      "conclusion": "success"
+    },
+    "provider": {
+      "observedAt": "2026-12-06T12:34:58.353Z",
+      "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+      "deploymentId": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
+      "traffic": 100,
+      "bindings": [
+        "ASSETS",
+        "DB",
+        "ROOM_EVENTS"
+      ],
+      "usageModel": "standard",
+      "qualification": "API usage model is not independent current subscription certification",
+      "d1Count": 6,
+      "d1Bytes": 1613824,
+      "targetD1Bytes": 970752,
+      "doNamespaces": 5,
+      "sqliteNamespaces": 5
+    },
+    "planEvidence": {
+      "entitlementsObservedAt": "2026-12-06T12:35:39.626Z",
+      "entitlementCount": 0,
+      "interpretation": "No applicable entitlement evidence; not proof of Free",
+      "browserRead": "Unavailable in originating desktop context",
+      "auditProductCategories": "Only Zero Trust returned; no billing continuity proof",
+      "deniedBillingEndpointsRetried": false,
+      "priorR23": "Preserved"
+    },
+    "accountTelemetry": {
+      "observedAt": "2026-12-06T12:36:13.610Z",
+      "window": "UTC day",
+      "workersRequests": 1916,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.303,
+      "d1Read": 339997,
+      "d1Written": 9883,
+      "doDurationGbSeconds": 38.977592192,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "doPeakSockets": 25,
+      "doRawInvocations": 808,
+      "qualification": "Delayed provider aggregates, not exact remaining capacity or billing"
+    },
+    "doBasis": {
+      "observedAt": "2026-12-06T12:37:25.401Z",
+      "http": 586,
+      "jsrpc": 93,
+      "alarm": 2,
+      "hibernation": 127,
+      "periodicInbound": 0,
+      "periodicOutbound": 1412,
+      "rawObservedUpperWeight": 808,
+      "qualification": "Weight all observed invocation records as one each, not a billed quota upper bound for complete account traffic: open WebSockets may be reported at close, incomplete/late samples remain possible. Outgoing frames excluded from requests per pricing. No storage samples in current day or seven-day query; storage unavailable, not zero. worker/realtime.mjs unchanged against V6; no new DO schema or data structure."
+    },
+    "db": {
+      "observedAt": "2026-12-06T12:38:15.989Z",
+      "total": 202,
+      "enabled": 196,
+      "options": 621,
+      "categories": 12,
+      "v7SchemaObjects": 0,
+      "rowsRead": 834,
+      "rowsWritten": 0,
+      "qualification": "All 12 named V7 schema objects absent; no migration or backfill performed"
+    },
+    "releaseBytes": {
+      "preflightRun": 47649033467,
+      "artifacts": 0,
+      "transferChunks": 0,
+      "status": "MATERIALIZATION_REQUIRED",
+      "qualification": "Exact validated hashes are recorded; byte payload was not retained by preflight. Dedicated one-shot credential-free materialization required; not another implementation or acceptance run."
+    },
+    "providerMutations": 0
   }
 }

@@ -54,7 +54,8 @@
       }
     },
     "implementationDone": true,
-    "productionReady": false
+    "productionReady": false,
+    "projectDone": false
   },
   "workstreams": {
     "W01": {
@@ -135,5 +136,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "V7 IMPLEMENTATION COMPLETE (8/8). No application/CI repetition unless input drift or new regression. Production continuation only: recover genuinely new authorized current Free-plan/admission evidence and complete successor-specific bounded migration/validation reserve, including optional spaced-practice/recovery load, shared D1/DO dimensions and quota basis. Do not retry denied billing endpoints or repeat historical searches. Reconcile exact frozen source and existing live identities; once genuine admission is established execute only the existing-target history-preserving release procedure in OPERATIONS.md, verify live release and guarded rollback, then evaluate R23 project-attributable cost. V6 remains active until admission. No local execution, new provisioning or billing changes."
+  "next": "Inspect dedicated one-shot frozen release materialization run triggered by the new workflow. Verify all 11 exact byte hashes and payload checksum; do not rerun previous tests. Release admission remains locked pending fresh applicable Free-plan evidence and relevant shared resource reserve. Do not retry denied billing endpoints. Reconcile live schema and deployment immediately before any authorized write."
 }

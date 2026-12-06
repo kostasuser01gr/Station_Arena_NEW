@@ -53,6 +53,8 @@
   },
   "terminal": {
     "implementationDone": "8/8 genuinely verified",
-    "productionReady": "Separate release admission and actual live validation"
+    "productionReady": "Separate release admission and actual live validation",
+    "status": "PASS",
+    "evidence": "docs/evolution/v7/EVIDENCE.json#terminal"
   }
 }

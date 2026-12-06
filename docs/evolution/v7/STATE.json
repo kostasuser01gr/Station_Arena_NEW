@@ -19,7 +19,7 @@
   },
   "candidate": {
     "branch": "v7-evolution",
-    "releaseAdmission": "ADMITTED_BOUNDED_EXECUTION_STOPPED",
+    "releaseAdmission": "ADMITTED_BOUNDED_COMPLETED",
     "verifiedWorkstreams": 8,
     "validatedCommit": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
     "ci": {
@@ -54,7 +54,7 @@
       }
     },
     "implementationDone": true,
-    "productionReady": false,
+    "productionReady": true,
     "projectDone": false,
     "releaseBytes": {
       "source": "36000dddac98b5a05701074148f84f1abfc05bc7",
@@ -410,64 +410,226 @@
       },
       "browser": "SKIPPED_PENDING",
       "noRepeatedWorkload": true
-    }
+    },
+    "terminal": {
+      "status": "PASS",
+      "logicalRelease": "V7",
+      "providerVersion": 8,
+      "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+      "trafficPercent": 100,
+      "validatedApplicationSource": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
+      "frozenReleaseSource": "36000dddac98b5a05701074148f84f1abfc05bc7",
+      "canonicalConfigCommit": "5b574dd347bf7d98b35ece8f36f93174cc09bff5",
+      "configSha256": "c49b9fa4f08a895cccfa2ee495f8b925a95c0e1405e543b801a0c112248f8aa5",
+      "config": {
+        "html_handling": "none",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true,
+        "base_path": "/"
+      },
+      "moduleHashes": {
+        "index.js": "c472f688c8ea2b5e8e912d29963a5695f0a51743ecd0054ebd14566994425f3f",
+        "_headers": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954"
+      },
+      "routing": {
+        "status": "PASS",
+        "assets": 9,
+        "directAndSpaRoutes": 3,
+        "offlineStatus": 200,
+        "redirect": false,
+        "run": 47659764448
+      },
+      "api": {
+        "status": "PASS",
+        "participants": 25,
+        "rounds": 5,
+        "uniqueAnswers": 125,
+        "journalRevision": 156,
+        "duplicateAcks": 5,
+        "concurrent25Open": true,
+        "leaderboard": "PASS",
+        "profileHistory": "PASS",
+        "interruptionRecovered": true,
+        "roundLatencyMaxMs": 1963,
+        "answerLatencyMaxMs": 3139,
+        "requests": 475,
+        "security": "PASS",
+        "recovery": "PASS",
+        "spacedPractice": "PASS",
+        "lifetimeTotals": "PASS"
+      },
+      "browser": {
+        "status": "PASS",
+        "run": 47660930831,
+        "job": 146118045261,
+        "conclusion": "success",
+        "chromium": "PASS",
+        "webkit": "PASS",
+        "crossContextRecovery": "PASS",
+        "recommendations": "PASS",
+        "responsive": "PASS",
+        "manifestIcons": "PASS",
+        "actualServiceWorker": "PASS",
+        "offline": "PASS",
+        "publicOnlyCache": "PASS",
+        "qualification": "Live native browser service-worker control/offline/cache tests; physical OS installation not asserted; update waiting and rollback compatibility covered by earlier validated synthetic browser lifecycle."
+      },
+      "integrity": {
+        "status": "PASS",
+        "observedAt": "2026-12-06T14:30:03.305Z",
+        "historicalTables": 14,
+        "historicalFingerprint": "a7f0a217f9c387cff7b538fc559bd3034650f29ef5c5d18569b56dd36287e5b9",
+        "matchesPreMigration": true,
+        "exactTestIds": 27,
+        "exactTestRooms": 2,
+        "unknownHistoricalProfiles": 171,
+        "realClassified": 0,
+        "totalProfiles": 198,
+        "historicalAttempts": 440,
+        "testAttempts": 131,
+        "totalAttempts": 571,
+        "questions": 196,
+        "options": 621,
+        "categories": 12,
+        "totalQuestionRows": 202,
+        "foreignKeyViolations": 0,
+        "schemaObjects": 12,
+        "migrationsRepeated": 0,
+        "sessions": 0,
+        "privacy": "Matched stable-ID hashes inside authorized provider execution; no names used or raw identifiers exported. Unknown remains unknown."
+      },
+      "financial": {
+        "status": "PASS_PROJECT_ATTRIBUTABLE_CONTROLLED_ADMISSION",
+        "observedAt": "2026-12-06T14:30:33.499Z",
+        "method": "V7_CONTROLLED_ADMISSION_20261206",
+        "authorizedAdditionalEUR": 0,
+        "newPaidResources": 0,
+        "billingActivation": false,
+        "subscriptionUpgrade": false,
+        "inventory": {
+          "workers": 9,
+          "d1": 6,
+          "doNamespaces": 5,
+          "d1Bytes": 1789952
+        },
+        "utcDayObserved": {
+          "workersRequests": 2518,
+          "workersErrors": 0,
+          "d1Reads": 487031,
+          "d1Writes": 11801,
+          "doRawInvocations": 1032,
+          "doErrors": 162,
+          "doActiveTimeRaw": 330608386,
+          "doRowsRead": 0,
+          "doRowsWritten": 0
+        },
+        "differenceFromPreRepair": {
+          "workersRequests": 595,
+          "d1Reads": 124272,
+          "d1Writes": 1896,
+          "doRawInvocations": 223
+        },
+        "nominalFreeLimits": {
+          "workersRequests": 100000,
+          "d1Reads": 5000000,
+          "d1Writes": 100000,
+          "doRequests": 100000,
+          "doDurationGbSeconds": 13000,
+          "d1StorageBytes": 5000000000
+        },
+        "additionalAuditRecords": 15,
+        "identifiedPlanChanges": 0,
+        "currentSubscriptionAffirmativelyVerified": false,
+        "accountWideBillingLedgerAvailable": false,
+        "exactSharedDoStorageAvailable": false,
+        "qualification": "Corroborated historical same-day Free eligibility; no identified plan-changing actions or new paid resources. Delayed account-wide observations within nominal Free limits and bounded execution allowance; not exact billable counters, exact remaining quotas, or independent invoice verification. DO error counts include prior disconnects; explicit live security and reconnect tests passed. No assertion of zero missing storage. No charges observed or paid operations initiated."
+      },
+      "rollback": {
+        "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+        "retained": true,
+        "historicalAcceptance": "25/25",
+        "previousActualRollbacksVerified": true
+      },
+      "mainPromotion": {
+        "method": "fast-forward existing candidate; final commit [skip ci] prevents redundant push CI, no linked Cloudflare build trigger",
+        "expectedPreviousMain": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+        "status": "PENDING_READBACK"
+      },
+      "implementationDone": true,
+      "migrationsDone": true,
+      "deployed": true,
+      "productionReady": true,
+      "projectDone": false
+    },
+    "migrationsDone": true,
+    "deployed": true,
+    "canonicalMainSynchronized": false
   },
   "workstreams": {
     "W01": {
       "status": "PASS",
       "increment": "Additive provenance views plus bounded operator stable-ID mapping with conflict rollback, no public API; historical mapping not recovered, unknown remains unknown",
-      "next": "Verify mapping CI. Historical backfill is non-blocking, no names/records inferred. No production writes.",
+      "next": null,
       "incrementEvidence": "Stable-ID manifest conflict rollback, equal-name isolation, mixed-room completed history and FK tests PASS; actual workerd additive migration loaded in run 47647424327.",
-      "acceptanceScope": "Candidate implementation only; historical backfill unresolved, never classified from names"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: exact 27 test participants, two test rooms, UNKNOWN preserved; 14-table historical fingerprint identical"
     },
     "W02": {
       "status": "PASS",
       "increment": "Provider aggregate sanitizer with verified units, UTC-day scope, peak-vs-current separation, disconnect categories, explicit unavailable storage/plan",
-      "next": "Verify report tests and persist fresh sanitized report. Production reserve and current plan unresolved.",
+      "next": null,
       "incrementEvidence": "Fresh read-only account/project aggregate observations, provider introspection units, peak-vs-current separation, raw DO request semantics and report/sanitizer tests PASS (47647424247). No recurring monitoring or private telemetry.",
-      "acceptanceScope": "Candidate operator intelligence; current billing and complete reserve remain release-only blockers"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: final sanitized account observations and controlled financial reconciliation"
     },
     "W03": {
       "status": "PASS",
       "increment": "Optional one-time recovery token, server verifier, atomic exchange, revocation, bounded rate guard, bilingual UI and synthetic security tests",
-      "next": "Verify hosted CI, actual D1 batch/runtime and browser tests; review resource amplification before release.",
+      "next": null,
       "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending. Chromium independent browser recovery and identity equality PASS; WebKit pending. Both Chromium and WebKit isolated-context recovery, preserved profile ID, hidden token and no token persistence PASS; server workerd atomic one-time exchange and backend rate/replay tests PASS.",
-      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: live API recovery, replay/revoke, same-name isolation, both browser contexts"
     },
     "W04": {
       "status": "PASS",
       "increment": "Client event batch reduction preserving ordered revision semantics; parity tests and 25-player frame microbenchmark",
-      "next": "Inspect hosted microbenchmark and full 25-client runtime; reject slower candidates.",
+      "next": null,
       "incrementEvidence": "Parity PASS; 20k loops of 25-player batch median 145.68ms -> 44.87ms, synthetic CPU only. End-to-end pending. Both matched 25-client workerd runtime steps SUCCESS (47647424327); retrieve metrics before final acceptance. Both realtime browser engines PASS with zero healthy polling; matched V6/V7 single-pair timing and resource metrics persisted.",
-      "acceptanceScope": "Candidate implementation only; production admission remains locked"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: 25 simultaneous WSS, 125 answers, revision 156, convergence and reconnect; existing healthy-polling synthetic evidence retained"
     },
     "W05": {
       "status": "PASS",
       "increment": "Additive incremental lifetime totals cache for new profiles; bounded legacy fallback/backfill, transaction triggers, V6 write compatibility and benchmarks",
-      "next": "Validate six-size performance and logical writes; workerd trigger compatibility and production admission.",
+      "next": null,
       "incrementEvidence": "Derived cache 100 profile queries, 20k history: 376.71ms -> 0.166ms; synthetic logical writes doubled for new cached practice attempts. Actual D1 runtime/resource comparison pending. Actual workerd migration and backend regression step PASS; matched runtime resource comparison still pending. Matched runtime +680 rows read (+0.99%), +25 rows written (+2.13%), same statements; synthetic D1 metrics, not billing. Release-only resource review pending.",
-      "acceptanceScope": "Candidate implementation only; production admission remains locked"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: exact lifetime totals, exam/practice and room history reconciliation; existing rollback compatibility retained"
     },
     "W06": {
       "status": "PASS",
       "increment": "Deterministic category recommendations and optional bounded server spaced practice",
-      "next": "Verify CI, disabled-question and exam isolation, browser UX and performance.",
+      "next": null,
       "incrementEvidence": "Synthetic spaced-practice and recommendation tests plus backend command PASS (47646433787). Chromium recommendation view and responsive layout, existing practice/exam/mistake/campaign behavior PASS; WebKit pending. Both engines recommendation rendering and mobile overflow PASS; server spaced-practice and existing exam/scoring isolation tests PASS. No content source changes.",
-      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: bank 196/621/12 unchanged, spaced practice/exam isolation and recommendations both browsers"
     },
     "W07": {
       "status": "PASS",
       "increment": "Native focus, responsive recovery controls, reduced motion and feedback polish",
-      "next": "Chromium/WebKit regression and changed-view verification.",
+      "next": null,
       "incrementEvidence": "Chromium complete eight-width regression, keyboard trap/return, no overflow/page errors PASS; WebKit early keyboard and layout PASS; later fixture repair pending. Both engines full eight-width UI regression PASS, reduced-motion contexts, keyboard focus/trap/return, zero page errors. Existing visual identity retained; no actual OS device pixel/contrast certification implied.",
-      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: actual Chromium/WebKit responsive changed views; existing keyboard and eight-width evidence retained"
     },
     "W08": {
       "status": "PASS",
       "increment": "Native manifest, local icons and public-only offline fallback, no private cache or mutation replay",
-      "next": "Browser install/update/offline and rollback tests; confirm actual static assets.",
+      "next": null,
       "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending. Chromium recovery, manifest and icons verified before service-worker control timeout; separate loopback lifecycle repair pending. Chromium actual native SW controller, offline shell, no private cache or mutation replay, waiting update, old cache retired and synthetic network-first rollback PASS; WebKit pending. Both engines actual secure-loopback SW controller, offline shell, private-cache absence, mutation non-replay, waiting update, retired old cache and synthetic V6 network-first rollback PASS. Manifest and icon dimensions verified; OS install and provider-specific lifecycle remain live/device validation, not claimed.",
-      "acceptanceScope": "Candidate implementation; production admission/live validation separate"
+      "acceptanceScope": "Terminal accepted within applicable live and retained synthetic evidence",
+      "productionAcceptance": "PASS: production manifest/icons, service-worker control, offline/public-only cache both browsers; earlier synthetic waiting-update and rollback lifecycle retained"
     }
   },
   "constraints": {
@@ -497,7 +659,7 @@
       "reason": "Authorized provider HTML handling none; existing version 8 at 100%; exact affected route/asset step passed, terminal API/browser acceptance remains pending."
     }
   ],
-  "next": "Run only skipped Chromium/WebKit browser scope; exact ID classification and final provider telemetry, canonical main promotion after acceptance.",
+  "next": "Canonical fast-forward of fully accepted V7 into main, then independently read back main and production; no redeployment.",
   "production": {
     "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
     "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
@@ -505,7 +667,9 @@
     "providerReadback": "VERIFIED",
     "logicalRelease": "V7",
     "providerVersion": 8,
-    "productionReady": false,
-    "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5"
+    "productionReady": true,
+    "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "projectDone": false,
+    "terminalEvidence": "docs/evolution/v7/EVIDENCE.json#terminal"
   }
 }

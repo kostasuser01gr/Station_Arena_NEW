@@ -1,3 +1,17 @@
+# Station Arena — current canonical release
+
+**V7: PRODUCTION_GO.** Logical application V7; Cloudflare provider version 8, version `967e6c2e-dd1d-42d0-b23c-e44dc7f30b29`, deployment `4fc67e82-9995-4104-8474-c8251e278b22` at 100%.
+
+Production: https://station-arena-new.kostasfoskolakis19.workers.dev
+
+Frozen source `36000dddac98b5a05701074148f84f1abfc05bc7`, with only authorized `htmlHandling: 'none'` configuration correction. All application bytes unchanged. Live 25-client assertions passed in run 47659764448; browser-only run 47660930831 passed Chromium and WebKit. Historical 14-table fingerprint unchanged. V6 25/25 evidence and rollback retained. Controlled zero-additional-expenditure admission applies; account invoice/current subscription not independently confirmed.
+
+Current records: [STATE](evolution/v7/STATE.json), [EVIDENCE](evolution/v7/EVIDENCE.json), [OPERATIONS](evolution/v7/OPERATIONS.md), [BLOCKERS](evolution/v7/BLOCKERS.json). Historical evidence under docs/execution/ is immutable and not the current release pointer.
+
+---
+
+Historical RC3 record follows unchanged:
+
 # Station Arena RC3 — acceptance record
 
 **PRODUCTION_NO_GO.** Local isolation implementation, not a deployment.

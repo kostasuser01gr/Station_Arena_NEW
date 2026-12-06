@@ -16,8 +16,8 @@
     {
       "id": "V7-LIVE-OFFLINE-REDIRECT",
       "scope": "provider-specific release acceptance",
-      "status": "RESOLVED_ASSET_GATE_PASS",
-      "reason": "Authorized provider HTML handling none; existing version 8 at 100%; exact affected route/asset step passed, terminal API/browser acceptance remains pending."
+      "status": "RESOLVED_VERIFIED",
+      "reason": "Actual HTTP 200 without redirects, exact offline asset hash, Chromium and WebKit production lifecycle PASS."
     }
   ],
   "newFinancialRisks": [
@@ -180,5 +180,10 @@
     "productionReady": false,
     "projectDone": false,
     "next": "Resolve only the demonstrated live asset route incompatibility. No application changes, migration rerun, frozen materialization rerun, or repeated successful tests. An exact unchanged frozen release cannot pass its nonredirecting offline asset requirement under observed provider routing; obtain authorization for minimal deployment configuration correction or another explicitly approved equivalent, validate affected production scope, retain V6 until verified."
+  },
+  "terminal": {
+    "blocking": 0,
+    "nonblocking": "Historical unknown provenance retained; no name inference. Controlled financial limitations recorded.",
+    "status": "PASS"
   }
 }

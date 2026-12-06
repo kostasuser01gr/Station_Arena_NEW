@@ -1,7 +1,7 @@
 name: Cloudflare deployment preflight (no writes)
 on:
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206]
+    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206]
     paths:
       - 'cloudflare.config.ts'
       - 'worker/**'
@@ -109,7 +109,7 @@ jobs:
           echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."
 
       - name: Transfer exact repaired public release bytes (credential-free)
-        if: github.ref_name == 'live-timeout-repair-20261206' || github.ref_name == 'live-join-repair-20261206'
+        if: github.ref_name == 'live-timeout-repair-20261206' || github.ref_name == 'live-join-repair-20261206' || github.ref_name == 'live-ack-upgrade-repair-20261206'
         shell: bash
         run: |
           set -euo pipefail

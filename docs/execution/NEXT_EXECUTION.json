@@ -2,14 +2,14 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5a1999e2be929a484972e8e9710d75b4150eab8f",
+  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
   "parallel_independent_tasks": [
     "R06",
-    "R21"
+    "R23"
   ],
   "next_eligible_tasks": [
     "R06",
-    "R21"
+    "R23"
   ],
   "blocked_admission": null,
   "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope. Before any application mutation re-audit intervening revisions and explicit scope. The current tested source is technical evidence, not approval of unresolved policies. Preserve the affected-task hold. Do not repeat 103-page visual review; resolve source gaps and remaining detailed extraction. R06-02 accessibility repair verified; do not reopen without regression evidence. Preserve verified multiplayer reconciliation and public question DTO fixes; do not repeat appendix index searches absent new source access or evidence. R02/R06 remain incomplete; no automatic canonical promotion. Concurrent exam completion and mobile offline recovery are verified in synthetic CI; do not repeat except as regression for relevant changes. Retain all unresolved authorization and source gates. No automatic canonical promotion. Apply the execution constitution in this record; implement only required/supporting changes; no repeated validation without regression concern. Do not reopen verified multiple-answer or sequencing implementation without regression evidence. Do not repeat visual classification or native-image semantic review of these 84 objects; address missing source payloads and remaining extraction/approval only. The constitution governs minimum sufficient changes and no new gates. R02/R06 remain pending; admission and financial holds remain unchanged. Preserve verified continuing-session renewal, 196 private candidate inventory and read-only smoke harness. Do not repeat their unchanged tests or generate extra candidates simply for activity. No name-based recovery or unapproved production provisioning. Preserve the verified dry-run configuration, source/build hashes, private review and synthetic import/rollback evidence; do not repeat unless affected by changes. Real provisioning remains fail-closed.",
@@ -359,11 +359,12 @@
   "continuation_boundary": {
     "status": "RUNNING",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Private live scoring and completed 25-player room/journal verified, old API sessions logged out. Original run 47639589781 API step still in progress (logs unavailable until completion), browser pending. Run bounded browser-only continuation; retrieve original sanitized API assertions when completed; no repeat API workload. Then controlled rollback/restore and final financial evidence.",
+    "exact_next": "R21 VERIFIED; actual 196 active, 263 scored attempts zero mismatch, 25 concurrent WSS provider peak, finished room 125 answers/156 journal revisions. See docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206. Obtain pending original run assertions and browser-only continuation result; no repeat API load. Complete final AUTH02 and browser/security evidence, controlled content rollback/restore and post-activation financial verification. Close R06/R22/R23/R24 only with evidence. v5 unchanged.",
     "blocking_dependencies": [
-      "R21: actual private importer stage, exact verification, activation and production evidence after financial/provider admission.",
-      "R06: actual educational workload and AUTH-02 acceptance.",
-      "R22–R24: actual functionality/security/privacy, controlled rollback and post-activation financial verification."
+      "R06: pending targeted browser and original WSS/security assertion evidence; actual AUTH02 telemetry obtained.",
+      "R22: final browser/security/privacy acceptance and R06.",
+      "R23: controlled actual content rollback/restore and final financial verification.",
+      "R24: all remaining gates."
     ],
     "cloud_writes": 29,
     "owner_local_actions": 0,

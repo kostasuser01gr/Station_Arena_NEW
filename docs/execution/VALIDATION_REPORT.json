@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5a1999e2be929a484972e8e9710d75b4150eab8f",
+  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4337,6 +4337,107 @@
     },
     "apiTestSessionsStillPresent": 0,
     "runnerDecision": "API workload and cleanup independently observed, original API step remains in progress and browser step pending; in-progress logs unavailable (404). Start only not-yet-executed browser acceptance separately; do not replay 25-client API workload. No app/runtime change.",
+    "productionComplete": false
+  },
+  "live_real_training_acceptance_20261206": {
+    "event": "live_real_training_acceptance",
+    "date": "2026-12-06",
+    "parent": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
+    "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+    "activeVersion": 5,
+    "R21": "VERIFIED",
+    "evidence": [
+      "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206",
+      "docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206",
+      "docs/execution/VALIDATION_REPORT.json#live_educational_first_run_20261206",
+      "docs/execution/VALIDATION_REPORT.json#live_educational_private_scoring_20261206"
+    ],
+    "realTraining": {
+      "activeQuestions": 196,
+      "options": 621,
+      "categories": 12,
+      "practiceCompleted": 13,
+      "practiceCategories": 12,
+      "completedExams": 25,
+      "examAttempts": 125,
+      "finishedMultiplayerRoom": {
+        "participants": 25,
+        "rounds": 5,
+        "answers": 125,
+        "journalRevisions": 156,
+        "uniqueAndConsecutive": true
+      },
+      "completedAttemptsScoringVerified": 263,
+      "scoringMismatches": 0,
+      "formats": [
+        "single",
+        "binary",
+        "multiple",
+        "sequence"
+      ],
+      "privateKeysNotPublished": true,
+      "existingHistoryPreserved": true
+    },
+    "actualProvider": {
+      "windowStartUtc": "2026-12-06T10:38:00Z",
+      "accountUtcDay": {
+        "workerRequests": 1680,
+        "workerErrors": 0,
+        "d1RowsRead": 291603,
+        "d1RowsWritten": 8512,
+        "doRequests": 742,
+        "doErrors": 119,
+        "doDurationGbSeconds": 33.739287808,
+        "doRowsRead": 0,
+        "doRowsWritten": 0
+      },
+      "isolatedWorkloadWindow": {
+        "workerRequests": 630,
+        "workerErrors": 0,
+        "d1RowsRead": 155485,
+        "d1RowsWritten": 3179,
+        "doDurationGbSeconds": 5.185934592,
+        "doOutboundWebsocketMsgCount": 335,
+        "peakActiveWebsocketConnections": 25,
+        "doInvocationStatus": [
+          {
+            "status": "success",
+            "type": "jsrpc",
+            "requests": 2,
+            "errors": 0
+          },
+          {
+            "status": "clientDisconnected",
+            "type": "http",
+            "requests": 1,
+            "errors": 1
+          },
+          {
+            "status": "responseStreamDisconnected",
+            "type": "http",
+            "requests": 27,
+            "errors": 27
+          },
+          {
+            "status": "success",
+            "type": "hibernation",
+            "requests": 30,
+            "errors": 0
+          },
+          {
+            "status": "success",
+            "type": "http",
+            "requests": 163,
+            "errors": 0
+          }
+        ]
+      },
+      "qualification": "Provider-reported delayed window, includes actual account/target activity and private verification reads, not an exact causal cost of a single room; observed 25 active WebSocket connections in target namespace after actual educational workload. Account DO errors not attributed wholesale to Station Arena; target observed non-success statuses are connection/stream disconnect categories, not reported CPU/memory/fatal errors. No claim forced eviction was measured."
+    },
+    "qualification": "R21 secure private import and actual real training acceptance satisfied. R06 final UI/real-time and AUTH02, R22 security/privacy, R23 controlled rollback/financial and R24 remain separately pending. Original continuation runner remains in progress; no fabricated job success.",
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
     "productionComplete": false
   }
 }

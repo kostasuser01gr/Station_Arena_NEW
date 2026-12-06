@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
+  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
   "blockers": [],
   "independent_work": [
     "R06",
-    "R21"
+    "R23"
   ],
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -22,15 +22,6 @@
       "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery verified in Chromium and WebKit: 503 retry preserves identity, XP, player count. Category challenge, mistake review, mastery, achievement persistence, analytics, solo/exams, multiplayer reconnect and network interruption, answer formats, keyboard dialog and eight viewports passed; final exact Figma visual/design acceptance and protected educational distribution remain pending. Client-first authoritative acknowledgement verified; additive day-leading budget index verified; bounded pressure recovery CI_VERIFIED. No changed admission limit or client scoring. Figma exact visual and protected distribution pending. Measured synthetic WebSocket/DO transport benefit established (437 vs 312 HTTP requests; 127058 vs 86063 D1 rows read; 5036 vs 37 ms round P95). Atomic D1 journal candidate CI_VERIFIED. Production gateway, revocation/recovery and browser integration not yet accepted. Production-candidate authenticated journal-driven hibernatable WebSocket gateway and real React client integrated and CI verified, including 25-client runtime, recovery, ordered revisions and two-browser zero healthy polling. Actual provider hibernation/usage, Figma exact parity, protected distribution and AUTH-02 remain pending. AUTH-02 pre-D1 rejection and visual metadata monospace fallback committed; combined CI pending. No changed quota caps, synchronization or participant count; exact visual and account-wide quota acceptance unresolved. Exact combined source application/runtime/preflight CI SUCCESS; six release bytes and transfer envelope verified, existing v4 readback preserved; deployment and final acceptance remain gated by current financial evidence and applicable unresolved acceptance requirements. Actual v5 deployment and affected live HTTP/asset, Chromium/WebKit session and visual checks PASS; native WebKit mobile drawer confirmation PASS. Existing D1/DO identities and historical attempts/journal preserved; Free plan admission confirmed from private dashboard evidence, post-release account usage observed. Real content authorization, final acceptance and actual content rollback/financial verification remain pending. Actual D1 read-only route/index measurements and synthetic 196-question history-growth calibration completed; no new arbitrary cap or source change; unresolved shared-quota availability/policy and real educational feature acceptance. Equivalent-ranking adaptive SQL alternative benchmark completed: existing indexed route retained due measured category-scope regression of alternative; existing authoritative local presentation preserved. No demonstrated need for pre-activation aggregate migration. AUTH-02 policy and real workload acceptance pending.",
       "depends_on": [
         "R05"
-      ]
-    },
-    {
-      "id": "R21",
-      "state": "PENDING",
-      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending. Reviewed revision is now the candidate for independent approval. No real content import or activation.\nActual exact-version 196/196 disabled staging verified by canonical importer, 202 total questions including six disabled synthetic fixtures; historical player/attempt/journal projections unchanged. Activation and real educational evidence pending.\nExact-version guarded activation actually performed and verified: 196 educational questions active, all 196 immutable row matches, 621 options, 12 categories, six synthetic fixtures disabled and historic projections preserved. Real training acceptance still pending.\nLive category practice and review passed in first bounded run; test-only exam DTO assertion failed and corrected without changing production. Remaining exam/multiplayer/browser and final acceptance pending.",
-      "depends_on": [
-        "R04",
-        "R19"
       ]
     },
     {
@@ -72,9 +63,10 @@
   "context_recovery_20261206": {
     "resolvedDependency": "Exact reviewed private ZIP, Manual and approval package are recovered; do not regenerate or repeat archive search.",
     "remaining": [
-      "R21: actual private importer stage, exact verification, activation and production evidence after financial/provider admission.",
-      "R06: actual educational workload and AUTH-02 acceptance.",
-      "R22–R24: actual functionality/security/privacy, controlled rollback and post-activation financial verification."
+      "R06: pending targeted browser and original WSS/security assertion evidence; actual AUTH02 telemetry obtained.",
+      "R22: final browser/security/privacy acceptance and R06.",
+      "R23: controlled actual content rollback/restore and final financial verification.",
+      "R24: all remaining gates."
     ],
     "unchangedGateStates": false
   }

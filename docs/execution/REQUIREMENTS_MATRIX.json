@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
+  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
   "requirements": [
     {
       "id": "R00",
@@ -389,7 +389,7 @@
     {
       "id": "R21",
       "title": "Secure private content import and real training acceptance",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "depends_on": [
         "R04",
         "R19"
@@ -402,9 +402,10 @@
         "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206",
         "docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206",
-        "docs/execution/VALIDATION_REPORT.json#live_educational_first_run_20261206"
+        "docs/execution/VALIDATION_REPORT.json#live_educational_first_run_20261206",
+        "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206"
       ],
-      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending. Reviewed revision is now the candidate for independent approval. No real content import or activation.\nActual exact-version 196/196 disabled staging verified by canonical importer, 202 total questions including six disabled synthetic fixtures; historical player/attempt/journal projections unchanged. Activation and real educational evidence pending.\nExact-version guarded activation actually performed and verified: 196 educational questions active, all 196 immutable row matches, 621 options, 12 categories, six synthetic fixtures disabled and historic projections preserved. Real training acceptance still pending.\nLive category practice and review passed in first bounded run; test-only exam DTO assertion failed and corrected without changing production. Remaining exam/multiplayer/browser and final acceptance pending.",
+      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending. Reviewed revision is now the candidate for independent approval. No real content import or activation.\nActual exact-version 196/196 disabled staging verified by canonical importer, 202 total questions including six disabled synthetic fixtures; historical player/attempt/journal projections unchanged. Activation and real educational evidence pending.\nExact-version guarded activation actually performed and verified: 196 educational questions active, all 196 immutable row matches, 621 options, 12 categories, six synthetic fixtures disabled and historic projections preserved. Real training acceptance still pending.\nLive category practice and review passed in first bounded run; test-only exam DTO assertion failed and corrected without changing production. Remaining exam/multiplayer/browser and final acceptance pending.\nVERIFIED: actual exact-version secure disabled staging, guarded activation, exact 196-row integrity, all 12 categories and four formats sampled, 25 actual completed exams and 25-player finished room; 263 completed attempts independently regraded with zero mismatches; original historical projections unchanged. Provider telemetry confirms peak 25 actual active WebSocket connections. Full final browser/security/resource/rollback/billing verification remains in R06/R22/R23.",
       "mandatory": true
     },
     {

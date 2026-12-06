@@ -2,19 +2,19 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "a7b085d9c8e62720f0cbc469142fc4415d26c4f4",
+  "parent_checkpoint_commit": "de6749ffd65c34646490757f3bb94beb5f3c92a2",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V5_EXACT_EDUCATIONAL_BANK_ACTIVE_LIVE_ACCEPTANCE_PENDING",
+  "verdict": "DEPLOYED_V5_REAL_EDUCATIONAL_TRAINING_ACCEPTED_FINAL_CHECKS_PENDING",
   "production_ready": false,
   "counts": {
-    "PENDING": 5,
+    "PENDING": 4,
     "RUNNING": 0,
     "FAILED": 0,
     "REPAIRING": 0,
     "BLOCKED": 0,
-    "VERIFIED": 20
+    "VERIFIED": 21
   },
   "scope": "Public implementation and sanitized evidence only",
   "authority": "Explicit approved pending tasks only; immutable requirements and acceptance gates; no implied scope changes; ambiguity blocks affected task only",
@@ -310,7 +310,9 @@
     "staged": 196,
     "stage_status": "ACTIVATED_VERIFIED",
     "stage_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206",
-    "activation_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206"
+    "activation_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_activation_20261206",
+    "real_training_acceptance": "VERIFIED",
+    "real_training_evidence": "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206"
   },
   "current_authorization": {
     "status": "AFFECTED_TASKS_FROZEN",

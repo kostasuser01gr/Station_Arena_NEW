@@ -13,36 +13,36 @@
   },
   "workstreams": {
     "P01": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite"
+      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite; actual 25 synthetic stable-ID activations, no live roster"
     },
     "P02": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending"
+      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending; Chromium/WebKit cross-context recovery passed; actual private enrollment/delivery pending"
     },
     "P03": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending; linked private history and immediate resume routing"
+      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending; linked private history and immediate resume routing; mixed concurrent practice/room/team and browser resume passed; complete inactive/expired unfinished-activity archive not established"
     },
     "P04": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
+      "status": "SCOPED_CANDIDATE_VALIDATED",
       "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links; combined owned history, lifetime totals, mastery and adaptive question selection"
     },
     "P05": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
+      "status": "SCOPED_CANDIDATE_VALIDATED",
       "scope": "Real registry-scoped team directory, goals/challenges/activities/announcements, operator creation/closure, transactional participant-reported completion and opt-in feed"
     },
     "P06": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
+      "status": "SCOPED_CANDIDATE_VALIDATED",
       "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
     },
     "P07": {
-      "status": "PARTIAL_CANDIDATE_TESTED",
-      "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation"
+      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation; eight viewport widths both engines passed, no comprehensive V8 accessibility/visual audit claimed"
     },
     "P08": {
-      "status": "RUNTIME_PASS_BROWSER_PENDING",
-      "scope": "Actual hosted Workerd synthetic mixed 25 clients passed; browser selector failure corrected; production admission pending."
+      "status": "HOSTED_INTEGRATION_PASS_PRODUCTION_LOCKED",
+      "scope": "74 unit/regression, frozen frontend typecheck/build, isolated actual Workerd 25 mixed clients, Chromium and WebKit on isolated app fixture and trustworthy loopback PWA passed; live acceptance, migration admission and promotion not performed."
     }
   },
   "implementationDone": false,
@@ -51,5 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Read run 47665575772/job 146132644741 for targeted browser continuation; resolve any actual failure. Then review outstanding candidate acceptance, private roster and V8-specific resource admission. No production writes."
+  "next": "Recover and verify private approved roster and delivery/ownership plan. Complete residual candidate acceptance gaps (full unfinished activity history/lifecycle coverage, comprehensive accessibility, full resource envelope), reconcile applicable V8 Free-tier admission, then authorize bounded additive migration, freeze/build/upload, live acceptance and main fast-forward. Retain all unchanged passing evidence; do not redeploy V7 or rerun unaffected tests.",
+  "executionStatus": "BLOCKED_PRODUCTION_ADMISSION"
 }

@@ -17,6 +17,12 @@
       "status": "OPEN_RELEASE_ONLY",
       "scope": "V8 workload and financial/resource admission",
       "reason": "V7 controlled admission does not automatically cover V8 new workload."
+    },
+    {
+      "id": "V8-RESIDUAL-ACCEPTANCE",
+      "status": "OPEN_CANDIDATE_SCOPE",
+      "scope": "Complete unfinished activity lifecycle/history, comprehensive accessibility/visual acceptance and full incremental resource envelope",
+      "reason": "Passing scoped hosted tests do not establish every requested acceptance assertion or production operation."
     }
   ]
 }

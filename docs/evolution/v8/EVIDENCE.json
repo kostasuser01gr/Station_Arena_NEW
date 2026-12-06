@@ -101,8 +101,37 @@
     "commit": "1235d8eb06a0e50d8d482c77cd0045886df08ae6",
     "run": 47665575772,
     "job": 146132644741,
-    "status": "IN_PROGRESS",
-    "reason": "Exact preferences heading avoids ambiguous selector; unchanged runtime inputs preserve prior Workerd evidence."
+    "status": "PASS",
+    "conclusion": "success",
+    "runtimeReuse": "Exact diff guard confirmed unchanged worker/migration/runtime fixture inputs; run 47665329619 retained",
+    "chromium": "PASS",
+    "webkit": "PASS",
+    "responsiveWidths": [
+      320,
+      375,
+      390,
+      430,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "activation": true,
+    "recovery": true,
+    "preferences": true,
+    "practiceResume": true,
+    "privateHistory": true,
+    "teamCompletion": true,
+    "pwa": {
+      "actualController": true,
+      "offlinePublicOnly": true,
+      "privateCacheAbsent": true,
+      "mutationReplay": false,
+      "updateWaiting": true,
+      "oldCacheRetired": true,
+      "rollbackNetworkFirst": true
+    },
+    "qualification": "Actual browsers against isolated SQLite-backed application fixture; PWA secure loopback lifecycle with synthetic rollback HTML, no live provider deployment or physical OS installation claim."
   },
   "productionReadback": {
     "main": "d4559af48953e9488dc06595361a973a9b3d5c4a",
@@ -111,5 +140,21 @@
     "trafficPercent": 100,
     "logicalRelease": "V7",
     "productionWritesDuringV8": 0
+  },
+  "terminalCandidate": {
+    "status": "HOSTED_SCOPED_PASS",
+    "tests": 74,
+    "failures": 0,
+    "productionReady": false,
+    "implementationDone": false,
+    "projectDone": false,
+    "canonicalMainSynchronized": false,
+    "productionMutation": false,
+    "remaining": [
+      "Real approved private roster, private invitation delivery and ownership evidence",
+      "Complete inactive/expired unfinished-activity archive and lifecycle acceptance; comprehensive accessibility and visual acceptance",
+      "V8 full workload reserve, current applicable financial admission",
+      "Frozen deployable artifact, validated live additive migrations, actual provider promotion and live acceptance"
+    ]
   }
 }

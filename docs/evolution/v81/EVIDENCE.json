@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "version": "V8.1",
+  "scope": "ISOLATED_SYNTHETIC_ONLY",
+  "status": "TECHNICAL_CANDIDATE_VERIFIED_PRODUCTION_NOT_AUTHORIZED",
+  "baseV8": "ee5b2bea54a8c492417608d29c24cd633f1ed3a4",
+  "unchangedFrozenV8": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+  "branch": "v8.1-first-entry",
+  "implementationSource": "97fd125c61de54608b0c49ac5135f300b9efda2b",
+  "verifiedBrowserSource": "1e18353d558fe1395e38d8f34753ef5d5598c47c",
+  "evidence": {
+    "workerd": {
+      "run": 47685028816,
+      "job": 146194512421,
+      "result": "PASS",
+      "profiles": 19,
+      "initialProfiles": 0,
+      "approvedRecognitionKeys": 37,
+      "bothAliasFormsConverged": true,
+      "ambiguousConfigRejected": true,
+      "unknownRejected": true,
+      "lateRollback": true,
+      "independentSessions": 25,
+      "webSockets": 25,
+      "uniqueScoredAnswers": 19,
+      "duplicateScores": 0,
+      "publicAdminDenied": true,
+      "historicalFixtureUnchanged": true,
+      "foreignKeyViolations": 0,
+      "crossDeviceHistory": true,
+      "sharedWorkspace": true,
+      "synthetic": true
+    },
+    "browsers": {
+      "run": 47685190663,
+      "job": 146195051415,
+      "result": "PASS",
+      "browsers": [
+        {
+          "result": "PASS",
+          "scenario": "v81-browser-first-entry",
+          "browser": "chromium",
+          "widths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1024,
+            1440,
+            1920
+          ],
+          "oneProfile": true,
+          "independentSessions": true,
+          "manifest": true,
+          "serviceWorkerActive": true,
+          "noPrivateCache": true,
+          "production": false
+        },
+        {
+          "result": "PASS",
+          "scenario": "v81-browser-first-entry",
+          "browser": "webkit",
+          "widths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1024,
+            1440,
+            1920
+          ],
+          "oneProfile": true,
+          "independentSessions": true,
+          "manifest": true,
+          "serviceWorkerActive": true,
+          "noPrivateCache": true,
+          "production": false
+        }
+      ],
+      "predecessorHarnessError": "Native Node cannot import cloudflare:workers. Browser transport now uses the same HTTP handlers; Workerd separately covers real D1 and WebSockets.",
+      "unaffectedWorkerdAndFreezeSkipped": true
+    },
+    "transfer": {
+      "run": 47685028816,
+      "job": 146194512767,
+      "result": "PASS",
+      "scenario": "v81-frozen-candidate-roundtrip",
+      "commit": "97fd125c61de54608b0c49ac5135f300b9efda2b",
+      "files": 11,
+      "bytes": 504364,
+      "chunks": 54,
+      "sha256": "482f6bf1e2dd1389c0503067a4f1b6a3b9eef0a4874ad97c048cad25d21acd62",
+      "synthetic": true,
+      "production": false,
+      "independentDecompressionAndSHA256Match": true,
+      "applicationInputsUnchangedInBrowserCorrection": true,
+      "triadProduction": false
+    },
+    "lifecycleSupplement": {
+      "scope": "isolated in-memory SQLite",
+      "invalidOrAmbiguousConfigurationDenied": true,
+      "syntheticConfigRejectedInProductionMode": true,
+      "unrelatedLegacyIdNotAdopted": true,
+      "reorderStable": true,
+      "suspendedProfileNotReactivated": true,
+      "replacedCohortRejected": true
+    },
+    "baseline": {
+      "main": "d4559af48953e9488dc06595361a973a9b3d5c4a",
+      "providerDeployment": "4fc67e82-9995-4104-8474-c8251e278b22",
+      "providerV7Version": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "v7TrafficPercent": 100,
+      "productionWrites": 0
+    }
+  },
+  "disposition": {
+    "bulkParticipantProvisioningRequired": false,
+    "privateEligibilityAuthorizationRequired": true,
+    "privateEligibilityAuthorizationEstablished": false,
+    "productionActivationAuthorized": false,
+    "liveAcceptance": false,
+    "independentChatGPTAdministrationOperational": false,
+    "additionalPaidOperationsInitiated": 0
+  },
+  "next": [
+    "Obtain separately supported authorization for the private eligibility input and production activation; do not reuse, encode or reroute the prior denied provisioning request.",
+    "Privately compare the exact 19 approved IDs and 37 normalized recognition keys; independently verify storage, headroom, versioning and immutable cohort control.",
+    "Recheck existing Free resource admission, exact target and rollback, then follow separately authorized staged version/traffic procedure and live acceptance."
+  ]
+}

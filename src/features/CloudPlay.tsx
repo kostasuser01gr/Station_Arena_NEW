@@ -1,3 +1,4 @@
+import {applyDeltas,type RoomEvent} from '../engines/realtime';
 import {useEffect,useRef,useState} from 'react';
 import {useApp} from '../app/AppContext';
 import {Button,Progress,EmptyState} from '../components/Ui';
@@ -22,22 +23,6 @@ function reconcileRoom(old:Room|null,r:Room):Room|null{
   return {...r,players:r.players.map(p=>({...p,answered:Math.max(p.answered,previous.get(p.id)?.answered??0)}))};
  }
  return r;
-}
-type RoomEvent={revision:number;operation:string;kind:'membership'|'round'|'answered';playerId:string|null;playerName:string|null;round:number;status:Room['status']};
-function applyDeltas(view:Room,events:RoomEvent[]):Room|null{
- let current=view;
- for(const e of events){
-  if(!Number.isSafeInteger(e.revision)||typeof e.operation!=='string')return null;
-  if(e.revision<=current.revision)continue;
-  if(e.revision!==current.revision+1||e.round!==current.round||e.status!==current.status)return null;
-  if(e.kind==='answered'&&current.status==='active'&&current.players.some(p=>p.id===e.playerId)){
-   current={...current,revision:e.revision,players:current.players.map(p=>p.id===e.playerId?{...p,answered:1}:p)};
-  }else if(e.kind==='membership'&&current.status==='lobby'&&typeof e.playerId==='string'&&typeof e.playerName==='string'&&!current.players.some(p=>p.id===e.playerId)){
-   const players=[...current.players,{id:e.playerId,name:e.playerName,points:0,answered:0}].sort((a,b)=>b.points-a.points||a.id.localeCompare(b.id));
-   current={...current,revision:e.revision,players};
-  }else return null; // Round changes and unrecognized/gapped deltas require the authoritative snapshot.
- }
- return current;
 }
 export function CloudArena(){const {state,dispatch}=useApp(),el=state.locale==='el';const [room,setRoom]=useState<Room|null>(null),[code,setCode]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[paused,setPaused]=useState(false);const seen=useRef(0);const roomId=room?.id,roundNumber=room?.round,realtime=room?.realtime===true;const [sync,setSync]=useState<'connecting'|'live'|'recovering'|'offline'>('connecting');const syncBlocked=realtime&&room?.status!=='finished'&&sync!=='live';
 useEffect(()=>{setSelected([])},[roomId,roundNumber]);

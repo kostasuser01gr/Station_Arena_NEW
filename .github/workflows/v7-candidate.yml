@@ -5,7 +5,7 @@ on:
     paths:
       - '.github/workflows/v7-candidate.yml'
       - 'migrations/0005_participant_provenance.sql'
-      - 'scripts/v7-resource-report.mjs'
+      - 'scripts/**'
       - 'tests/**'
       - 'worker/**'
       - 'src/**'
@@ -29,3 +29,4 @@ jobs:
           node-version: '24'
       - run: node --test tests/v7-*.test.mjs
       - run: node --test tests/*.test.mjs
+      - run: node scripts/v7-stats-benchmark.mjs

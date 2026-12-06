@@ -17,6 +17,18 @@
       "newSyntheticTests": "PASS",
       "backendRegressionCommand": "PASS",
       "limitations": "No new browser, workerd, benchmark, live migration or deployment acceptance"
+    },
+    {
+      "commit": "026bebfeb94bce596d729bb7ea2f28618e1c6e25",
+      "run": 47645541890,
+      "conclusion": "success",
+      "scope": "resource report guard and backend regression"
+    },
+    {
+      "commit": "0d621f86a579895713f11628b6a5ec55c5659f4f",
+      "run": 47646009261,
+      "conclusion": "success",
+      "scope": "synthetic recovery and backend regression; browser and workerd pending"
     }
   ],
   "providerInventory": {

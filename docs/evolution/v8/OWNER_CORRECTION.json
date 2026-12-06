@@ -31,5 +31,16 @@
       "Supported private registry provisioning",
       "Positive independently authorized ChatGPT admin mutation"
     ]
+  },
+  "finalAliasAndPluginDecision": {
+    "authority": "Direct owner instruction 2026-12-06",
+    "privateAliasCorrectionsApproved": true,
+    "privateAliasReadbackVerified": true,
+    "approvedParticipants": 19,
+    "distinctRecognitionKeys": 37,
+    "rawMappingsInPublicRepo": false,
+    "newPluginOrRuntimeAuthorized": false,
+    "independentChatGPTAdministrationRequired": true,
+    "priorDenialRemainsBinding": true
   }
 }

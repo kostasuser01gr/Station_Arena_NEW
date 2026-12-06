@@ -1495,5 +1495,102 @@
     "newInfrastructureCreated": false,
     "pluginCreated": false,
     "billingChanged": false
+  },
+  "finalAliasApproval": {
+    "status": "PRIVATE_ALIAS_MAPPING_VERIFIED_ADMIN_PLUGIN_CANCELLED",
+    "authority": "Explicit direct owner alias approval and cancellation 2026-12-06",
+    "sourceCheckpoint": "fe806ee3fd37aca2483c62e63af6e2a1a85dd234",
+    "privateMapping": {
+      "membership": 19,
+      "uniquePermanentIds": 19,
+      "permanentIdsPreserved": 19,
+      "unchangedOtherRecords": 17,
+      "explicitCorrections": 2,
+      "uniqueRecognition": 19,
+      "totalNormalizedKeys": 37,
+      "distinctKeys": 37,
+      "collidingKeys": 0,
+      "readbackReceiptMatched": true,
+      "privateRecordStatus": "PREPARED_NOT_PROVISIONED",
+      "ownerMappingCount": 1,
+      "rawFieldsPublished": false
+    },
+    "pluginDecision": {
+      "status": "CANCELLED_BY_OWNER",
+      "newPluginAllowed": false,
+      "sitesAllowed": false,
+      "newMcpServerAllowed": false,
+      "newHostedRuntimeAllowed": false,
+      "newInfrastructureAllowed": false,
+      "paidIntegrationAllowed": false,
+      "administrationRequirementRetained": true
+    },
+    "provisioning": {
+      "status": "BLOCKED_PRIOR_HOST_SECURITY_DENIAL",
+      "newSupportedAuthorizationEstablished": false,
+      "deniedOperationRetried": false,
+      "supportQuestionPreviouslyPrepared": true
+    },
+    "administration": {
+      "status": "BLOCKED_NO_SUPPORTED_INDEPENDENT_APPLICATION_MUTATION",
+      "availableStationArenaSpecificActionCount": 0,
+      "priorProviderReadCapabilityVerified": true,
+      "positiveAppMutationVerified": false,
+      "legacyOperatorDependencyRemains": true,
+      "qualification": "Existing authorized Cloudflare operational read is not application administration. No new integration authorized; no privilege escalation or raw writes substituted."
+    },
+    "frozen": {
+      "source": "9c73eb65bbf92cdbddff2f24a2545cf6f82e0518",
+      "applicationInputsUnchanged": true,
+      "releasePreserved": true,
+      "fullAdminAcceptance": false
+    },
+    "providerObservation": {
+      "observedAt": "2026-12-06T17:17:17.669Z",
+      "window": "UTC day; delayed account-level metrics",
+      "workersRequests": 2532,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.409,
+      "cpuP99Ms": 5.972,
+      "d1Reads": 599373,
+      "d1Writes": 12420,
+      "doRawInvocations": 1033,
+      "doErrors": 162,
+      "doDurationGbSeconds": 42.33938496,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "peakSockets": 25,
+      "d1Count": 6,
+      "d1Bytes": 1994752,
+      "d1FileSizeComplete": true,
+      "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "activeDeployment": "4fc67e82-9995-4104-8474-c8251e278b22",
+      "trafficPercent": 100,
+      "deltaAgainstContextRecovery": {
+        "workersRequests": 0,
+        "d1Reads": 0,
+        "d1Writes": 0,
+        "doRawInvocations": 0,
+        "doDurationGbSeconds": 0,
+        "d1StorageBytes": 0
+      },
+      "qualification": "No change in observed metrics; prior planning reserve retained without additional subtraction. No current billing certification; fresh admission before live writes."
+    },
+    "resourceReserve": {
+      "workersRequests": 3000,
+      "d1Reads": 703383,
+      "d1Writes": 24385,
+      "doRawInvocationPlanningCap": 3000,
+      "doDurationGbSeconds": 1500,
+      "doRowsRead": 10000,
+      "doRowsWritten": 10000,
+      "d1StorageIncrementBytes": 9795200,
+      "qualification": "Prior bounded reserve reconciled against delayed provider observation. 2888 previously unreflected reads now included; do not subtract twice. Account-level delta conservatively charged to V8, not certified remaining quota. No new paid operations; subscription, invoice balance and shared DO storage remain uncertified. Fresh gate required before live writes."
+    },
+    "productionWrites": 0,
+    "migrationsReplayed": 0,
+    "ciReruns": 0,
+    "paidOperationsInitiated": 0,
+    "mainPromoted": false
   }
 }

@@ -8,9 +8,9 @@
     },
     {
       "id": "V8-ENROLLMENT-DELIVERY",
-      "status": "SUPERSEDED_DELIVERY_PROVISIONING_STILL_BLOCKED",
-      "scope": "Approved private aliases, stable identity provisioning and individual delivery",
-      "reason": "Owner removed invitation distribution prerequisite. Prior denied private provisioning remains binding; live registry empty, no alternate transport or bypass. Private provisioning helper exists and D1 read/write scopes are granted; host denial is not a missing Cloudflare scope. Exact permitted remedy requires official capability clarification. Official app permission guidance confirms safety denial cannot be overridden by saved permissions; sanitized support question recorded, not submitted."
+      "status": "BLOCKED_SUPPORTED_PRIVATE_PROVISIONING",
+      "scope": "Private production provisioning",
+      "reason": "Invitation distribution superseded; private recognition mapping verified 19/19. Prior host security denial remains binding despite provider D1 scopes. Official permitted capability unresolved; no retry or bypass."
     },
     {
       "id": "V8-LEGACY-LINK",
@@ -22,7 +22,7 @@
       "id": "V8-ADMISSION",
       "status": "REMAINING_PLANNING_RESERVE_RECONCILED_LIVE_ADMISSION_REQUIRED",
       "scope": "V8 financial admission",
-      "reason": "Provider inventory and V7 deployment unchanged; delayed reads now include previous pending 2888. Remaining bounded planning reserve reconciled, subscription read HTTP 403. Revalidate before any new live writes; no exact billing or shared DO storage certification."
+      "reason": "Provider inventory and V7 deployment unchanged; delayed reads now include previous pending 2888. Remaining bounded planning reserve reconciled, subscription read HTTP 403. Revalidate before any new live writes; no exact billing or shared DO storage certification. Fresh delayed account observation at 17:17:17Z unchanged; prior reconciled planning reserve retained; V7 deployment 100%. Current billing not certified."
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",
@@ -32,9 +32,9 @@
     },
     {
       "id": "V8-LIVE-ACCEPTANCE",
-      "status": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_ADMIN",
+      "status": "BLOCKED_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
       "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
-      "reason": "Corrected frozen release and affected hosted tests passed. Two approved unique variations, secure supported actual registry provisioning, positive independently authorized admin mutation and live acceptance outstanding. No production upload or promotion."
+      "reason": "Private aliases resolved, frozen candidate application inputs unchanged. Supported private production provisioning and independent positive ChatGPT administration remain mandatory before live acceptance and promotion."
     },
     {
       "id": "V8-INITIAL-IDENTITY",
@@ -44,15 +44,15 @@
     },
     {
       "id": "V8-CHATGPT-ADMIN",
-      "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
+      "status": "BLOCKED_EXISTING_AUTHORIZED_APP_MUTATION_UNAVAILABLE",
       "scope": "Independent owner administration",
-      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers. Recovery action inventory exposed no Station Arena-specific action; positive independent mutation remains unverified. Station Arena plugin lookup not installed. Source create/close still requires legacy operator role, whereas self-declared provisioning creates member roles only. Independent application authorization and integration are missing, not merely untested. Personal private plugin ownership verified; official Sites-hosted MCP support across plans and included Plus hosting documented. Actual account Site availability, backend authorization and zero-cost admission not verified; additional runtime needs approval. No plugin created."
+      "reason": "No Station Arena-specific available action; existing provider read is infrastructure evidence only. Legacy operator dependency remains incompatible with participant-member architecture. Owner explicitly canceled plugin/Sites/new MCP/runtime/infrastructure and paid integration. Independent application admin still required; no positive mutation or authorization established."
     },
     {
       "id": "V8-UNIQUE-ALIASES",
-      "status": "OPEN_EXPLICIT_OWNER_VARIATIONS",
-      "scope": "Two collision keys in verified private mapping",
-      "reason": "Private mapping readback: 19 entries, 17 have unique recognition keys, 2 lack any unique key; two colliding recognition keys. Private decision note identifies affected records. No invented aliases. Current personal decision Page readback confirms both owner-decision fields remain unfilled. Owner must supply one unique first-name variation per affected record, distinct after normalization/transliteration; no private identifiers persisted here."
+      "status": "RESOLVED_OWNER_APPROVED_PRIVATE_READBACK",
+      "scope": "Private unique recognition paths",
+      "reason": "Owner explicitly approved both variations. Updated private mapping verified: 19/19 original permanent IDs, 37/37 distinct normalized keys, zero collisions, two corrected records, other 17 unchanged. No raw fields in public records."
     }
   ]
 }

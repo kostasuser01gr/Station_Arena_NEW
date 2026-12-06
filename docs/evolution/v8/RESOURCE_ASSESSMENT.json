@@ -533,5 +533,36 @@
       "financialCandidates": 0,
       "qualification": "Single read returned no records; not billing certification."
     }
+  },
+  "aliasApprovalObservation": {
+    "observedAt": "2026-12-06T17:17:17.669Z",
+    "window": "UTC day; delayed account-level metrics",
+    "workersRequests": 2532,
+    "workersErrors": 0,
+    "cpuP95Ms": 4.409,
+    "cpuP99Ms": 5.972,
+    "d1Reads": 599373,
+    "d1Writes": 12420,
+    "doRawInvocations": 1033,
+    "doErrors": 162,
+    "doDurationGbSeconds": 42.33938496,
+    "doRowsRead": 0,
+    "doRowsWritten": 0,
+    "peakSockets": 25,
+    "d1Count": 6,
+    "d1Bytes": 1994752,
+    "d1FileSizeComplete": true,
+    "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "activeDeployment": "4fc67e82-9995-4104-8474-c8251e278b22",
+    "trafficPercent": 100,
+    "deltaAgainstContextRecovery": {
+      "workersRequests": 0,
+      "d1Reads": 0,
+      "d1Writes": 0,
+      "doRawInvocations": 0,
+      "doDurationGbSeconds": 0,
+      "d1StorageBytes": 0
+    },
+    "qualification": "No change in observed metrics; prior planning reserve retained without additional subtraction. No current billing certification; fresh admission before live writes."
   }
 }

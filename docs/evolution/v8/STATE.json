@@ -13,8 +13,8 @@
   },
   "workstreams": {
     "P01": {
-      "status": "VERIFIED_MAPPING_17_UNIQUE_2_ALIAS_DECISIONS_PROVISIONING_BLOCKED",
-      "scope": "19 private permanent IDs, 17 have unambiguous approved name recognition, 2 require owner-confirmed unique variants. Private correction note prepared, no invitation prerequisite or private provisioning retry."
+      "status": "VERIFIED_PRIVATE_MAPPING_19_UNIQUE_PROVISIONING_BLOCKED",
+      "scope": "19 original permanent IDs; 19/19 unique approved recognition paths and 37 distinct normalized keys; private readback verified. No production provisioning or invitation prerequisite."
     },
     "P02": {
       "status": "SELF_DECLARED_HOSTED_PASS",
@@ -42,7 +42,7 @@
     },
     "P08": {
       "status": "SELF_DECLARED_FROZEN_CANDIDATE_PASS_PRODUCTION_LOCKED",
-      "scope": "15 affected tests, actual 25-client self-declared Workerd workload and both browser engines passed; corrected frozen 11-file package independently verified. Prior admission and migration evidence preserved; registry/alias/admin authorization and live acceptance pending."
+      "scope": "15 affected tests, actual 25-client Workerd workload and both browser engines passed; corrected 11-file frozen package preserved. Private alias mapping verified; supported registry provisioning, positive independent administration and live acceptance pending."
     }
   },
   "implementationDone": false,
@@ -51,8 +51,8 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain two private owner-approved unique aliases and official support clarification of the permitted provisioning capability. Evaluate owner-only Site-hosted MCP integration subject to confirmed account availability, independent backend authentication, zero-cost admission and explicit owner approval; do not create or deploy it yet. Preserve frozen package until affected source is changed; then validate and refreeze. No production until all gates pass.",
-  "executionStatus": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
+  "next": "Obtain official confirmation of expressly supported private provisioning for the previously denied operation; no retry or bypass. Establish genuine independently authenticated application administration using existing officially supported capabilities only. New plugin/Sites/MCP/runtime/infrastructure/paid integration explicitly prohibited. If unavailable, retain blocker. Preserve frozen package; revalidate affected inputs if authorized implementation changes. Reconcile resource reserve before any live writes, provision 19, verify positive and negative admin, deploy, live acceptance, main fast-forward. Never replay migrations.",
+  "executionStatus": "BLOCKED_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
   "contextRecovery": {
@@ -75,5 +75,14 @@
     "siteHostedAppPlanSupportDocumented": true,
     "accountSpecificSiteExecutionAndBackendAuthorizationUnverified": true,
     "ownerApprovalRequired": true
+  },
+  "finalAliasApproval": {
+    "status": "PRIVATE_ALIAS_MAPPING_VERIFIED_ADMIN_PLUGIN_CANCELLED",
+    "privateMappingVerified": true,
+    "uniqueRecognition": 19,
+    "unresolvedAliases": 0,
+    "pluginDevelopment": "CANCELLED",
+    "privateProvisioningReady": false,
+    "chatGPTAdminOperational": false
   }
 }

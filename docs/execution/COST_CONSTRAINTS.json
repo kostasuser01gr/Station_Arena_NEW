@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
+  "parent_checkpoint_commit": "d07f19fad07466ec64b2a5deeb555252e770bf4b",
   "maximum_additional_eur": 0,
   "allow_billing_activation": false,
   "allow_paid_runners": false,
@@ -19,8 +19,8 @@
   "account_usage_observation": {
     "workersRequests": 1908,
     "workersErrors": 0,
-    "d1RowsRead": 331018,
-    "d1RowsWritten": 9846,
+    "d1RowsRead": 339593,
+    "d1RowsWritten": 9883,
     "doRequests": 807,
     "doErrors": 134,
     "doDurationGbSeconds": 38.96708032,
@@ -28,5 +28,6 @@
     "doRowsWritten": 0,
     "providerPeakActiveWebsocketConnections": 25
   },
-  "final_financial_acceptance": false
+  "final_financial_acceptance": false,
+  "autonomous_reconciliation_evidence": "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206"
 }

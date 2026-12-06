@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
+  "parent_checkpoint_commit": "d07f19fad07466ec64b2a5deeb555252e770bf4b",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -2419,6 +2419,15 @@
       "verifiedGates": 23,
       "ownerLocalActions": 0,
       "qualification": "R06/R22 verified; R23 only financial evidence pending; R24 dependent. Actual live run success. No fabricated final acceptance."
+    },
+    {
+      "event": "autonomous_financial_reconciliation",
+      "date": "2026-12-06",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206",
+      "verifiedGates": 23,
+      "providerWrites": 0,
+      "ownerLocalActions": 0,
+      "qualification": "Recovered exact historical PDFs and refreshed authorized provider analytics; final billing evidence unavailable, no gate promoted."
     }
   ],
   "tasks": [
@@ -2696,7 +2705,8 @@
         "docs/execution/VALIDATION_REPORT.json#live_cloudflare.synthetic_fixture_retirement",
         "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
         "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
-        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
+        "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206"
       ]
     },
     {

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
+  "parent_checkpoint_commit": "d07f19fad07466ec64b2a5deeb555252e770bf4b",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
@@ -344,7 +344,7 @@
     "scope": "Existing verified source; AUTH-02 remains pending"
   },
   "current_financial_method": {
-    "status": "V5_ADMISSION_VERIFIED_FINAL_R23_PENDING",
+    "status": "HISTORICAL_PDFS_RECOVERED_POST_V6_USAGE_VERIFIED_FINAL_BILLING_UNAVAILABLE",
     "amendment_id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
     "approval": "APPROVED_APPLIED",
     "v5_evidence": "docs/execution/VALIDATION_REPORT.json#v5_dashboard_financial_admission_20261206",
@@ -353,8 +353,8 @@
     "postActivationUsage": {
       "workersRequests": 1908,
       "workersErrors": 0,
-      "d1RowsRead": 331018,
-      "d1RowsWritten": 9846,
+      "d1RowsRead": 339593,
+      "d1RowsWritten": 9883,
       "doRequests": 807,
       "doErrors": 134,
       "doDurationGbSeconds": 38.96708032,
@@ -364,7 +364,8 @@
     },
     "rollback": "PASS",
     "finalFinancialAcceptance": false,
-    "financialBlocker": "Independent final billing state not available; previous Billing Read 403, alternate invoice route 404."
+    "financialBlocker": "Independent final billing state not available; previous Billing Read 403, alternate invoice route 404.",
+    "autonomousReconciliationEvidence": "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206"
   },
   "active_provider_release": {
     "sourceCommit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",

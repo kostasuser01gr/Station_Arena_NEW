@@ -1,0 +1,126 @@
+name: Responsive correction exact release byte transfer (no provider writes)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/responsive-release-transfer.yml'
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-responsive-release-transfer
+  cancel-in-progress: true
+jobs:
+  dry-run:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: 'b4dabccd119cc091f959401ae68a1a4eeb0bbc19'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Validate exact release configuration without Cloudflare credentials or provisioning
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sa-cf-build"
+          test "$(git rev-parse HEAD)" = "b4dabccd119cc091f959401ae68a1a4eeb0bbc19"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/sa-cf-build"
+          cd "$RUNNER_TEMP/sa-cf-build"
+          # Verify the tracked release inputs before replacing the disposable root.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const read=p=>fs.readFileSync(p,'utf8');
+          const recorded=JSON.parse(read('docs/SOURCE_MANIFEST.json'));
+          for(const p of Object.keys(recorded)){
+            const actual=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+            if(actual!==recorded[p])throw Error('Release input hash mismatch: '+p);
+          }
+          const app=JSON.parse(read('package.json')),release=JSON.parse(read('deployment/package.json'));
+          const parse=s=>new Map([...s.split('\npackages:\n')[0].matchAll(/^      (.+):\n        specifier: (.+)\n        version: (.+)$/gm)].map(m=>[m[1].replace(/^'|'$/g,''),{specifier:m[2],version:m[3]}]));
+          const base=parse(read('pnpm-lock.yaml')),frozen=parse(read('deployment/pnpm-lock.yaml'));
+          const names=new Set();
+          for(const group of ['dependencies','devDependencies']){
+            for(const [name,spec] of Object.entries(app[group])){
+              const a=base.get(name),b=frozen.get(name);
+              if(!a||!b||a.specifier!==spec||a.version!==b.version||release[group][name]!==b.version.split('(')[0])throw Error('Application dependency drift: '+name);
+              names.add(name);
+            }
+          }
+          const extra={'cf':'1.0.0-rc.1','@cloudflare/vite-plugin':'2.0.0-rc.0'};
+          for(const [name,version] of Object.entries(extra)){
+            if(release.devDependencies[name]!==version)throw Error('Unexpected deployment tool pin: '+name);
+            names.add(name);
+          }
+          const actualNames=Object.keys(release.dependencies).concat(Object.keys(release.devDependencies));
+          if(actualNames.length!==names.size||frozen.size!==names.size||actualNames.some(n=>!names.has(n)))throw Error('Unexpected deployment dependency');
+          for(const name of names){
+            const spec=release.dependencies[name]??release.devDependencies[name],entry=frozen.get(name);
+            if(!entry||entry.specifier!==spec||entry.version.split('(')[0]!==spec)throw Error('Non-frozen direct dependency: '+name);
+          }
+          if(release.pnpm?.overrides?.ws!=='8.23.0'||JSON.stringify(release.pnpm?.onlyBuiltDependencies)!=='["workerd"]')throw Error('Deployment security overrides changed');
+          console.log('Release input integrity and exact application dependency parity: PASS');
+          JS
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          cmp deployment/package.json package.json
+          cmp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          cp deployment/vite.config.ts vite.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          test -s .cloudflare/output/v1/config.json
+          # Record the exact synthetic build output and migration bytes without publishing secrets.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import crypto from 'node:crypto';
+          const base='.cloudflare/output/v1',worker=base+'/workers/default';
+          const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>{
+            const f=path.join(p,e.name);
+            if(e.isSymbolicLink())throw Error('Unexpected symlink in release output');
+            return e.isDirectory()?walk(f):e.isFile()?[f]:(()=>{throw Error('Unexpected output type')})();
+          }).sort();
+          for(const required of [base+'/config.json',worker+'/worker.config.json',worker+'/bundle/index.js',worker+'/assets/index.html']){
+            if(!fs.existsSync(required)||!fs.statSync(required).isFile())throw Error('Missing build output: '+required);
+          }
+          const compiled=JSON.parse(fs.readFileSync(worker+'/worker.config.json','utf8'));
+          console.log(JSON.stringify({scope:'synthetic generated Worker configuration',configuration:compiled}));
+          const paths=walk(base);
+          const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort().map(x=>'migrations/'+x);
+          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:'b4dabccd119cc091f959401ae68a1a4eeb0bbc19',dependencyInputs:['deployment/package.json','deployment/pnpm-lock.yaml'].map(p=>({path:p,sha256:hash(p)})),files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
+          JS
+          echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."
+      - name: Transfer exact public build bytes without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/sa-cf-build"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import zlib from 'node:zlib';
+          const root='.cloudflare/output/v1/workers/default';
+          const files=['bundle/index.js','assets/_headers','assets/index.html','assets/favicon.png',...fs.readdirSync(root+'/assets/assets').sort().map(p=>'assets/assets/'+p)];
+          const expected={"bundle/index.js":"2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5","assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/assets/index-C10KJqkN.js":"bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9"};
+          const css=files.filter(p=>/^assets\/assets\/index-[A-Za-z0-9_-]+\.css$/.test(p));
+          if(files.length!==6||css.length!==1||files.some(p=>!expected[p]&&p!=='assets/index.html'&&p!==css[0]))throw Error('Release output drift');
+          const html=fs.readFileSync(root+'/assets/index.html','utf8'),styles=fs.readFileSync(root+'/'+css[0],'utf8');
+          if(!html.includes(css[0].slice('assets'.length))||!html.includes('/assets/index-C10KJqkN.js')||!styles.includes('overflow-wrap:anywhere')||!styles.includes('36px minmax(0,1fr) auto'))throw Error('Missing responsive correction');
+          const payload={source:'b4dabccd119cc091f959401ae68a1a4eeb0bbc19',files:files.map(path=>{
+            const b=fs.readFileSync(root+'/'+path),sha=crypto.createHash('sha256').update(b).digest('hex');
+            if(expected[path]&&sha!==expected[path])throw Error('Unchanged release output drift '+path);
+            return {path,sha,size:b.length,gzip:zlib.gzipSync(b,{level:9}).toString('base64')};
+          })};
+          console.log(JSON.stringify({result:'PASS',scenario:'responsive_release_delta',source:payload.source,unchanged:Object.keys(expected),changed:css.concat('assets/index.html'),hashes:payload.files.map(({path,sha,size})=>({path,sha,size}))}));
+          const data=Buffer.from(JSON.stringify(payload)).toString('base64');
+          const chunks=data.match(/.{1,4096}/g);
+          console.log('SA_RELEASE_COUNT '+chunks.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
+          chunks.forEach((c,i)=>console.log('SA_RELEASE_CHUNK '+i+' '+c));
+          JS

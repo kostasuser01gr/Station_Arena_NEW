@@ -145,7 +145,48 @@
       "sourceCommit": "6646fb469447431788894b183e2168fa10b506ca",
       "privateContentImported": false
     },
-    "workerDeployed": false
+    "workerDeployed": true,
+    "release": {
+      "status": "DEPLOYED_SYNTHETIC_ONLY",
+      "worker": "station-arena-new",
+      "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+      "sourceCommit": "6646fb469447431788894b183e2168fa10b506ca",
+      "versionId": "c55cea54-053e-4ab0-8377-09420979ea5f",
+      "deploymentId": "8264b1c9-bb13-475d-93af-0a77d14c093d",
+      "createdOn": "2026-12-06T07:02:41.848466Z",
+      "activeTrafficPercent": 100,
+      "previewUrls": false,
+      "providerEtag": "400673357d210a3b5e18986ba4adf1e2ab94e68282593a20451f1732a10cc532",
+      "bundleSha256": "f8d0ffa02335803d6b6366f3fa261deb79d248c57e8b425c84330e30142ebfc9",
+      "configSha256": "f610a590591ea09b78fb928ce52ed8fbad999ce5afe39ec32543c8755c985b35",
+      "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+      "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
+      "classLifecycle": "StationArenaRoomEvents:created:sqlite",
+      "bindings": [
+        "DB:d1",
+        "ASSETS:assets",
+        "ROOM_EVENTS:durable_object_namespace"
+      ],
+      "assetFiles": 4,
+      "headersInMetadata": true,
+      "exactProviderGuard": {
+        "result": "PASS",
+        "requests": 6,
+        "scope": "Existing verifyReleaseReadback logic with equivalent assertion adapter executed against actual Cloudflare API; version and deployment IDs obtained from actual provider readback correlated with upload timestamp and ETag, not invented."
+      },
+      "usageModel": "standard",
+      "workerCount": 9,
+      "d1Count": 6,
+      "doNamespaces": 5,
+      "privateContentImported": false,
+      "syntheticFixtures": {
+        "count": 6,
+        "enabled": 6,
+        "source": "SYNTHETIC_LIVE_20261206",
+        "rowsWritten": 18
+      },
+      "scope": "Actual provider deployment; no live smoke, concurrency, actual usage or final approval claim yet."
+    }
   },
   "ledger_checks": [
     "unique IDs",

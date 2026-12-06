@@ -66,7 +66,7 @@ try{
  const denied=await mf.dispatchFetch(base+'/api/rooms/'+roomId+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:logins[N].cookie}});assert.equal(denied.status,404);
  const foreign=await mf.dispatchFetch(base+'/api/rooms/'+roomId+'/events',{headers:{Origin:'http://untrusted.test',Upgrade:'websocket',Cookie:host.cookie}});assert.equal(foreign.status,403);
  await Promise.all(clients.slice(1).map(connect));
- const initial=await control(roomId,'metrics');const start=Date.now();measure=true;
+ const initial=await control(roomId,'metrics');assert.equal(initial.joinBatches,24);assert.ok(initial.peakJoinBatches>=2,'Independent joins were serialized behind broadcasts');const start=Date.now();measure=true;
  const roundLatencies=[],answerLatencies=[];
  for(let round=1;round<=5;round++){
   let t=Date.now();await call('rooms/'+roomId+'/advance',{round:round-1},host.cookie);
@@ -89,7 +89,7 @@ try{
  assert.equal(journal.results.length,156);assert.deepEqual(journal.results.map(e=>e.revision),Array.from({length:156},(_,i)=>i+1));assert.equal(new Set(journal.results.map(e=>e.operation)).size,156);
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(roomId).first()).n,125);
  const comparable=initial.generation===final.generation&&initial.complete&&final.complete&&stats.metaComplete;
- console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-integrated',clients:N,rounds:5,elapsedMs:Date.now()-start,requests:stats.http,gets:stats.gets,posts:stats.posts,upgrades:stats.upgrades,frames:stats.frames,logicalEvents:stats.events,uniqueAnswers:125,journalRevisions:156,pointsPerPlayer:600,roundSyncMaxMs:Math.max(...roundLatencies),answerSyncMaxMs:Math.max(...answerLatencies),d1RowsRead:comparable?stats.read+final.read-initial.read:null,d1RowsWritten:comparable?stats.written+final.written-initial.written:null,d1Statements:comparable?stats.statements+final.statements-initial.statements:null,meterGenerationStable:comparable,syntheticRemoteAnswerDelayMs:35,peakConcurrentAnswerBatches:final.peakAnswerBatches,answerBatches:final.answerBatches-initial.answerBatches,publicationFlushes:final.publicationFlushes-initial.publicationFlushes,production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-integrated',clients:N,rounds:5,elapsedMs:Date.now()-start,requests:stats.http,gets:stats.gets,posts:stats.posts,upgrades:stats.upgrades,frames:stats.frames,logicalEvents:stats.events,uniqueAnswers:125,journalRevisions:156,pointsPerPlayer:600,roundSyncMaxMs:Math.max(...roundLatencies),answerSyncMaxMs:Math.max(...answerLatencies),d1RowsRead:comparable?stats.read+final.read-initial.read:null,d1RowsWritten:comparable?stats.written+final.written-initial.written:null,d1Statements:comparable?stats.statements+final.statements-initial.statements:null,meterGenerationStable:comparable,syntheticRemoteAnswerDelayMs:35,peakConcurrentJoinBatches:initial.peakJoinBatches,peakConcurrentAnswerBatches:final.peakAnswerBatches,answerBatches:final.answerBatches-initial.answerBatches,publicationFlushes:final.publicationFlushes-initial.publicationFlushes,production:false}));
  // Separate synthetic room: forced publication failure cannot erase accepted D1 operations.
  const second=(await call('rooms/create',{},logins[N].cookie)).data.id;
  const a={cookie:logins[N].cookie,room:second,view:null},b={cookie:logins[N+1].cookie,room:second,view:null};clients.push(a,b);

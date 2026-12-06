@@ -20,9 +20,9 @@
     },
     {
       "id": "V8-ADMISSION",
-      "status": "BASELINE_ADMISSION_PRESERVED_CORRECTION_REVALIDATION_REQUIRED",
+      "status": "BASELINE_ADMISSION_AND_CORRECTED_FREEZE_PRESERVED_LIVE_RECONCILIATION_REQUIRED",
       "scope": "V8 financial admission",
-      "reason": "Previous V8-specific controlled admission and completed migration evidence retained; new source not yet frozen or fully accepted. Observed reads within reserve, no additional writes or storage increase; current plan/billing/shared DO storage not certified."
+      "reason": "Corrected self-declared affected workload and frozen package verified; preserve earlier V8 bounded admission, revalidate current provider reserve and actual remaining operations before live writes. Current subscription/billing/shared DO storage not certified."
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",
@@ -34,7 +34,7 @@
       "id": "V8-LIVE-ACCEPTANCE",
       "status": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_ADMIN",
       "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
-      "reason": "Self-declared policy and affected hosted acceptance pass. Two approved unique variations, secure supported actual registry provisioning, positive independently authorized admin mutation, corrected freeze and live acceptance outstanding. No production promotion."
+      "reason": "Corrected frozen release and affected hosted tests passed. Two approved unique variations, secure supported actual registry provisioning, positive independently authorized admin mutation and live acceptance outstanding. No production upload or promotion."
     },
     {
       "id": "V8-INITIAL-IDENTITY",

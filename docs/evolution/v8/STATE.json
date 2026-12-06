@@ -41,8 +41,8 @@
       "scope": "Actual Chromium/WebKit, eight widths, fresh unique name-only entry, ambiguous denial, session continuity, equal collaboration and no activation/recovery forms. Earlier unaffected PWA/accessibility evidence retained."
     },
     "P08": {
-      "status": "AFFECTED_HOSTED_PASS_CORRECTED_FREEZE_PENDING",
-      "scope": "Frozen source and 11 exact release files verified; V8-specific controlled admission; all five migrations applied once with unchanged preexisting fingerprints; postmigration usage within reserve. Private provisioning security stop; no upload or live acceptance."
+      "status": "SELF_DECLARED_FROZEN_CANDIDATE_PASS_PRODUCTION_LOCKED",
+      "scope": "15 affected tests, actual 25-client self-declared Workerd workload and both browser engines passed; corrected frozen 11-file package independently verified. Prior admission and migration evidence preserved; registry/alias/admin authorization and live acceptance pending."
     }
   },
   "implementationDone": false,
@@ -51,6 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Recover credential-free corrected release preflight. Then resolve two unique approved alias decisions and supported private provisioning/admin positive mutation. No security bypass, no migration replay. Do not deploy empty registry.",
-  "executionStatus": "SELF_DECLARED_HOSTED_PASS_FREEZE_PENDING"
+  "next": "Obtain only the two explicit unique approved name variations recorded in the personal private mapping. Establish supported private provisioning and independent positive ChatGPT administrative mutation respecting the prior security denial; no alternate transport or bypass. Preserve all 19 IDs and existing migrations. Reconcile bounded reserve, reuse corrected frozen package if application inputs remain unchanged, provision exact roster, deploy and complete affected live gates before main fast-forward.",
+  "executionStatus": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
+  "privateEnrollmentReady": false
 }

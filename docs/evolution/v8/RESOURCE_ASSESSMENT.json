@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 plus V7_CONTROLLED_ADMISSION_20261206 historical scope only",
-  "status": "ADMITTED_BASELINE_PRESERVED_CORRECTED_RELEASE_REVALIDATION_REQUIRED",
+  "status": "ADMITTED_BASELINE_PRESERVED_LIVE_RECONCILIATION_REQUIRED",
   "authorizedAdditionalEUR": 0,
   "nominalLimitsHistoricalV7": {
     "workersRequests": 100000,
@@ -388,11 +388,11 @@
   },
   "remainingPlanningReserve": {
     "workersRequests": 3000,
-    "d1Reads": 706271,
+    "d1Reads": 703383,
     "d1Writes": 24385,
     "doDurationGbSeconds": 1500,
     "d1StorageIncrementBytes": 9795200,
-    "qualification": "Planning arithmetic from previous admitted baseline and observed account deltas, not certified current quota. Revalidate exact changed-release envelope and admission after identity/administration decisions, before release."
+    "qualification": "Conservative planning arithmetic: prior reserve 706271 D1 reads less 2888 directly observed readback rows not yet reflected in delayed provider account observation. Not a certified quota balance. Reconcile fresh observations before new writes; no paid fallback."
   },
   "ownerCorrectionObservation": {
     "observedAt": "2026-12-06T16:29:39.518Z",

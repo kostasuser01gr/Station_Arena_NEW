@@ -85,7 +85,23 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     console.log(JSON.stringify({browser:name,sessionBootstrap503Recovery:'PASS',identityPreserved:true,noDuplicatePlayer:true}));
     await nav(p,'Αρένα');await button(p,'Νέο δωμάτιο');await p.locator('.room-code').waitFor();const code=(await p.locator('.room-code').innerText()).trim();
     await nav(q,'Αρένα');await q.locator('#room-code').fill(code);await button(q,'Συμμετοχή / επανασύνδεση');await q.locator('.room-code').waitFor();
-    await p.locator('.player-list').getByText('Δοκιμή',{exact:true}).waitFor();await button(p,'Έναρξη');await Promise.all([p.locator('.answers').waitFor(),q.locator('.answers').waitFor()]);await Promise.all([chooseA(p),chooseA(q)]);await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);
+    await p.locator('.player-list').getByText('Δοκιμή',{exact:true}).waitFor();await button(p,'Έναρξη');await Promise.all([p.locator('.answers').waitFor(),q.locator('.answers').waitFor()]);
+    // Disable visibility-driven polling only during the measured submission window.
+    // Submission UI must work from the authoritative POST ACK alone, not a follow-up GET.
+    const submissionRequests={post:0,get:0};
+    const countSubmit=req=>{const u=new URL(req.url());if(u.pathname==='/api/rooms/'+code+'/answer'&&req.method()==='POST')submissionRequests.post++;if(u.pathname==='/api/rooms/'+code&&req.method()==='GET')submissionRequests.get++};
+    for(const page of [p,q])await page.evaluate(()=>Object.defineProperty(document,'hidden',{configurable:true,value:true}));
+    for(const page of [p,q])page.on('request',countSubmit);
+    try{
+      await Promise.all([chooseA(p),chooseA(q)]);
+      await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);
+      await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);
+      assert.deepEqual(submissionRequests,{post:2,get:0});
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1').get(code).n,2);
+      console.log(JSON.stringify({browser:name,authoritativeAck:'PASS',postRequests:2,immediateSnapshotGets:0,storedSubmissions:2}));
+    }finally{
+      for(const page of [p,q]){page.off('request',countSubmit);await page.evaluate(()=>Reflect.deleteProperty(document,'hidden'))}
+    }
     await q.reload();await q.locator('.app-shell').waitFor();await nav(q,'Αρένα');await button(q,'Συνέχιση ενεργού δωματίου');await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor();await noOverflow(q,name+' mobile room');
     assert.equal(db.prepare('SELECT COUNT(*) n FROM exam_answers').get().n,5);assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts').get().n,8);assert.deepEqual(errors,[]);
     await nav(p,'Μάθηση');

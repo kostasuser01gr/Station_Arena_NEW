@@ -1,7 +1,7 @@
 name: Cloudflare runtime compatibility
 on:
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206]
+    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206]
     paths:
       - 'integration/workerd.mjs'
       - 'integration/realtime-worker.mjs'

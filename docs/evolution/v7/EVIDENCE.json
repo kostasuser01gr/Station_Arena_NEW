@@ -921,5 +921,36 @@
     "newPaidResources": 0,
     "ciRepeated": 0,
     "materializationRepeated": 0
+  },
+  "controlledAdmission": {
+    "method": "V7_CONTROLLED_ADMISSION_20261206",
+    "ownerAuthorization": "Explicit amendment in current conversation",
+    "decision": "ADMITTED_BOUNDED",
+    "observedAt": "2026-12-06T13:45:17.089Z",
+    "currentSubscriptionAffirmativelyVerified": false,
+    "planContinuity": "Corroborated historical account-matched same-day Free evidence; 77+11 audit records, no identified plan-changing action; standard API usage_model default not a subscription readback.",
+    "accountDoStorageBytes": null,
+    "storageCapacity": "Operational risk accepted under alternative evidence; unchanged DO blob, no new application-defined DO storage, previously actual 25 connections, matched 25-client runtime, observed headroom, bounded validation. No exact quota guarantee.",
+    "billing": "No paid provisioning, no plan change, no paid fallback; account-wide ledger unavailable. Stop on provider quota, cost, identity, migration, storage or security error.",
+    "limits": {
+      "workersRequests": 2000,
+      "d1Read": 400000,
+      "d1Written": 10000,
+      "doRawInvocationPlanningCap": 2000,
+      "doDurationGbSeconds": 1000,
+      "doRowsRead": 10000,
+      "doRowsWritten": 10000
+    },
+    "release": {
+      "source": "36000dddac98b5a05701074148f84f1abfc05bc7",
+      "run": 47650517162,
+      "job": 146085260739,
+      "hash": "909c6f9fb19497f86f11a8449d1d02c19213a38b386de66a7c0a57a382eb1f84",
+      "decompressedFilesVerified": 11,
+      "bytes": 430363
+    },
+    "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "productionReady": false,
+    "projectDone": false
   }
 }

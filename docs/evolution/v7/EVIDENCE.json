@@ -1115,6 +1115,32 @@
     "financial": "Existing bounded admission remains applicable; observed headroom, not exact quotas or affirmative plan confirmation. No new resource, no paid fallback.",
     "status": "CONFIGURATION_CORRECTION_AUTHORIZED",
     "productionReady": false,
-    "projectDone": false
+    "projectDone": false,
+    "providerReceipt": {
+      "status": "VERIFIED_UNPROMOTED",
+      "logicalRelease": "V7",
+      "providerVersion": 8,
+      "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "parentProviderVersion": 7,
+      "parentVersionId": "c45749fd-2368-411c-875e-484ac904bdb7",
+      "canonicalConfigCommit": "5b574dd347bf7d98b35ece8f36f93174cc09bff5",
+      "configHash": "c49b9fa4f08a895cccfa2ee495f8b925a95c0e1405e543b801a0c112248f8aa5",
+      "priorConfigHash": "30cc7667f0b4aa2122f8ca434142d3caefebb085cbcb1e80baa842818a890727",
+      "config": {
+        "html_handling": "none",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true,
+        "base_path": "/"
+      },
+      "moduleHashes": {
+        "index.js": "c472f688c8ea2b5e8e912d29963a5695f0a51743ecd0054ebd14566994425f3f",
+        "_headers": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954"
+      },
+      "otherComparedPropertiesDrift": [],
+      "previewUrls": [],
+      "observedAt": "2026-12-06T14:13:02.719Z",
+      "method": "PATCH latest JSON Merge Patch deploy=false; inherited assets, no reupload/rematerialization or rebuild",
+      "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5"
+    }
   }
 }

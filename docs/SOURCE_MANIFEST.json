@@ -48,7 +48,7 @@
   "tests/production-smoke.test.mjs": "e707e80457bc92dd8d9e6013ae578a33d9a6a5363714442a431b4f9eee894c85",
   "scripts/private-content-import.mjs": "77c187e52af0d0c1885ea7ec1db0316245ef6477cd97106f35985199a4f6c75c",
   "tests/private-content-import.test.mjs": "ab6c61bd9ee34d17e70334493733358e23f58f587ee75204572300c2ff4e6ce2",
-  "cloudflare.config.ts": "30cc7667f0b4aa2122f8ca434142d3caefebb085cbcb1e80baa842818a890727",
+  "cloudflare.config.ts": "c49b9fa4f08a895cccfa2ee495f8b925a95c0e1405e543b801a0c112248f8aa5",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
   ".github/workflows/deployment-preflight.yml": "4da958bc5cf5db58d4451af95e403b76449e4581a0e63222b364b8baeb9bad6e",
   "deployment/package.json": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2",

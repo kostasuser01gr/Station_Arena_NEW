@@ -21,10 +21,15 @@
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
     "verifiedWorkstreams": 0,
-    "validatedCommit": "3bb361995675540d4605a7cc004af9e3d6e2465d",
+    "validatedCommit": "2cdd8391bff15388d6558254783a828446007f5c",
     "ci": {
-      "run": 47646749691,
-      "conclusion": "success"
+      "run": 47647174059,
+      "conclusion": "success",
+      "integration": {
+        "run": 47647174077,
+        "conclusion": "failure",
+        "reason": "missing workerd harness module"
+      }
     }
   },
   "workstreams": {
@@ -36,8 +41,8 @@
     },
     "W02": {
       "status": "RUNNING",
-      "increment": "Pure scoped quota advisory report and synthetic tests; provider release readback",
-      "next": "Complete sanitized report and project-vs-account metrics; verify storage and current plan before promotion.",
+      "increment": "Provider aggregate sanitizer with verified units, UTC-day scope, peak-vs-current separation, disconnect categories, explicit unavailable storage/plan",
+      "next": "Verify report tests and persist fresh sanitized report. Production reserve and current plan unresolved.",
       "incrementEvidence": "Current read-only GraphQL account observations collected 2026-12-06T11:57:42.458Z; no account billing certification. See EVIDENCE.json."
     },
     "W03": {
@@ -97,5 +102,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect v7-integration and increment CI, capture exact proposed source manifest, resolve failures and persist genuine per-workstream dispositions."
+  "next": "Inspect repaired integration run and independent steps; capture exact source manifest and resolve actual failures. No production writes."
 }

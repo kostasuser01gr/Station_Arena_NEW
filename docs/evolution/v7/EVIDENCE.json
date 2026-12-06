@@ -74,6 +74,28 @@
         "sqliteTotalChanges": 30000,
         "qualification": "Synthetic SQLite; logical write doubling for cached practice inserts, not provider billed rows"
       }
+    },
+    {
+      "commit": "2cdd8391bff15388d6558254783a828446007f5c",
+      "run": 47647174059,
+      "conclusion": "success",
+      "scope": "backend and candidate regression"
+    },
+    {
+      "commit": "2cdd8391bff15388d6558254783a828446007f5c",
+      "run": 47647174077,
+      "conclusion": "failure",
+      "scope": "integrated run",
+      "passed": [
+        "frozen V6 evidence diff",
+        "source manifest generation",
+        "frozen lockfile install",
+        "dependency audit",
+        "typecheck",
+        "production build"
+      ],
+      "failure": "workerd harness implicit module discovery omitted worker/lifetime-totals.mjs; subsequent independent tests skipped",
+      "repair": "explicit module list; independent steps run after runtime setup regardless of other test failures"
     }
   ],
   "providerInventory": {
@@ -109,5 +131,40 @@
     "doRowsRead": 0,
     "doRowsWritten": 0,
     "qualification": "GraphQL read-only aggregate, delayed observations. Raw CPU and duration units not independently revalidated in this call. No current billing or complete storage reserve certification."
+  },
+  "providerProjectObservation": {
+    "observedAt": "2026-12-06T12:04:40.429Z",
+    "windowStart": "2026-12-06T00:00:00Z",
+    "scope": "project",
+    "workerRequests": 1916,
+    "workerErrors": 0,
+    "workerCpuP95Ms": 4.303,
+    "d1RowsRead": 339593,
+    "d1RowsWritten": 9883,
+    "doRequestsRaw": 808,
+    "doErrors": 134,
+    "doDurationGbSeconds": 38.977592192,
+    "doRowsRead": 0,
+    "doRowsWritten": 0,
+    "peakActiveWebSockets": 25,
+    "doInvocationStatus": [
+      {
+        "status": "success",
+        "requests": 674,
+        "errors": 0
+      },
+      {
+        "status": "responseStreamDisconnected",
+        "requests": 110,
+        "errors": 110
+      },
+      {
+        "status": "clientDisconnected",
+        "requests": 24,
+        "errors": 24
+      }
+    ],
+    "unitsEvidence": "Provider GraphQL __type descriptions confirm CPU microseconds and duration GB*s",
+    "qualification": "Project-filtered delayed UTC-day aggregate; same account observation values do not prove all current account traffic belongs to this project. Peak sockets not current; disconnect labels not proof of benign cause."
   }
 }

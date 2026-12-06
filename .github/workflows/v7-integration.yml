@@ -46,6 +46,7 @@ jobs:
       - run: npx --yes pnpm@10.11.0 run typecheck
       - run: npx --yes pnpm@10.11.0 run build
       - name: Install existing pinned synthetic browser and D1 runtime
+        id: runtime_setup
         run: |
           npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
           "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
@@ -53,22 +54,27 @@ jobs:
           npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/sa-test.key" -out "$RUNNER_TEMP/sa-test.crt"
       - name: Actual synthetic workerd and recovery
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/workerd.mjs
       - name: Matched V6 baseline 25-client runtime
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/sa-v6" 3957dd6e4d6694319bf39eaa9b119dbea80988df
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           cd "$RUNNER_TEMP/sa-v6"
           node integration/realtime-production.mjs
       - name: Actual V7 25-client realtime and resilience
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/realtime-production.mjs
       - name: Chromium and WebKit UI, recovery, PWA
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt" node tests/browser.e2e.mjs
       - name: Actual production realtime browser integration
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/realtime-browser.mjs

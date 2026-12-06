@@ -14,8 +14,8 @@ const limits = Object.freeze({
 });
 const diagnostics = Object.freeze({
   workersErrors: 'utc-day', doErrors: 'utc-day', workersCpuP95Ms: 'utc-day',
-  activeWebSockets: 'instant', expectedDisconnects: 'utc-day',
-  unexpectedDisconnects: 'utc-day'
+  activeWebSockets: 'instant', peakActiveWebSockets: 'utc-day',
+  clientDisconnected: 'utc-day', responseStreamDisconnected: 'utc-day', doOtherErrors: 'utc-day'
 });
 function date(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(value) ? Date.parse(value) : NaN;

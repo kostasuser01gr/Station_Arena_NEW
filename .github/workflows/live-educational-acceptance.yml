@@ -1,0 +1,36 @@
+name: Authorized live educational acceptance v5
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live-educational-acceptance.yml']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-authorized-education-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SA_LIVE_APPROVED: '1'
+      SA_DEPLOYMENT_ORIGIN: 'https://station-arena-new.kostasfoskolakis19.workers.dev'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Actual activated educational API and 25 simultaneous websocket participants
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-ws" --no-audit --no-fund --save-exact ws@8.23.0
+          SA_WS_MODULE="$RUNNER_TEMP/sa-ws/node_modules/ws/wrapper.mjs" node integration/live-educational-acceptance.mjs
+      - name: Actual activated educational desktop Greek and mobile English browser acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/live-educational-browser.mjs

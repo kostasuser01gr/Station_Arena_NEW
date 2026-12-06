@@ -1312,13 +1312,13 @@
     "limits": "Host approval and actual financial/target readback required; no live provider transport invoked. Rollback withdraws questions from future selection and existing question views fail closed if withdrawn; coordinate active work before planned rollback."
   },
   "financial_permission": {
-    "status": "BLOCKED",
+    "status": "VERIFIED",
     "prior_http_status": 403,
     "minimum_read_only_permission": null,
     "scope": "Only the connected Cloudflare account; subscriptions and billing usage read endpoints",
-    "required": "Existing mandatory pre-write shared quota headroom requirement is not satisfied by empty telemetry groups. Proposed hard-cap financial admission method and synthetic-release sequencing require explicit owner amendment; no provider writes before applicable admission.",
+    "required": "No repeated Billing Read; recheck exact target absence and identity before writes. R20 and R23 require actual live/post-deployment evidence.",
     "spending_authorized": false,
-    "provider_mutation_authorized": false,
+    "provider_mutation_authorized": true,
     "no_repeat_without_changed_scope": true,
     "subscription_verified_by_dashboard": true,
     "prior_403_not_repeated": true,
@@ -1422,7 +1422,7 @@
     },
     "proposed_admission_method": {
       "id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
-      "status": "PENDING_EXPLICIT_OWNER_APPROVAL",
+      "status": "APPROVED_APPLIED",
       "classification": "Proposed acceptance-method amendment, not a new gate or a waiver; architecture and 25-gate denominator unchanged.",
       "baseline": "1c2b89b8077e703b77fa55140188cf276778a46e",
       "verifiedImplementation": "6646fb469447431788894b183e2168fa10b506ca",
@@ -1451,9 +1451,54 @@
         },
         "risk": "An internet-accessible synthetic-only candidate is not the final training application. External use is subject to existing security and resource protection."
       },
-      "approved": false,
-      "applied": false,
-      "providerWrites": 0
+      "approved": true,
+      "applied": true,
+      "providerWrites": 0,
+      "approval_date": "2026-12-06",
+      "approval_source": "Explicit current owner instruction approving recorded amendment and accepting residual availability risk for bounded synthetic validation, without spending; no real content authorization added.",
+      "contract_revision": "13fa026d8624e348a123bee48384082dbd39d890"
+    },
+    "approved_synthetic_admission": {
+      "date": "2026-12-06",
+      "amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
+      "planEvidence": {
+        "dashboard_snapshot_date": "2026-12-05",
+        "billing_sha256": "12727c4abd27f2af9edebd5e9f15f44b9466dd4289381e5a4f98da47e3816c4e",
+        "plans_sha256": "094ceb9eb48f4399296133aabf90558129bf252553020129ba8fced4bec6235d",
+        "private_pdf_bytes_readback": "PASS",
+        "account_identity_matched": true,
+        "workers_free": true,
+        "no_payment_method": true,
+        "subscription_usd": 0,
+        "qualification": "Re-read verified prior dashboard evidence; no new live billing endpoint or new current-day snapshot. Live account identity and inventory verified; account entitlements returned empty list, no independent current subscription assertion inferred."
+      },
+      "currentInventory": {
+        "workers": 8,
+        "d1": 5,
+        "d1Bytes": 643072,
+        "durableObjectNamespaces": 4,
+        "d1PaginationComplete": true,
+        "doPaginationComplete": true,
+        "authorizedTargetsAbsent": true
+      },
+      "currentUsage": {
+        "workers": "empty",
+        "d1": "empty",
+        "doInvocations": "empty",
+        "doPeriodic": "empty",
+        "meaning": "Unknown exact instantaneous usage, not zero"
+      },
+      "providerFreeCaps": [
+        "https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/",
+        "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+        "https://developers.cloudflare.com/workers/platform/limits/"
+      ],
+      "boundedBudgetRef": "financial_permission.realtime_validation_budget.validationReserveEstimate",
+      "availabilityRiskAccepted": true,
+      "paidChangesAuthorized": false,
+      "financialAdmission": "VERIFIED_UNDER_APPROVED_METHOD",
+      "liveUsageAndPostCost": "PENDING_R20_R23",
+      "scope": "One synthetic-only release; actual provider permissions still apply; stop on quota/identity error."
     }
   },
   "canonical_reconciliation": {

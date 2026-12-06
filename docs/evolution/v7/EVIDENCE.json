@@ -789,5 +789,137 @@
       "pwa": "Static-only public offline page; no scheduled background work, worker-first configuration may still invoke Worker",
       "qualification": "These are prospective stop ceilings for a finite acceptance session, not proven consumption bounds or exact quota balances. No claim that all live requests can be metered before they execute. DO invocation arithmetic uses unweighted observed raw values as conservative proxy for observed events only; late/open connections omitted. Plan and storage still unverified."
     }
+  },
+  "finalAdmissionReconciliation": {
+    "date": "2026-12-06",
+    "inputHead": "739bbd35d6c737dfb64da22335b42c0ac48c5d04",
+    "decision": "NO_GO_PRE_WRITE",
+    "historicalMethod": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206",
+    "planContinuity": {
+      "from": "2026-12-06T10:59:00Z",
+      "through": "2026-12-06T13:35:23.239Z",
+      "entries": 77,
+      "paginationMore": false,
+      "matchedFinancialCategory": 1,
+      "matchedAction": {
+        "time": "2026-12-06T12:35:38.584Z",
+        "type": "view",
+        "method": "GET",
+        "product": "entitlements",
+        "result": "success"
+      },
+      "observedPlanChangingActions": 0,
+      "interpretation": "Same-day independently checked historical Free dashboard evidence plus Audit Logs v2 continuity substantially supports plan continuity. Audit docs describe user and system activity across products. No affirmative current subscription readback; classification/log delivery coverage for subscription changes not independently proven. Standard usage_model is not definitive plan identification. No historical PDFs retrieved; no denied billing endpoints retried."
+    },
+    "storage": {
+      "observedAt": "2026-12-06T13:34:58.978Z",
+      "namespaces": 5,
+      "sqliteNamespaces": 5,
+      "observedObjects": 22,
+      "observedWithStoredData": 20,
+      "observedWithoutStoredData": 2,
+      "targetObservedObjects": 14,
+      "targetObservedStoredData": 14,
+      "qualification": "Counts from first bounded page in each namespace; cursors returned for nonempty pages, completeness not established. hasStoredData is an existence flag, not bytes.",
+      "newSupportedRead": "POST DO query/v2 with read-only PRAGMA page_count/page_size on an already listed target object only",
+      "queryObservedAt": "2026-12-06T13:36:30.677Z",
+      "queryOutcome": "SQLITE_AUTH; no results",
+      "periodicMetricIntrospection": "No storedBytes/databaseSize field in checked periodic sum/max/avg; memoryUsageBytes is isolate memory, not durable storage. Earlier storage dataset returned no samples.",
+      "currentAccountStorageBytes": null,
+      "storageAvailability": "UNVERIFIED; do not treat as zero or infer from namespace/object counts",
+      "incrementalBound": {
+        "v6DeployedSource": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+        "v7Application": "804c376fae363cc2a9b8f2b1c56363b976fcd85a",
+        "identicalRealtimeBlob": "6e0602baaa6eea0463e40d97d79a6fb88600eae6",
+        "newDoClasses": 0,
+        "newDoNamespaces": 0,
+        "newApplicationDefinedDoTables": 0,
+        "newApplicationDefinedDoPersistentValues": 0,
+        "releaseMigrationDoStorageWrites": 0,
+        "qualification": "Zero new application-defined DO schema/record requirement is structural, not an exact billable-byte delta. Existing hibernating WebSocket attachments and a single scheduled alarm per room remain; a new room or reconnect can incur provider-managed allocation and alarm writes. Same runtime for matched workloads, no claim of zero absolute storage or exact spare account capacity."
+      },
+      "decision": "Incremental DO schema/storage change resolved as none; account-wide storage capacity remains an operational risk. On confirmed Free, exhausted limits cause errors, not automatic DO overages. Do not query unrelated SQL data or export stored databases."
+    },
+    "usage": {
+      "observedAt": "2026-12-06T13:38:30.429Z",
+      "scope": "account UTC-day delayed",
+      "workersRequests": 1917,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.303,
+      "d1Read": 340831,
+      "d1Written": 9883,
+      "doRequestsRaw": 809,
+      "doErrors": 134,
+      "doDurationGbSeconds": 38.986257152,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "peakSockets": 25,
+      "inboundPeriodicMessages": 0,
+      "outboundPeriodicMessages": 1412,
+      "doInvocationTypes": {
+        "http": 586,
+        "jsrpc": 94,
+        "alarm": 2,
+        "hibernation": 127
+      },
+      "qualification": "Observed raw invocation sum is not exact quota consumption; long-lived connections can be reported on close, hibernation message semantics differ, sampling/lag possible. Later D1 aggregate read adds 1899 reported rows not included in this timestamp."
+    },
+    "db": {
+      "observedAt": "2026-12-06T13:38:51.805Z",
+      "totalQuestionRows": 202,
+      "enabled": 196,
+      "options": 621,
+      "categories": 12,
+      "profiles": 171,
+      "attempts": 440,
+      "maxAttemptsPerProfile": 10,
+      "currentUnfinishedRooms": 0,
+      "v7SchemaObjects": 0,
+      "rowsRead": 1899,
+      "rowsWritten": 0,
+      "qualification": "Aggregate metadata only; no personal identifiers or content retrieved. Current maximum per-profile history supports a small validation workload but is not a permanent physical rows-read or CPU bound."
+    },
+    "provider": {
+      "observedAt": "2026-12-06T13:38:15.667Z",
+      "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+      "deploymentId": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
+      "trafficPercent": 100,
+      "bindings": [
+        "ASSETS",
+        "DB",
+        "ROOM_EVENTS"
+      ],
+      "bindingIdentityMatches": true,
+      "usageModel": "standard"
+    },
+    "financial": {
+      "currentFreeEligibility": "SUPPORTED_BY_CONTINUITY_NOT_AFFIRMATIVELY_CONFIRMED",
+      "incrementalProjectExpenditure": "No paid-resource or release writes performed. €0 additional provisioning/deployment expenditure; no independent account-wide charge statement.",
+      "sharedCapacity": "Observed non-storage metrics far below nominal Free ceilings. DO exact quota consumption/storage reserve not established.",
+      "functionalCapacity": "25 matched synthetic participants, unchanged room runtime, no currently unfinished rooms. New V7 live validation not executed.",
+      "accountWideBilling": "UNAVAILABLE; not independently required by R23",
+      "conditionalNominalResidual": {
+        "workersRequests": 96083,
+        "d1Read": 4257270,
+        "d1Written": 80117,
+        "doDurationGbSeconds": 11961.013742848,
+        "doRowsRead": 4990000,
+        "doRowsWritten": 90000
+      },
+      "qualification": "Illustrative prospective caps and delayed observations only, not guaranteed capacity. Includes later D1 query rows conservatively; omits DO raw invocation arithmetic from quota claims."
+    },
+    "officialSources": [
+      "https://developers.cloudflare.com/durable-objects/platform/limits/",
+      "https://developers.cloudflare.com/durable-objects/observability/metrics-and-analytics/",
+      "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+      "https://developers.cloudflare.com/workers/platform/pricing/",
+      "https://developers.cloudflare.com/d1/platform/pricing/",
+      "https://developers.cloudflare.com/fundamentals/account/account-security/audit-logs/",
+      "https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/"
+    ],
+    "providerDataMutations": 0,
+    "newPaidResources": 0,
+    "ciRepeated": 0,
+    "materializationRepeated": 0
   }
 }

@@ -5,7 +5,7 @@
       "id": "V7-RELEASE-PLAN",
       "scope": "production admission only",
       "status": "UNRESOLVED",
-      "reason": "New successor pre-write admission not established: existing historical Free evidence and R23 alternative retained; current applicable plan and successor-specific bounded migration/validation reserve incomplete, including DO quota-basis/storage uncertainty. Missing full-account ledger is not by itself a final R23 blocker."
+      "reason": "Free plan continuity corroborated by same-day historical verified dashboard and 77 audit records, but current plan remains unconfirmed. DO incremental application-defined storage requirement zero; shared operational headroom unavailable after new metadata query SQLITE_AUTH. No full-account billing audit required. Preserve V6 until genuine admission."
     },
     {
       "id": "V7-PROVENANCE",
@@ -84,5 +84,13 @@
     "frozenBytes": "VERIFIED_MATERIALIZED; run 47650517162; transfer hash and manifest match",
     "decision": "Keep V6 active, no schema writes or deployment until genuine admission.",
     "reserve": "Prospective finite-session stop ceilings calculated, matched runtime reference retained; not current plan or exact quota certification. See EVIDENCE.timeoutRecovery.validationReserve."
+  },
+  "finalAdmissionReconciliation": {
+    "decision": "NO_GO_PRE_WRITE",
+    "planContinuity": "CORROBORATED_NOT_DIRECT_CONFIRMATION",
+    "doStorageIncremental": "No new application-defined persistent DO structure or migration; storage overhead on existing runtime and new room remains",
+    "doSharedCapacity": "UNAVAILABLE; query/v2 readonly metadata rejected SQLITE_AUTH",
+    "accountWideBilling": "Not required independently by approved R23",
+    "next": "Only remaining pre-write operation: obtain new authorized affirmative current Workers Free evidence and current DO shared storage availability or equivalent supported operational capacity evidence. Same-day audit continuity and structural DO delta are already recorded; do not repeat them without changed conditions. Do not retry denied billing/PRAGMA routes, historical PDF search, successful CI or materialization. After genuine admission, retrieve the retained transfer run 47650517162/job 146085260739, verify transfer and decompressed hashes, re-read exact production identity and schema, apply only pending 0005–0007 then execute OPERATIONS.md. No provider writes performed."
   }
 }

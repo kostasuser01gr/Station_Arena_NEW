@@ -69,6 +69,14 @@
       "independentTransferHashVerified": true,
       "manifestMatch": true,
       "qualification": "CI verified every uncompressed output file hash; independently reassembled log payload and verified SHA-256 and embedded manifest. Reverify decompressed bytes at provider upload boundary. No provider writes."
+    },
+    "finalAdmission": {
+      "decision": "NO_GO_PRE_WRITE",
+      "planContinuity": "CORROBORATED",
+      "currentPlan": "UNCONFIRMED",
+      "doIncrementalSchemaStorage": "NO_NEW_APPLICATION_DEFINED_STORAGE",
+      "sharedDoCapacity": "UNAVAILABLE",
+      "fullAccountBillingRequired": false
     }
   },
   "workstreams": {
@@ -141,7 +149,7 @@
       "id": "V7-RELEASE-PLAN",
       "scope": "production admission only",
       "status": "UNRESOLVED",
-      "reason": "New successor pre-write admission not established: existing historical Free evidence and R23 alternative retained; current applicable plan and successor-specific bounded migration/validation reserve incomplete, including DO quota-basis/storage uncertainty. Missing full-account ledger is not by itself a final R23 blocker."
+      "reason": "Free plan continuity corroborated by same-day historical verified dashboard and 77 audit records, but current plan remains unconfirmed. DO incremental application-defined storage requirement zero; shared operational headroom unavailable after new metadata query SQLITE_AUTH. No full-account billing audit required. Preserve V6 until genuine admission."
     },
     {
       "id": "V7-PROVENANCE",
@@ -150,5 +158,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Resume only the production-admission gate: obtain authorized fresh account-specific Free-plan confirmation and sufficient account DO storage/usage reserve evidence, without retrying denied billing endpoints or asking for previously supplied PDFs. Do not rerun materialization: retrieve run 47650517162 job 146085260739 logs, verify 47-chunk transfer SHA-256 909c6f9fb19497f86f11a8449d1d02c19213a38b386de66a7c0a57a382eb1f84, decompress and verify 11 hashes against frozen preflight, then follow OPERATIONS.md after admission. Freshly re-read live identity/schema before any write. Pending 0005/0006/0007, no live tests or promotion performed."
+  "next": "Only remaining pre-write operation: obtain new authorized affirmative current Workers Free evidence and current DO shared storage availability or equivalent supported operational capacity evidence. Same-day audit continuity and structural DO delta are already recorded; do not repeat them without changed conditions. Do not retry denied billing/PRAGMA routes, historical PDF search, successful CI or materialization. After genuine admission, retrieve the retained transfer run 47650517162/job 146085260739, verify transfer and decompressed hashes, re-read exact production identity and schema, apply only pending 0005–0007 then execute OPERATIONS.md. No provider writes performed."
 }

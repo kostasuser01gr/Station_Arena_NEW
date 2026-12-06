@@ -11,7 +11,7 @@ const smoke=await productionSmoke({origin:base,expectedHost:host});console.log(J
 const pins={'/favicon.png':'e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522','/assets/index-BHghRQSf.js':'bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9','/assets/index-CjNkHAHO.css':'22c2b660f0b2c12fff77b5cb7fa11610f818aa8def081b499d213882cf3ef9ea'};
 for(const [path,pin] of Object.entries(pins)){const r=await fetch(base+path,{redirect:'error',signal:AbortSignal.timeout(15000)});assert.equal(r.status,200);assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'),pin)}
 console.log(JSON.stringify({scenario:'live-assets',result:'PASS',exactAssetsVerified:3,production:true}));
-let failure=null,requests=7,frames=0,logicalEvents=0,upgrades=0,gets=0,posts=0;const clients=[],cookies=[];const N=25,prefix='SyntheticLiveJoin20261206';
+let failure=null,requests=7,frames=0,logicalEvents=0,upgrades=0,gets=0,posts=0;const clients=[],cookies=[];const N=25,prefix='SyntheticLiveAck20261206';
 const check=()=>{if(failure)throw failure;if(requests>=1800)throw Error('Bounded validation reserve reached')};
 async function until(test,timeout=30000){const end=Date.now()+timeout;while(!test()){check();if(Date.now()>end)throw Error('Timed out waiting for consistent live state');await sleep(25)}check()}
 async function call(path,body,cookie,status=200){
@@ -24,8 +24,9 @@ function apply(c,view){assert.equal(view.id,c.room);assert.equal(view.realtime,t
 async function refresh(c){apply(c,(await call('rooms/'+c.room,undefined,c.cookie)).data)}
 async function connect(c){
  check();requests++;upgrades++;const ws=new WebSocket(base.replace('https:','wss:')+'/api/rooms/'+c.room+'/events',{origin:base,headers:{Cookie:c.cookie},handshakeTimeout:15000});
- c.socket=ws;c.ready=false;c.closed=false;c.chain=Promise.resolve();
- ws.on('error',()=>{if(c.socket===ws&&!c.intentional)failure=Error('Unexpected websocket failure')});ws.on('close',()=>{if(c.socket===ws){c.closed=true;if(!c.intentional&&!c.revoking)failure=Error('Unexpected websocket closure')}});
+ const started=Date.now();c.socket=ws;c.ready=false;c.closed=false;c.chain=Promise.resolve();
+ ws.on('open',()=>console.log(JSON.stringify({scenario:'live-websocket-open',elapsedMs:Date.now()-started})));
+ ws.on('error',e=>{if(c.socket===ws&&!c.intentional){console.error(JSON.stringify({scenario:'live-websocket-error',error:e.name,message:String(e.message).slice(0,120),elapsedMs:Date.now()-started}));failure=Error('Unexpected websocket failure')}});ws.on('close',(code)=>{if(c.socket===ws){c.closed=true;if(!c.intentional&&!c.revoking){console.error(JSON.stringify({scenario:'live-websocket-close',code,ready:c.ready,elapsedMs:Date.now()-started}));failure=Error('Unexpected websocket closure')}}});
  ws.on('message',raw=>{frames++;c.chain=c.chain.then(async()=>{
   if(c.socket!==ws)return;const f=JSON.parse(raw.toString());assert.equal(f.version,1);assert.equal(f.room,c.room);
   if(f.kind==='snapshot'){assert.equal(f.revision,f.snapshot.revision);apply(c,f.snapshot);c.ready=true;return}

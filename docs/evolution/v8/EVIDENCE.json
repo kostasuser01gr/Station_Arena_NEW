@@ -1728,7 +1728,7 @@
     "next": "Obtain official clarification of the scope of the prior host denial and specifically permitted independent owner enrollment procedure, including atomicity, privacy and zero-cost admission. Once authorized and legitimate enrollment completed, independently verify exact private mapping and production integrity, then deploy frozen Core and complete live acceptance and main synchronization."
   },
   "enrollmentReadiness": {
-    "status": "TARGETED_SYNTHETIC_ENROLLMENT_VALIDATION_PENDING",
+    "status": "SYNTHETIC_ENROLLMENT_CONTRACT_PASS_AUTHORIZATION_PENDING",
     "sourceCheckpoint": "1e92c8b56e9e8056005315dc60224daf8659b47c",
     "contract": "docs/evolution/v8/ENROLLMENT_READINESS.md",
     "test": "integration/core-v8-enrollment-contract.mjs",
@@ -1745,6 +1745,55 @@
     ],
     "productionWrites": 0,
     "privateDataPublished": false,
-    "frozenInputsChanged": false
+    "frozenInputsChanged": false,
+    "sourceCommit": "5271a454dc503e5d4b8a837b9adf3a4cf9e70939",
+    "run": 47681897019,
+    "job": 146184637517,
+    "runConclusion": "success",
+    "observedAt": "2026-12-06T17:54:09.7401066Z",
+    "scenarios": [
+      {
+        "name": "enrollment-late-constraint-rollback",
+        "result": "PASS",
+        "historicalTables": 18,
+        "registryRows": 0,
+        "aliasRows": 0,
+        "triggerEffectsRolledBack": true,
+        "historicalRowsUnchanged": true,
+        "foreignKeyViolations": 0
+      },
+      {
+        "name": "enrollment-exact-contract",
+        "result": "PASS",
+        "profiles": 19,
+        "keys": 37,
+        "collisions": 0,
+        "batchCalls": 1,
+        "statements": 94,
+        "historicalTables": 18,
+        "historicalRowsUnchanged": true,
+        "invitations": 0,
+        "legacyLinks": 0,
+        "foreignKeyViolations": 0,
+        "strictPreflightRejections": 4,
+        "fullyAmbiguousHelperRejected": true
+      },
+      {
+        "name": "enrollment-sequential-replay",
+        "result": "PASS",
+        "sameRosterRejected": true,
+        "differentRosterRejected": true,
+        "newBatchCalls": 0,
+        "rowsUnchanged": true
+      }
+    ],
+    "syntheticOnly": true,
+    "productionAuthorization": false,
+    "atomicDashboardEnrollmentVerified": false,
+    "frozenInputsUnchanged": "PASS",
+    "priorAcceptanceCodeUnchanged": "PASS",
+    "qualification": "Actual ephemeral D1/Workerd transaction, not production enrollment or dashboard atomicity. Strict zero-collision input gate and serialized initial admission are required. Sequential replay protection is fail-closed rejection, not successful idempotent retry or concurrent-writer exclusion.",
+    "productionMutations": 0,
+    "additionalPaidOperations": 0
   }
 }

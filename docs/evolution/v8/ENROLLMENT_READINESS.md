@@ -19,3 +19,6 @@ This is a non-executable acceptance specification, not authorization, a producti
 6. Only after genuine live acceptance, fast-forward main using expected head and persist independent Core terminal gates. Administration remains a separate outstanding workstream.
 
 No new infrastructure, plugin, subscriptions, paid services, local installation, private data publication, production migration replay or denial circumvention.
+
+## Verified synthetic execution — 2026-12-06
+CI 47681897019 / job 146184637517 / source 5271a454dc503e5d4b8a837b9adf3a4cf9e70939 SUCCESS. Three actual isolated D1/Workerd scenarios passed: late constraint rollback (zero registry/alias rows and trigger effects rolled back); exact 19-profile / 37-key enrollment in one 94-statement batch (zero collisions, invitations, legacy links and FK errors); sequential replay rejection for same and different rosters (no additional batch or row changes). Historical rows across 18 tables preserved, four strict preflight rejection cases passed and fully ambiguous helper input rejected. Unchanged frozen application and prior acceptance code verified. This is not a production or dashboard transaction guarantee and does not establish concurrent-writer exclusion or successful retry semantics. Specific supported enrollment authorization remains unresolved.

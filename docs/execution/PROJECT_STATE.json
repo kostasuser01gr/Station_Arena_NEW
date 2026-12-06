@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
@@ -215,19 +215,33 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "latest_candidate": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "latest_candidate": "6646fb469447431788894b183e2168fa10b506ca",
     "conclusion": "CI_VERIFIED",
-    "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
-    "workerd_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
-    "preflight_commit": "f28e137a41c3a487253fd5441163350c6860c043",
-    "backend_tests": 39,
-    "source_manifest_hashes": 52,
+    "canonical_promotion": true,
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
+    "workerd_commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210",
+    "preflight_commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "backend_tests": 46,
+    "source_manifest_hashes": 64,
     "synthetic_clients": 25,
-    "production": false
+    "production": false,
+    "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
+    "frozen_preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47525704743",
+    "frozen_toolchain_status": "CI_VERIFIED",
+    "session_bootstrap_ci": {
+      "run_id": 47531269197,
+      "status": "SUCCESS"
+    },
+    "pressure_recovery_ci": {
+      "run_id": 47614045527,
+      "status": "CI_VERIFIED"
+    },
+    "realtime_benchmark": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
+    "transactional_journal": "CI_VERIFIED",
+    "realtime_production_integration": "CI_VERIFIED"
   },
   "question_formats": {
     "status": "CI_VERIFIED",
@@ -279,5 +293,53 @@
     "status": "CI_VERIFIED_SYNTHETIC_ONLY",
     "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
     "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553"
+  },
+  "historical_record_baseline": {
+    "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "recorded_date": "2026-12-05",
+    "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
+  },
+  "current_private_content": {
+    "content_version": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+    "questions": 196,
+    "options": 621,
+    "activated": 0,
+    "approval": "PENDING",
+    "qualification": "Historical private_content object retained as earlier candidate evidence; current reviewed exact version authority is VALIDATION_REPORT.json#private_content.reconstruction.reviewed_revision."
+  },
+  "current_authorization": {
+    "status": "AFFECTED_TASKS_FROZEN",
+    "audit": "docs/execution/AUTHORIZATION_AUDIT_20261205.json",
+    "observed_source_revision": "12fdb3144499b8e1b98112399920790fbd080f06",
+    "technical_evidence_only": true,
+    "canonical_promotion": false,
+    "unresolved_findings": [
+      "AUTH-02"
+    ],
+    "independent_allowed": [
+      "R02 source inspection",
+      "R03/R04 private source review",
+      "R06 approved functional parity and independent-session entry",
+      "Provider-independent release safeguards"
+    ],
+    "latest_decision": "docs/execution/PARTICIPANT_ADMISSION_DECISION_20261205.json",
+    "resolved_policy": [
+      "AUTH-03_INDEPENDENT_SECURE_SESSIONS",
+      "AUTH-04_SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY"
+    ],
+    "admission_amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
+    "amendment_status": "PENDING_EXPLICIT_OWNER_APPROVAL"
+  },
+  "current_participant_admission": {
+    "registration": "first-name-only",
+    "roster_activation": false,
+    "independent_sessions": true,
+    "scope": "Existing verified source; AUTH-02 remains pending"
+  },
+  "current_financial_method": {
+    "status": "BLOCKED",
+    "amendment_id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
+    "approval": "PENDING_EXPLICIT_OWNER_APPROVAL"
   }
 }

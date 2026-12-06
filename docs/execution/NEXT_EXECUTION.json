@@ -9,7 +9,7 @@
     "R06"
   ],
   "next_eligible_tasks": [
-    "R17",
+    "R18",
     "R02",
     "R06"
   ],
@@ -290,14 +290,13 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Create exact isolated D1 only after fresh target inventory and account readback. Verify empty schema, apply five hash-verified migrations; then use frozen verified public bytes to deploy exact Worker/assets/SQLite DO. No real educational content.",
+    "exact_next": "R17 verified. Deploy only the exact frozen Worker bundle/static assets to station-arena-new with verified D1 UUID and isolated SQLite class. Read back actual binding, namespace and active release; smoke then bounded synthetic tests.",
     "blocking_dependencies": [
-      "R16 actual frozen release transfer and authorized provider upload path",
       "R02–R04 real educational source coverage, current-policy and public first-name-only distribution clearance",
       "R06 exact visual acceptance and AUTH-02 calibration",
       "R17–R24 actual isolated provider and live workload evidence"
     ],
-    "cloud_writes": 0,
+    "cloud_writes": 6,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false

@@ -26,12 +26,14 @@
     "P05": [
       "Authorized team hub and directory",
       "Objectives, challenges, activities, announcements, feed",
-      "All participant roles equal in collaboration and educational scoring; administrative creation/closure independent of participant sessions"
+      "All participant roles equal in collaboration and educational scoring; administrative creation/closure independent of participant sessions",
+      "Core participant-facing collaboration and challenge participation independent of administrative mutation availability; do not expose unfinished admin tools."
     ],
     "P06": [
       "Server-side privacy/permissions",
       "Aggregate team analytics excluding test and handling unknown",
-      "No participant cookie grants administration; separate authorized ChatGPT control plane, no public administrative endpoint"
+      "No participant cookie grants administration; separate authorized ChatGPT control plane, no public administrative endpoint",
+      "Negative participant-cookie administrative authorization tests remain mandatory Core security gates."
     ],
     "P07": [
       "Unified navigation, premium accessible responsive experience",
@@ -40,7 +42,7 @@
     "P08": [
       "Hosted actual runtime and browser validation, 25 simultaneous active clients",
       "Resource and migration admission, deploy, live acceptance, main promotion",
-      "Authenticated administrative read and authorized mutation acceptance required before declaring operational administration"
+      "Independent authenticated administration is a separate workstream; not a Core release prerequisite"
     ]
   },
   "constraints": [
@@ -68,5 +70,118 @@
     "exactly one owner who is also participant, no duplicate admin profile",
     "supported ChatGPT administrative read and authorized mutation",
     "self-declared first-name entry to unique approved quiz profile; collision rejected and all 19 have approved unique recognition paths"
-  ]
+  ],
+  "coreAdministrationSplit": {
+    "authority": "Explicit owner decision 2026-12-06",
+    "corePrioritized": true,
+    "adminMandatoryForCore": false,
+    "adminMandatoryForEntireV8": true,
+    "priorProvisioningDenialBinding": true,
+    "noNewInfrastructure": true,
+    "sourceCheckpoint": "b568178f5ac5c99e66e3de65696dbc8ab1e30fce"
+  },
+  "releaseAcceptance": {
+    "core": [
+      {
+        "id": "CORE-01",
+        "requirement": "Exactly 19 approved permanent identities; 37 approved distinct normalized recognition keys; zero collisions",
+        "dependsOn": []
+      },
+      {
+        "id": "CORE-02",
+        "requirement": "Officially supported private production provisioning",
+        "dependsOn": [
+          "CORE-01"
+        ]
+      },
+      {
+        "id": "CORE-03",
+        "requirement": "Five additive migrations, no replay, historical data integrity",
+        "dependsOn": []
+      },
+      {
+        "id": "CORE-04",
+        "requirement": "Hosted Core functional validation: name-only, Greek/Latin, session continuity, personal history, profile/dashboard, learning, recommendations, stats, challenges, XP, multiplayer, Team Hub and PWA",
+        "dependsOn": []
+      },
+      {
+        "id": "CORE-05",
+        "requirement": "Exact 19-profile / 25-active-client concurrency shape, no duplicate scoring",
+        "dependsOn": []
+      },
+      {
+        "id": "CORE-06",
+        "requirement": "Frozen corrected release byte integrity and unchanged application inputs",
+        "dependsOn": []
+      },
+      {
+        "id": "CORE-07",
+        "requirement": "Fresh bounded financial/resource admission and rollback readiness before any live write",
+        "dependsOn": [
+          "CORE-02"
+        ]
+      },
+      {
+        "id": "CORE-08",
+        "requirement": "Provision and verify exactly 19 real profiles / 37 approved keys, no invitations or duplicate admin, historical integrity",
+        "dependsOn": [
+          "CORE-02",
+          "CORE-03",
+          "CORE-06",
+          "CORE-07"
+        ]
+      },
+      {
+        "id": "CORE-09",
+        "requirement": "Deploy frozen Core to existing Worker after pre-admission; retain V7 rollback",
+        "dependsOn": [
+          "CORE-04",
+          "CORE-05",
+          "CORE-06",
+          "CORE-07",
+          "CORE-08"
+        ]
+      },
+      {
+        "id": "CORE-10",
+        "requirement": "Affected live functionality, exact 25 concurrent clients over 19 permanent identities, both browsers/responsive/PWA, isolation and history, no contaminated participant data, performance and stability",
+        "dependsOn": [
+          "CORE-09"
+        ]
+      },
+      {
+        "id": "CORE-11",
+        "requirement": "Final historical/content and resource verification, rollback readiness",
+        "dependsOn": [
+          "CORE-10"
+        ]
+      },
+      {
+        "id": "CORE-12",
+        "requirement": "Fast-forward main and persist terminal Core evidence",
+        "dependsOn": [
+          "CORE-11"
+        ]
+      }
+    ],
+    "administration": [
+      {
+        "id": "ADMIN-01",
+        "requirement": "Preserve isolated domain and 4/4 synthetic validation"
+      },
+      {
+        "id": "ADMIN-02",
+        "requirement": "Supported independent owner-authenticated application-specific invocation through existing connections"
+      },
+      {
+        "id": "ADMIN-03",
+        "requirement": "Bind domain only after authorized adapter exists; positive authorized and negative unauthorized application tests"
+      },
+      {
+        "id": "ADMIN-04",
+        "requirement": "Affected revalidation, authorized deployment and operational acceptance"
+      }
+    ],
+    "entireProjectRequiresBoth": true
+  }
 }

@@ -4,55 +4,73 @@
       "id": "V8-ROSTER",
       "status": "RESOLVED_MEMBERSHIP",
       "scope": "Private membership source",
-      "reason": "19/19 recovered; three clipped fields corroborated against exact employee identifiers in private scheduling source. No raw fields in GitHub."
+      "reason": "19/19 recovered; three clipped fields corroborated against exact employee identifiers in private scheduling source. No raw fields in GitHub.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": false
     },
     {
       "id": "V8-ENROLLMENT-DELIVERY",
       "status": "BLOCKED_SUPPORTED_PRIVATE_PROVISIONING",
       "scope": "Private production provisioning",
-      "reason": "Invitation distribution superseded; private recognition mapping verified 19/19. Prior host security denial remains binding despite provider D1 scopes. Official permitted capability unresolved; no retry or bypass."
+      "reason": "Invitation distribution superseded; private recognition mapping verified 19/19. Prior host security denial remains binding despite provider D1 scopes. Official permitted capability unresolved; no retry or bypass.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": true
     },
     {
       "id": "V8-LEGACY-LINK",
       "status": "SUPERSEDED_PUBLIC_LINK_PATH_DISABLED",
       "scope": "Verified legacy ownership",
-      "reason": "Private legacy data retained but cannot be joined into self-declared quiz profile; no unverified ownership merge."
+      "reason": "Private legacy data retained but cannot be joined into self-declared quiz profile; no unverified ownership merge.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": false
     },
     {
       "id": "V8-ADMISSION",
       "status": "REMAINING_PLANNING_RESERVE_RECONCILED_LIVE_ADMISSION_REQUIRED",
       "scope": "V8 financial admission",
-      "reason": "Provider inventory and V7 deployment unchanged; delayed reads now include previous pending 2888. Remaining bounded planning reserve reconciled, subscription read HTTP 403. Revalidate before any new live writes; no exact billing or shared DO storage certification. Fresh delayed account observation at 17:17:17Z unchanged; prior reconciled planning reserve retained; V7 deployment 100%. Current billing not certified."
+      "reason": "Provider inventory and V7 deployment unchanged; delayed reads now include previous pending 2888. Remaining bounded planning reserve reconciled, subscription read HTTP 403. Revalidate before any new live writes; no exact billing or shared DO storage certification. Fresh delayed account observation at 17:17:17Z unchanged; prior reconciled planning reserve retained; V7 deployment 100%. Current billing not certified.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": true
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",
       "status": "HOSTED_TARGETED_PASS",
       "scope": "Residual lifecycle/accessibility/resource",
-      "reason": "16 targeted tests, full synthetic Workerd envelope and both corrected browsers passed. Safe resume selects latest eligible owned activity. No full formal accessibility certification or live production assertion."
+      "reason": "16 targeted tests, full synthetic Workerd envelope and both corrected browsers passed. Safe resume selects latest eligible owned activity. No full formal accessibility certification or live production assertion.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": false
     },
     {
       "id": "V8-LIVE-ACCEPTANCE",
-      "status": "BLOCKED_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
+      "status": "BLOCKED_CORE_PRIVATE_PROVISIONING",
       "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
-      "reason": "Private aliases resolved, frozen candidate application inputs unchanged. Supported private production provisioning and independent positive ChatGPT administration remain mandatory before live acceptance and promotion."
+      "reason": "Owner split Core and administration. Frozen candidate unchanged; private mapping verified. Supported private provisioning, fresh resource admission, exact-cardinality hosted evidence and affected live acceptance remain outstanding; positive admin mutation no longer blocks Core.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": true
     },
     {
       "id": "V8-INITIAL-IDENTITY",
       "status": "RESOLVED_SELF_DECLARED_HOSTED_PASS",
       "scope": "First-name-only entry vs private ownership on an unrecognized device",
-      "reason": "Owner explicitly accepts ordinary quiz impersonation limitation; unique approved name is a declaration, not authentication. No sensitive legacy or admin access."
+      "reason": "Owner explicitly accepts ordinary quiz impersonation limitation; unique approved name is a declaration, not authentication. No sensitive legacy or admin access.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": false
     },
     {
       "id": "V8-CHATGPT-ADMIN",
-      "status": "BLOCKED_EXISTING_AUTHORIZED_APP_MUTATION_UNAVAILABLE",
+      "status": "SEPARATE_WORKSTREAM_BLOCKED_EXISTING_AUTHORIZED_APP_MUTATION_UNAVAILABLE",
       "scope": "Independent owner administration",
-      "reason": "No Station Arena-specific available action; existing provider read is infrastructure evidence only. Legacy operator dependency remains incompatible with participant-member architecture. Owner explicitly canceled plugin/Sites/new MCP/runtime/infrastructure and paid integration. Independent application admin still required; no positive mutation or authorization established. Isolated domain candidate added for synthetic validation; intentionally no production adapter or route. Positive independent owner authorization remains unavailable. Targeted isolated business logic CI 47679067958, job 146175598487 passed 4/4. It does not resolve independent owner authorization, runtime integration or supported application invocation; no production route exists."
+      "reason": "No Station Arena-specific available action; existing provider read is infrastructure evidence only. Legacy operator dependency remains incompatible with participant-member architecture. Owner explicitly canceled plugin/Sites/new MCP/runtime/infrastructure and paid integration. Independent application admin still required; no positive mutation or authorization established. Isolated domain candidate added for synthetic validation; intentionally no production adapter or route. Positive independent owner authorization remains unavailable. Targeted isolated business logic CI 47679067958, job 146175598487 passed 4/4. It does not resolve independent owner authorization, runtime integration or supported application invocation; no production route exists. Owner explicitly removed this gate from Core release; retains it for entire V8.",
+      "workstream": "B_CHATGPT_ADMINISTRATION",
+      "blocksCore": false
     },
     {
       "id": "V8-UNIQUE-ALIASES",
       "status": "RESOLVED_OWNER_APPROVED_PRIVATE_READBACK",
       "scope": "Private unique recognition paths",
-      "reason": "Owner explicitly approved both variations. Updated private mapping verified: 19/19 original permanent IDs, 37/37 distinct normalized keys, zero collisions, two corrected records, other 17 unchanged. No raw fields in public records."
+      "reason": "Owner explicitly approved both variations. Updated private mapping verified: 19/19 original permanent IDs, 37/37 distinct normalized keys, zero collisions, two corrected records, other 17 unchanged. No raw fields in public records.",
+      "workstream": "A_V8_CORE",
+      "blocksCore": false
     }
   ]
 }

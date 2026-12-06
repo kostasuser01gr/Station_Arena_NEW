@@ -13,3 +13,6 @@ After each additive migration, check new table/index definitions, foreign-key in
 
 ## Actual execution
 All five migrations 0008–0012 applied once after V8 controlled admission. 18 new schema objects, exact hashes, 18 pre-existing table row fingerprint matches after each batch, zero FK violations. Do not replay. See EVIDENCE.json#controlledMigration.
+
+## Current authoritative execution boundary
+The five migrations are already applied and must not be replayed. Earlier invitation provisioning instructions and unapplied-status notes are historical only; final owner decision requires self-declared recognition with no invitations. Core production is independent of positive ChatGPT administration, but requires supported private provisioning, live security/functional acceptance, and fresh bounded resource admission. No production action before these gates; preserve V7 rollback and all data.

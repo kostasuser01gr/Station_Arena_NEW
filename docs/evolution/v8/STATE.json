@@ -29,11 +29,11 @@
       "scope": "Ordinary quiz history, lifetime totals, preferences, mastery, recommendations, milestones and activity continuity; legacy associations retained but not read into self-declared quiz profiles."
     },
     "P05": {
-      "status": "AFFECTED_COLLABORATION_PASS_ADMIN_MUTATION_BLOCKED",
+      "status": "CORE_HOSTED_COLLABORATION_PASS_ADMIN_SEPARATE",
       "scope": "Participant collaboration and team analytics passed with independent admin boundary. Positive authorized management of shared content remains pending. Isolated administrative domain create/close synthetic validation passed; no production authorization or invocation established."
     },
     "P06": {
-      "status": "AFFECTED_PRIVACY_PASS_ADMIN_MUTATION_BLOCKED",
+      "status": "CORE_HOSTED_PRIVACY_PASS_ADMIN_SEPARATE",
       "scope": "Registry scoped visibility, self-declared profile limitation, private legacy exclusion, no participant admin writes, aggregate analytics and declared named contribution preference. Isolated profile suspension/restoration, session revocation, alias proposal validation and stats synthetic validation passed; no production administrative access enabled."
     },
     "P07": {
@@ -42,7 +42,7 @@
     },
     "P08": {
       "status": "SELF_DECLARED_FROZEN_CANDIDATE_PASS_PRODUCTION_LOCKED",
-      "scope": "15 affected tests, actual 25-client Workerd workload and both browser engines passed; corrected 11-file frozen package preserved. Private alias mapping verified; supported registry provisioning, positive independent administration and live acceptance pending."
+      "scope": "Corrected frozen Core retained; unique private mapping verified. Supported private production provisioning, fresh financial admission, exact roster-shape synthetic validation and live acceptance pending. Independent administration is separate, not a Core gate."
     }
   },
   "implementationDone": false,
@@ -51,8 +51,8 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Resolve official host-supported private production provisioning and an existing independently authenticated Station Arena-specific invocation capability. Isolated domain CI 4/4 passed; preserve it and do not rerun without relevant changes. No public admin route, privilege elevation or alternate provider writes. Bind only a genuinely authorized adapter when available; then affected revalidation/refreeze, live admission, production acceptance and main synchronization.",
-  "executionStatus": "BLOCKED_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
+  "next": "Complete exact roster-shape synthetic CI; obtain official supported private production provisioning; fresh resource admission before live writes, exact production roster verification, frozen release upload/deploy, affected live acceptance, main promotion. No admin dependency.",
+  "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
   "contextRecovery": {
@@ -92,5 +92,156 @@
     "sourceCommit": "78767cdf2a505a2e078ee40c947262535d2f6765",
     "syntheticTests": "4/4",
     "ciRun": 47679067958
+  },
+  "coreRelease": {
+    "status": "BLOCKED_SUPPORTED_PROVISIONING_SYNTHETIC_GATE_PENDING",
+    "gates": [
+      {
+        "id": "CORE-01",
+        "requirement": "Exactly 19 approved permanent identities; 37 approved distinct normalized recognition keys; zero collisions",
+        "status": "PRIVATE_MAPPING_PASS_PRODUCTION_PENDING",
+        "dependsOn": [],
+        "evidence": "EVIDENCE.finalAliasApproval; actual production readback required"
+      },
+      {
+        "id": "CORE-02",
+        "requirement": "Officially supported private production provisioning",
+        "status": "BLOCKED_EXTERNAL_AUTHORIZATION",
+        "dependsOn": [
+          "CORE-01"
+        ],
+        "evidence": "V8-ENROLLMENT-DELIVERY; previous host denial binding; no alternate transport"
+      },
+      {
+        "id": "CORE-03",
+        "requirement": "Five additive migrations, no replay, historical data integrity",
+        "status": "APPLIED_VERIFIED_BASELINE_LIVE_RECHECK_REQUIRED",
+        "dependsOn": [],
+        "evidence": "EVIDENCE.controlledMigration: 0008–0012, 18 objects, zero FK errors, 18 historical table fingerprints matched"
+      },
+      {
+        "id": "CORE-04",
+        "requirement": "Hosted Core functional validation: name-only, Greek/Latin, session continuity, personal history, profile/dashboard, learning, recommendations, stats, challenges, XP, multiplayer, Team Hub and PWA",
+        "status": "HOSTED_EVIDENCE_RETAINED_LIVE_REQUIRED",
+        "dependsOn": [],
+        "evidence": "EVIDENCE.selfDeclared.integration; prior unaffected lifecycle evidence. Participant participation, not positive admin content management"
+      },
+      {
+        "id": "CORE-05",
+        "requirement": "Exact 19-profile / 25-active-client concurrency shape, no duplicate scoring",
+        "status": "NEW_TARGETED_SYNTHETIC_PENDING",
+        "dependsOn": [],
+        "evidence": "Previous Workerd used 25 profiles; targeted exact-cardinality synthetic CI added"
+      },
+      {
+        "id": "CORE-06",
+        "requirement": "Frozen corrected release byte integrity and unchanged application inputs",
+        "status": "FROZEN_REUSE_VERIFIED_SOURCE_BOUNDARY",
+        "dependsOn": [],
+        "evidence": "EVIDENCE.selfDeclared.frozen; 11 files, 494540 bytes, source 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518; only docs/admin isolation/test paths differ. Reverify transfer bytes/bindings at authorized upload"
+      },
+      {
+        "id": "CORE-07",
+        "requirement": "Fresh bounded financial/resource admission and rollback readiness before any live write",
+        "status": "PENDING_FRESH_ADMISSION_AFTER_AUTHORIZATION",
+        "dependsOn": [
+          "CORE-02"
+        ],
+        "evidence": "Previous reserve retained, delayed metrics not billing certification; no paid fallback"
+      },
+      {
+        "id": "CORE-08",
+        "requirement": "Provision and verify exactly 19 real profiles / 37 approved keys, no invitations or duplicate admin, historical integrity",
+        "status": "LOCKED",
+        "dependsOn": [
+          "CORE-02",
+          "CORE-03",
+          "CORE-06",
+          "CORE-07"
+        ]
+      },
+      {
+        "id": "CORE-09",
+        "requirement": "Deploy frozen Core to existing Worker after pre-admission; retain V7 rollback",
+        "status": "LOCKED",
+        "dependsOn": [
+          "CORE-04",
+          "CORE-05",
+          "CORE-06",
+          "CORE-07",
+          "CORE-08"
+        ]
+      },
+      {
+        "id": "CORE-10",
+        "requirement": "Affected live functionality, exact 25 concurrent clients over 19 permanent identities, both browsers/responsive/PWA, isolation and history, no contaminated participant data, performance and stability",
+        "status": "LOCKED",
+        "dependsOn": [
+          "CORE-09"
+        ],
+        "evidence": "No live synthetic identity creation beyond approved 19; use authorized isolated workload without exposing real records or polluting progress. If safe authorized live test method unavailable retain gate."
+      },
+      {
+        "id": "CORE-11",
+        "requirement": "Final historical/content and resource verification, rollback readiness",
+        "status": "LOCKED",
+        "dependsOn": [
+          "CORE-10"
+        ]
+      },
+      {
+        "id": "CORE-12",
+        "requirement": "Fast-forward main and persist terminal Core evidence",
+        "status": "LOCKED",
+        "dependsOn": [
+          "CORE-11"
+        ]
+      }
+    ],
+    "terminal": {
+      "implementationDone": false,
+      "productionReady": false,
+      "deployed": false,
+      "liveAcceptance": "NOT_RUN",
+      "concurrentClients": "NOT_VERIFIED_LIVE",
+      "participants": "NOT_VERIFIED_PRODUCTION",
+      "canonicalMainSynchronized": false,
+      "executionStatus": "BLOCKED_SUPPORTED_PRIVATE_PROVISIONING"
+    },
+    "lastProductionRegistryReadback": {
+      "count": 0,
+      "observedAt": "2026-12-06T16:44:31.033Z",
+      "qualification": "Historical canonical readback only, not a new provider check"
+    },
+    "next": "Complete exact roster-shape synthetic CI; obtain official supported private production provisioning; fresh resource admission before live writes, exact production roster verification, frozen release upload/deploy, affected live acceptance, main promotion. No admin dependency."
+  },
+  "chatGPTAdministration": {
+    "status": "BLOCKED_INDEPENDENT_AUTHORIZATION",
+    "blocksCore": false,
+    "requiredForEntireProject": true,
+    "gates": [
+      {
+        "id": "ADMIN-01",
+        "status": "SYNTHETIC_PASS_4_OF_4",
+        "evidence": "CI 47679067958 job 146175598487, source 78767cdf2a505a2e078ee40c947262535d2f6765"
+      },
+      {
+        "id": "ADMIN-02",
+        "status": "BLOCKED",
+        "requirement": "Supported independent owner-authenticated application-specific invocation through existing connections"
+      },
+      {
+        "id": "ADMIN-03",
+        "status": "LOCKED",
+        "requirement": "Bind domain only after authorized adapter exists; positive authorized and negative unauthorized application tests"
+      },
+      {
+        "id": "ADMIN-04",
+        "status": "LOCKED",
+        "requirement": "Affected revalidation, authorized deployment and operational acceptance"
+      }
+    ],
+    "publicRoutesExposed": false,
+    "newPluginAllowed": false
   }
 }

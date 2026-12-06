@@ -42,5 +42,14 @@
     "newPluginOrRuntimeAuthorized": false,
     "independentChatGPTAdministrationRequired": true,
     "priorDenialRemainsBinding": true
+  },
+  "coreAdministrationSplit": {
+    "authority": "Explicit owner decision 2026-12-06",
+    "corePrioritized": true,
+    "adminMandatoryForCore": false,
+    "adminMandatoryForEntireV8": true,
+    "priorProvisioningDenialBinding": true,
+    "noNewInfrastructure": true,
+    "sourceCheckpoint": "b568178f5ac5c99e66e3de65696dbc8ab1e30fce"
   }
 }

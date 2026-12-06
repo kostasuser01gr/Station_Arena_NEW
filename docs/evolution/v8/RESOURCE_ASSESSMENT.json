@@ -564,5 +564,12 @@
       "d1StorageBytes": 0
     },
     "qualification": "No change in observed metrics; prior planning reserve retained without additional subtraction. No current billing certification; fresh admission before live writes."
+  },
+  "coreAdmission": {
+    "status": "DEFERRED_FRESH_ADMISSION_UNTIL_SUPPORTED_PROVISIONING",
+    "priorPlanningReserveRetained": true,
+    "priorObservation": "2026-12-06T17:17:17.669Z",
+    "noNewProviderReads": true,
+    "qualification": "No live operation eligible; do not subtract unchanged historical measurements or assert current billing. Reconcile fresh bounded Core admission before provisioning or upload. Admin work excluded."
   }
 }

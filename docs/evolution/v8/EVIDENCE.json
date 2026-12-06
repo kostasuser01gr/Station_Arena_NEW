@@ -1638,5 +1638,33 @@
     "additionalPaidOperations": 0,
     "ciReruns": 0,
     "migrationsReplayedInProduction": 0
+  },
+  "coreReleaseSplit": {
+    "authority": "Explicit owner decision 2026-12-06",
+    "corePrioritized": true,
+    "adminMandatoryForCore": false,
+    "adminMandatoryForEntireV8": true,
+    "priorProvisioningDenialBinding": true,
+    "noNewInfrastructure": true,
+    "sourceCheckpoint": "b568178f5ac5c99e66e3de65696dbc8ab1e30fce",
+    "verifiedCurrentHead": "b568178f5ac5c99e66e3de65696dbc8ab1e30fce",
+    "verifiedMain": "d4559af48953e9488dc06595361a973a9b3d5c4a",
+    "privateMapping": {
+      "profiles": 19,
+      "keys": 37,
+      "collisions": 0
+    },
+    "frozenSource": "9c73eb65bbf92cdbddff2f24a2545cf6f82e0518",
+    "changedReleaseInputs": 0,
+    "adminSyntheticEvidencePreserved": true,
+    "productionProvisioningAuthorizedCapability": false,
+    "productionMutations": 0,
+    "ciReruns": 0,
+    "additionalPaidOperations": 0,
+    "exactRosterShapeTest": {
+      "status": "PENDING_NEW_SYNTHETIC_CI",
+      "path": "integration/core-v8-19x25.mjs",
+      "qualification": "New shape 19 profiles, 37 keys, 25 independent sessions/sockets; existing 25-profile test retained"
+    }
   }
 }

@@ -728,6 +728,162 @@
       "ownerLocalActions": 0,
       "newPaidServices": 0,
       "productionComplete": false
+    },
+    {
+      "event": "combined_ci_release_transfer_and_admission_reconciliation",
+      "date": "2026-12-06",
+      "parent": "599bb72e7b4c8a98672a95cb2e1c7eb6fb255e9a",
+      "sourceCandidate": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "ci": {
+        "application": {
+          "run": 47629007593,
+          "status": "SUCCESS"
+        },
+        "runtime": {
+          "run": 47629007572,
+          "status": "SUCCESS"
+        },
+        "preflight": {
+          "run": 47629007615,
+          "status": "SUCCESS"
+        },
+        "allExactSource": true,
+        "replayedTestSuites": 0
+      },
+      "releaseTransfer": {
+        "status": "VERIFIED_PUBLIC_BUILD_BYTES_AVAILABLE",
+        "branch": "synthetic-admission-approved-20261206",
+        "workflowCommit": "1e00d651ba496a0f1623d2447afc6014a4c15066",
+        "run": 47629721145,
+        "job": 146019222625,
+        "conclusion": "SUCCESS",
+        "method": "Existing credential-free transfer workflow pinned to exact candidate. Frozen dependency build and byte comparison against existing successful preflight output; no application/runtime test replay. Public implementation bytes only.",
+        "envelopeSha256": "8f516e7dcf4184cee4839fa7cab280e7988887d6a685237c4873644a3e5dc41b",
+        "chunks": 44,
+        "encodedLength": 179824,
+        "files": [
+          {
+            "path": "bundle/index.js",
+            "sha256": "2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5",
+            "bytes": 42654
+          },
+          {
+            "path": "assets/_headers",
+            "sha256": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
+            "bytes": 465
+          },
+          {
+            "path": "assets/index.html",
+            "sha256": "95eb8a568bf253cbcf25fd95fd04544d910d41b1ba184d94fe8227eb81afc87d",
+            "bytes": 527
+          },
+          {
+            "path": "assets/favicon.png",
+            "sha256": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
+            "bytes": 2410
+          },
+          {
+            "path": "assets/assets/index-B2dElxz1.css",
+            "sha256": "05567e77492b4c18859ec7d71a82d8ea0717ff25026c8cb530504cec1b353a95",
+            "bytes": 44733
+          },
+          {
+            "path": "assets/assets/index-C10KJqkN.js",
+            "sha256": "bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9",
+            "bytes": 248118
+          }
+        ],
+        "verification": "Runner uncompressed per-file SHA256 PASS; independent ordered chunk/envelope digest and exact six-file metadata PASS. Synthetic build config not a live provider configuration.",
+        "providerWrites": 0
+      },
+      "productionBaseline": {
+        "source": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+        "versionNumber": 4,
+        "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
+        "deploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+        "trafficPercent": 100,
+        "bindingsMatch": true,
+        "sqliteNamespaceMatch": true,
+        "d1IdentityMatch": true,
+        "d1Bytes": 425984,
+        "questionRows": 6,
+        "enabledQuestions": 0,
+        "participantRecords": 106,
+        "attempts": 149,
+        "journalRows": 267,
+        "baselineSelectRowsRead": 529,
+        "baselineSelectRowsWritten": 0,
+        "qualification": "Read-only aggregate baseline for later preservation and rollback checks; participant records are not a claim of active real users."
+      },
+      "financial": {
+        "inventory": {
+          "workers": 9,
+          "d1": 6,
+          "durableObjectNamespaces": 5
+        },
+        "observedUtcDay": {
+          "workerRequests": 856,
+          "workerErrors": 0,
+          "d1RowsRead": 98135,
+          "d1RowsWritten": 3353,
+          "doRequests": 518
+        },
+        "nominalFreeQuotaPercentObserved": {
+          "workersRequests": 0.856,
+          "d1RowsRead": 1.9627,
+          "d1RowsWritten": 3.353,
+          "doRequests": 0.518
+        },
+        "accountEntitlements": [],
+        "workerDefaultUsageModel": "standard",
+        "billingProfileReadback": "HTTP_403",
+        "previousFreePlanEvidenceDate": "2026-12-05",
+        "qualification": "Adaptive analytics are delayed observations, not current remaining quota, current subscription evidence or invoice proof. Empty entitlements and standard usage model do not establish Free. Prior 403 subscription endpoint not retried. Current billing read permission unavailable. Previous approved synthetic release method was bounded; no unrecorded extension or spending authorization inferred.",
+        "releaseAdmission": "CURRENT_FREE_PLAN_EVIDENCE_AND_SCOPE_RECONCILIATION_REQUIRED",
+        "providerPlanOrBillingChanges": 0,
+        "finalFinancialAcceptance": false
+      },
+      "auth02": {
+        "status": "PARTIAL_TECHNICAL_CORRECTION_CI_VERIFIED",
+        "verifiedChange": "Early invalid traffic rejection before D1 access; no WebSocket protocol, synchronization delay, scoring, identity or quota-cap changes.",
+        "priorLiveMeasured25": {
+          "workerRequests": 460,
+          "d1RowsRead": 30133,
+          "d1RowsWritten": 1105,
+          "doRequests": 191,
+          "doDurationGbSeconds": 4.816088704
+        },
+        "financialBoundary": "Cloudflare Free hard limits reject excess D1 and DO usage and bound Workers requests; only conditional on confirmed actual plan.",
+        "availabilityBoundary": "No guarantee of remaining account-wide capacity; other workloads, GET/abuse traffic, mixed educational operations and history growth are not bounded by the previous 25-person observation. Existing safeguards retained; no new arbitrary participant limit. No repeated concurrency test before deployment.",
+        "references": [
+          "https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/",
+          "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+          "https://developers.cloudflare.com/workers/platform/limits/"
+        ]
+      },
+      "visual": {
+        "status": "ALTERNATIVE_METHOD_PROPOSED_NOT_APPROVED",
+        "existingCorrection": "36 local monospace fallback declarations; exact combined CI SUCCESS.",
+        "proposal": "Use recovered original Figma Make export as authoritative source reference: reconcile canonical design tokens, component hierarchy and layout/breakpoints; compare equivalent desktop/mobile application states at the recorded viewport sizes to actual production screenshots; inspect computed typography/color/spacing and existing keyboard, navigation, responsive and interaction CI evidence; capture affected v5 screens after authorized release and reject material visual deviations. Explicit owner acceptance of source-and-live visual equivalence required if exact Figma render remains unavailable. No pixel-perfect claim, redesign, external font dependency or CSP relaxation."
+      },
+      "educational": {
+        "status": "BASELINE_FROZEN_DISABLED_PENDING_APPROVAL",
+        "contentVersion": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+        "archive": "Station-Arena-Private-196-Coverage-Corrected-20261206.zip",
+        "questions": 196,
+        "options": 621,
+        "categories": 12,
+        "unchangedRows": 182,
+        "correctedRows": 14,
+        "priorEvidencePreserved": true,
+        "companyTrainingAuthorizationPreserved": true,
+        "independentApprovalRequired": "Exact corrected version semantic/source completeness, operational/current-policy distinction, linguistic and assessment acceptance, explicit authorization for unrestricted internet first-name-only distribution. Missing unrelated appendices not automatically blockers under approved Manual scope. No regenerated rows, new private content review or import this cycle."
+      },
+      "gateStatesUnchanged": true,
+      "providerMutations": 0,
+      "ownerLocalActions": 0,
+      "newPaidServices": 0,
+      "productionComplete": false
     }
   ],
   "tasks": [

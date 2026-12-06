@@ -194,7 +194,10 @@
     "applicationRun": 47629007593,
     "workerdRun": 47629007572,
     "preflightRun": 47629007615,
-    "status": "CI_PENDING_FINAL_CONCLUSIONS"
+    "releaseTransferRun": 47629721145,
+    "releaseTransferJob": 146019222625,
+    "releaseEnvelopeSha256": "8f516e7dcf4184cee4839fa7cab280e7988887d6a685237c4873644a3e5dc41b",
+    "status": "ALL_CI_AND_RELEASE_TRANSFER_SUCCESS"
   },
   "workerd_result": {
     "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -337,14 +340,13 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Inspect exact combined candidate f5523cb447b010b26ce221371f2c82c1eb1cdb0d CI runs 47629007593, 47629007572, 47629007615; do not replay without failed evidence. Fix only demonstrated regressions. Private candidate 79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c has 14 corrections, 182 unchanged, 196/621, canonical importer excerpt and private readback PASS. Do not recover/reconstruct again. Obtain independent exact-version educational/current-policy/source/translation/assessment and unrestricted public first-name-only distribution approval. Complete authoritative Figma render or explicit approved alternative source/live method. AUTH-02 early invalid traffic rejection implemented; account-wide workload calibration remains unresolved, no arbitrary caps added or removed. Reconcile real release admission and zero-cost account evidence before authorized deployment/import. Stage real content only after R04, then verify actual activation/functionality/security/privacy/rollback and terminal acceptance. Active release v4 unchanged.",
+    "exact_next": "Do not replay CI, release build or bank reconstruction. Exact six public release files available from transfer job 146019222625, 44 ordered SA_RELEASE_CHUNK records; digest 8f516e7dcf4184cee4839fa7cab280e7988887d6a685237c4873644a3e5dc41b. Verify decompressed individual hashes before upload. Obtain current account-specific Workers Free and zero-cost/billing evidence and reconcile bounded v5 release authorization without any paid change. Prior billing 403 not a valid financial pass. Only then promote the exact candidate to existing isolated Worker, preserve D1/DO identities, no migrations/new provisioning; validate affected production behavior and compare aggregates, retain v4 rollback. Alternative Figma source/live comparison method proposed; explicit approval and affected v5 captures required. AUTH-02 financial and availability boundaries distinguished; existing caps not changed; account-wide availability calibration remains unresolved. Independently approve frozen corrected educational version 79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c, current-policy/source/linguistic/assessment and unrestricted public first-name-only distribution. Stage disabled only after R04, validate exact import, activate, test real functionality and history-preserving rollback, verify actual costs and close remaining gates. No confidential files in public GitHub.",
     "blocking_dependencies": [
-      "R02–R04 independent exact source completeness/current-policy/assessment/translation and public name-only distribution clearance",
-      "R06 exact Figma visual acceptance and AUTH-02 calibration",
-      "R21 real content import gated by R04",
-      "R22 final security/privacy/content/design acceptance",
-      "R23 final independent financial and real content rollback evidence",
-      "R24 all mandatory gates verified"
+      "R02–R04: independent source/assessment/current-policy/linguistic and public distribution approval of exact corrected version; no irrelevant appendix requirement",
+      "R06: exact Figma or approved alternative live comparison and account-wide AUTH-02 availability calibration",
+      "Release admission: current Free-plan and financial evidence plus bounded release scope; billing profile HTTP 403",
+      "R21: exact-version authorization before import/activation",
+      "R22–R24: final live functionality, privacy/security, actual cost and history-preserving rollback"
     ],
     "cloud_writes": 18,
     "owner_local_actions": 0,

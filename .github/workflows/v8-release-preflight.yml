@@ -1,0 +1,107 @@
+name: V8 frozen credential-free release preflight
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - '.github/workflows/v8-release-preflight.yml'
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-v8-preflight-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dry-run:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Validate exact release configuration without Cloudflare credentials or provisioning
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sa-cf-build"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/sa-cf-build"
+          cd "$RUNNER_TEMP/sa-cf-build"
+          # Verify the tracked release inputs before replacing the disposable root.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const read=p=>fs.readFileSync(p,'utf8');
+          const recorded=JSON.parse(read('docs/SOURCE_MANIFEST.json'));
+          for(const p of Object.keys(recorded)){
+            const actual=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+            if(actual!==recorded[p])throw Error('Release input hash mismatch: '+p);
+          }
+          const app=JSON.parse(read('package.json')),release=JSON.parse(read('deployment/package.json'));
+          const parse=s=>new Map([...s.split('\npackages:\n')[0].matchAll(/^      (.+):\n        specifier: (.+)\n        version: (.+)$/gm)].map(m=>[m[1].replace(/^'|'$/g,''),{specifier:m[2],version:m[3]}]));
+          const base=parse(read('pnpm-lock.yaml')),frozen=parse(read('deployment/pnpm-lock.yaml'));
+          const names=new Set();
+          for(const group of ['dependencies','devDependencies']){
+            for(const [name,spec] of Object.entries(app[group])){
+              const a=base.get(name),b=frozen.get(name);
+              if(!a||!b||a.specifier!==spec||a.version!==b.version||release[group][name]!==b.version.split('(')[0])throw Error('Application dependency drift: '+name);
+              names.add(name);
+            }
+          }
+          const extra={'cf':'1.0.0-rc.1','@cloudflare/vite-plugin':'2.0.0-rc.0'};
+          for(const [name,version] of Object.entries(extra)){
+            if(release.devDependencies[name]!==version)throw Error('Unexpected deployment tool pin: '+name);
+            names.add(name);
+          }
+          const actualNames=Object.keys(release.dependencies).concat(Object.keys(release.devDependencies));
+          if(actualNames.length!==names.size||frozen.size!==names.size||actualNames.some(n=>!names.has(n)))throw Error('Unexpected deployment dependency');
+          for(const name of names){
+            const spec=release.dependencies[name]??release.devDependencies[name],entry=frozen.get(name);
+            if(!entry||entry.specifier!==spec||entry.version.split('(')[0]!==spec)throw Error('Non-frozen direct dependency: '+name);
+          }
+          if(release.pnpm?.overrides?.ws!=='8.23.0'||JSON.stringify(release.pnpm?.onlyBuiltDependencies)!=='["workerd"]')throw Error('Deployment security overrides changed');
+          console.log('Release input integrity and exact application dependency parity: PASS');
+          JS
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          cmp deployment/package.json package.json
+          cmp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 audit --audit-level high
+          cp deployment/vite.config.ts vite.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          test -s .cloudflare/output/v1/config.json
+          # Record the exact synthetic build output and migration bytes without publishing secrets.
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import zlib from 'node:zlib';
+          import crypto from 'node:crypto';
+          const base='.cloudflare/output/v1',worker=base+'/workers/default';
+          const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          const walk=p=>fs.readdirSync(p,{withFileTypes:true}).flatMap(e=>{
+            const f=path.join(p,e.name);
+            if(e.isSymbolicLink())throw Error('Unexpected symlink in release output');
+            return e.isDirectory()?walk(f):e.isFile()?[f]:(()=>{throw Error('Unexpected output type')})();
+          }).sort();
+          for(const required of [base+'/config.json',worker+'/worker.config.json',worker+'/bundle/index.js',worker+'/assets/index.html']){
+            if(!fs.existsSync(required)||!fs.statSync(required).isFile())throw Error('Missing build output: '+required);
+          }
+          for(const p of ['manifest.webmanifest','sa-offline-sw.js','offline.html','pwa-icon-192.png','pwa-icon-512.png'])if(!fs.existsSync(worker+'/assets/'+p))throw Error('Missing PWA asset: '+p);
+          const compiled=JSON.parse(fs.readFileSync(worker+'/worker.config.json','utf8'));
+          console.log(JSON.stringify({scope:'synthetic generated Worker configuration',configuration:compiled}));
+          const paths=walk(base);
+          const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort().map(x=>'migrations/'+x);
+          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:process.env.GITHUB_SHA,dependencyInputs:['deployment/package.json','deployment/pnpm-lock.yaml'].map(p=>({path:p,sha256:hash(p)})),files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
+          const payload={schema:1,source:process.env.GITHUB_SHA,files:paths.filter(p=>p.startsWith(worker+'/assets/')||p===worker+'/bundle/index.js').map(p=>{const b=fs.readFileSync(p);return {path:p.slice(worker.length+1),sha256:hash(p),bytes:b.length,gzip:zlib.gzipSync(b,{level:9}).toString('base64')}})};
+          const encoded=Buffer.from(JSON.stringify(payload)).toString('base64');
+          if(encoded.length>800000)throw Error('Release transfer bound exceeded');
+          const chunks=encoded.match(/.{1,4096}/g);
+          console.log('SA_V8_RELEASE_COUNT '+chunks.length+' '+crypto.createHash('sha256').update(encoded).digest('hex'));
+          chunks.forEach((c,i)=>console.log('SA_V8_RELEASE_CHUNK '+i+' '+c));
+          JS
+          echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."
+

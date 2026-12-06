@@ -84,7 +84,10 @@ async function setEnabled(db,plan,enabled){
  requireCondition(result.total===plan.count&&result.matching===plan.count&&result.enabled===(enabled?plan.count:0),'Version operation did not verify');
  return {version:plan.version,count:plan.count,enabled:result.enabled,status:enabled?'ACTIVATED':'DISABLED'};
 }
-// Approval is supplied separately by a trusted operator after independent human review.
+// Approval is supplied separately by a trusted operator after the authorized source-grounded
+// technical review (agent validation permitted under EDUCATIONAL_AGENT_TECHNICAL_ACCEPTANCE_20261206),
+// exact-version operator acceptance, applicable current-policy confirmation and actual company
+// authorization for unrestricted name-only public distribution. Technical validation is not human approval.
 // A field in an uploaded bank is never authority; this module exposes no public endpoint.
 export async function activateContent(db,plan,approval){
  requireCondition(minted.has(plan)&&approvalMatches(plan,approval),'Exact reviewed version approval required');

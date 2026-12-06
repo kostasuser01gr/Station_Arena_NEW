@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+  "parent_checkpoint_commit": "91f73fc7bbe82c83441f792be1263568a2b31ee6",
   "nodes": [
     {
       "id": "R00",
@@ -197,20 +197,18 @@
   ],
   "acyclic_validated": true,
   "latest_validation": {
-    "evidence": "docs/execution/VALIDATION_REPORT.json#terminal_education_and_state_reconciliation_20261206",
+    "evidence": "docs/execution/VALIDATION_REPORT.json#educational_methodology_applied_20261206",
     "nodes": 25,
     "edges": 42,
     "acyclic": true,
     "graph_matches_matrix": true,
     "verified_gates_with_unverified_prerequisites": 0,
     "eligible_pending": [
-      "R02",
+      "R04",
       "R06"
     ],
     "eligible_blocked": [],
     "final_gate_transitive_pending": [
-      "R02",
-      "R03",
       "R04",
       "R06",
       "R21",

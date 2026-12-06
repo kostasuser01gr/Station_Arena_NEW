@@ -2,13 +2,13 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+  "parent_checkpoint_commit": "91f73fc7bbe82c83441f792be1263568a2b31ee6",
   "parallel_independent_tasks": [
-    "R02",
+    "R04",
     "R06"
   ],
   "next_eligible_tasks": [
-    "R02",
+    "R04",
     "R06"
   ],
   "blocked_admission": null,
@@ -18,12 +18,12 @@
     "archive_name": "Station-Arena-private-content-196.zip",
     "sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
     "import_allowed": false,
-    "reason": "Reviewed revision stored privately; independent approval and financial/provider admission remain pending",
+    "reason": "R02/R03 and technical R04 accepted by approved method; exact-version operator acceptance and applicable current-company-policy and unrestricted public distribution authorization missing.",
     "questions": 196,
     "archive_sha256": "30a968d64a2aac4c3debb8d5f2369a6857b2c5d87b9563a0c90f4d264d3370e7",
     "archive_storage": "Private conversation artifact only; no questions or answer keys in public repository",
     "all_disabled": true,
-    "approval": "PENDING",
+    "approval": "TECHNICAL_AGENT_VERIFIED_EXTERNAL_AUTHORIZATION_PENDING",
     "review_package": {
       "name": "Station-Arena-private-review-package-196.zip",
       "sha256": "dbfcfb917ff9cb42d7e22abb548ac929b69f60c2ccea82bd565b464cae32a969",
@@ -359,18 +359,18 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": false,
-    "exact_next": "Use VALIDATION_REPORT.json#final_two_precision_corrections_20261206. New exact private version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b, 196/621/12, 2 authorized precision corrections, 194 unchanged, all IDs/keys unchanged; private readback PASS. Do not recover, regenerate or repeat review. Existing approval package Station-Arena-Exact-Version-Approval-Request-2f444065.json SHA256 fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1 remains unapproved. Obtain explicit owner acceptance of proposed educational technical validation method or existing independent review, plus genuine applicable company current-policy and unrestricted public first-name-only distribution authorization for exact version. Do not infer approval. Only then complete R02/R03/R04 per evidence and stage through existing importer, verify, activate, test real functionality and AUTH-02, privacy, security, rollback, post-activation financial verification. Keep v5 and R15-R20 unchanged. No speculative scale work, CI replay or deployment.",
+    "exact_next": "R02 and R03 VERIFIED, technical R04 VERIFIED_AGENT; 19/25 total. See docs/execution/VALIDATION_REPORT.json#educational_methodology_applied_20261206. Preserve final exact private version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b and all 196/621/12; do not rebuild, reconstruct or repeat review. Existing approval packet stays private and unsigned. Obtain one consolidated genuine decision covering exact-version operator acceptance, applicable current company policy for the Manual-based content, and explicit company authorization for unrestricted first-name-only internet distribution. Do not equate method approval with final operator/company approval. Upon genuine evidence, complete R04 using unchanged importer guard and approved IDs, stage disabled, verify exact rows, activate, verify real functionality/AUTH-02/25 participants/privacy/security, controlled history-preserving content rollback and final financial status; complete R06/R21–R24. No repeat deployment or CI; v5 and R15–R20 retained.",
     "blocking_dependencies": [
-      "R02/R03/R04: existing independent educational acceptance or explicit methodology amendment and sufficient technical evidence; actual applicable current policy and public distribution authorization missing.",
-      "R06: post-activation real feature and AUTH-02 availability validation; existing guards retained.",
-      "R21: exact-version approval before actual import and activation.",
-      "R22–R24: actual approved content, functionality/security/privacy, content rollback and final financial verification."
+      "R04: exact-version operator acceptance, applicable company current-policy confirmation and explicit unrestricted public first-name-only distribution authorization; technical acceptance complete.",
+      "R06: real activated educational feature and AUTH-02 validation; preserve existing protections and prior visual evidence.",
+      "R21: genuine R04 authorization before live stage/activation.",
+      "R22–R24: actual approved content, functionality/security/privacy, controlled rollback and post-activation financial verification."
     ],
     "cloud_writes": 18,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,
-    "qualification": "Targeted two-row corrections, necessary integrity validation, private persistence and method provenance/reconciliation complete. Real content operations depend on actual remaining approval. No terminal success asserted."
+    "qualification": "Current authorized methodology applied and independently executable R02/R03 technical gates closed. No remaining authorization-free content operations identified. Eligible graph nodes R04 and R06 require external acceptance or actual activated content respectively."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -417,7 +417,7 @@
     "contract_revision": "13fa026d8624e348a123bee48384082dbd39d890"
   },
   "educational_methodology_amendment": {
-    "status": "PROPOSED_NOT_APPROVED",
+    "status": "APPROVED_APPLIED",
     "classification": "Minimal internal acceptance-method reconciliation; no new gates",
     "provenance": [
       {
@@ -438,6 +438,18 @@
       }
     ],
     "amendment": "For R02/R03 and the technical portion of R04, accept reproducible source-grounded agent review (including existing visual inspection and direct native text extraction in place of unnecessary literal OCR where no relevant instructional content is lost), bilingual and answer/distractor validation, and exact-version integrity evidence as the technical acceptance method. Label it agent validation, never independent human or company approval. Retain all substantive educational quality and coverage criteria, explicit exact-version operator acceptance, current-company-policy confirmation for applicable content, and explicit company authorization for unrestricted first-name-only public internet distribution. Retain importer approvalMatches, all-ID coverage, separate trusted approval, disabled staging and guarded activation; no change to gate denominator. Apply only after explicit owner acceptance of the methodological amendment and evidence sufficient for each field.",
-    "unresolvedExternal": "One company-authorized confirmation covering the final exact content version, applicable current operational policies (including the two corrected policy-dependent questions) and distribution to any internet visitor entering a first name without verified employment. If permission is narrower, do not activate outside it. No fabricated signer, approval, or policy."
+    "unresolvedExternal": "One company-authorized confirmation covering the final exact content version, applicable current operational policies (including the two corrected policy-dependent questions) and distribution to any internet visitor entering a first name without verified employment. If permission is narrower, do not activate outside it. No fabricated signer, approval, or policy.",
+    "id": "EDUCATIONAL_AGENT_TECHNICAL_ACCEPTANCE_20261206",
+    "approved": true,
+    "applied": true,
+    "approval_date": "2026-12-06",
+    "approval_source": "Direct current user instruction explicitly approving the recorded educational_methodology_amendment for R02/R03 and technical R04; no human or company approval inferred.",
+    "applied_contracts": [
+      "docs/DEPLOYMENT_CONTRACT.md",
+      "docs/ISOLATION_CONTRACT.md",
+      "scripts/private-content-import.mjs"
+    ],
+    "guardChanged": false,
+    "contentChanged": false
   }
 }

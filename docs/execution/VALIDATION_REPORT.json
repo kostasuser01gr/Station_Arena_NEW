@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "5381da5e4964ed8a3a00eb86fbcfb025161aa5da",
+  "parent_checkpoint_commit": "91f73fc7bbe82c83441f792be1263568a2b31ee6",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -3795,5 +3795,153 @@
     "ownerLocalActions": 0,
     "newPaidServices": 0,
     "productionComplete": false
+  },
+  "educational_methodology_applied_20261206": {
+    "event": "educational_methodology_approved_and_applied",
+    "date": "2026-12-06",
+    "parent": "91f73fc7bbe82c83441f792be1263568a2b31ee6",
+    "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "activeVersion": 5,
+    "authority": {
+      "status": "APPROVED_APPLIED",
+      "classification": "Minimal internal acceptance-method reconciliation; no new gates",
+      "provenance": [
+        {
+          "type": "INTERNAL_PROJECT_REQUIREMENT",
+          "source": "scripts/private-content-import.mjs, comment immediately preceding activateContent: approval supplied by trusted operator after independent human review. approvalMatches requires exact version, operational, translation, assessment, sourceCompleteness, nameOnlyDistributionCleared and all unique question IDs. R04 canonical scope also requires independent review. This does not itself establish a company-mandated human reviewer."
+        },
+        {
+          "type": "OWNER_REQUIREMENT",
+          "source": "Explicit current owner directive authorizes all technically achievable educational validation, and asks to propose amendment rather than silently remove independent human review. Manual is approved educational scope."
+        },
+        {
+          "type": "COMPANY_AUTHORITY_AND_CONFIDENTIALITY",
+          "source": "Prior owner attestation of company Manual-based training authorization preserved. Current-policy confirmation and unrestricted public internet first-name-only distribution remain unverified; no independent legal/company-policy conclusion beyond recorded authority."
+        },
+        {
+          "type": "TECHNICAL_QA",
+          "source": "R02 native visual/source inspection and OCR, R03 semantic coverage, R04 source/linguistic/assessment validation; prior actual evidence retained. Literal OCR and irrelevant missing workbook recovery are not substitutes for semantic completeness."
+        }
+      ],
+      "amendment": "For R02/R03 and the technical portion of R04, accept reproducible source-grounded agent review (including existing visual inspection and direct native text extraction in place of unnecessary literal OCR where no relevant instructional content is lost), bilingual and answer/distractor validation, and exact-version integrity evidence as the technical acceptance method. Label it agent validation, never independent human or company approval. Retain all substantive educational quality and coverage criteria, explicit exact-version operator acceptance, current-company-policy confirmation for applicable content, and explicit company authorization for unrestricted first-name-only public internet distribution. Retain importer approvalMatches, all-ID coverage, separate trusted approval, disabled staging and guarded activation; no change to gate denominator. Apply only after explicit owner acceptance of the methodological amendment and evidence sufficient for each field.",
+      "unresolvedExternal": "One company-authorized confirmation covering the final exact content version, applicable current operational policies (including the two corrected policy-dependent questions) and distribution to any internet visitor entering a first name without verified employment. If permission is narrower, do not activate outside it. No fabricated signer, approval, or policy.",
+      "id": "EDUCATIONAL_AGENT_TECHNICAL_ACCEPTANCE_20261206",
+      "approved": true,
+      "applied": true,
+      "approval_date": "2026-12-06",
+      "approval_source": "Direct current user instruction explicitly approving the recorded educational_methodology_amendment for R02/R03 and technical R04; no human or company approval inferred.",
+      "applied_contracts": [
+        "docs/DEPLOYMENT_CONTRACT.md",
+        "docs/ISOLATION_CONTRACT.md",
+        "scripts/private-content-import.mjs"
+      ],
+      "guardChanged": false,
+      "contentChanged": false
+    },
+    "education": {
+      "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+      "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+      "bankSha256": "379d88df62b06572c2815ddbde9f40c927b2699270bd2bc8e7923046cf8b9f94",
+      "indexSha256": "00d5fe227b74446dff8344fdfefe5ad645f17fcbeced048cb1596a4c1c653f12",
+      "approvalPackageSha256": "fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1",
+      "questions": 196,
+      "options": 621,
+      "categories": 12,
+      "unchangedRows": 194,
+      "correctedRows": 2,
+      "allIdsAndKeysPreserved": true,
+      "artifactMutation": false,
+      "evidenceMode": "Authorized agent technical validation using retained evidence; no repeated review or reconstruction.",
+      "R02": {
+        "state": "VERIFIED",
+        "method": "VERIFIED under expressly approved technical methodology: exact Manual hash; 103 rendered pages reviewed, 103 image references reconciled to 84 distinct visual objects (83 direct native reviews and one embedded object supported by prior PDF extraction); native text/source evidence and subsequent targeted visual/source checks retained. Relevant instructional material assessed; no blanket requirement to recover absent external workbook payloads or duplicate/administrative examples outside approved Manual scope. This is adequate semantic/native visual coverage, not exhaustive literal OCR, independent human review or current-company-policy certification.",
+        "evidence": [
+          "docs/execution/VALIDATION_REPORT.json#native_visual_extraction",
+          "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
+          "docs/execution/VALIDATION_REPORT.json#targeted_educational_coverage_20261206",
+          "docs/execution/VALIDATION_REPORT.json#terminal_education_and_state_reconciliation_20261206"
+        ]
+      },
+      "R03": {
+        "state": "VERIFIED",
+        "method": "VERIFIED under approved Manual-scope semantic methodology: original 196-row source/linguistic/assessment review, 196 source-span hashes, 14 targeted coverage corrections, subsequent two precision corrections, prior private readback and integrity evidence. Remaining structural heading gaps were introductory/administrative, general customer-service objective or heading-only terms references, not demonstrated distinct uncovered operational objectives in the approved scope. Structural overlap is not the sole criterion. Final exact version 196/621/12 with 194 unchanged from previous bank; adequate technical source coverage accepted, not a claim of exhaustive coverage of every company policy or external appendix.",
+        "evidence": [
+          "docs/execution/VALIDATION_REPORT.json#private_content",
+          "docs/execution/VALIDATION_REPORT.json#context_recovery_20261206",
+          "docs/execution/VALIDATION_REPORT.json#targeted_educational_coverage_20261206",
+          "docs/execution/VALIDATION_REPORT.json#final_two_precision_corrections_20261206"
+        ]
+      },
+      "R04": {
+        "state": "PENDING",
+        "technicalPortion": "VERIFIED_AGENT",
+        "method": "TECHNICAL_PORTION_VERIFIED under approved agent methodology: source-grounded bilingual accuracy, answer/distractor/assessment review (196-row prior review plus 14 targeted and two final precision corrections), source integrity, all-ID/key preservation, pinned importer preparation and tamper rejection. Manual-based fidelity is distinct from current-company-policy confirmation. Full R04 remains PENDING until genuine exact-version operator acceptance, applicable company current-policy confirmation and explicit unrestricted first-name-only public internet distribution authorization are established. Existing all-field approval guard and private draft approval package remain unchanged.",
+        "technicalChecks": {
+          "manualFidelity": "PASS",
+          "semanticCoverage": "PASS",
+          "nativeRelevantVisualSource": "PASS",
+          "bilingualAccuracy": "PASS",
+          "answerAndAssessmentQuality": "PASS",
+          "exactVersionIntegrity": "PASS",
+          "importerPreparation": "PASS"
+        },
+        "actualIndependentHumanApproval": false,
+        "exactVersionOperatorAcceptance": false,
+        "applicableCurrentCompanyPolicyConfirmed": false,
+        "unrestrictedPublicNameOnlyDistributionAuthorized": false,
+        "companyManualTrainingAttestationPreserved": true,
+        "approvalPackage": "Unchanged private draft; no final approval fields or approved IDs minted by technical reviewer."
+      }
+    },
+    "documentation": {
+      "paths": [
+        "docs/DEPLOYMENT_CONTRACT.md",
+        "docs/ISOLATION_CONTRACT.md",
+        "scripts/private-content-import.mjs"
+      ],
+      "manifestUpdated": true,
+      "oldManifestHashesVerified": true,
+      "importerExecutableLinesUnchanged": true,
+      "productionSourceUnchanged": true,
+      "ciPolicy": "Documentation and comments only; skip redundant application/runtime/preflight suites by commit message [skip ci]. No executable, dependency, schema, runtime or deployment change; retained source CI evidence is for exact deployed v5, not a new build."
+    },
+    "gates": {
+      "before": 17,
+      "after": 19,
+      "denominator": 25,
+      "newlyVerified": [
+        "R02",
+        "R03"
+      ],
+      "remaining": [
+        "R04",
+        "R06",
+        "R21",
+        "R22",
+        "R23",
+        "R24"
+      ]
+    },
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
+    "productionComplete": false,
+    "crossRecordValidation": {
+      "result": "PASS",
+      "requirements": 25,
+      "counts": {
+        "PENDING": 6,
+        "RUNNING": 0,
+        "FAILED": 0,
+        "REPAIRING": 0,
+        "BLOCKED": 0,
+        "VERIFIED": 19
+      },
+      "dependencyEligibility": [
+        "R04",
+        "R06"
+      ],
+      "method": "Equivalent direct invariant checks to canonical verify.mjs; executable importer lines and prior manifest hashes verified, no runtime CI replay."
+    }
   }
 }

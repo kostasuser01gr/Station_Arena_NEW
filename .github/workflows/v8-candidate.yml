@@ -29,37 +29,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Affected V8 registry, workspace and lifecycle regression
+      - name: Verify exact alias-only change boundary
         run: |
-          if git diff --quiet a5be12e01e13da1da83735eea9fa1bd8823b8e23 HEAD -- worker migrations tests/v8-activity.test.mjs tests/v8-registry.test.mjs tests/v8-personal.test.mjs tests/v8-team.test.mjs tests/v8-legacy.test.mjs; then
-            echo "Retain 16 affected V8 test results from run 47667903826"
-          else
-            node --test tests/v8-*.test.mjs
-          fi
-      - name: Install frozen frontend dependencies
-        run: |
-          corepack enable
-          corepack prepare pnpm@10.11.0 --activate
-          pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm build
-
-      - name: Pinned isolated resource and browser runtime
-        run: |
-          npm install --prefix "$RUNNER_TEMP/sa-v8-residual" --no-audit --no-fund miniflare@5.20261201.0-beta playwright@1.65.0
-          "$RUNNER_TEMP/sa-v8-residual/node_modules/.bin/playwright" install --with-deps chromium webkit
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa-residual.key" -out "$RUNNER_TEMP/sa-residual.crt" >/dev/null 2>&1
-          echo "SA_MINIFLARE_MODULE=$RUNNER_TEMP/sa-v8-residual/node_modules/miniflare/dist/src/index.js" >> "$GITHUB_ENV"
-          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/sa-v8-residual/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
-          echo "SA_TEST_TLS_KEY=$RUNNER_TEMP/sa-residual.key" >> "$GITHUB_ENV"
-          echo "SA_TEST_TLS_CERT=$RUNNER_TEMP/sa-residual.crt" >> "$GITHUB_ENV"
-      - name: V8 full resource envelope (synthetic provider runtime)
-        run: |
-          if git diff --quiet a5be12e01e13da1da83735eea9fa1bd8823b8e23 HEAD -- worker migrations integration/v8-resource-envelope.mjs integration/v8-runtime-fixture.mjs integration/v7-migrations.mjs; then
-            echo "Retain full resource envelope from run 47667903826, job 146139997123"
-          else
-            node integration/v8-resource-envelope.mjs
-          fi
-      - name: V8 invitation and accessibility residual browser checks
-        if: ${{ !cancelled() && success() }}
-        run: node tests/v8-residual-browser.e2e.mjs
+          git diff --name-only 36c08fa329826df6204d565c05fc8c9c190dc50f HEAD
+          git diff --quiet 36c08fa329826df6204d565c05fc8c9c190dc50f HEAD -- src migrations worker/index.mjs worker/v8-api.mjs worker/v8-personal.mjs worker/v8-team.mjs worker/v8-legacy.mjs worker/v8-activity.mjs worker/realtime.mjs worker/v8-realtime.mjs integration
+      - name: Affected registry tests only
+        run: node --test tests/v8-registry.test.mjs

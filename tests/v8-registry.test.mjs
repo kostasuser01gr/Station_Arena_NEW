@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {normalizeAlias,normalizeRoster,provisionRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
+import {normalizeAlias,transliterateAlias,recognitionKeys,normalizeRoster,provisionRegistry,replacePendingInvitation,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
 import {v8Api} from '../worker/v8-api.mjs';
 import app,{hash} from '../worker/index.mjs';
 const origin='https://station-arena.test';
@@ -33,7 +33,7 @@ test('exact explicit first-name aliases normalize Unicode without fuzzy or mixed
 });
 test('same-name collision, name-only and enumeration resistance; invitation selects exact preconfigured profile',async()=>{
  const {sqlite,ids,roster,call}=await setup();try{
- assert.equal(roster.collisionCount,2);
+ assert.equal(roster.collisionCount,3);
  const code=roster.issued[0].code;
  const nameOnly=await call('login',{name:'Demo'}),unknown=await call('login',{name:'Unknown',invitation:'a'.repeat(64)}),wrong=await call('login',{name:'Other',invitation:code});
  assert.equal(nameOnly.status,401);assert.equal(unknown.status,401);assert.equal(wrong.status,401);assert.deepEqual(nameOnly.data,unknown.data);assert.deepEqual(wrong.data,unknown.data);
@@ -78,5 +78,21 @@ test('duplicate stable ID rolls back entire provisioning batch; historical unkno
  assert.equal(sqlite.prepare('SELECT count(*) n FROM participant_provenance WHERE player_id=?').get(historical).n,0);
  assert.equal(sqlite.prepare('SELECT count(*) n FROM v8_participant_registry WHERE player_id=?').get(historical).n,0);
  assert.equal(sqlite.prepare('PRAGMA foreign_key_check').all().length,0);
+ }finally{sqlite.close()}
+});
+
+test('deterministic cross-script recognition remains invitation-bound; no invented inverse aliases',async()=>{
+ assert.deepEqual(recognitionKeys('Δοκιμή'),['δοκιμη','dokimi']);
+ assert.deepEqual(recognitionKeys('Latin'),['latin']);
+ assert.equal(transliterateAlias('Θεωρία'),'theoria');
+ assert.equal(transliterateAlias('ΔΟΚΙΜΉ'.normalize('NFD')),'dokimi');
+ assert.deepEqual(recognitionKeys('Δοκιμή',['Demo']),['δοκιμη','demo','dokimi']);
+ assert.throws(()=>recognitionKeys('Demo',['Dеmo']));
+ const {sqlite,ids,roster,call}=await setup();try{
+  const a=await call('login',{name:'DOKÍMI',invitation:roster.issued[0].code});assert.equal(a.status,200);assert.equal(a.data.profile.id,ids[0]);
+  const b=await call('login',{name:'dokimi',invitation:roster.issued[1].code});assert.equal(b.status,200);assert.equal(b.data.profile.id,ids[1]);
+  assert.equal((await call('login',{name:'dokimi'})).status,401);
+  assert.equal((await call('login',{name:'dokimi',invitation:roster.issued[2].code})).status,401);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM players').get().n,3);
  }finally{sqlite.close()}
 });

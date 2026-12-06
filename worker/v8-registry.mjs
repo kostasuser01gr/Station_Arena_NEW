@@ -3,13 +3,30 @@ import {hash} from './index.mjs';
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
 export const inviteVerifier=code=>hash('station-arena-v8-activation:'+code);
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
-// Explicit first-name aliases only; no fuzzy matching or automatic cross-script transliteration.
+// Deterministic normalization; names are recognition attributes, never credentials.
 export function normalizeAlias(value){
  if(typeof value!=='string'||value.length>192||/[\p{Cc}\p{Cf}]/u.test(value))return null;
  const s=value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').trim().replace(/ +/g,' ');
  if(!s||s.length>96||!/^[\p{Script=Greek}\p{Script=Latin}]+(?:[ '’-][\p{Script=Greek}\p{Script=Latin}]+)*$/u.test(s))return null;
  if(/\p{Script=Greek}/u.test(s)&&/\p{Script=Latin}/u.test(s))return null;
  return s.replace(/’/g,"'");
+}
+// Mechanical Greek-to-Latin rendering (not a claim of personal spelling preference).
+// Latin canonical names remain Latin; uncertain inverse spellings require confirmed aliases.
+const greekPairs={αι:'ai',ει:'ei',οι:'oi',ου:'ou',υι:'yi',γγ:'ng',γκ:'gk',γχ:'nch',γξ:'nx',μπ:'mp',ντ:'nt',τσ:'ts',τζ:'tz'};
+const greekLetters={α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',τ:'t',υ:'y',φ:'f',χ:'ch',ψ:'ps',ω:'o'};
+export function transliterateAlias(value){
+ const key=normalizeAlias(value);if(!key)return null;
+ if(!/\p{Script=Greek}/u.test(key))return key;
+ let out='';for(let i=0;i<key.length;i++){const pair=key.slice(i,i+2);if(Object.hasOwn(greekPairs,pair)){out+=greekPairs[pair];i++}else out+=greekLetters[key[i]]??key[i]}
+ return normalizeAlias(out);
+}
+export function recognitionKeys(displayName,confirmedAliases=[]){
+ const canonical=normalizeAlias(displayName),explicit=confirmedAliases.map(normalizeAlias);
+ if(!canonical||explicit.includes(null))throw Error('Invalid approved alias');
+ const keys=[...new Set([canonical,...explicit,...[canonical,...explicit].map(transliterateAlias)])];
+ if(keys.includes(null))throw Error('Invalid transliteration');
+ return keys;
 }
 export function normalizeRoster(entries){
  if(!Array.isArray(entries)||!entries.length||entries.length>25)throw Error('Invalid bounded roster');
@@ -18,8 +35,7 @@ export function normalizeRoster(entries){
   if(!e||typeof e.registryId!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(e.registryId)||seen.has(e.registryId)||!['member','operator'].includes(e.role)||!['real','test'].includes(e.classification)||typeof e.evidenceRef!=='string'||!e.evidenceRef.trim()||e.evidenceRef.length>160||!Array.isArray(e.aliases)||e.aliases.length>12)throw Error('Invalid approved roster entry');
   seen.add(e.registryId);
   const displayName=typeof e.displayName==='string'?e.displayName.trim().normalize('NFC'):'';
-  const keys=[...new Set([displayName,...e.aliases].map(normalizeAlias))];
-  if(keys.includes(null))throw Error('Invalid explicit alias');
+  const keys=recognitionKeys(displayName,e.aliases);
   for(const key of keys){const ids=aliasIndex.get(key)??[];ids.push(e.registryId);aliasIndex.set(key,ids)}
   return {id:e.registryId,displayName,keys,role:e.role,classification:e.classification,evidenceRef:e.evidenceRef};
  });
@@ -65,7 +81,7 @@ export async function suspendRegistryIdentity(db,id){
 
 export async function replaceRegistryAliases(db,id,displayName,aliases){
  if(!Array.isArray(aliases)||aliases.length>12||typeof displayName!=='string')throw Error('Explicit approved aliases required');
- const name=displayName.trim().normalize('NFC'),keys=[...new Set([name,...aliases].map(normalizeAlias))];if(keys.includes(null))throw Error('Invalid approved alias');
+ const name=displayName.trim().normalize('NFC'),keys=recognitionKeys(name,aliases);
  const existing=await q(db,'SELECT player_id FROM v8_participant_registry WHERE player_id=?',id).first();if(!existing)throw Error('Registry identity required');
  await db.batch([q(db,'UPDATE players SET name=? WHERE id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=?)',name,id,id),q(db,'DELETE FROM v8_participant_aliases WHERE player_id=?',id),...keys.map(key=>q(db,'INSERT INTO v8_participant_aliases(alias_key,player_id) VALUES(?,?)',key,id))]);
  return {collisionCount:(await q(db,'SELECT COUNT(*) n FROM (SELECT alias_key FROM v8_participant_aliases GROUP BY alias_key HAVING COUNT(*)>1)').first()).n};

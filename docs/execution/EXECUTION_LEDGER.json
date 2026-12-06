@@ -498,6 +498,90 @@
       "syntheticFixtureRetirement": "PASS",
       "educationalActivated": 0,
       "production_complete": false
+    },
+    {
+      "event": "context_recovery_exact_private_artifact_and_provider_readback",
+      "date": "2026-12-06",
+      "parent": "f51e158457ee226bc547bb191927cea336127f09",
+      "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+      "classification": "REQUIRED evidence recovery for existing R02/R03/R04/R06/R21/R23; no new gates",
+      "privateRecovery": {
+        "status": "EXACT_REVIEWED_ARCHIVE_RECOVERED",
+        "archiveSha256": "e5f66bb9bfa68b0d0680e7cb239706d8f0cf6405551e40c2d4bfea3b50d0648a",
+        "contentVersion": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+        "bankSha256": "f8d7a6cc33dcea9820c158c8efa73a4e84adbd3d4d053d9e23ed90569ef1b849",
+        "indexSha256": "016f9155b3ba1c734545d6adc09322dc4f793ad1a85f87d76812c8c21ca3a97c",
+        "sqlSha256": "27a1a126e668b4478c597101cd2961148ae5008ea26e339382e4e8124fcf1c80",
+        "sourceSha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+        "approvalPackageSha256": "d986dd8b4bed95a8fb9232145c759999f79bf9e34120a085a517db13fc7c41d9",
+        "zipCRC": "PASS",
+        "questions": 196,
+        "uniqueIDs": 196,
+        "options": 621,
+        "categories": 12,
+        "enabled": 0,
+        "sourceSpanHashes": "196/196 PASS",
+        "sourceParagraphs": 1942,
+        "sourceTables": 13,
+        "uniqueParagraphOrdinalsCovered": 685,
+        "visualParagraphs": 96,
+        "visualParagraphsWithinSourceSpans": 50,
+        "headingSegmentLocatorOverlap": {
+          "Heading1": "11/12",
+          "Heading2": "8/9",
+          "Heading3": "28/35"
+        },
+        "qualification": "Structural locator overlap is not semantic coverage; absent overlap is a review target, not proof of missing knowledge. Visual paragraph overlap does not establish image comprehension. All five independent approval fields remain false; owner company authorization attestation preserved. No import, regeneration, or private content publication."
+      },
+      "visualRecovery": {
+        "exportArchiveSha256": "2061672a9547638309caaf16946a782f565adff530080f33ccd36c362dd9d636",
+        "exportZipCRC": "PASS",
+        "liveArchiveSha256": "e935d2654e212847478d34840b1c73f4e98a5ad88ea55c9e4a7f41298ce2d0d0",
+        "liveScreenshots": 4,
+        "designSystemGitBlob": "08ad0728226aa58e7433421b86b886015bafbf54",
+        "iconGitBlob": "5e2fc6e27372aefe48c7728784ca729d9385fbd0",
+        "identicalExportFiles": [
+          "DESIGN_SYSTEM.md",
+          "src/design-system/Icon.tsx"
+        ],
+        "differingExportFiles": [
+          "src/App.tsx",
+          "src/index.css",
+          "src/components/Ui.tsx"
+        ],
+        "qualification": "Recovered Figma Make export is a candidate reference; exact approved current Figma rendering and full visual parity not independently established. No visual redesign or new Figma mutation."
+      },
+      "provider": {
+        "deployment": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+        "version": "62451a59-5d2f-4cea-ab81-09a385b998da",
+        "versionNumber": 4,
+        "trafficPercent": 100,
+        "bindings": [
+          "ASSETS",
+          "DB",
+          "ROOM_EVENTS"
+        ],
+        "durableObjectClass": "StationArenaRoomEvents",
+        "status": "READBACK_MATCH",
+        "qualification": "Live deployment and version identity read back directly. Not a new live load test or final billing verification."
+      },
+      "auth02": {
+        "status": "UNRESOLVED_SOURCE_GUARD_LIMITATION_IDENTIFIED",
+        "findings": [
+          "worker/index.mjs:146 registration counts daily_budget rows only at new registration; existing authenticated participants can create new day rows on mutation, so this is not a universal bound on active participants.",
+          "worker/index.mjs:154 250 per-participant POST mutations excludes logout and does not bound GET requests or all account workloads."
+        ],
+        "decision": "Preserve existing protections pending workload-derived quota-aware calibration; neither cap removal nor a replacement arbitrary cap justified by current evidence."
+      },
+      "mutations": {
+        "source": 0,
+        "provider": 0,
+        "ownerLocal": 0,
+        "paidServices": 0
+      },
+      "verifiedGates": 17,
+      "pendingGates": 8,
+      "productionComplete": false
     }
   ],
   "tasks": [

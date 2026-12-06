@@ -349,5 +349,16 @@
     "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
     "syntheticFixturesEnabled": 0,
     "educationalQuestionsEnabled": 0
+  },
+  "context_recovery_20261206": {
+    "checkpoint": "f51e158457ee226bc547bb191927cea336127f09",
+    "privateReviewedArchive": "RECOVERED_HASH_MATCH",
+    "manual": "RECOVERED_HASH_MATCH",
+    "approvalPackage": "RECOVERED_HASH_MATCH",
+    "figmaExport": "RECOVERED_PARTIAL_DESIGN_EVIDENCE",
+    "providerVersion": "READBACK_MATCH",
+    "verifiedGates": 17,
+    "pendingGates": 8,
+    "productionComplete": false
   }
 }

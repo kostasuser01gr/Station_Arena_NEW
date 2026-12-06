@@ -151,6 +151,14 @@
           "activated_questions": 0
         }
       }
+    },
+    "current_recovery": {
+      "status": "EXACT_REVIEWED_ARCHIVE_RECOVERED",
+      "archiveSha256": "e5f66bb9bfa68b0d0680e7cb239706d8f0cf6405551e40c2d4bfea3b50d0648a",
+      "sourceSha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+      "approvalPackageSha256": "d986dd8b4bed95a8fb9232145c759999f79bf9e34120a085a517db13fc7c41d9",
+      "import_allowed": false,
+      "storage": "Private Library only"
     }
   },
   "active_workflow": {
@@ -300,7 +308,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "R20 live match, browser and resource observations verified. Synthetic fixtures disabled without deleting history. Resolve AUTH-02 using actual workload evidence without arbitrary cap changes or cost exposure; obtain independent exact-version educational/current-policy/source and public name-only distribution clearance, approved Figma Make visual reference and final account-wide financial evidence. Then import exact 196 approved private questions, verify live content and rollback, close remaining gates. No confidential content activation without approval. Live four-screen visual evidence retained privately; exact Figma Make reference unavailable. AUTH-02 actual workload and account-wide usage assessment recorded; not resolved by extrapolation.",
+    "exact_next": "Read latest HEAD; use VALIDATION_REPORT.json#context_recovery_20261206. Exact private reviewed archive, source Manual and approval package recovered; do not regenerate. R02/R03 targeted semantic review of uncovered heading segments and visual knowledge (structural overlap is not semantic coverage). Recover exact authorized Figma rendering or establish approved export render comparison without public upload, and calibrate AUTH-02 using actual workload evidence without arbitrary restrictions or removing safeguards. Obtain independent approval for exact content version, including unrestricted first-name-only internet distribution. R21 import only after R04 and applicable release authorization; R22/R23/R24 remain pending. No source or provider mutation occurred in recovery.",
     "blocking_dependencies": [
       "R02–R04 independent exact source completeness/current-policy/assessment/translation and public name-only distribution clearance",
       "R06 exact Figma visual acceptance and AUTH-02 calibration",

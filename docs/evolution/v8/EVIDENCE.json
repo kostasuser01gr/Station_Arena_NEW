@@ -924,5 +924,14 @@
       },
       "qualification": "Delayed account-scope observations, not current plan or invoice certification; no production write, deployment or new resource during correction."
     }
+  },
+  "selfDeclared": {
+    "status": "CANDIDATE_PENDING_CI",
+    "authority": "Owner explicit self-declared quiz access and impersonation risk acceptance",
+    "priorCheckpoint": "31741c8715c8ebe0afaf303af1a710f03e1f176e",
+    "scope": "Name recognition is not verified identity. Unique registry match only, all alias associations counted including suspended; same profile across devices, no profile creation from login, existing rate cap. No invitation login; private archive joins and legacy link API disabled for self-declared candidate; legacy proof recovery remains separate. No participant admin privilege. Private roster not transmitted or provisioned.",
+    "previousIdentityConflict": "RESOLVED_BY_OWNER_POLICY",
+    "collisionResolution": "PENDING_EXPLICIT_APPROVED_UNIQUE_VARIATIONS",
+    "productionWrites": 0
   }
 }

@@ -31,8 +31,8 @@ jobs:
           node-version: '24'
       - name: Preserve migrations and historical acceptance records
         run: git diff --exit-code fbbf8011cf1456c3bb0c08c16e16f640ff54c2ba HEAD -- migrations docs/execution docs/evolution/v7 worker/index.mjs worker/realtime.mjs
-      - name: Affected entry, role boundary and collaboration tests
-        run: node --test tests/v8-registry.test.mjs tests/v8-team.test.mjs
+      - name: Affected self-declared identity and privacy tests
+        run: node --test tests/v8-self-declared.test.mjs
       - name: Validate frontend
         run: |
           corepack enable

@@ -1,18 +1,17 @@
 {
   "schema": 1,
   "logicalRelease": "V8",
-  "source": "Explicit owner V8 requirements correction 2026-12-06; supersedes mandatory invitation/activation and participant-operator assumptions; preserve historical evidence.",
+  "source": "Explicit final owner self-declared identity decision 2026-12-06",
   "workstreams": {
     "P01": [
-      "Exactly 19 approved permanent identities, owner included",
-      "Deterministic approved first-name recognition and collisions; no arbitrary selection",
-      "Lifecycle managed by independently authorized owner"
+      "19 approved permanent IDs including owner; no additional admin profile",
+      "Greek/Latin deterministic approved recognition; collision keys denied on new devices until explicit unique variations approved",
+      "Private provisioning through authorized supported path only"
     ],
     "P02": [
-      "First-name-only normal UI; no mandatory invitation, code, password, PIN, email, OTP or per-entry admin approval",
-      "Automatic existing authenticated session continuity",
-      "Initial unrecognized-device ownership unresolved; do not authenticate by name or introduce extra interaction without owner decision",
-      "Optional verified existing recovery; no name-based history merging"
+      "Self-declared name-only ordinary quiz access; impersonation limitation explicitly accepted, no verified authentication claim",
+      "Independent random retained session, server-side progress, no mandatory invitation or credentials",
+      "No name-based legacy history linking, no credential/admin exposure"
     ],
     "P03": [
       "Server-authoritative activity and preferences",
@@ -65,9 +64,9 @@
     "PWA privacy",
     "Free-tier bounded admission",
     "no regression",
-    "first-name-only initial access with genuine identity ownership or explicit owner resolution",
     "existing session continuity",
     "exactly one owner who is also participant, no duplicate admin profile",
-    "supported ChatGPT administrative read and authorized mutation"
+    "supported ChatGPT administrative read and authorized mutation",
+    "self-declared first-name entry to unique approved quiz profile; collision rejected and all 19 have approved unique recognition paths"
   ]
 }

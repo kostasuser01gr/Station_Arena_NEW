@@ -104,3 +104,27 @@ export function privateInvitationLink(origin,code){
  if(url.protocol!=='https:'||url.username||url.password||url.pathname!=='/'||url.search||url.hash||!/^[a-f0-9]{64}$/.test(code))throw Error('Invalid approved invitation origin or token');
  url.hash='invite='+code;return url.href;
 }
+
+// Candidate private provisioning contract, not an HTTP endpoint and not a
+// substitute for provider authorization. No invitation creation or transmission.
+export async function provisionSelfDeclaredRegistry(db,entries,{now=Date.now()}={}){
+ if(!Number.isSafeInteger(now)||now<=0)throw Error('Invalid timestamp');
+ const roster=normalizeRoster(entries);
+ const keys=new Map();
+ for(const e of roster.entries)for(const k of e.keys)keys.set(k,(keys.get(k)??0)+1);
+ // Every approved participant must have an unambiguous approved recognition
+ // key; the caller must supply confirmed variations, never invented nicknames.
+ for(const e of roster.entries)if(!e.keys.some(k=>keys.get(k)===1))throw Error('Approved unique name variation required');
+ const existing=await db.prepare('SELECT COUNT(*) n FROM v8_participant_registry').bind().first();
+ if(existing.n!==0)throw Error('Initial roster must be empty; reconciliation requires independent authorization');
+ const statements=[];
+ for(const e of roster.entries){
+  statements.push(q(db,'INSERT INTO players(id,name,token_hash) VALUES(?,?,?)',e.id,e.displayName,await hash(token())));
+  statements.push(q(db,"INSERT INTO v8_participant_registry(player_id,state,role,created_at,activated_at,evidence_ref) VALUES(?,'active','member',?,?,?)",e.id,now,now,e.evidenceRef));
+  for(const key of e.keys)statements.push(q(db,'INSERT INTO v8_participant_aliases(alias_key,player_id) VALUES(?,?)',key,e.id));
+  statements.push(q(db,'INSERT INTO participant_provenance(player_id,classification,evidence_ref,recorded_at) VALUES(?,?,?,?)',e.id,e.classification,e.evidenceRef,now));
+ }
+ if(statements.length>100)throw Error('Atomic roster exceeds supported statement bound');
+ await db.batch(statements);
+ return {count:roster.entries.length,collisionCount:roster.collisionCount,invitationCount:0};
+}

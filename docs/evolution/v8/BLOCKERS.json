@@ -14,9 +14,9 @@
     },
     {
       "id": "V8-LEGACY-LINK",
-      "status": "SYNTHETIC_TESTED",
+      "status": "SUPERSEDED_PUBLIC_LINK_PATH_DISABLED",
       "scope": "Verified legacy ownership",
-      "reason": "Ownership-proof tests passed; actual linking requires participant proof, never name match. Unknown history retained."
+      "reason": "Private legacy data retained but cannot be joined into self-declared quiz profile; no unverified ownership merge."
     },
     {
       "id": "V8-ADMISSION",
@@ -38,15 +38,21 @@
     },
     {
       "id": "V8-INITIAL-IDENTITY",
-      "status": "OPEN_OWNER_DECISION",
+      "status": "RESOLVED_SELF_DECLARED_POLICY_PENDING_TEST",
       "scope": "First-name-only entry vs private ownership on an unrecognized device",
-      "reason": "Actual Chromium/WebKit confirms first-name-only form and existing secure session continuity; unrecognized device fails closed, no new session or arbitrary selection. First names alone cannot prove ownership (including unique aliases); two collision keys. Owner decision required before any extra participant-facing mechanism."
+      "reason": "Owner explicitly accepts ordinary quiz impersonation limitation; unique approved name is a declaration, not authentication. No sensitive legacy or admin access."
     },
     {
       "id": "V8-CHATGPT-ADMIN",
       "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
       "scope": "Independent owner administration",
       "reason": "Provider-authenticated aggregate registry read verified, D1 read/write scopes recorded; prior private provisioning denied. Corrected candidate rejects administrative creation/closure for all participant cookies in 9 targeted tests and both browser engines. No verified application-specific positive owner mutation. No new public admin endpoint."
+    },
+    {
+      "id": "V8-UNIQUE-ALIASES",
+      "status": "OPEN_EXPLICIT_OWNER_VARIATIONS",
+      "scope": "Two collision keys in verified private mapping",
+      "reason": "No verified distinct alternate names supplied for affected participants; common aliases fail closed. Need explicitly approved unique variations. Do not invent nicknames or select arbitrary profile."
     }
   ]
 }

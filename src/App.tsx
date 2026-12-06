@@ -8,11 +8,9 @@ import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./eng
 import { CloudPractice, CloudArena } from "./features/CloudPlay";
 import { api, ApiError, type ProfileData } from "./services/api";
 import { exportProgress } from "./services/storage";
-import { RecoveryEntry, RecoverySettings } from "./features/Recovery";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
 import {TeamHub} from "./features/TeamHub";
-import {LegacyLinkSettings} from "./features/LegacyLinkSettings";
 import type {Preferences} from "./domain/models";
 
 const copy = {
@@ -32,7 +30,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
     if(busy||!name.trim())return;
     setBusy(true);setError("");
     try { await api('login',{name:name.trim()}); onSessionCreated(); }
-    catch(e) {setError(e instanceof ApiError&&e.status===401?(state.locale==='el'?'Η πρόσβαση στο μόνιμο προφίλ δεν έχει ακόμη επιβεβαιωθεί. Δεν ανοίχτηκε κανένα προφίλ.':'Permanent profile access has not been established. No profile was opened.'):(state.locale==='el'?'Η πρόσβαση δεν είναι προσωρινά διαθέσιμη.':'Access is temporarily unavailable.'));}
+    catch(e) {setError(e instanceof ApiError&&e.status===401?(state.locale==='el'?'Το εγκεκριμένο όνομα δεν είναι διαθέσιμο ή δεν είναι μοναδικό.':'The approved name is unavailable or not unique.'):(state.locale==='el'?'Η πρόσβαση δεν είναι προσωρινά διαθέσιμη.':'Access is temporarily unavailable.'));}
     finally {setBusy(false);}
 
   };
@@ -49,9 +47,8 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
         <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={state.locale === "el" ? "Το μικρό σου όνομα" : "Your first name"} autoFocus/></div>
         {error && <p className="field-error" role="alert">{error}</p>}
         <Button disabled={busy||!name.trim()} type="submit" icon="arrow">{state.locale==="el"?"Συνέχεια":"Continue"}</Button>
-        <p className="privacy-note">{state.locale==="el"?"Η πρόοδος αποθηκεύεται στο μόνιμο προφίλ σου. Η ήδη επιβεβαιωμένη συνεδρία συνεχίζεται αυτόματα.":"Progress is saved to your permanent profile. An established session continues automatically."}</p>
+        <p className="privacy-note">{state.locale==="el"?"Η πρόοδος αποθηκεύεται στο προφίλ του δηλωμένου ονόματος. Η είσοδος δεν επαληθεύει ταυτότητα· άλλο άτομο που γνωρίζει το όνομα μπορεί να ανοίξει το ίδιο προφίλ.":"Progress is saved to the declared name’s profile. Entry does not verify identity; another person who knows the name can open the same quiz profile."}</p>
       </form>
-      <RecoveryEntry onSessionCreated={onSessionCreated}/>
     </section>
     <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
   </main>;
@@ -196,10 +193,8 @@ function Settings() {
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ" : "PERSONAL SPACE"}</p><h1>{state.locale === "el" ? "Ρυθμίσεις" : "Settings"}</h1></div></div><div className="settings-layout">
     <PersonalPreferences/>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
-    <RecoverySettings/>
-    <LegacyLinkSettings/>
     <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>ID {state.profile?.id.slice(0, 8)}…</small></div><Button variant="ghost" onClick={async () => {try{await api("logout",{});dispatch({type:"SET_PROFILE",profile:null});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Δηλωμένη ταυτότητα κουίζ":"Self-declared quiz identity"}</small></div><Button variant="ghost" onClick={async () => {try{await api("logout",{});dispatch({type:"SET_PROFILE",profile:null});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
   </div></main>;
 }
 

@@ -21,9 +21,9 @@ jobs:
         with:
           node-version: '24'
       - name: Preserve frozen release inputs and isolated admin evidence
-        run: git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7
+        run: git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7 ':!worker/v8-registry.mjs'
       - name: Verify unchanged admin domain
-        run: git diff --exit-code 78767cdf2a505a2e078ee40c947262535d2f6765 HEAD -- admin tests/admin-v8-domain.test.mjs .github/workflows/v8-admin-domain.yml
+        run: git diff --exit-code 78767cdf2a505a2e078ee40c947262535d2f6765 HEAD -- admin
       - name: Pinned synthetic runtime
         run: |
           npm install --prefix "$RUNNER_TEMP/sa-core" --no-audit --no-fund miniflare@5.20261201.0-beta

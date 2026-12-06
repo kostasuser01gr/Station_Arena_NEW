@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {recognitionKeys,provisionSelfDeclaredRegistry,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
+import {recognitionKeys,provisionSyntheticSelfDeclaredRegistry as provisionSelfDeclaredRegistry,suspendRegistryIdentity} from '../worker/v8-registry.mjs';
 import {v8Api} from '../worker/v8-api.mjs';
 import {v8Personal} from '../worker/v8-personal.mjs';
 import {v8Activity} from '../worker/v8-activity.mjs';

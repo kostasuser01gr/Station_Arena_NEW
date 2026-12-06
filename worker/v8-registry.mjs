@@ -105,26 +105,54 @@ export function privateInvitationLink(origin,code){
  url.hash='invite='+code;return url.href;
 }
 
-// Candidate private provisioning contract, not an HTTP endpoint and not a
-// substitute for provider authorization. No invitation creation or transmission.
-export async function provisionSelfDeclaredRegistry(db,entries,{now=Date.now()}={}){
- if(!Number.isSafeInteger(now)||now<=0)throw Error('Invalid timestamp');
+// Private domain functions only; no HTTP route or provider execution authority.
+// The production contract is strict. Synthetic fixture admission is a separate
+// explicitly scoped entrypoint and cannot establish production authorization.
+export function validateApprovedCoreRoster(entries){
  const roster=normalizeRoster(entries);
+ if(roster.entries.length!==19)throw Error('Core requires exactly 19 permanent identities');
+ if(roster.entries.some(e=>e.classification!=='real'||e.role!=='member'||e.evidenceRef==='synthetic-fixture-only'))throw Error('Core requires real member provenance');
+ if(roster.collisionCount!==0)throw Error('Core requires zero shared recognition keys');
+ const keys=roster.entries.flatMap(e=>e.keys);
+ if(keys.length!==37||new Set(keys).size!==37)throw Error('Core requires exactly 37 distinct recognition keys');
+ return roster;
+}
+function validateSyntheticRoster(entries){
+ const roster=normalizeRoster(entries);
+ if(roster.entries.some(e=>e.evidenceRef!=='synthetic-fixture-only'))throw Error('Explicit synthetic fixture provenance required');
  const keys=new Map();
  for(const e of roster.entries)for(const k of e.keys)keys.set(k,(keys.get(k)??0)+1);
- // Every approved participant must have an unambiguous approved recognition
- // key; the caller must supply confirmed variations, never invented nicknames.
  for(const e of roster.entries)if(!e.keys.some(k=>keys.get(k)===1))throw Error('Approved unique name variation required');
+ return roster;
+}
+async function provisionInitialRoster(db,roster,now){
+ if(!Number.isSafeInteger(now)||now<=0)throw Error('Invalid timestamp');
+ // Fast rejection only. This read is not the exclusive admission mechanism.
  const existing=await db.prepare('SELECT COUNT(*) n FROM v8_participant_registry').bind().first();
  if(existing.n!==0)throw Error('Initial roster must be empty; reconciliation requires independent authorization');
  const statements=[];
- for(const e of roster.entries){
+ for(const [i,e] of roster.entries.entries()){
   statements.push(q(db,'INSERT INTO players(id,name,token_hash) VALUES(?,?,?)',e.id,e.displayName,await hash(token())));
-  statements.push(q(db,"INSERT INTO v8_participant_registry(player_id,state,role,created_at,activated_at,evidence_ref) VALUES(?,'active','member',?,?,?)",e.id,now,now,e.evidenceRef));
+  // The first registry write checks emptiness INSIDE the atomic D1 batch.
+  // Existing CHECK(state IN (...)) rejects the invalid state, aborting the
+  // entire transaction including the preceding players insert and triggers.
+  // No separate lock row, migration, OR IGNORE, or partial-write fallback.
+  const state=i===0?"CASE WHEN EXISTS(SELECT 1 FROM v8_participant_registry) OR EXISTS(SELECT 1 FROM v8_activation_invitations) OR EXISTS(SELECT 1 FROM v8_legacy_links) THEN 'initial-admission-rejected' ELSE 'active' END":"'active'";
+  statements.push(q(db,"INSERT INTO v8_participant_registry(player_id,state,role,created_at,activated_at,evidence_ref) VALUES(?,"+state+",'member',?,?,?)",e.id,now,now,e.evidenceRef));
   for(const key of e.keys)statements.push(q(db,'INSERT INTO v8_participant_aliases(alias_key,player_id) VALUES(?,?)',key,e.id));
   statements.push(q(db,'INSERT INTO participant_provenance(player_id,classification,evidence_ref,recorded_at) VALUES(?,?,?,?)',e.id,e.classification,e.evidenceRef,now));
  }
  if(statements.length>100)throw Error('Atomic roster exceeds supported statement bound');
+ // Failure or unknown result is propagated; never automatically retry.
  await db.batch(statements);
  return {count:roster.entries.length,collisionCount:roster.collisionCount,invitationCount:0};
+}
+// Authorization and comparison with the exact privately approved mapping are
+// independent prerequisites; these functions cannot establish either.
+export async function provisionSelfDeclaredRegistry(db,entries,{now=Date.now()}={}){
+ return provisionInitialRoster(db,validateApprovedCoreRoster(entries),now);
+}
+// Only for ephemeral synthetic fixture databases. Not a production path.
+export async function provisionSyntheticSelfDeclaredRegistry(db,entries,{now=Date.now()}={}){
+ return provisionInitialRoster(db,validateSyntheticRoster(entries),now);
 }

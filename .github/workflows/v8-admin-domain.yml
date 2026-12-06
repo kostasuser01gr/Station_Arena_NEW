@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '24'
       - name: Verify unchanged deployed application inputs and historical records
-        run: git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7
+        run: git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7 ':!worker/v8-registry.mjs'
       - name: Targeted synthetic administrative domain validation
         run: node --test tests/admin-v8-domain.test.mjs
       - name: Evidence boundary

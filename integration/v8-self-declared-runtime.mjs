@@ -2,7 +2,7 @@ import {migrationStatements} from './v7-migrations.mjs';
 // Actual production transport, using workerd and isolated synthetic D1 fixtures.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
+import {provisionSyntheticSelfDeclaredRegistry as provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';

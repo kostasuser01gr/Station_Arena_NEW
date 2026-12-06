@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
+import {provisionSyntheticSelfDeclaredRegistry as provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
 import {createTeamItem,closeTeamItem,suspendProfile,restoreProfile,revokeProfileSessions,validateAliasProposal,registrySummary,profileStats} from '../admin/v8-domain.mjs';
 function adapter(s){const stmt=(sql,args=[])=>({bind:(...x)=>stmt(sql,x),first:async()=>s.prepare(sql).get(...args)??null,all:async()=>({results:s.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(s.prepare(sql).run(...args).changes)}}),execute:()=>({meta:{changes:Number(s.prepare(sql).run(...args).changes)}})});return {prepare:sql=>stmt(sql),batch:async xs=>{s.exec('BEGIN');try{const results=xs.map(x=>x.execute());s.exec('COMMIT');return results}catch(e){s.exec('ROLLBACK');throw e}}}}
 async function setup(){const s=new DatabaseSync(':memory:');s.exec('PRAGMA foreign_keys=ON');for(const file of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())s.exec(readFileSync('migrations/'+file,'utf8'));const db=adapter(s),ids=Array.from({length:3},()=>crypto.randomUUID());await provisionSelfDeclaredRegistry(db,ids.map((id,i)=>({registryId:id,displayName:['Synthetic Owner','Synthetic Member','Synthetic Other'][i],aliases:[],role:'member',classification:i===2?'real':'test',evidenceRef:'synthetic-fixture-only'})));return {s,db,ids,ctx:{attributionId:ids[0],scope:'test'},other:{attributionId:ids[2],scope:'real'}}}

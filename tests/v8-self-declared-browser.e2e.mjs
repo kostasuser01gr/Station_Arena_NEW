@@ -11,7 +11,7 @@ import {v8Personal} from '../worker/v8-personal.mjs';
 import {v8Team} from '../worker/v8-team.mjs';
 import {v8Legacy} from '../worker/v8-legacy.mjs';
 import {v8Activity} from '../worker/v8-activity.mjs';
-import {provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
+import {provisionSyntheticSelfDeclaredRegistry as provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
 
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve('dist');

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync} from 'node:fs';
-import {normalizeAlias,transliterateAlias,recognitionKeys,normalizeRoster,provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
+import {normalizeAlias,transliterateAlias,recognitionKeys,normalizeRoster,provisionSyntheticSelfDeclaredRegistry as provisionSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
 import {v8Api} from '../worker/v8-api.mjs';
 import app,{hash} from '../worker/index.mjs';
 const origin='https://station-arena.test';

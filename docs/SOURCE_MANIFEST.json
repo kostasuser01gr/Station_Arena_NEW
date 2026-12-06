@@ -124,5 +124,13 @@
   "tests/v8-self-declared.test.mjs": "6919b497eeb12c8d5d4a576b0034fee92f3dc5bf55e18831436dd710a490ec17",
   "integration/v8-self-declared-runtime.mjs": "cadb58908d2a922c2d8c705eb21ef0187afdd4a07199f9f716add5463644b790",
   "tests/v8-self-declared-browser.e2e.mjs": "a7ebb9af6d41af2a83dfa5972a925285d6c9815aae51442fa98d7c25dbfc22b3",
-  ".github/workflows/v8-release-preflight.yml": "5d38048bfcd6b59f7b6606a8a775a247a02726e71da9589882b6d921cf8d3f97"
+  ".github/workflows/v8-release-preflight.yml": "46f0e131ffcaf30c164a9c4d983f7fe6f2e894b7cabcfe14c494fb6229afba7a",
+  "integration/core-v8-enrollment-hardening.mjs": "64a01a4ae46f4888786243ababef81312b1537641458e68368e96112eaa7d1ac",
+  ".github/workflows/v8-core-enrollment-hardening.yml": "46b25b19b34a6b4d55e7f90717c077b77c517158ddb374f8a6d20154a844ed88",
+  "integration/core-v8-19x25.mjs": "0f3cc0d8a2d4db62b8e53a3b240c4687a92f231f3afca81f38602159ab944386",
+  "integration/core-v8-enrollment-contract.mjs": "2cc2a876e9f14c9104579682c3f49b2a48f22f2d7f83ac179b367106e4c1ef60",
+  "tests/admin-v8-domain.test.mjs": "17d6f8508a6d5a8d846b4b1cb98a8d2733de95a11073cc5c86fa09b895816ee0",
+  ".github/workflows/v8-core-roster-concurrency.yml": "e331515159080ab01c1a863c93f769322e4eb28d9fc98aeacf7624075c70df18",
+  ".github/workflows/v8-core-enrollment-contract.yml": "59374c1c7edcc9396c497210efbbc94a8f6abed87eaffd2d5d8ebd5da4ef8f18",
+  ".github/workflows/v8-admin-domain.yml": "8823307786e99e40d45810f5f759cdd04d3ce9ce7222c3be5d11d89650c10420"
 }

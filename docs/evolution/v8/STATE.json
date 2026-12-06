@@ -236,12 +236,15 @@
       "batchStatements": 94
     },
     "enrollmentHardening": {
-      "status": "IMPLEMENTED_VALIDATION_PENDING",
+      "status": "SYNTHETIC_HARDENING_PASS_REFREEZE_PENDING",
       "source": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
       "productionAuthorization": false,
       "strictCoreRoster": true,
       "atomicTransactionAdmission": true,
-      "noMigration": true
+      "noMigration": true,
+      "run": 47682545962,
+      "job": 146186705701,
+      "scenariosPassed": "5/5"
     }
   },
   "chatGPTAdministration": {

@@ -23,7 +23,9 @@ jobs:
         with:
           node-version: '24'
       - name: Preserve the accepted self-declared application input boundary
-        run: git diff --exit-code c07251ff00e6f8a2bc72571b5d9624b610cf0b85 HEAD -- src worker migrations public deployment cloudflare.config.ts package.json pnpm-lock.yaml
+        run: |
+          git diff --exit-code 55a40a8728c31b68b02f1573e0a76b1b33705a65 HEAD -- src worker migrations public deployment cloudflare.config.ts package.json pnpm-lock.yaml
+          git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- src worker migrations public deployment cloudflare.config.ts package.json pnpm-lock.yaml ':!worker/v8-registry.mjs'
       - name: Validate exact release configuration without Cloudflare credentials or provisioning
         shell: bash
         run: |
@@ -102,6 +104,10 @@ jobs:
           const payload={schema:1,source:process.env.GITHUB_SHA,files:paths.filter(p=>p.startsWith(worker+'/assets/')||p===worker+'/bundle/index.js').map(p=>{const b=fs.readFileSync(p);return {path:p.slice(worker.length+1),sha256:hash(p),bytes:b.length,gzip:zlib.gzipSync(b,{level:9}).toString('base64')}})};
           const encoded=Buffer.from(JSON.stringify(payload)).toString('base64');
           if(encoded.length>800000)throw Error('Release transfer bound exceeded');
+          const decoded=JSON.parse(Buffer.from(encoded,'base64').toString('utf8'));
+          if(decoded.source!==process.env.GITHUB_SHA||decoded.files.length!==payload.files.length)throw Error('Release transfer identity mismatch');
+          for(const f of decoded.files){const raw=zlib.gunzipSync(Buffer.from(f.gzip,'base64'));if(raw.length!==f.bytes||crypto.createHash('sha256').update(raw).digest('hex')!==f.sha256||!raw.equals(fs.readFileSync(worker+'/'+f.path)))throw Error('Release transfer verification failed: '+f.path);}
+          console.log(JSON.stringify({result:'PASS',scenario:'frozen-transfer-roundtrip',files:decoded.files.length,bytes:decoded.files.reduce((a,f)=>a+f.bytes,0),source:decoded.source,production:false}));
           const chunks=encoded.match(/.{1,4096}/g);
           console.log('SA_V8_RELEASE_COUNT '+chunks.length+' '+crypto.createHash('sha256').update(encoded).digest('hex'));
           chunks.forEach((c,i)=>console.log('SA_V8_RELEASE_CHUNK '+i+' '+c));

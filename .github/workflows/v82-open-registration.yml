@@ -1,0 +1,77 @@
+name: V8.2 open registration synthetic acceptance
+on:
+  push:
+    branches: [v8.2-open-registration]
+    paths:
+      - 'worker/**'
+      - 'src/**'
+      - 'public/**'
+      - 'integration/*v82*'
+      - 'tests/v82-*'
+      - 'cloudflare.v82.config.ts'
+      - '.github/workflows/v82-open-registration.yml'
+permissions:
+  contents: read
+concurrency:
+  group: v82-synthetic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  workerd:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/sa82-workerd" --no-audit --no-fund miniflare@5.20261201.0-beta
+          export SA_MINIFLARE_MODULE="$RUNNER_TEMP/sa82-workerd/node_modules/miniflare/dist/src/index.js"
+          node integration/core-v82-open.mjs
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 run typecheck
+          npx --yes pnpm@10.11.0 run build
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/sa82-browser" --no-audit --no-fund playwright@1.65.0
+          "$RUNNER_TEMP/sa82-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa82.key" -out "$RUNNER_TEMP/sa82.crt" >/dev/null 2>&1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa82-browser/node_modules/playwright/index.mjs"
+          export SA_TEST_TLS_KEY="$RUNNER_TEMP/sa82.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa82.crt"
+          node tests/v82-open-browser.e2e.mjs
+  frozen:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [workerd, browser]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          cp cloudflare.v82.config.ts cloudflare.config.ts
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          cp deployment/vite.config.ts vite.config.ts
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          node integration/v82-release-evidence.mjs

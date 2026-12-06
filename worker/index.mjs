@@ -59,14 +59,19 @@ const publicPlayer=p=>({id:p.id,displayName:p.name,createdAt:''});
 async function auth(r,db){const c=cookie(r);if(!c)fail(401,'Sign in required');const p=await first(db,'SELECT p.id,p.name,s.expires sessionExpires FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(c),now());if(!p)fail(401,'Session expired');return p;}
 // Renew only an already authenticated browser session, at most once per 12-hour window.
 // Expired, revoked and inactive identities cannot be revived by a name or cookie.
-async function continuingSessionHeaders(r,db,p){
+async function continuingSessionHeaders(r,db,p,openMarker){
  const t=now();
- if(p.sessionExpires>t+43200000)return {};
+ if(p.sessionExpires>t+1296000000)return {};
+ // Only new browser-associated profiles use the longer rolling session. Legacy
+ // deployments without the V8 schema never pass the successor environment flag.
+ const extended=openMarker&&await first(db,'SELECT 1 FROM v8_participant_registry WHERE player_id=? AND evidence_ref=?',p.id,openMarker);
+ const age=extended?2592000:86400, window=age*500;
+ if(p.sessionExpires>t+window)return {};
  const token=cookie(r);
  if(!token)fail(401,'Sign in required');
  const sid=await hash(token);
- const renewed=await run(db,`UPDATE sessions SET expires=? WHERE id=? AND player_id=? AND expires>? AND expires<=? AND EXISTS (SELECT 1 FROM players WHERE id=? AND active=1)`,t+86400000,sid,p.id,t,t+43200000,p.id);
- if(renewed.meta.changes)return {'Set-Cookie':sessionCookie(token,86400)};
+ const renewed=await run(db,`UPDATE sessions SET expires=? WHERE id=? AND player_id=? AND expires>? AND expires<=? AND EXISTS (SELECT 1 FROM players WHERE id=? AND active=1)`,t+age*1000,sid,p.id,t,t+window,p.id);
+ if(renewed.meta.changes)return {'Set-Cookie':sessionCookie(token,age)};
  const current=await first(db,'SELECT s.expires FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.player_id=? AND s.expires>? AND p.active=1',sid,p.id,t);
  if(!current)fail(401,'Session expired');
  return {'Set-Cookie':sessionCookie(token,Math.max(1,Math.floor((current.expires-t)/1000)))};
@@ -219,7 +224,7 @@ export default {async fetch(r,env){try{
   await run(db,`DELETE FROM recovery_credentials WHERE player_id=? AND EXISTS(SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.player_id=? AND s.expires>? AND p.active=1)`,p.id,sid,p.id,t);
   return json({ok:true});
  }
- if(path==='/api/me'&&r.method==='GET'){const continuationHeaders=await continuingSessionHeaders(r,db,p);const totals=await first(db,LIFETIME_TOTALS_SQL,p.id,p.id);const rows=await all(db,`WITH recent AS (
+ if(path==='/api/me'&&r.method==='GET'){const continuationHeaders=await continuingSessionHeaders(r,db,p,env.SA_OPEN_SESSION_MARKER);const totals=await first(db,LIFETIME_TOTALS_SQL,p.id,p.id);const rows=await all(db,`WITH recent AS (
  SELECT a.* FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
  ORDER BY a.created DESC,a.id DESC LIMIT 500
 )

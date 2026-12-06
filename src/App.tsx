@@ -7,6 +7,7 @@ import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
 import { CloudPractice, CloudArena } from "./features/CloudPlay";
 import { api, ApiError, type ProfileData } from "./services/api";
+import {RecoveryEntry,RecoverySettings} from "./features/Recovery";
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
@@ -20,35 +21,59 @@ const copy = {
 
 const nav: Array<[RouteId, string]> = [["home", "home"], ["profile","user"], ["team","team"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
+const displayKey="station-arena-open:display";
+const pendingKey="station-arena-open:attempt-pending";
+const logoutKey="station-arena-open:logout";
+const getLocal=(key:string)=>{try{return localStorage.getItem(key)}catch{return null}};
+const setLocal=(key:string,value:string|null)=>{try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch{/* Cookies still protect authentication. */}};
+const serializeEntry=(operation:()=>Promise<void>)=>navigator.locks?.request("station-arena-open-entry",operation)??operation();
 function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
-  const { state } = useApp();
-  const [name, setName] = useState("");
+  const { state } = useApp(), el=state.locale==="el";
+  const [name, setName] = useState(()=>getLocal(displayKey)??"");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [retryExpired,setRetryExpired]=useState(false);
+  const pending=useRef(false),inFlight=useRef(false);
+  const success=()=>{pending.current=false;setLocal(pendingKey,null);onSessionCreated()};
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if(busy||!name.trim())return;
-    setBusy(true);setError("");
-    try { await api('login',{name:name.trim()}); onSessionCreated(); }
-    catch(e) {setError(e instanceof ApiError&&e.status===401?(state.locale==='el'?'Το εγκεκριμένο όνομα δεν είναι διαθέσιμο ή δεν είναι μοναδικό.':'The approved name is unavailable or not unique.'):(state.locale==='el'?'Η πρόσβαση δεν είναι προσωρινά διαθέσιμη.':'Access is temporarily unavailable.'));}
-    finally {setBusy(false);}
-
+    if(inFlight.current||!name.trim())return;
+    inFlight.current=true;setBusy(true);setError("");setRetryExpired(false);
+    try {
+      await serializeEntry(async()=>{
+        await api('register/prepare',{resume:pending.current||getLocal(pendingKey)==='pending'});
+        pending.current=true;setLocal(pendingKey,"pending");
+        const r=await api<{profile:{displayName:string}}>('login',{name});
+        setLocal(displayKey,r.profile.displayName);success();
+      });
+    } catch(e) {
+      const status=e instanceof ApiError?e.status:0;
+      if(status===409)setRetryExpired(true);
+      if(status===400){pending.current=false;setLocal(pendingKey,null)}
+      setError(status===400?(el?'Χρησιμοποίησε ελληνικούς ή λατινικούς χαρακτήρες για το όνομα.':'Use Greek or Latin letters for your first name.'):
+        status===409?(el?'Δεν μπορεί να συνεχιστεί η προηγούμενη εγγραφή. Έλεγξε αν υπάρχει ήδη συνεδρία ή κάνε ανάκτηση πριν ξεκινήσεις ξανά.':'The earlier registration cannot continue. Check for an existing session or recover before starting again.'):
+        status===429?(el?'Προσωρινό όριο εγγραφών. Δοκίμασε ξανά σε λίγο.':'Temporary registration limit. Try again shortly.'):
+        (el?'Η εγγραφή δεν είναι προσωρινά διαθέσιμη. Δοκίμασε ξανά χωρίς να αλλάξεις όνομα.':'Registration is temporarily unavailable. Retry without changing the name.'));
+    } finally {inFlight.current=false;setBusy(false);}
   };
   return <main className="entry">
     <section className="entry-panel">
       <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
       <div className="entry-copy">
         <DemoBadge locale={state.locale}/>
-        <h1>{state.locale === "el" ? "Καλώς ήρθες στην αρένα γνώσης." : "Welcome to the knowledge arena."}</h1>
-        <p>{state.locale === "el" ? "Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού." : "Practice, scenarios and measurable progress for daily station operations."}</p>
+        <h1>{el?"Καλώς ήρθες στην αρένα γνώσης.":"Welcome to the knowledge arena."}</h1>
+        <p>{el?"Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού.":"Practice, scenarios and measurable progress for daily station operations."}</p>
       </div>
       <form onSubmit={submit} className="entry-form">
-        <label htmlFor="player-name">{state.locale === "el" ? "Όνομα" : "First name"}</label>
-        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={state.locale === "el" ? "Το μικρό σου όνομα" : "Your first name"} autoFocus/></div>
+        <label htmlFor="player-name">{el?"Μικρό όνομα για νέο προφίλ":"First name for a new profile"}</label>
+        <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={el?"Το μικρό σου όνομα":"Your first name"} autoFocus/></div>
         {error && <p className="field-error" role="alert">{error}</p>}
-        <Button disabled={busy||!name.trim()} type="submit" icon="arrow">{state.locale==="el"?"Συνέχεια":"Continue"}</Button>
-        <p className="privacy-note">{state.locale==="el"?"Η πρόοδος αποθηκεύεται στο προφίλ του δηλωμένου ονόματος. Η είσοδος δεν επαληθεύει ταυτότητα· άλλο άτομο που γνωρίζει το όνομα μπορεί να ανοίξει το ίδιο προφίλ.":"Progress is saved to the declared name’s profile. Entry does not verify identity; another person who knows the name can open the same quiz profile."}</p>
+        <Button disabled={busy||!name.trim()||retryExpired} type="submit" icon="arrow">{el?"Δημιουργία νέου προφίλ":"Create new profile"}</Button>
+        {retryExpired&&<Button disabled={busy} type="button" variant="secondary" onClick={onSessionCreated}>{el?"Έλεγχος υπάρχουσας συνεδρίας":"Check existing session"}</Button>}
+        {retryExpired&&<Button disabled={busy} type="button" variant="ghost" onClick={async()=>{setBusy(true);try{await serializeEntry(async()=>{await api('register/reset',{});pending.current=false;setLocal(pendingKey,null);setRetryExpired(false);setError('')})}catch{setError(el?'Δοκίμασε ξανά αργότερα.':'Try again later.')}finally{setBusy(false)}}}>{el?"Εγκατάλειψη προηγούμενης εγγραφής":"Discard earlier registration attempt"}</Button>}
+        <p className="privacy-note">{el?"Το όνομα εμφανίζεται στα κοινόχρηστα μέρη όπου συμμετέχεις, αλλά δεν ανοίγει υπάρχον προφίλ. Η πρόοδος μένει στον διακομιστή. Αν έχασες τη συνεδρία, χρησιμοποίησε τον προαιρετικό κωδικό ανάκτησης πριν δημιουργήσεις νέο προφίλ.":"Your name is displayed in shared spaces you use, but it does not unlock an existing profile. Progress is kept on the server. If you lost your session, use your optional recovery code before creating a new profile."}</p>
       </form>
+      <RecoveryEntry onSessionCreated={success}/>
     </section>
     <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
   </main>;
@@ -192,9 +217,10 @@ function Settings() {
   
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ" : "PERSONAL SPACE"}</p><h1>{state.locale === "el" ? "Ρυθμίσεις" : "Settings"}</h1></div></div><div className="settings-layout">
     <PersonalPreferences/>
+    <RecoverySettings/>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
     <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Δηλωμένη ταυτότητα κουίζ":"Self-declared quiz identity"}</small></div><Button variant="ghost" onClick={async () => {try{await api("logout",{});dispatch({type:"SET_PROFILE",profile:null});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Προφίλ κουίζ":"Quiz profile"}</small></div><Button variant="ghost" onClick={async () => {try{await serializeEntry(async()=>{await api("logout",{});setLocal(displayKey,null);setLocal(pendingKey,null);setLocal(logoutKey,crypto.randomUUID());dispatch({type:"SET_PROFILE",profile:null});});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
   </div></main>;
 }
 
@@ -231,13 +257,17 @@ function Application() {
   },[]);
   const retry=()=>{setPhase("loading");setRevision(v=>v+1)};
   useEffect(()=>{
+    const signedOut=(e:StorageEvent)=>{if(e.key===logoutKey){dispatch({type:"SET_PROFILE",profile:null});setPhase("loading");setRevision(v=>v+1);}};
+    window.addEventListener("storage",signedOut);return()=>window.removeEventListener("storage",signedOut);
+  },[dispatch]);
+  useEffect(()=>{
     let active=true;
     api<ProfileData>("me").then(async data=>{
       if(!active)return;
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
       const preferences=await api<Preferences>("v8/preferences");
       if(!active)return;
-      dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
+      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}

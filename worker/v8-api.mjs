@@ -8,7 +8,7 @@ const reject=()=>json({error:'Approved quiz profile unavailable'},401);
 const eligible="r.state='active' AND p.active=1 AND v.classification IN('real','test') AND NOT EXISTS(SELECT 1 FROM v8_legacy_links l WHERE l.registry_player_id=p.id)";
 const joins=" JOIN v8_participant_registry r ON r.player_id=p.id JOIN participant_provenance v ON v.player_id=p.id ";
 const dto=p=>({profile:{id:p.id,displayName:p.name,createdAt:new Date(p.created_at).toISOString()},identityModel:'self-declared'});
-export async function v8Api(request,env){
+export async function v8Api(request,env,openMarker=null){
  const url=new URL(request.url),path=url.pathname;
  if(!['/api/login','/api/recovery/issue','/api/recovery/revoke','/api/recovery/exchange'].includes(path))return null;
  try{
@@ -21,8 +21,8 @@ export async function v8Api(request,env){
    await verifyDatabase(db);
    if(path==='/api/recovery/exchange'){
     const b=await body(request.clone());
-    if(typeof b.code==='string'&&/^[a-f0-9]{64}$/.test(b.code)&&await first(db,"SELECT 1 FROM recovery_credentials c JOIN v8_participant_registry r ON r.player_id=c.player_id WHERE c.verifier=?",await hash('station-arena-recovery-v1:'+b.code)))return reject();
-   }else if(cookie(request)&&await first(db,"SELECT 1 FROM sessions s JOIN v8_participant_registry r ON r.player_id=s.player_id WHERE s.id=? AND s.expires>?",await hash(cookie(request)),Date.now()))return json({error:'Quiz profiles use their approved name'},403);
+    if(typeof b.code==='string'&&/^[a-f0-9]{64}$/.test(b.code)&&await first(db,"SELECT 1 FROM recovery_credentials c JOIN v8_participant_registry r ON r.player_id=c.player_id WHERE c.verifier=? AND r.evidence_ref IS NOT ?",await hash('station-arena-recovery-v1:'+b.code),openMarker))return reject();
+   }else if(cookie(request)&&await first(db,"SELECT 1 FROM sessions s JOIN v8_participant_registry r ON r.player_id=s.player_id WHERE s.id=? AND s.expires>? AND r.evidence_ref IS NOT ?",await hash(cookie(request)),Date.now(),openMarker))return json({error:'Quiz profiles use their approved name'},403);
    return null;
   }
   if(request.method!=='POST')return json({error:'Method not allowed'},405);

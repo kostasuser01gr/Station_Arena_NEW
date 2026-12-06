@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "91f73fc7bbe82c83441f792be1263568a2b31ee6",
+  "parent_checkpoint_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -3942,6 +3942,81 @@
         "R06"
       ],
       "method": "Equivalent direct invariant checks to canonical verify.mjs; executable importer lines and prior manifest hashes verified, no runtime CI replay."
+    }
+  },
+  "exact_version_operator_acceptance_20261206": {
+    "event": "exact_version_operator_acceptance",
+    "date": "2026-12-06",
+    "parent": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
+    "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "activeVersion": 5,
+    "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+    "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+    "bankSha256": "379d88df62b06572c2815ddbde9f40c927b2699270bd2bc8e7923046cf8b9f94",
+    "indexSha256": "00d5fe227b74446dff8344fdfefe5ad645f17fcbeced048cb1596a4c1c653f12",
+    "approvalPackageSha256": "fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1",
+    "questions": 196,
+    "options": 621,
+    "categories": 12,
+    "operatorAcceptance": {
+      "status": "ACCEPTED",
+      "authority": "Direct current project operator instruction explicitly accepting the exact technically validated version and all 196 questions, 621 options and 12 categories; distinct from company authorization.",
+      "scope": "Exact-version project operator acceptance; not independent human educational review or company permission."
+    },
+    "technicalAcceptance": {
+      "status": "VERIFIED_AGENT",
+      "R02": "VERIFIED",
+      "R03": "VERIFIED",
+      "R04Technical": "VERIFIED",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#educational_methodology_applied_20261206",
+      "repeatedTests": 0
+    },
+    "companyAuthority": {
+      "priorManualBasedTrainingAttestationPreserved": true,
+      "applicableCurrentCompanyPolicyConfirmed": false,
+      "unrestrictedPublicNameOnlyDistributionAuthorized": false,
+      "evidenceSearch": {
+        "canonicalRecords": "Prior owner attestation preserved; expressly does not establish unrestricted public distribution or current policy.",
+        "privateProjectAndLibrary": "Targeted exact project/version and authorization search returned existing draft approval packet; no additional genuine company approval found in returned results.",
+        "relatedGmail": "Targeted Station Arena/version plus approval/authorization terms: zero matches.",
+        "operatorCompanyOutlook": "Station Arena exact phrase: zero matches.",
+        "stationCompanyOutlook": "Station Arena exact phrase: zero matches.",
+        "qualification": "Bounded search of accessible sources, not proof that approval does not exist elsewhere. No correspondence sent or changed."
+      },
+      "requiredExternalEvidence": "One genuine company-authorized confirmation covering applicable current operational policies for this exact version and permission for its educational questions to be offered at the existing public HTTPS URL to any internet visitor entering a first name without verified employment. If the company authorizes a narrower audience, do not activate outside that scope."
+    },
+    "importer": {
+      "guardUnchanged": true,
+      "approvalPackagePreserved": true,
+      "finalOperationalAndDistributionApprovalNotMinted": true,
+      "importAllowed": false,
+      "stageExecuted": false,
+      "activationExecuted": false
+    },
+    "gates": {
+      "verified": 19,
+      "pending": 6,
+      "denominator": 25
+    },
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
+    "productionComplete": false,
+    "crossRecordValidation": {
+      "result": "PASS",
+      "counts": {
+        "PENDING": 6,
+        "RUNNING": 0,
+        "FAILED": 0,
+        "REPAIRING": 0,
+        "BLOCKED": 0,
+        "VERIFIED": 19
+      },
+      "eligible": [
+        "R04",
+        "R06"
+      ],
+      "scope": "Current canonical record consistency; no repeated CI or content validation."
     }
   }
 }

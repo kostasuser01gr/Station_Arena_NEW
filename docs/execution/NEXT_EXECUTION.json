@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "91f73fc7bbe82c83441f792be1263568a2b31ee6",
+  "parent_checkpoint_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
   "parallel_independent_tasks": [
     "R04",
     "R06"
@@ -18,12 +18,12 @@
     "archive_name": "Station-Arena-private-content-196.zip",
     "sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
     "import_allowed": false,
-    "reason": "R02/R03 and technical R04 accepted by approved method; exact-version operator acceptance and applicable current-company-policy and unrestricted public distribution authorization missing.",
+    "reason": "Exact-version operator acceptance recorded; only genuine applicable company current-policy and unrestricted public name-only distribution authorization remain for R04. Existing approval packet remains unaltered and is not final importer approval.",
     "questions": 196,
     "archive_sha256": "30a968d64a2aac4c3debb8d5f2369a6857b2c5d87b9563a0c90f4d264d3370e7",
     "archive_storage": "Private conversation artifact only; no questions or answer keys in public repository",
     "all_disabled": true,
-    "approval": "TECHNICAL_AGENT_VERIFIED_EXTERNAL_AUTHORIZATION_PENDING",
+    "approval": "TECHNICAL_AND_OPERATOR_ACCEPTED_COMPANY_AUTHORIZATION_PENDING",
     "review_package": {
       "name": "Station-Arena-private-review-package-196.zip",
       "sha256": "dbfcfb917ff9cb42d7e22abb548ac929b69f60c2ccea82bd565b464cae32a969",
@@ -359,10 +359,10 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": false,
-    "exact_next": "R02 and R03 VERIFIED, technical R04 VERIFIED_AGENT; 19/25 total. See docs/execution/VALIDATION_REPORT.json#educational_methodology_applied_20261206. Preserve final exact private version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b and all 196/621/12; do not rebuild, reconstruct or repeat review. Existing approval packet stays private and unsigned. Obtain one consolidated genuine decision covering exact-version operator acceptance, applicable current company policy for the Manual-based content, and explicit company authorization for unrestricted first-name-only internet distribution. Do not equate method approval with final operator/company approval. Upon genuine evidence, complete R04 using unchanged importer guard and approved IDs, stage disabled, verify exact rows, activate, verify real functionality/AUTH-02/25 participants/privacy/security, controlled history-preserving content rollback and final financial status; complete R06/R21–R24. No repeat deployment or CI; v5 and R15–R20 retained.",
+    "exact_next": "Exact version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b technically and explicitly operator accepted. Do not ask for repeat operator acceptance or repeat technical validation. See docs/execution/VALIDATION_REPORT.json#exact_version_operator_acceptance_20261206. Obtain one genuine company-authorized confirmation of applicable current company policies and unrestricted public first-name-only distribution for the exact 196-question version. Preserve prior training-use authorization; do not broaden it by inference. After genuine evidence, complete R04 and existing trusted approval, stage disabled through canonical importer, verify and activate exact authorized content, then actual R06/R21–R24 functionality, AUTH-02, 25 simultaneous participants, privacy/security, rollback and final financial acceptance. Existing v5 unchanged; no CI/build/recovery replay.",
     "blocking_dependencies": [
-      "R04: exact-version operator acceptance, applicable company current-policy confirmation and explicit unrestricted public first-name-only distribution authorization; technical acceptance complete.",
-      "R06: real activated educational feature and AUTH-02 validation; preserve existing protections and prior visual evidence.",
+      "R04: only applicable current-company-policy confirmation and unrestricted public first-name-only distribution authorization remain; technical and exact-version operator acceptance recorded.",
+      "R06: actual authorized educational workload, feature and AUTH-02 validation.",
       "R21: genuine R04 authorization before live stage/activation.",
       "R22–R24: actual approved content, functionality/security/privacy, controlled rollback and post-activation financial verification."
     ],
@@ -370,7 +370,7 @@
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,
-    "qualification": "Current authorized methodology applied and independently executable R02/R03 technical gates closed. No remaining authorization-free content operations identified. Eligible graph nodes R04 and R06 require external acceptance or actual activated content respectively."
+    "qualification": "Current independently executable operator acceptance and bounded external evidence reconciliation complete. All remaining live content work is dependent on genuine external authorization; no new gates."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",

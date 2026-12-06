@@ -340,7 +340,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Execute bounded v5 deployment using exact transferred bytes (job 146019222625). Owner authorization and dashboard PDF hash/account checks recorded at VALIDATION_REPORT.json#v5_dashboard_financial_admission_20261206. Recheck resource identity and observed usage against reserve; abort on drift/quota/authorization. Preserve v4 rollback, D1/DO, all history. Do not rebuild, replay CI or retry billing 403. No real content activation until independent R04 and public distribution approval.",
+    "exact_next": "Version 5 deployed at existing URL; provider readback PASS. Use VALIDATION_REPORT.json#v5_actual_deployment_20261206. Perform only affected live regression and source/live visual alternative checks; no repeated CI or release transfer. No real educational content import until independent exact-version R04 and unrestricted distribution authorization. AUTH-02 account-wide availability calibration and R23 final cost/rollback evidence remain open.",
     "blocking_dependencies": [
       "R02–R04: independent source/assessment/current-policy/linguistic and public distribution approval of exact corrected version; no irrelevant appendix requirement",
       "R06: exact Figma or approved alternative live comparison and account-wide AUTH-02 availability calibration",

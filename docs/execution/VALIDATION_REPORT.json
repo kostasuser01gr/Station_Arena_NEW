@@ -147,18 +147,18 @@
     },
     "workerDeployed": true,
     "release": {
-      "status": "DEPLOYED_SYNTHETIC_ONLY",
+      "status": "DEPLOYED_EMPTY_EDUCATIONAL_BANK",
       "worker": "station-arena-new",
       "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
-      "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
-      "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
-      "deploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
-      "createdOn": "2026-12-06T07:50:18.677712Z",
+      "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "versionId": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+      "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
+      "createdOn": "2026-12-06T09:05:07.204343Z",
       "activeTrafficPercent": 100,
       "previewUrls": false,
-      "providerEtag": "9f71e09426d021ea62a4635c5d3748313ecd8a7c22a1c81ae146aa4e91a77b0d",
-      "bundleSha256": "ff9bb9541c2941c4c4a7d93dc9292e483ff24bf7d42791dd9a940d96daba024a",
-      "configSha256": "f610a590591ea09b78fb928ce52ed8fbad999ce5afe39ec32543c8755c985b35",
+      "providerEtag": "7b8ba5f10919ce6f1c2215b4410f2655ecbe81c365ed617bed04ecc917f07183",
+      "bundleSha256": "2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5",
+      "configSha256": null,
       "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
       "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
       "classLifecycle": "StationArenaRoomEvents:created:sqlite",
@@ -171,8 +171,7 @@
       "headersInMetadata": true,
       "exactProviderGuard": {
         "result": "PASS",
-        "requests": 6,
-        "scope": "Existing verifyReleaseReadback logic with equivalent assertion adapter executed against actual Cloudflare API; version and deployment IDs obtained from actual provider readback correlated with upload timestamp and ETag, not invented."
+        "scope": "Actual provider deployment, version, annotation, ETag, bindings, SQLite export, worker-first/SPA/security headers, resource inventory and D1 identity/history readback; live HTTP checks pending."
       },
       "usageModel": "standard",
       "workerCount": 9,
@@ -184,8 +183,8 @@
         "enabled": 0,
         "source": "SYNTHETIC_LIVE_20261206"
       },
-      "scope": "Live synthetic match and browser validation PASS; synthetic fixtures retired history-preservingly; educational application has no enabled questions until authorized exact version import.",
-      "versionNumber": 4
+      "scope": "Exact release transfer hashes verified before upload. Four asset manifest entries; two changed asset uploads; Worker update only; exports reconciliation empty; 100% traffic. No schema or data changes. v4 rollback retained.",
+      "versionNumber": 5
     },
     "first_live_acceptance": {
       "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
@@ -405,6 +404,46 @@
         },
         "scope": "Live synthetic match and browser validation PASS; synthetic fixtures retired history-preservingly; educational application has no enabled questions until authorized exact version import.",
         "versionNumber": 4
+      },
+      {
+        "status": "DEPLOYED_EMPTY_EDUCATIONAL_BANK",
+        "worker": "station-arena-new",
+        "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+        "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+        "versionId": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+        "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
+        "createdOn": "2026-12-06T09:05:07.204343Z",
+        "activeTrafficPercent": 100,
+        "previewUrls": false,
+        "providerEtag": "7b8ba5f10919ce6f1c2215b4410f2655ecbe81c365ed617bed04ecc917f07183",
+        "bundleSha256": "2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5",
+        "configSha256": null,
+        "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+        "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
+        "classLifecycle": "StationArenaRoomEvents:created:sqlite",
+        "bindings": [
+          "DB:d1",
+          "ASSETS:assets",
+          "ROOM_EVENTS:durable_object_namespace"
+        ],
+        "assetFiles": 4,
+        "headersInMetadata": true,
+        "exactProviderGuard": {
+          "result": "PASS",
+          "scope": "Actual provider deployment, version, annotation, ETag, bindings, SQLite export, worker-first/SPA/security headers, resource inventory and D1 identity/history readback; live HTTP checks pending."
+        },
+        "usageModel": "standard",
+        "workerCount": 9,
+        "d1Count": 6,
+        "doNamespaces": 5,
+        "privateContentImported": false,
+        "syntheticFixtures": {
+          "count": 6,
+          "enabled": 0,
+          "source": "SYNTHETIC_LIVE_20261206"
+        },
+        "scope": "Exact release transfer hashes verified before upload. Four asset manifest entries; two changed asset uploads; Worker update only; exports reconciliation empty; 100% traffic. No schema or data changes. v4 rollback retained.",
+        "versionNumber": 5
       }
     ],
     "second_live_acceptance": {
@@ -2931,5 +2970,80 @@
     "admission": "AUTHORIZED_UNDER_DASHBOARD_ALTERNATIVE_SUBJECT_TO_IMMEDIATE_RESOURCE_IDENTITY_AND_RESERVE_CHECK",
     "providerWrites": 0,
     "releaseTransferRun": 47629721145
+  },
+  "v5_actual_deployment_20261206": {
+    "event": "v5_actual_cloudflare_deployment",
+    "date": "2026-12-06",
+    "release": {
+      "status": "DEPLOYED_EMPTY_EDUCATIONAL_BANK",
+      "worker": "station-arena-new",
+      "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+      "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "versionId": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+      "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
+      "createdOn": "2026-12-06T09:05:07.204343Z",
+      "activeTrafficPercent": 100,
+      "previewUrls": false,
+      "providerEtag": "7b8ba5f10919ce6f1c2215b4410f2655ecbe81c365ed617bed04ecc917f07183",
+      "bundleSha256": "2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5",
+      "configSha256": null,
+      "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+      "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
+      "classLifecycle": "StationArenaRoomEvents:created:sqlite",
+      "bindings": [
+        "DB:d1",
+        "ASSETS:assets",
+        "ROOM_EVENTS:durable_object_namespace"
+      ],
+      "assetFiles": 4,
+      "headersInMetadata": true,
+      "exactProviderGuard": {
+        "result": "PASS",
+        "scope": "Actual provider deployment, version, annotation, ETag, bindings, SQLite export, worker-first/SPA/security headers, resource inventory and D1 identity/history readback; live HTTP checks pending."
+      },
+      "usageModel": "standard",
+      "workerCount": 9,
+      "d1Count": 6,
+      "doNamespaces": 5,
+      "privateContentImported": false,
+      "syntheticFixtures": {
+        "count": 6,
+        "enabled": 0,
+        "source": "SYNTHETIC_LIVE_20261206"
+      },
+      "scope": "Exact release transfer hashes verified before upload. Four asset manifest entries; two changed asset uploads; Worker update only; exports reconciliation empty; 100% traffic. No schema or data changes. v4 rollback retained.",
+      "versionNumber": 5
+    },
+    "financialAdmission": "VALIDATION_REPORT.json#v5_dashboard_financial_admission_20261206",
+    "preuploadObserved": {
+      "workers": 856,
+      "d1Reads": 98664,
+      "d1Writes": 3353,
+      "doRequests": 519
+    },
+    "observedReserveCheck": "PASS for observed counters; delayed observations not precise remaining capacity",
+    "releaseTransferRun": 47629721145,
+    "transferEnvelopeVerified": true,
+    "decompressedFilesHashVerified": 6,
+    "assetUploads": 2,
+    "providerWrites": "Asset session, two asset upload requests, one Worker script update; no D1 mutations, migrations, billing changes or newly provisioned resources",
+    "beforeAfter": {
+      "questions": 6,
+      "enabled": 0,
+      "participants": 106,
+      "attempts": 149,
+      "journalRows": 267,
+      "identityMatch": true,
+      "countsMatch": true
+    },
+    "rollback": {
+      "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
+      "versionNumber": 4,
+      "priorDeploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+      "method": "Existing provider version rollback; no D1 restore/deletion; not live-exercised yet"
+    },
+    "liveHttpAcceptance": "PENDING",
+    "financialPostVerification": "PENDING",
+    "productionComplete": false
   }
 }

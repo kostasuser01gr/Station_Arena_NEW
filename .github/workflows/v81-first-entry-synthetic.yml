@@ -1,0 +1,86 @@
+name: V8.1 first-entry synthetic acceptance
+on:
+  push:
+    branches: [v8.1-first-entry]
+    paths:
+      - 'worker/v81-*.mjs'
+      - 'cloudflare.v81.config.ts'
+      - 'integration/*v81*.mjs'
+      - 'tests/v81-first-entry-browser.e2e.mjs'
+      - '.github/workflows/v81-first-entry-synthetic.yml'
+permissions:
+  contents: read
+concurrency:
+  group: v81-synthetic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  workerd:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Preserve original Worker, app, history, migrations, deployment and independent admin
+        run: git diff --exit-code ee5b2bea54a8c492417608d29c24cd633f1ed3a4 HEAD -- worker src public migrations deployment admin cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7 docs/evolution/v8 ':!worker/v81-*'
+      - name: Synthetic Workerd with isolated D1 and Durable Object
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa81-workerd" --no-audit --no-fund miniflare@5.20261201.0-beta
+          export SA_MINIFLARE_MODULE="$RUNNER_TEMP/sa81-workerd/node_modules/miniflare/dist/src/index.js"
+          node integration/core-v81-first-entry.mjs
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build unchanged app
+        run: |
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 run build
+      - name: First entry on Chromium, WebKit and PWA
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa81-browser" --no-audit --no-fund playwright@1.65.0
+          "$RUNNER_TEMP/sa81-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa81.key" -out "$RUNNER_TEMP/sa81.crt" >/dev/null 2>&1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa81-browser/node_modules/playwright/index.mjs"
+          export SA_TEST_TLS_KEY="$RUNNER_TEMP/sa81.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa81.crt"
+          node tests/v81-first-entry-browser.e2e.mjs
+  dry-run:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Credential-free frozen-candidate build (never provision)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/sa81-candidate"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/sa81-candidate"
+          cd "$RUNNER_TEMP/sa81-candidate"
+          cp cloudflare.v81.config.ts cloudflare.config.ts
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          cp deployment/vite.config.ts vite.config.ts
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          node integration/v81-release-evidence.mjs

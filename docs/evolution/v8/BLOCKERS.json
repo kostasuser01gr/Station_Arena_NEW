@@ -8,9 +8,9 @@
     },
     {
       "id": "V8-ENROLLMENT-DELIVERY",
-      "status": "OWNER_MEDIATED_PREPARATION_AUTHORIZED",
+      "status": "OPEN_PRODUCTION_BLOCKING_SECURITY_CONTROL",
       "scope": "Approved private aliases, stable identity provisioning and individual delivery",
-      "reason": "Deterministic alias methodology authorized and verified. Owner-private handoff created, no credentials or real identities provisioned yet. Participant-specific unconfirmed aliases deferred to proof-bound confirmation."
+      "reason": "Owner-mediated personal handoff prepared and read back 19 entries; provisioning tool call blocked by security controls. Independent production readback confirms zero registry identities, invitations and alias keys. No bypass or repeat. Secure supported enrollment path required."
     },
     {
       "id": "V8-LEGACY-LINK",
@@ -32,9 +32,9 @@
     },
     {
       "id": "V8-LIVE-ACCEPTANCE",
-      "status": "BLOCKED_BY_ADMISSION",
+      "status": "BLOCKED_BY_PRIVATE_PROVISIONING",
       "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
-      "reason": "Conditional release prerequisites unmet; no live writes."
+      "reason": "Do not deploy empty registry. Frozen package and migrations verified; actual live provisioning, upload, promotion, live validation and canonical main synchronization pending."
     }
   ]
 }

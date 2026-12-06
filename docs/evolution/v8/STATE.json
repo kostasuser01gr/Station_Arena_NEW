@@ -13,11 +13,11 @@
   },
   "workstreams": {
     "P01": {
-      "status": "MEMBERSHIP_VERIFIED_PRIVATE_ENROLLMENT_PENDING",
-      "scope": "19/19 approved private membership recovered; three clipped fields corroborated; canonical spellings and collision handling verified; explicit individual alternate aliases and approved private delivery unresolved; no real provisioned identities.; owner-authorized deterministic transliteration verified; personal private handoff surface established"
+      "status": "PRIVATE_HANDOFF_PREPARED_PROVISIONING_BLOCKED",
+      "scope": "19/19 verified roster, 37 deterministic recognition keys, 2 collision keys; 6/6 affected registry tests; prepared private owner handoff; zero live identities. Tool security restriction blocked provisioning."
     },
     "P02": {
-      "status": "HOSTED_CANDIDATE_VALIDATED",
+      "status": "HOSTED_CANDIDATE_VALIDATED_PRIVATE_ACTIVATION_PENDING",
       "scope": "Private one-use fragment invitation, first-name confirmation, existing session preserved, secure recovery and ownership-proof legacy linking passed in hosted candidate; real individual activation pending."
     },
     "P03": {
@@ -41,8 +41,8 @@
       "scope": "Chromium/WebKit, eight widths, entry/recovery widths, four-theme contrast, keyboard focus/current navigation, reduced motion, activity timeline and cross-device preference refresh pass. Not formal full WCAG certification."
     },
     "P08": {
-      "status": "HOSTED_FULL_ENVELOPE_PASS_PRODUCTION_LOCKED",
-      "scope": "74 historical hosted tests retained, 16 affected V8 tests, full synthetic Workerd lifecycle (25 clients, 906 requests, 176317 D1 reads, 4952 writes), 2 corrected browsers pass; current provider observation and proposed V8 reserve documented. Admission, production migrations, live validation, and main promotion not performed.; frozen release preflight and transfer verified; V8-specific controlled admission granted"
+      "status": "FROZEN_ADMITTED_MIGRATED_PRODUCTION_LOCKED",
+      "scope": "Frozen source and 11 exact release files verified; V8-specific controlled admission; all five migrations applied once with unchanged preexisting fingerprints; postmigration usage within reserve. Private provisioning security stop; no upload or live acceptance."
     }
   },
   "implementationDone": false,
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Prepare owner-only private invitations and provision exactly 19 permanent identities. Never repeat 0008–0012. Then frozen upload, isolated synthetic live acceptance and terminal closure.",
-  "executionStatus": "V8_MIGRATIONS_VERIFIED_PRIVATE_ENROLLMENT_NEXT"
+  "next": "Use a provider-supported authorized private enrollment path that passes security controls (do not bypass denied operation); verify exactly 19 permanent identities and usable owner-mediated handoff. Preserve existing prepared mapping, reissue expired invitations against same identity only if necessary. Recheck admitted reserve and baseline before writes. Do not replay migrations, alias tests, frozen build or byte recovery. Once enrollment is verified, upload exact frozen release, validate routing/identity/privacy/browser/25 clients and promote main.",
+  "executionStatus": "BLOCKED_PRIVATE_PROVISIONING_SECURITY_CONTROL"
 }

@@ -667,12 +667,18 @@
     "rollbackVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29"
   },
   "enrollmentPreparation": {
-    "status": "PRIVATE_OWNER_HANDOFF_ESTABLISHED_NO_CREDENTIALS_YET",
+    "status": "PRIVATE_OWNER_HANDOFF_PREPARED_READBACK_VERIFIED",
     "membership": 19,
-    "privateScope": "personal non-shared Page, no public link in canonical records",
+    "privateScope": "personal non-shared Page; no private page ID or link in public records",
+    "preparedInvitations": 19,
+    "derivedRecognitionKeys": 37,
+    "collisionKeys": 2,
+    "expiry": "2026-12-13T16:05:04.254Z",
+    "provisioned": 0,
     "delivery": 0,
     "activation": 0,
-    "legacyLinks": 0
+    "legacyLinks": 0,
+    "qualification": "Prepared credentials are not active or delivered; HOLD until actual production acceptance. No raw names, codes, URLs, verifiers or identifiers published. Owner-mediated handoff, no contact inference."
   },
   "controlledMigration": {
     "status": "PASS",
@@ -741,5 +747,74 @@
       "sessions": 0
     },
     "qualification": "Full preexisting row snapshots in provider execution only; exact hashes and counts preserved after each of five additive batches. First two validation attempts wrote nothing. No migration rerun."
+  },
+  "privateProvisioning": {
+    "status": "BLOCKED_TOOL_SECURITY_CONTROL",
+    "operation": "Authorized private owner-mediated 19-entry provisioning batch",
+    "toolOutcome": "Rejected by tool security controls",
+    "retryOrBypassAttempted": false,
+    "independentReadback": {
+      "observedAt": "2026-12-06T16:06:42.207Z",
+      "registryCount": 0,
+      "invitations": 0,
+      "aliasKeys": 0,
+      "legacyLinks": 0,
+      "schemaObjects": 18,
+      "foreignKeyViolations": 0,
+      "bank": {
+        "questions": 196,
+        "options": 621,
+        "categories": 12
+      },
+      "unknown": 171,
+      "test": 27,
+      "readbackRowsWritten": 0,
+      "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "activeDeployment": "4fc67e82-9995-4104-8474-c8251e278b22",
+      "trafficPercent": 100
+    },
+    "qualification": "No production identity was provisioned. Security stop respected. Do not retry denied secret handling via alternative mechanisms. No V8 version upload, traffic promotion or live test run."
+  },
+  "postMigrationFinancial": {
+    "observedAt": "2026-12-06T16:07:22.643Z",
+    "observed": {
+      "workersRequests": 2532,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.409,
+      "cpuP99Ms": 5.972,
+      "d1Reads": 587819,
+      "d1Writes": 12420,
+      "doRawInvocations": 1033,
+      "doErrors": 162,
+      "doDurationGbSeconds": 42.33938496,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "peakSockets": 25
+    },
+    "inventory": {
+      "workers": 9,
+      "d1": 6,
+      "d1Bytes": 1994752,
+      "doNamespaces": 5
+    },
+    "deltaFromAdmission": {
+      "workersRequests": 0,
+      "d1Reads": 85063,
+      "d1Writes": 615,
+      "d1StorageBytes": 204800,
+      "doRawInvocations": 0,
+      "doDurationGbSeconds": 0
+    },
+    "audit": {
+      "count": 12,
+      "complete": true,
+      "identifiedPlanChanges": 0
+    },
+    "qualification": "Actual delayed provider observation after migrations and blocked provisioning; within admitted reserve, no new paid resources or plan changes identified. Not final financial acceptance, current subscription or invoice certification."
+  },
+  "liveCoordination": {
+    "status": "NOT_STARTED",
+    "issue": 3,
+    "qualification": "A coordination issue was created for a possible one-shot synthetic acceptance rendezvous; no credentials, verifiers or private data posted; no live workflow launched. Do not start until secure enrollment and provider release prerequisites are verified."
   }
 }

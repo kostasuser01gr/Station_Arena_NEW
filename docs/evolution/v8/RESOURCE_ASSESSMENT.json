@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 plus V7_CONTROLLED_ADMISSION_20261206 historical scope only",
-  "status": "ADMITTED_BOUNDED",
+  "status": "ADMITTED_BOUNDED_EXECUTION_STOPPED_SECURITY",
   "authorizedAdditionalEUR": 0,
   "nominalLimitsHistoricalV7": {
     "workersRequests": 100000,
@@ -348,5 +348,50 @@
     "stop": "Stop on any unexpected quota, financial, identity, migration, storage or security error; no paid fallback; preserve V7 rollback. No assurance of exact current plan, billing balance or remaining quota.",
     "additionalEURCap": 0,
     "rollbackVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29"
+  },
+  "postMigrationObservation": {
+    "observedAt": "2026-12-06T16:07:22.643Z",
+    "observed": {
+      "workersRequests": 2532,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.409,
+      "cpuP99Ms": 5.972,
+      "d1Reads": 587819,
+      "d1Writes": 12420,
+      "doRawInvocations": 1033,
+      "doErrors": 162,
+      "doDurationGbSeconds": 42.33938496,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "peakSockets": 25
+    },
+    "inventory": {
+      "workers": 9,
+      "d1": 6,
+      "d1Bytes": 1994752,
+      "doNamespaces": 5
+    },
+    "deltaFromAdmission": {
+      "workersRequests": 0,
+      "d1Reads": 85063,
+      "d1Writes": 615,
+      "d1StorageBytes": 204800,
+      "doRawInvocations": 0,
+      "doDurationGbSeconds": 0
+    },
+    "audit": {
+      "count": 12,
+      "complete": true,
+      "identifiedPlanChanges": 0
+    },
+    "qualification": "Actual delayed provider observation after migrations and blocked provisioning; within admitted reserve, no new paid resources or plan changes identified. Not final financial acceptance, current subscription or invoice certification."
+  },
+  "remainingPlanningReserve": {
+    "workersRequests": 3000,
+    "d1Reads": 714937,
+    "d1Writes": 24385,
+    "doDurationGbSeconds": 1500,
+    "d1StorageIncrementBytes": 9795200,
+    "qualification": "Arithmetic after delayed observed account deltas from admission, not certified remaining quota. Revalidate before new production writes."
   }
 }

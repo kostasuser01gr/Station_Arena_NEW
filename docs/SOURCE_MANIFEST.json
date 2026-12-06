@@ -111,6 +111,6 @@
   "tests/v8-legacy.test.mjs": "fe4f8e34fb2605d12e5bcbe1cc680d17ed3a17f803eec1c2ecd3683eeb0ecfab",
   "integration/v8-runtime.mjs": "216bed9e615161171b8b8616624908c3dad28a0b223179e0c84847a0b032a196",
   "integration/v8-runtime-fixture.mjs": "cd686b59a03104aa18edea829e0dd5ab8cfdb674af3d5c4246b86ee03111bfa2",
-  "tests/v8-browser.e2e.mjs": "ce12dca5819bd076dd316f14b7b0fa73b9fbe4b11e157b8781e0e20fa11a7e79",
-  ".github/workflows/v8-integration.yml": "cfbd3e3111461d305f3a94ea03af2af83c401df9ae806bf8a5e47a5663a91f23"
+  "tests/v8-browser.e2e.mjs": "3b8ca5f823b91168893575166ee7f047038e2061a42f087c68820a98f088f375",
+  ".github/workflows/v8-integration.yml": "cb003e3d986bb237d1f02661966b93a49204c39c62f35bd2f3f52ef512b60692"
 }

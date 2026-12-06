@@ -69,7 +69,32 @@
     "qualification": "SQLite adapter, typecheck and build, not live/browser"
   },
   "integration": {
-    "status": "PENDING_CI",
-    "scope": "Workerd WSS plus mixed collaborative workload; actual Chromium and WebKit on isolated fixtures"
+    "commit": "30303f6aa28227f390028accdb3fbd0f58971e71",
+    "run": 47665329619,
+    "job": 146131872860,
+    "conclusion": "failure",
+    "runtime": "PASS",
+    "browser": "BLOCKED_TEST_SELECTOR",
+    "browserIssue": "Strict locator matched both preferences and device/history panels; target exact heading",
+    "mixed": {
+      "clients": 25,
+      "rounds": 5,
+      "uniqueAnswers": 125,
+      "journalRevisions": 156,
+      "pointsPerPlayer": 600,
+      "teamCompletions": 25,
+      "practiceCompletions": 25,
+      "totalAttempts": 150,
+      "reconnect": true,
+      "privateNamedFeed": 0,
+      "roundSyncMaxMs": 159,
+      "answerSyncMaxMs": 558,
+      "d1RowsRead": 79059,
+      "d1RowsWritten": 1425,
+      "d1Statements": 2769,
+      "requests": 337,
+      "qualification": "Measured multiplayer/mixed phase only; isolated Workerd meter, not provider billable usage."
+    },
+    "acceptedHistoryUnchanged": true
   }
 }

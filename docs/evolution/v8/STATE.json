@@ -41,8 +41,8 @@
       "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation"
     },
     "P08": {
-      "status": "INTEGRATION_PENDING",
-      "scope": "Hosted actual Workerd synthetic mixed 25 clients and Chromium/WebKit fixtures; no production authorization."
+      "status": "RUNTIME_PASS_BROWSER_PENDING",
+      "scope": "Actual hosted Workerd synthetic mixed 25 clients passed; browser selector failure corrected; production admission pending."
     }
   },
   "implementationDone": false,
@@ -51,5 +51,5 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Read V8 hosted integrated acceptance results; fix verified regressions. Real roster and V8 admission remain release gates."
+  "next": "Read targeted Chromium/WebKit continuation. Real roster and V8 admission remain release gates."
 }

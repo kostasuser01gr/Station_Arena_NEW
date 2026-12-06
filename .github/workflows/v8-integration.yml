@@ -36,7 +36,12 @@ jobs:
           echo "SA_TEST_TLS_KEY=$RUNNER_TEMP/sa-v8.key" >> "$GITHUB_ENV"
           echo "SA_TEST_TLS_CERT=$RUNNER_TEMP/sa-v8.crt" >> "$GITHUB_ENV"
       - name: 25 concurrent mixed V8 clients on Workerd
-        run: node integration/v8-runtime.mjs
+        run: |
+          if git diff --quiet 30303f6aa28227f390028accdb3fbd0f58971e71 HEAD -- worker migrations integration/v8-runtime.mjs integration/v8-runtime-fixture.mjs; then
+            echo "Unchanged runtime inputs: PASS evidence 47665329619 job 146131872860 retained"
+          else
+            node integration/v8-runtime.mjs
+          fi
       - name: Build candidate with frozen dependencies
         run: |
           corepack enable

@@ -121,7 +121,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const open=async()=>{const c=await b.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce'});contexts.push(c);const p=await c.newPage();p.setDefaultTimeout(20000);return p};
   const operator=await open(),member=await open();await login(operator,f.url,f.roster.issued[0].code);await login(member,f.url,f.roster.issued[1].code);
   await nav(operator,'Προφίλ');await operator.locator('.v8-profile').waitFor();await responsive(operator,name+' profile');
-  await operator.locator('.top-actions .avatar').click();await operator.locator('.v8-preferences').waitFor();
+  await operator.locator('.top-actions .avatar').click();await operator.getByRole('heading',{name:'Προσωπικές προτιμήσεις',exact:true}).waitFor();
   await operator.getByLabel('Ημερήσιος στόχος').selectOption('12');await operator.waitForFunction(async()=> (await (await fetch('/api/v8/preferences')).json()).dailyGoal===12);
   await operator.getByRole('button',{name:'Δημιουργία / αντικατάσταση',exact:true}).click();await operator.locator('#issued-recovery').waitFor();const code=await operator.locator('#issued-recovery').inputValue();
   const recovered=await open();await recovered.goto(f.url);await recovered.locator('.recovery-panel summary').click();await recovered.locator('#recovery-code').fill(code);await recovered.getByRole('button',{name:'Ανάκτηση',exact:true}).click();await recovered.locator('.app-shell').waitFor();

@@ -60,6 +60,9 @@ try{
  // Confirm lobby membership deltas on the actual transport before measurement.
  await connect(clients[0]);await Promise.all(clients.slice(1).map(c=>call('rooms/join',{id:roomId},c.cookie)));
  await until(()=>clients[0].view.players.length===25);
+ const missing=await mf.dispatchFetch(base+'/api/rooms/'+'0'.repeat(24)+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:host.cookie}});assert.equal(missing.status,404);
+ const unauthenticated=await mf.dispatchFetch(base+'/api/rooms/'+roomId+'/events',{headers:{Origin:base,Upgrade:'websocket'}});assert.equal(unauthenticated.status,401);
+ await call('rooms/join',{id:'0'.repeat(24)},host.cookie,404);
  const denied=await mf.dispatchFetch(base+'/api/rooms/'+roomId+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:logins[N].cookie}});assert.equal(denied.status,404);
  const foreign=await mf.dispatchFetch(base+'/api/rooms/'+roomId+'/events',{headers:{Origin:'http://untrusted.test',Upgrade:'websocket',Cookie:host.cookie}});assert.equal(foreign.status,403);
  await Promise.all(clients.slice(1).map(connect));
@@ -101,10 +104,18 @@ try{
  await call('logout',{},b.cookie);await until(()=>b.closed);
  await call('rooms/'+second,undefined,b.cookie,401);
  const expired=await mf.dispatchFetch(base+'/api/rooms/'+second+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:b.cookie}});assert.equal(expired.status,401);
+ // Direct database revocation, independent of the proactive logout RPC, must also be enforced.
+ const d=await call('login',{name:'SyntheticRoomHost'});
+ const c={cookie:(await call('login',{name:'SyntheticRevocation'})).cookie,room:(await call('rooms/create',{},d.cookie)).data.id,view:null};clients.push(c);
+ await call('rooms/join',{id:c.room},c.cookie);await connect(c);
+ const cId=(await call('me',undefined,c.cookie)).data.profile.id;
+ await db.prepare('UPDATE players SET active=0 WHERE id=?').bind(cId).run();
+ await call('rooms/'+c.room+'/advance',{round:0},d.cookie);
+ await until(()=>c.closed);await call('rooms/'+c.room,undefined,c.cookie,401);
  // Active membership isolation across rooms and no participant-generated messages.
  const oldRevision=clients[0].view.revision;
  assert.equal(oldRevision,156);a.socket.send(JSON.stringify({kind:'answer',points:999}));
  await until(()=>a.closed);
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(second).first()).n,1);
- console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-recovery',publicationFailure:'accepted operation persisted; reconnect snapshot recovered',duplicateScoring:false,logoutRevocation:'PASS',foreignOrigin:'DENIED',foreignRoom:'DENIED',clientEventInjection:'DENIED',independentRoomIsolation:'PASS',production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-recovery',publicationFailure:'accepted operation persisted; reconnect snapshot recovered',duplicateScoring:false,logoutRevocation:'PASS',directDatabaseRevocation:'PASS',missingRoom:'DENIED',unauthenticatedUpgrade:'DENIED',foreignOrigin:'DENIED',foreignRoom:'DENIED',clientEventInjection:'DENIED',independentRoomIsolation:'PASS',production:false}));
 }finally{for(const c of clients){try{c.socket?.close(1000,'Test complete')}catch{}}await mf.dispose()}

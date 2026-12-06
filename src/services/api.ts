@@ -3,7 +3,7 @@ export type PublicQuestion={id:string;categoryId:string;difficulty:number;prompt
 export type ProfileData={profile:PlayerProfile;attempts:Attempt[];counts:{category:string;n:number}[];mastered:{id:string;category:string}[];totals:{attempts:number;correct:number;xp:number}};
 export type PracticeRound={id:string;question:PublicQuestion};
 export type Result={attempt:Attempt;correctOptionId?:string;correctOptionIds?:string[];explanation:{el:string;en:string};source:string};
-export type Room={id:string;status:'lobby'|'active'|'finished';round:number;deadline:number;host:boolean;players:{id:string;name:string;points:number;answered:number}[];question:PublicQuestion|null};
+export type Room={id:string;revision:number;realtime?:true;status:'lobby'|'active'|'finished';round:number;deadline:number;host:boolean;players:{id:string;name:string;points:number;answered:number}[];question:PublicQuestion|null};
 export class ApiError extends Error {constructor(public status:number,message:string,public retryAfterMs?:number){super(message)}}
 function retryAfter(value:string|null):number|undefined{
  if(!value)return undefined;

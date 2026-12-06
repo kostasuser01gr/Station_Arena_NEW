@@ -23,7 +23,7 @@ function withCapability(response){
 }
 function close(ws,code=1011,reason='Reconnect'){try{ws.close(code,reason)}catch{}}
 export class StationArenaRoomEvents extends DurableObject {
- constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.inFlightMutations=0;this.mutationArm=null;this.dirty=false;this.publication=null}
+ constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.inFlightMutations=0;this.mutationArm=null;this.dirty=false;this.publication=null;this.pendingUpgrades=new Map();this.upgradeArm=null}
  serial(work){const result=this.tail.then(work);this.tail=result.catch(()=>{});return result}
  sockets(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===1)}
  // Do not serialize independent D1 membership and answer transactions behind remote broadcast reads.
@@ -42,7 +42,7 @@ export class StationArenaRoomEvents extends DurableObject {
   finally{this.inFlightMutations--;if(!this.inFlightMutations)this.mutationArm=null}
   // Mark the journal dirty before any await. The shared drain covers mutations
   // committed during a flush as well as a lost/duplicate submission response.
-  if(this.sockets().length)await this.publish(id);
+  if(this.sockets().length)this.ctx.waitUntil(this.publish(id));
   return withCapability(response);
  }
  publish(id){
@@ -62,8 +62,45 @@ export class StationArenaRoomEvents extends DurableObject {
   });
   return this.publication;
  }
+ // Prepare independent upgrades concurrently, and atomically attach the authenticated
+ // snapshot in the JS turn. The durable alarm is armed before any socket is accepted.
+ // A queued journal drain repairs the snapshot-to-attachment race without polling.
+ async upgrade(request,id){
+  const url=new URL(request.url);
+  if(request.method!=='GET'||request.headers.get('Origin')!==url.origin||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'Origin or upgrade rejected'},403);
+  const token=cookie(request);if(!token)return json({error:'Sign in required'},401);
+  const session=await hash(token),pending={revoked:false};
+  const group=this.pendingUpgrades.get(session)??new Set();
+  group.add(pending);this.pendingUpgrades.set(session,group);
+  let attached=null;
+  try{
+   if(!this.upgradeArm)this.upgradeArm=this.serial(()=>this.arm(Date.now()+5000));
+   await this.upgradeArm;
+   await verifyDatabase(this.env.DB);
+   const p=await auth(request,this.env.DB);
+   const [view,room]=await Promise.all([snapshot(this.env.DB,id,p),first(this.env.DB,'SELECT created FROM rooms WHERE id=?',id)]);
+   if(!room||pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
+   if(view.status==='finished')return json({error:'Match finished'},409);
+   const expires=room.created+3600000;
+   if(expires<=Date.now())return json({error:'Room expired'},410);
+   const [client,server]=Object.values(new WebSocketPair());
+   this.ctx.acceptWebSocket(server);attached=server;
+   server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
+   server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
+   // Do not wait for other clients' network reads or broadcasts before returning 101.
+   return new Response(null,{status:101,webSocket:client});
+  }catch(e){if(attached)close(attached);return safeError(e)}
+  finally{
+   group.delete(pending);if(!group.size)this.pendingUpgrades.delete(session);
+   if(!this.pendingUpgrades.size)this.upgradeArm=null;
+   // Reconcile any journal revisions committed while the snapshot was being read.
+   // If interrupted, the prearmed durable alarm recovers from persistent attachments.
+   this.ctx.waitUntil(this.publish(id));
+  }
+ }
  async fetch(request){
   const match=new URL(request.url).pathname.match(roomPattern);
+  if(match?.[2]==='events')return this.upgrade(request,match[1]);
   if(request.method==='POST'){
    if(match?.[2]==='answer')return this.submitMutation(request,match[1]);
    if(new URL(request.url).pathname==='/api/rooms/join'){
@@ -76,24 +113,6 @@ export class StationArenaRoomEvents extends DurableObject {
    let id=match?.[1];
    if(url.pathname==='/api/rooms/join'&&request.method==='POST')id=(await body(request.clone())).id;
    if(!validId(id))return json({error:'Room not found'},404);
-   if(match?.[2]==='events'){
-    if(request.method!=='GET'||request.headers.get('Origin')!==url.origin||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'Origin or upgrade rejected'},403);
-    await verifyDatabase(this.env.DB);
-    const p=await auth(request,this.env.DB),view=await snapshot(this.env.DB,id,p);
-    if(view.status==='finished')return json({error:'Match finished'},409);
-    const room=await first(this.env.DB,'SELECT created FROM rooms WHERE id=?',id);
-    const expires=room.created+3600000;
-    if(expires<=Date.now())return json({error:'Room expired'},410);
-    const [client,server]=Object.values(new WebSocketPair());
-    const session=await hash(cookie(request));
-    this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
-    try{
-     server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
-     await this.schedule();
-    }catch{close(server);return json({error:'Synchronization temporarily unavailable'},503)}
-    return new Response(null,{status:101,webSocket:client});
-   }
    if(request.method!=='POST'||match?.[2]!=='advance')return json({error:'Not found'},404);
    // Arm a durable recovery alarm before any D1 mutation with live listeners.
    // If the process disappears after committing, the alarm recovers from D1.
@@ -111,10 +130,10 @@ export class StationArenaRoomEvents extends DurableObject {
  async arm(at){const existing=await this.ctx.storage.getAlarm();if(existing===null||existing>at)await this.ctx.storage.setAlarm(at)}
  async schedule(){
   const sockets=this.sockets();
-  if(!sockets.length){if(await this.ctx.storage.getAlarm()!==null)await this.ctx.storage.deleteAlarm();return}
   // Do not replace the durable recovery alarm while a mutation is in flight or an
   // unflushed commit is queued. This is a one-shot recovery alarm, not polling.
-  if(this.inFlightMutations||this.dirty){await this.arm(Date.now()+5000);return}
+  if(this.pendingUpgrades.size||(sockets.length&&(this.inFlightMutations||this.dirty))){await this.arm(Date.now()+5000);return}
+  if(!sockets.length){if(await this.ctx.storage.getAlarm()!==null)await this.ctx.storage.deleteAlarm();return}
   const earliest=Math.min(...sockets.map(s=>{const a=s.deserializeAttachment();return a?Math.min(a.expires,a.roomExpires):Date.now()}));
   const when=Math.max(Date.now()+1,earliest);
   if(await this.ctx.storage.getAlarm()!==when)await this.ctx.storage.setAlarm(when);
@@ -163,7 +182,9 @@ export class StationArenaRoomEvents extends DurableObject {
   catch{for(const s of sockets)close(s)}
   await this.schedule();
  })}
- async revoke(session){return this.serial(async()=>{
+ async revoke(session){
+  for(const pending of this.pendingUpgrades.get(session)??[])pending.revoked=true;
+  return this.serial(async()=>{
   for(const ws of this.sockets())if(ws.deserializeAttachment()?.session===session)close(ws,1008,'Session ended');
   await this.schedule();
  })}

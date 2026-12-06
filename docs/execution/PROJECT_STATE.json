@@ -1,20 +1,20 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "tested_source_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
   "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "INTERRUPTED_RECOVERABLE",
+  "verdict": "LIVE_SYNTHETIC_ACCEPTED_EDUCATIONAL_PENDING",
   "production_ready": false,
   "counts": {
-    "PENDING": 11,
+    "PENDING": 8,
     "RUNNING": 0,
     "FAILED": 0,
     "REPAIRING": 0,
-    "BLOCKED": 2,
-    "VERIFIED": 12
+    "BLOCKED": 0,
+    "VERIFIED": 17
   },
   "scope": "Public implementation and sanitized evidence only",
   "authority": "Explicit approved pending tasks only; immutable requirements and acceptance gates; no implied scope changes; ambiguity blocks affected task only",
@@ -215,15 +215,15 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "6646fb469447431788894b183e2168fa10b506ca",
-    "latest_candidate": "6646fb469447431788894b183e2168fa10b506ca",
-    "conclusion": "CI_VERIFIED",
+    "commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "latest_candidate": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "conclusion": "CI_VERIFIED_DEPLOYED_SYNTHETIC_ONLY",
     "canonical_promotion": true,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
-    "workerd_commit": "6646fb469447431788894b183e2168fa10b506ca",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210",
-    "preflight_commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442695",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442658",
+    "workerd_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47624442682",
+    "preflight_commit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
     "backend_tests": 46,
     "source_manifest_hashes": 64,
     "synthetic_clients": 25,
@@ -341,5 +341,13 @@
     "status": "VERIFIED",
     "amendment_id": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
     "approval": "APPROVED_APPLIED"
+  },
+  "active_provider_release": {
+    "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "versionId": "62451a59-5d2f-4cea-ab81-09a385b998da",
+    "deploymentId": "538cff52-a7eb-4c24-b4e0-59e92bb55390",
+    "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
+    "syntheticFixturesEnabled": 0,
+    "educationalQuestionsEnabled": 0
   }
 }

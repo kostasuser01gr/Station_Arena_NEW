@@ -44,7 +44,7 @@
       "id": "V8-LIVE-ACCEPTANCE",
       "status": "BLOCKED_CORE_PRIVATE_PROVISIONING",
       "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
-      "reason": "Owner split Core and administration. Frozen candidate unchanged; private mapping verified. Supported private provisioning, fresh resource admission, exact-cardinality hosted evidence and affected live acceptance remain outstanding; positive admin mutation no longer blocks Core.",
+      "reason": "Owner split Core and administration. Frozen candidate unchanged; private mapping verified; exact-cardinality synthetic CI 47680205386 PASS. Supported private provisioning remains the initial blocking dependency; fresh resource admission, production roster verification, deployment and affected live acceptance follow. Positive admin mutation does not block Core.",
       "workstream": "A_V8_CORE",
       "blocksCore": true
     },

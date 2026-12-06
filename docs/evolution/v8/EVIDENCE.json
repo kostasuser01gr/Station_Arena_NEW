@@ -1662,9 +1662,29 @@
     "ciReruns": 0,
     "additionalPaidOperations": 0,
     "exactRosterShapeTest": {
-      "status": "PENDING_NEW_SYNTHETIC_CI",
-      "path": "integration/core-v8-19x25.mjs",
-      "qualification": "New shape 19 profiles, 37 keys, 25 independent sessions/sockets; existing 25-profile test retained"
+      "status": "SYNTHETIC_PASS_EXACT_CORE_CARDINALITY",
+      "sourceCommit": "f9f5717a786a4ad13078453b5f2db71d655c0967",
+      "run": 47680205386,
+      "job": 146179244806,
+      "result": "PASS",
+      "observedAt": "2026-12-06T17:37:22.8389139Z",
+      "synthetic": true,
+      "production": false,
+      "profiles": 19,
+      "recognitionKeys": 37,
+      "collisions": 0,
+      "independentSessions": 25,
+      "simultaneousSockets": 25,
+      "uniqueRoomMembers": 19,
+      "concurrentAnswerRequests": 25,
+      "uniqueAnswers": 19,
+      "duplicateScores": 0,
+      "allClientsConverged": true,
+      "participantAdminDenied": true,
+      "invitations": 0,
+      "unchangedFrozenInputs": "PASS",
+      "unchangedAdminDomain": "PASS",
+      "qualification": "One-round exact-cardinality actual synthetic Workerd transport test, not a production roster, full lifecycle retest, live 25-client acceptance or financial certification. Prior 25-profile multi-round and both browser tests retained."
     }
   }
 }

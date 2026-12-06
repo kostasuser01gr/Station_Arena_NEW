@@ -42,7 +42,7 @@
     },
     "P08": {
       "status": "SELF_DECLARED_FROZEN_CANDIDATE_PASS_PRODUCTION_LOCKED",
-      "scope": "Corrected frozen Core retained; unique private mapping verified. Supported private production provisioning, fresh financial admission, exact roster-shape synthetic validation and live acceptance pending. Independent administration is separate, not a Core gate."
+      "scope": "Corrected frozen Core retained; unique private mapping verified. New exact-cardinality Workerd test 19 synthetic profiles / 37 keys / 25 clients PASS; no duplicate answers. Supported private production provisioning, fresh financial admission and affected live acceptance remain outstanding; administration independent."
     }
   },
   "implementationDone": false,
@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Complete exact roster-shape synthetic CI; obtain official supported private production provisioning; fresh resource admission before live writes, exact production roster verification, frozen release upload/deploy, affected live acceptance, main promotion. No admin dependency.",
+  "next": "Obtain official supported private production provisioning capability without retrying or circumventing prior host denial; no new infrastructure. Once established, reconcile fresh bounded resource admission, verify exact 19 real production identities and 37 approved keys, verify frozen transfer and bindings, deploy Core to existing Worker, complete affected live gates and fast-forward main. Independent ChatGPT administration does not block Core. Preserve prior hosted evidence and frozen release; do not replay migrations.",
   "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -94,7 +94,7 @@
     "ciRun": 47679067958
   },
   "coreRelease": {
-    "status": "BLOCKED_SUPPORTED_PROVISIONING_SYNTHETIC_GATE_PENDING",
+    "status": "BLOCKED_SUPPORTED_PRIVATE_PROVISIONING",
     "gates": [
       {
         "id": "CORE-01",
@@ -129,9 +129,9 @@
       {
         "id": "CORE-05",
         "requirement": "Exact 19-profile / 25-active-client concurrency shape, no duplicate scoring",
-        "status": "NEW_TARGETED_SYNTHETIC_PENDING",
+        "status": "HOSTED_EXACT_ROSTER_SHAPE_PASS_LIVE_REQUIRED",
         "dependsOn": [],
-        "evidence": "Previous Workerd used 25 profiles; targeted exact-cardinality synthetic CI added"
+        "evidence": "CI 47680205386 job 146179244806: synthetic 19 profiles, 37 keys, 25 simultaneous sockets, 19 unique answers from 25 answer requests, no duplicate scores, all converged, participant admin denied"
       },
       {
         "id": "CORE-06",
@@ -213,7 +213,7 @@
       "observedAt": "2026-12-06T16:44:31.033Z",
       "qualification": "Historical canonical readback only, not a new provider check"
     },
-    "next": "Complete exact roster-shape synthetic CI; obtain official supported private production provisioning; fresh resource admission before live writes, exact production roster verification, frozen release upload/deploy, affected live acceptance, main promotion. No admin dependency."
+    "next": "Obtain official supported private production provisioning capability without retrying or circumventing prior host denial; no new infrastructure. Once established, reconcile fresh bounded resource admission, verify exact 19 real production identities and 37 approved keys, verify frozen transfer and bindings, deploy Core to existing Worker, complete affected live gates and fast-forward main. Independent ChatGPT administration does not block Core. Preserve prior hosted evidence and frozen release; do not replay migrations."
   },
   "chatGPTAdministration": {
     "status": "BLOCKED_INDEPENDENT_AUTHORIZATION",

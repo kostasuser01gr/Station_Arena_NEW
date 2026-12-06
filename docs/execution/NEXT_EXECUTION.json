@@ -9,11 +9,11 @@
     "R06"
   ],
   "next_eligible_tasks": [
-    "R16",
+    "R17",
     "R02",
     "R06"
   ],
-  "blocked_admission": "R16",
+  "blocked_admission": null,
   "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope. Before any application mutation re-audit intervening revisions and explicit scope. The current tested source is technical evidence, not approval of unresolved policies. Preserve the affected-task hold. Do not repeat 103-page visual review; resolve source gaps and remaining detailed extraction. R06-02 accessibility repair verified; do not reopen without regression evidence. Preserve verified multiplayer reconciliation and public question DTO fixes; do not repeat appendix index searches absent new source access or evidence. R02/R06 remain incomplete; no automatic canonical promotion. Concurrent exam completion and mobile offline recovery are verified in synthetic CI; do not repeat except as regression for relevant changes. Retain all unresolved authorization and source gates. No automatic canonical promotion. Apply the execution constitution in this record; implement only required/supporting changes; no repeated validation without regression concern. Do not reopen verified multiple-answer or sequencing implementation without regression evidence. Do not repeat visual classification or native-image semantic review of these 84 objects; address missing source payloads and remaining extraction/approval only. The constitution governs minimum sufficient changes and no new gates. R02/R06 remain pending; admission and financial holds remain unchanged. Preserve verified continuing-session renewal, 196 private candidate inventory and read-only smoke harness. Do not repeat their unchanged tests or generate extra candidates simply for activity. No name-based recovery or unapproved production provisioning. Preserve the verified dry-run configuration, source/build hashes, private review and synthetic import/rollback evidence; do not repeat unless affected by changes. Real provisioning remains fail-closed.",
   "no_local_user_execution": true,
   "private_content_recovery": {
@@ -290,7 +290,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Approved R15 admission; verify exact authorized frozen release upload path (R16), then provision exact isolated D1 and apply five migrations. R18 provider upload only exact frozen application. No private content until R04/R21.",
+    "exact_next": "Create exact isolated D1 only after fresh target inventory and account readback. Verify empty schema, apply five hash-verified migrations; then use frozen verified public bytes to deploy exact Worker/assets/SQLite DO. No real educational content.",
     "blocking_dependencies": [
       "R16 actual frozen release transfer and authorized provider upload path",
       "R02–R04 real educational source coverage, current-policy and public first-name-only distribution clearance",

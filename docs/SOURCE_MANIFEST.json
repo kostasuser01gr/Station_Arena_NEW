@@ -123,5 +123,6 @@
   ".github/workflows/v8-owner-correction-browser.yml": "ff12ea1fa85604e9b2a6c7a3e2d4cf4cfb3883cc234e99cd46cf8ae1a957cc0a",
   "tests/v8-self-declared.test.mjs": "94bb276653f71f67bd8ca9d21a1316340eb728930150121fe82ec2bfaf35ce99",
   "integration/v8-self-declared-runtime.mjs": "2ea0c84e13b93f05d0b719d7a07728919ecacb4f9b0a7a10188bdd799550ad2f",
-  "tests/v8-self-declared-browser.e2e.mjs": "6ec807b858a57474633ef27339953844fb542328fcdc33cd8a7e1e620b24be9f"
+  "tests/v8-self-declared-browser.e2e.mjs": "6ec807b858a57474633ef27339953844fb542328fcdc33cd8a7e1e620b24be9f",
+  ".github/workflows/v8-release-preflight.yml": "5d38048bfcd6b59f7b6606a8a775a247a02726e71da9589882b6d921cf8d3f97"
 }

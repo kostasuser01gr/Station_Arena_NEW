@@ -418,5 +418,84 @@
       "identifiedPlanChanges": 0
     },
     "qualification": "Delayed account-scope observations, not current plan or invoice certification; no production write, deployment or new resource during correction."
+  },
+  "selfDeclaredObservation": {
+    "observedAt": "2026-12-06T16:44:55.807Z",
+    "workersRequests": 2532,
+    "d1Reads": 596485,
+    "d1Writes": 12420,
+    "doRawInvocations": 1033,
+    "doDurationGbSeconds": 42.33938496,
+    "d1Bytes": 1994752,
+    "workers": 9,
+    "d1": 6,
+    "doNamespaces": 5,
+    "deltaSinceOwnerCorrectionObservation": {
+      "workersRequests": 0,
+      "d1Reads": 0,
+      "d1Writes": 0,
+      "d1StorageBytes": 0,
+      "doDurationGbSeconds": 0
+    },
+    "audit": {
+      "count": 4,
+      "complete": true,
+      "identifiedPlanChanges": 0
+    },
+    "qualification": "Delayed account-scope telemetry; readback itself measured 2888 rows, not necessarily yet in provider observation. No production writes, new resources or paid operations initiated. Current plan, billing ledger and shared DO storage remain uncertified."
+  },
+  "selfDeclaredAffectedEnvelope": {
+    "entry": {
+      "result": "PASS",
+      "scenario": "self-declared-workerd-25-entry",
+      "clients": 25,
+      "profiles": 25,
+      "invitationCount": 0,
+      "requests": 25,
+      "d1Reads": 323,
+      "d1Writes": 100,
+      "d1Statements": 100,
+      "metaComplete": true,
+      "production": false
+    },
+    "mixed": {
+      "result": "PASS",
+      "scenario": "self-declared-v8-workerd-mixed-25",
+      "clients": 25,
+      "rounds": 5,
+      "elapsedMs": 2261,
+      "requests": 337,
+      "gets": 175,
+      "posts": 161,
+      "upgrades": 1,
+      "frames": 3276,
+      "logicalEvents": 3275,
+      "uniqueAnswers": 125,
+      "journalRevisions": 156,
+      "pointsPerPlayer": 600,
+      "roundSyncMaxMs": 139,
+      "answerSyncMaxMs": 215,
+      "ackLatencyMs": {
+        "n": 125,
+        "p50": 124.7185669999999,
+        "p95": 166.10957599999983,
+        "p99": 170.36504800000012,
+        "max": 170.425749
+      },
+      "roundSyncP95Ms": 139,
+      "answerSyncP95Ms": 215,
+      "d1RowsRead": 79059,
+      "d1RowsWritten": 1425,
+      "d1Statements": 2769,
+      "meterGenerationStable": true,
+      "syntheticRemoteAnswerDelayMs": 35,
+      "peakConcurrentUpgradeSnapshotReads": 24,
+      "peakConcurrentJoinBatches": 24,
+      "peakConcurrentAnswerBatches": 25,
+      "answerBatches": 130,
+      "publicationFlushes": 137,
+      "production": false
+    },
+    "qualification": "Measured fresh name-entry and mixed phase, not complete incremental provider billable usage. Previous full envelope remains historical, excluding superseded recovery/linked-history operations. Reconcile current reserve before live admission."
   }
 }

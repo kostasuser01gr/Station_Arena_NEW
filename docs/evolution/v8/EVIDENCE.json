@@ -926,7 +926,7 @@
     }
   },
   "selfDeclared": {
-    "status": "TARGETED_CI_PASS_INTEGRATED_PENDING",
+    "status": "AFFECTED_INTEGRATION_PASS_FREEZE_PENDING",
     "authority": "Owner explicit self-declared quiz access and impersonation risk acceptance",
     "priorCheckpoint": "31741c8715c8ebe0afaf303af1a710f03e1f176e",
     "scope": "Name recognition is not verified identity. Unique registry match only, all alias associations counted including suspended; same profile across devices, no profile creation from login, existing rate cap. No invitation login; private archive joins and legacy link API disabled for self-declared candidate; legacy proof recovery remains separate. No participant admin privilege. Private roster not transmitted or provisioned.",
@@ -949,8 +949,181 @@
       "entriesWithUniqueKey": 17,
       "entriesWithoutUniqueKey": 2,
       "rawFieldsOutput": false,
-      "privateReadOnly": true
+      "privateReadOnly": true,
+      "decisionNotePrepared": true,
+      "oldInvitationsSuperseded": true
     },
-    "testTransition": "Prior invitation and linked-history tests are historical evidence at prior commits; active tests changed to current owner-authorized contracts, retaining unaffected lifecycle assertions. New actual Workerd and browser affected runs only."
+    "testTransition": "Prior invitation and linked-history tests are historical evidence at prior commits; active tests changed to current owner-authorized contracts, retaining unaffected lifecycle assertions. New actual Workerd and browser affected runs only.",
+    "integration": {
+      "source": "c07251ff00e6f8a2bc72571b5d9624b610cf0b85",
+      "run": 47674791359,
+      "job": 146161966470,
+      "conclusion": "success",
+      "tests": 15,
+      "failures": 0,
+      "typecheck": "PASS",
+      "build": "PASS",
+      "actualRuntime": [
+        {
+          "result": "PASS",
+          "scenario": "self-declared-workerd-25-entry",
+          "clients": 25,
+          "profiles": 25,
+          "invitationCount": 0,
+          "requests": 25,
+          "d1Reads": 323,
+          "d1Writes": 100,
+          "d1Statements": 100,
+          "metaComplete": true,
+          "production": false
+        },
+        {
+          "result": "PASS",
+          "scenario": "self-declared-v8-mixed-workspace",
+          "participants": 25,
+          "teamCompletions": 25,
+          "historyPerParticipant": 5,
+          "privateNamedFeed": 0,
+          "practiceCompletions": 25,
+          "totalAttempts": 150,
+          "reconnect": true,
+          "production": false
+        },
+        {
+          "result": "PASS",
+          "scenario": "self-declared-v8-workerd-mixed-25",
+          "clients": 25,
+          "rounds": 5,
+          "elapsedMs": 2261,
+          "requests": 337,
+          "gets": 175,
+          "posts": 161,
+          "upgrades": 1,
+          "frames": 3276,
+          "logicalEvents": 3275,
+          "uniqueAnswers": 125,
+          "journalRevisions": 156,
+          "pointsPerPlayer": 600,
+          "roundSyncMaxMs": 139,
+          "answerSyncMaxMs": 215,
+          "ackLatencyMs": {
+            "n": 125,
+            "p50": 124.7185669999999,
+            "p95": 166.10957599999983,
+            "p99": 170.36504800000012,
+            "max": 170.425749
+          },
+          "roundSyncP95Ms": 139,
+          "answerSyncP95Ms": 215,
+          "d1RowsRead": 79059,
+          "d1RowsWritten": 1425,
+          "d1Statements": 2769,
+          "meterGenerationStable": true,
+          "syntheticRemoteAnswerDelayMs": 35,
+          "peakConcurrentUpgradeSnapshotReads": 24,
+          "peakConcurrentJoinBatches": 24,
+          "peakConcurrentAnswerBatches": 25,
+          "answerBatches": 130,
+          "publicationFlushes": 137,
+          "production": false
+        },
+        {
+          "result": "PASS",
+          "scenario": "self-declared-v8-browser",
+          "browser": "chromium",
+          "firstNameOnlyForm": true,
+          "unambiguousFreshNameEntry": true,
+          "ambiguousFreshNameDenied": true,
+          "noMandatoryInvitationForm": true,
+          "existingSessionContinuity": true,
+          "participantAdminDenied": true,
+          "equalCollaboration": true,
+          "privateProfileIsolation": true,
+          "viewportWidths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1024,
+            1440,
+            1920
+          ],
+          "production": false,
+          "qualification": "Fresh synthetic name-only entry and session continuity; no production enrollment or positive admin mutation claimed."
+        },
+        {
+          "result": "PASS",
+          "scenario": "self-declared-v8-browser",
+          "browser": "webkit",
+          "firstNameOnlyForm": true,
+          "unambiguousFreshNameEntry": true,
+          "ambiguousFreshNameDenied": true,
+          "noMandatoryInvitationForm": true,
+          "existingSessionContinuity": true,
+          "participantAdminDenied": true,
+          "equalCollaboration": true,
+          "privateProfileIsolation": true,
+          "viewportWidths": [
+            320,
+            375,
+            390,
+            430,
+            768,
+            1024,
+            1440,
+            1920
+          ],
+          "production": false,
+          "qualification": "Fresh synthetic name-only entry and session continuity; no production enrollment or positive admin mutation claimed."
+        }
+      ],
+      "qualification": "Isolated synthetic D1/Workerd/browser fixtures. Name declaration and existing session continuity, not verified human identity or positive administrator authority. No production activity."
+    },
+    "productionReadback": {
+      "observedAt": "2026-12-06T16:44:31.033Z",
+      "registryCount": 0,
+      "aliasKeys": 0,
+      "invitations": 0,
+      "legacyLinks": 0,
+      "schemaObjects": 18,
+      "foreignKeyViolations": 0,
+      "bank": {
+        "questions": 196,
+        "options": 621,
+        "categories": 12
+      },
+      "unknown": 171,
+      "test": 27,
+      "rowsRead": 2888,
+      "rowsWritten": 0,
+      "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "trafficPercent": 100
+    },
+    "resourceObservation": {
+      "observedAt": "2026-12-06T16:44:55.807Z",
+      "workersRequests": 2532,
+      "d1Reads": 596485,
+      "d1Writes": 12420,
+      "doRawInvocations": 1033,
+      "doDurationGbSeconds": 42.33938496,
+      "d1Bytes": 1994752,
+      "workers": 9,
+      "d1": 6,
+      "doNamespaces": 5,
+      "deltaSinceOwnerCorrectionObservation": {
+        "workersRequests": 0,
+        "d1Reads": 0,
+        "d1Writes": 0,
+        "d1StorageBytes": 0,
+        "doDurationGbSeconds": 0
+      },
+      "audit": {
+        "count": 4,
+        "complete": true,
+        "identifiedPlanChanges": 0
+      },
+      "qualification": "Delayed account-scope telemetry; readback itself measured 2888 rows, not necessarily yet in provider observation. No production writes, new resources or paid operations initiated. Current plan, billing ledger and shared DO storage remain uncertified."
+    }
   }
 }

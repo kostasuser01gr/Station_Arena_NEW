@@ -18,5 +18,18 @@
       "classification": "BLOCKED",
       "operation": "Initial private identity on unrecognized device, collision resolution without identity proof, real registry provisioning under prior tool denial, app-specific independently authenticated admin mutation, corrected freeze/promotion/live acceptance"
     }
-  ]
+  ],
+  "supersedingDecision": {
+    "authority": "Direct owner final self-declared identity decision",
+    "classification": "EXPLICITLY_AUTHORIZED",
+    "ordinaryQuizImpersonationLimitationAccepted": true,
+    "administrativeImpersonationNotAuthorized": true,
+    "legacyPrivateHistoryExposureNotAuthorized": true,
+    "approvedUniqueVariationsOnly": true,
+    "blocked": [
+      "Two unique approved name variations",
+      "Supported private registry provisioning",
+      "Positive independently authorized ChatGPT admin mutation"
+    ]
+  }
 }

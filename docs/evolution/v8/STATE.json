@@ -13,35 +13,35 @@
   },
   "workstreams": {
     "P01": {
-      "status": "ROSTER_VERIFIED_PROVISIONING_BLOCKED",
-      "scope": "19 verified private stable IDs retained; two alias collision keys; unique approved variations for affected participants outstanding; no production provisioning retry"
+      "status": "VERIFIED_MAPPING_17_UNIQUE_2_ALIAS_DECISIONS_PROVISIONING_BLOCKED",
+      "scope": "19 private permanent IDs, 17 have unambiguous approved name recognition, 2 require owner-confirmed unique variants. Private correction note prepared, no invitation prerequisite or private provisioning retry."
     },
     "P02": {
-      "status": "SELF_DECLARED_IMPLEMENTED_PENDING_CI",
-      "scope": "Name-only access to active preprovisioned unique quiz identity, independent session, rate bound, no automatic registration, no invitation; no legacy linked history or admin privilege."
+      "status": "SELF_DECLARED_HOSTED_PASS",
+      "scope": "Approved unique name access to pre-provisioned quiz profile, independent retained sessions, collision denial, no verified human identity claim, no invitation or extra participant step; legacy private history excluded."
     },
     "P03": {
-      "status": "HOSTED_RESIDUAL_VALIDATED",
+      "status": "AFFECTED_HOSTED_PASS",
       "scope": "Unified paginated private history of practice/exam/multiplayer/individual and collective challenges/collaboration; lifecycle statuses, safe latest-eligible resume, idempotency, revision-aware focus/online preference refresh validated. Other historical activities remain visible."
     },
     "P04": {
-      "status": "HOSTED_RESIDUAL_VALIDATED",
-      "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links; combined owned history, lifetime totals, mastery and adaptive question selection"
+      "status": "AFFECTED_HOSTED_PASS",
+      "scope": "Ordinary quiz history, lifetime totals, preferences, mastery, recommendations, milestones and activity continuity; legacy associations retained but not read into self-declared quiz profiles."
     },
     "P05": {
-      "status": "PARTICIPANT_BOUNDARY_HOSTED_PASS_ADMIN_MUTATION_BLOCKED",
-      "scope": "Real registry-scoped team directory, goals/challenges/activities/announcements, operator creation/closure, transactional participant-reported completion and opt-in feed"
+      "status": "AFFECTED_COLLABORATION_PASS_ADMIN_MUTATION_BLOCKED",
+      "scope": "Participant collaboration and team analytics passed with independent admin boundary. Positive authorized management of shared content remains pending."
     },
     "P06": {
-      "status": "PARTICIPANT_PRIVACY_BOUNDARY_HOSTED_PASS_ADMIN_MUTATION_BLOCKED",
-      "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
+      "status": "AFFECTED_PRIVACY_PASS_ADMIN_MUTATION_BLOCKED",
+      "scope": "Registry scoped visibility, self-declared profile limitation, private legacy exclusion, no participant admin writes, aggregate analytics and declared named contribution preference."
     },
     "P07": {
-      "status": "CORRECTED_ENTRY_AND_TEAM_BROWSER_PASS",
-      "scope": "Chromium/WebKit, eight widths, entry/recovery widths, four-theme contrast, keyboard focus/current navigation, reduced motion, activity timeline and cross-device preference refresh pass. Not formal full WCAG certification."
+      "status": "SELF_DECLARED_BROWSER_PASS",
+      "scope": "Actual Chromium/WebKit, eight widths, fresh unique name-only entry, ambiguous denial, session continuity, equal collaboration and no activation/recovery forms. Earlier unaffected PWA/accessibility evidence retained."
     },
     "P08": {
-      "status": "REVISED_SOURCE_PENDING_VALIDATION",
+      "status": "AFFECTED_HOSTED_PASS_CORRECTED_FREEZE_PENDING",
       "scope": "Frozen source and 11 exact release files verified; V8-specific controlled admission; all five migrations applied once with unchanged preexisting fingerprints; postmigration usage within reserve. Private provisioning security stop; no upload or live acceptance."
     }
   },
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Recover self-declared affected integration CI. 17/19 have unique approved keys, two require explicit unique variations. Private provisioning and independent positive administration still blocked.",
-  "executionStatus": "SELF_DECLARED_CANDIDATE_VALIDATION"
+  "next": "Recover credential-free corrected release preflight. Then resolve two unique approved alias decisions and supported private provisioning/admin positive mutation. No security bypass, no migration replay. Do not deploy empty registry.",
+  "executionStatus": "SELF_DECLARED_HOSTED_PASS_FREEZE_PENDING"
 }

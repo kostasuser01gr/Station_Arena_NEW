@@ -3695,5 +3695,105 @@
     "ownerLocalActions": 0,
     "newPaidServices": 0,
     "productionComplete": false
+  },
+  "final_two_precision_corrections_20261206": {
+    "event": "authorized_final_two_precision_corrections",
+    "date": "2026-12-06",
+    "parent": "a96edeaaec4de52701b62b88bbae1bf0aec51b2a",
+    "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "activeVersion": 5,
+    "authorization": "User directive 2026-12-06 explicitly authorizes only the two identified assessment precision corrections and technical review; no public distribution approval or independent human approval supplied.",
+    "candidate": {
+      "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+      "parentContentVersion": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+      "archive": "Station-Arena-Private-196-Precision-Final-2f444065-20261206.zip",
+      "archiveBytes": 152433,
+      "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+      "bankSha256": "379d88df62b06572c2815ddbde9f40c927b2699270bd2bc8e7923046cf8b9f94",
+      "indexSha256": "00d5fe227b74446dff8344fdfefe5ad645f17fcbeced048cb1596a4c1c653f12",
+      "sqlSha256": "98d3e813c7f18895fd43597c499baa02016f6a6ea8cd136aeb95a8ef84a1095d",
+      "sourceSha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+      "questions": 196,
+      "options": 621,
+      "categories": 12,
+      "unchangedRows": 194,
+      "correctedRows": 2,
+      "questionIdsPreserved": 196,
+      "optionIdsPreserved": 621,
+      "answerKeysPreserved": 196,
+      "formatsPreserved": true,
+      "enabled": 0,
+      "parentPreserved": true,
+      "storage": "Personal private Library; exact byte readback PASS",
+      "approval": "PENDING"
+    },
+    "validation": {
+      "affectedSourceSpanHashes": "2/2 MATCH",
+      "manualHash": "MATCH",
+      "unchangedRowsStructuralEquality": "194/194 PASS",
+      "allIdsAndAnswerKeys": "PASS",
+      "normalizedPromptDuplicates": 0,
+      "duplicateOptions": 0,
+      "sqlRoundtrip": "PASS",
+      "sqliteIntegrity": "PASS",
+      "archiveCRC": "PASS",
+      "canonicalPrepareContentVersionExcerpt": "PASS_196",
+      "tamperedBankRejected": true,
+      "tamperedIndexRejected": true,
+      "validatorExcerptSha256": "de1a03b43437991408025f39098b4348c35648efbb7c45de6bf7ac86bf5d569b",
+      "privateLibraryReadback": "BOTH EXACT SHA256 MATCH",
+      "qualification": "Targeted private correction and technical QA only. No human approval, current-policy confirmation, or live import."
+    },
+    "approvalPackage": {
+      "name": "Station-Arena-Exact-Version-Approval-Request-2f444065.json",
+      "sha256": "fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1",
+      "bytes": 131834,
+      "records": 196,
+      "approvedIds": 0,
+      "fields": {
+        "operational": false,
+        "translation": false,
+        "assessment": false,
+        "sourceCompleteness": false,
+        "nameOnlyDistributionCleared": false
+      },
+      "storage": "Private Library; readback PASS"
+    },
+    "methodology": {
+      "status": "PROPOSED_NOT_APPROVED",
+      "classification": "Minimal internal acceptance-method reconciliation; no new gates",
+      "provenance": [
+        {
+          "type": "INTERNAL_PROJECT_REQUIREMENT",
+          "source": "scripts/private-content-import.mjs, comment immediately preceding activateContent: approval supplied by trusted operator after independent human review. approvalMatches requires exact version, operational, translation, assessment, sourceCompleteness, nameOnlyDistributionCleared and all unique question IDs. R04 canonical scope also requires independent review. This does not itself establish a company-mandated human reviewer."
+        },
+        {
+          "type": "OWNER_REQUIREMENT",
+          "source": "Explicit current owner directive authorizes all technically achievable educational validation, and asks to propose amendment rather than silently remove independent human review. Manual is approved educational scope."
+        },
+        {
+          "type": "COMPANY_AUTHORITY_AND_CONFIDENTIALITY",
+          "source": "Prior owner attestation of company Manual-based training authorization preserved. Current-policy confirmation and unrestricted public internet first-name-only distribution remain unverified; no independent legal/company-policy conclusion beyond recorded authority."
+        },
+        {
+          "type": "TECHNICAL_QA",
+          "source": "R02 native visual/source inspection and OCR, R03 semantic coverage, R04 source/linguistic/assessment validation; prior actual evidence retained. Literal OCR and irrelevant missing workbook recovery are not substitutes for semantic completeness."
+        }
+      ],
+      "amendment": "For R02/R03 and the technical portion of R04, accept reproducible source-grounded agent review (including existing visual inspection and direct native text extraction in place of unnecessary literal OCR where no relevant instructional content is lost), bilingual and answer/distractor validation, and exact-version integrity evidence as the technical acceptance method. Label it agent validation, never independent human or company approval. Retain all substantive educational quality and coverage criteria, explicit exact-version operator acceptance, current-company-policy confirmation for applicable content, and explicit company authorization for unrestricted first-name-only public internet distribution. Retain importer approvalMatches, all-ID coverage, separate trusted approval, disabled staging and guarded activation; no change to gate denominator. Apply only after explicit owner acceptance of the methodological amendment and evidence sufficient for each field.",
+      "unresolvedExternal": "One company-authorized confirmation covering the final exact content version, applicable current operational policies (including the two corrected policy-dependent questions) and distribution to any internet visitor entering a first name without verified employment. If permission is narrower, do not activate outside it. No fabricated signer, approval, or policy."
+    },
+    "auth02": {
+      "decision": "Retain existing indexed queries and safeguards; no speculative migration or code changes.",
+      "evidence": "Prior actual D1 measurements and 12-case equivalent-ranking benchmark retained. No new workload evidence since activation remains blocked.",
+      "calibration": "25 simultaneous capacity is not 250 distinct daily activity/registration entries or 250 per-participant mutations. Entry guard covers new registrations, not all existing sessions. Mutation counter covers authenticated POST except logout, not GET or all shared-account costs. 250*250=62500 nominal mutation admissions under a hypothetical fixed set of 250 distinct participants, not an actual global bound; each mutation may perform multiple writes. Existing safeguards reduce abuse risk but do not guarantee quota availability. Observed maximum 17 daily mutations, prior 25-client workload accepted; no demonstrated current deficit warrants arbitrary replacement or removal. Financial boundary from provider Free plan, availability remains conditional on all shared quotas. Complete calibration with legitimately activated workload; no preactivation speculative scalability gate.",
+      "sourceChanges": 0,
+      "providerMutations": 0
+    },
+    "gateStatesUnchanged": true,
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
+    "productionComplete": false
   }
 }

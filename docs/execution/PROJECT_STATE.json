@@ -287,13 +287,16 @@
     "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
   },
   "current_private_content": {
-    "content_version": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+    "content_version": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
     "questions": 196,
     "options": 621,
+    "categories": 12,
     "activated": 0,
-    "approval": "PENDING_EXISTING_EXACT_VERSION_REVIEW_AND_DISTRIBUTION",
-    "qualification": "Targeted corrected disabled candidate; prior reviewed archive and recorded company training authorization preserved. Exact revised version requires independent approval. VALIDATION_REPORT.json#targeted_educational_coverage_20261206 is current candidate evidence.",
-    "approval_request_sha256": "502dfd0ee910ae5352a793672261a7a7dbc6c3eec15ad178083e78bb064e5475"
+    "approval": "PENDING_EXACT_VERSION_METHODOLOGY_AND_COMPANY_AUTHORIZATION",
+    "approval_request_sha256": "fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1",
+    "archive_sha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+    "parent_content_version": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+    "qualification": "Two authorized precision corrections complete, 194 unchanged; private byte readback and prepare excerpt PASS. Current production v5 unchanged."
   },
   "current_authorization": {
     "status": "AFFECTED_TASKS_FROZEN",

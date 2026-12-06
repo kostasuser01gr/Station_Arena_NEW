@@ -180,6 +180,30 @@
       "enabled": 0,
       "storage": "Personal private Library; exact byte readback PASS; no private data in GitHub",
       "approval": "PENDING_EXACT_VERSION"
+    },
+    "final_precision_candidate": {
+      "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+      "parentContentVersion": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+      "archive": "Station-Arena-Private-196-Precision-Final-2f444065-20261206.zip",
+      "archiveBytes": 152433,
+      "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+      "bankSha256": "379d88df62b06572c2815ddbde9f40c927b2699270bd2bc8e7923046cf8b9f94",
+      "indexSha256": "00d5fe227b74446dff8344fdfefe5ad645f17fcbeced048cb1596a4c1c653f12",
+      "sqlSha256": "98d3e813c7f18895fd43597c499baa02016f6a6ea8cd136aeb95a8ef84a1095d",
+      "sourceSha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+      "questions": 196,
+      "options": 621,
+      "categories": 12,
+      "unchangedRows": 194,
+      "correctedRows": 2,
+      "questionIdsPreserved": 196,
+      "optionIdsPreserved": 621,
+      "answerKeysPreserved": 196,
+      "formatsPreserved": true,
+      "enabled": 0,
+      "parentPreserved": true,
+      "storage": "Personal private Library; exact byte readback PASS",
+      "approval": "PENDING"
     }
   },
   "active_workflow": {
@@ -335,18 +359,18 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": false,
-    "exact_next": "Use VALIDATION_REPORT.json#final_blocker_precision_20261206. Exact frozen archive and existing private approval packet confirmed, two recorded assessment concerns individually explained privately; do not rebuild or reopen unchanged reviews. Indexed adaptive query retained after 12-case equivalent-ranking alternative benchmark; pre-grouped rewrite rejected on measured VM-instruction regression. Existing local authoritative-result presentation retained; no speculative aggregation migration or new caps. Do not make scalability optimization a precondition to authorized educational staging. Obtain completed existing exact-version approval packet with actual operational/current-policy, linguistic, assessment, source-completeness and unrestricted first-name-only distribution evidence and approved IDs. Then execute existing importer disabled staging, exact readback, authorized activation, real educational workload and final AUTH-02/feature/privacy/security/history-preserving rollback/financial acceptance. No repeat deployment or completed CI. Active v5 and 17 verified gates unchanged.",
+    "exact_next": "Use VALIDATION_REPORT.json#final_two_precision_corrections_20261206. New exact private version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b, 196/621/12, 2 authorized precision corrections, 194 unchanged, all IDs/keys unchanged; private readback PASS. Do not recover, regenerate or repeat review. Existing approval package Station-Arena-Exact-Version-Approval-Request-2f444065.json SHA256 fc1b0444033589ebc2b0a7ae63b43d54e9f97b524c9a1ed992613a2ffccd59a1 remains unapproved. Obtain explicit owner acceptance of proposed educational technical validation method or existing independent review, plus genuine applicable company current-policy and unrestricted public first-name-only distribution authorization for exact version. Do not infer approval. Only then complete R02/R03/R04 per evidence and stage through existing importer, verify, activate, test real functionality and AUTH-02, privacy, security, rollback, post-activation financial verification. Keep v5 and R15-R20 unchanged. No speculative scale work, CI replay or deployment.",
     "blocking_dependencies": [
-      "R02/R03/R04: existing exact-version educational and public distribution approval fields remain false; two assessment precision qualifications addressed privately, not new approval gates.",
-      "R06: existing AUTH-02 policy/shared availability qualification and real educational feature acceptance; no material pre-activation optimization demonstrated.",
-      "R21: genuine exact-version approval before import/activation.",
-      "R22–R24: actual approved content functionality, privacy/security, rollback and final financial verification."
+      "R02/R03/R04: existing independent educational acceptance or explicit methodology amendment and sufficient technical evidence; actual applicable current policy and public distribution authorization missing.",
+      "R06: post-activation real feature and AUTH-02 availability validation; existing guards retained.",
+      "R21: exact-version approval before actual import and activation.",
+      "R22–R24: actual approved content, functionality/security/privacy, content rollback and final financial verification."
     ],
     "cloud_writes": 18,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,
-    "qualification": "Targeted independent work specified for this checkpoint completed; dependent activation and subsequent real-content checks remain blocked by existing approval requirements. No terminal success asserted."
+    "qualification": "Targeted two-row corrections, necessary integrity validation, private persistence and method provenance/reconciliation complete. Real content operations depend on actual remaining approval. No terminal success asserted."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -391,5 +415,29 @@
     "approval_date": "2026-12-06",
     "approval_source": "Explicit current owner instruction approving recorded amendment and accepting residual availability risk for bounded synthetic validation, without spending; no real content authorization added.",
     "contract_revision": "13fa026d8624e348a123bee48384082dbd39d890"
+  },
+  "educational_methodology_amendment": {
+    "status": "PROPOSED_NOT_APPROVED",
+    "classification": "Minimal internal acceptance-method reconciliation; no new gates",
+    "provenance": [
+      {
+        "type": "INTERNAL_PROJECT_REQUIREMENT",
+        "source": "scripts/private-content-import.mjs, comment immediately preceding activateContent: approval supplied by trusted operator after independent human review. approvalMatches requires exact version, operational, translation, assessment, sourceCompleteness, nameOnlyDistributionCleared and all unique question IDs. R04 canonical scope also requires independent review. This does not itself establish a company-mandated human reviewer."
+      },
+      {
+        "type": "OWNER_REQUIREMENT",
+        "source": "Explicit current owner directive authorizes all technically achievable educational validation, and asks to propose amendment rather than silently remove independent human review. Manual is approved educational scope."
+      },
+      {
+        "type": "COMPANY_AUTHORITY_AND_CONFIDENTIALITY",
+        "source": "Prior owner attestation of company Manual-based training authorization preserved. Current-policy confirmation and unrestricted public internet first-name-only distribution remain unverified; no independent legal/company-policy conclusion beyond recorded authority."
+      },
+      {
+        "type": "TECHNICAL_QA",
+        "source": "R02 native visual/source inspection and OCR, R03 semantic coverage, R04 source/linguistic/assessment validation; prior actual evidence retained. Literal OCR and irrelevant missing workbook recovery are not substitutes for semantic completeness."
+      }
+    ],
+    "amendment": "For R02/R03 and the technical portion of R04, accept reproducible source-grounded agent review (including existing visual inspection and direct native text extraction in place of unnecessary literal OCR where no relevant instructional content is lost), bilingual and answer/distractor validation, and exact-version integrity evidence as the technical acceptance method. Label it agent validation, never independent human or company approval. Retain all substantive educational quality and coverage criteria, explicit exact-version operator acceptance, current-company-policy confirmation for applicable content, and explicit company authorization for unrestricted first-name-only public internet distribution. Retain importer approvalMatches, all-ID coverage, separate trusted approval, disabled staging and guarded activation; no change to gate denominator. Apply only after explicit owner acceptance of the methodological amendment and evidence sufficient for each field.",
+    "unresolvedExternal": "One company-authorized confirmation covering the final exact content version, applicable current operational policies (including the two corrected policy-dependent questions) and distribution to any internet visitor entering a first name without verified employment. If permission is narrower, do not activate outside it. No fabricated signer, approval, or policy."
   }
 }

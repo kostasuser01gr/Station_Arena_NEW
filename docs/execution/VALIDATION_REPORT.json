@@ -75,7 +75,78 @@
       "secret_storage": "ABSENT"
     }
   },
-  "live_cloudflare": "NOT_EXECUTED",
+  "live_cloudflare": {
+    "0": "N",
+    "1": "O",
+    "2": "T",
+    "3": "_",
+    "4": "E",
+    "5": "X",
+    "6": "E",
+    "7": "C",
+    "8": "U",
+    "9": "T",
+    "10": "E",
+    "11": "D",
+    "d1_provisioning": {
+      "name": "station-arena-new-db",
+      "uuid": "6955c847-d8c4-4255-a73a-ba12682e4985",
+      "createdAt": "2026-12-06T06:58:55.177Z",
+      "created": true,
+      "initialReadback": "Initial immediate readback mismatch; subsequent complete independent list/detail and empty schema readback verified. No duplicate create.",
+      "inventoryBefore": 5,
+      "inventoryAfter": 6,
+      "emptyBefore": true,
+      "identityVerified": true,
+      "migrations": [
+        {
+          "path": "migrations/0000_isolation.sql",
+          "sha256": "51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa",
+          "statements": 2,
+          "rowsRead": 6,
+          "rowsWritten": 3
+        },
+        {
+          "path": "migrations/0001.sql",
+          "sha256": "8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0",
+          "statements": 16,
+          "rowsRead": 20,
+          "rowsWritten": 45
+        },
+        {
+          "path": "migrations/0002.sql",
+          "sha256": "5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16",
+          "statements": 5,
+          "rowsRead": 10,
+          "rowsWritten": 5
+        },
+        {
+          "path": "migrations/0003_daily_budget_day.sql",
+          "sha256": "3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5",
+          "statements": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        },
+        {
+          "path": "migrations/0004_room_event_journal.sql",
+          "sha256": "f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317",
+          "statements": 1,
+          "rowsRead": 1,
+          "rowsWritten": 4
+        }
+      ],
+      "schemaVerified": true,
+      "applicationTables": 14,
+      "emptyApplication": {
+        "questions": 0,
+        "players": 0,
+        "events": 0
+      },
+      "sourceCommit": "6646fb469447431788894b183e2168fa10b506ca",
+      "privateContentImported": false
+    },
+    "workerDeployed": false
+  },
   "ledger_checks": [
     "unique IDs",
     "dependency references",

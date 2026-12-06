@@ -7,6 +7,16 @@ const validId=id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id);
 const read=async(db,sql,...params)=>(await db.prepare(sql).bind(...params).all()).results;
 const first=(db,sql,...params)=>db.prepare(sql).bind(...params).first();
 const safeError=e=>e instanceof HttpError?json({error:e.message},e.status):json({error:'Synchronization temporarily unavailable'},503);
+// Refuse unauthenticated/unknown room traffic before invoking a DO namespace.
+// The object independently revalidates the operation at its authoritative boundary.
+async function admitRoom(request,db,id,join=false){
+ await verifyDatabase(db);
+ const p=await auth(request,db);
+ const r=await first(db,'SELECT r.status,r.created,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
+ if(!r||(!r.member&&(!join||r.status!=='lobby')))return json({error:'Room not found'},404);
+ if(r.status!=='finished'&&r.created<Date.now()-3600000)return json({error:'Room expired'},410);
+ return null;
+}
 function withCapability(response){
  if(!response.ok||!response.headers.get('content-type')?.includes('application/json'))return response;
  return response.json().then(data=>data?.id&&Array.isArray(data.players)?json({...data,realtime:true},response.status):json(data,response.status));
@@ -122,12 +132,14 @@ export default {async fetch(request,env){
   // the actual session and membership, never trusts client-supplied identity headers.
   if(match?.[2]==='events'){
    if(request.method!=='GET'||request.headers.get('Origin')!==url.origin||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'Origin or upgrade rejected'},403);
+   const denied=await admitRoom(request,env.DB,match[1]);if(denied)return denied;
    return await env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(match[1])).fetch(request);
   }
   if(request.method==='POST'&&(path==='/api/rooms/join'||['advance','answer'].includes(match?.[2]))){
    if(request.headers.get('Origin')!==url.origin)return json({error:'Origin rejected'},403);
    const id=match?.[1]??(await body(request.clone())).id;
    if(!validId(id))return json({error:'Room not found'},404);
+   const denied=await admitRoom(request,env.DB,id,path==='/api/rooms/join');if(denied)return denied;
    return await env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(id)).fetch(request);
   }
   if(path==='/api/logout'&&request.method==='POST'&&request.headers.get('Origin')===url.origin){

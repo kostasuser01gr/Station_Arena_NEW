@@ -1,6 +1,6 @@
 export type Locale = "el" | "en";
 export type Theme = "light" | "dark" | "oled" | "contrast";
-export type RouteId = "home" | "learn" | "practice" | "arena" | "manual" | "analytics" | "settings" | "profile";
+export type RouteId = "home" | "learn" | "practice" | "arena" | "manual" | "analytics" | "settings" | "profile" | "team";
 
 export interface PlayerProfile {
   id: string;

@@ -13,6 +13,7 @@ const paths: Record<string, React.ReactNode> = {
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   bookmark: <path d="M6 3h12v19l-6-4-6 4z"/>,
   user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+  team: <><circle cx="9" cy="8" r="3"/><path d="M2 20a7 7 0 0 1 14 0M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 4 6"/></>,
   wifi: <><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></>,
   download: <><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></>,
   sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></>,

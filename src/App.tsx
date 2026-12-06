@@ -11,14 +11,15 @@ import { exportProgress } from "./services/storage";
 import { RecoveryEntry, RecoverySettings } from "./features/Recovery";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
+import {TeamHub} from "./features/TeamHub";
 import type {Preferences} from "./domain/models";
 
 const copy = {
-  el: { profile:"Προφίλ", home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
-  en: { profile:"My profile", home: "Home", learn: "Learn", practice: "Practice", arena: "Arena", manual: "Manual", analytics: "Insights", settings: "Settings", search: "Search or command…", greeting: "Good morning", station: "Heraklion Airport Station", goal: "Today’s goal", question: "questions", start: "Start practice" },
+  el: { team:"Ομάδα", profile:"Προφίλ", home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
+  en: { team:"Team hub", profile:"My profile", home: "Home", learn: "Learn", practice: "Practice", arena: "Arena", manual: "Manual", analytics: "Insights", settings: "Settings", search: "Search or command…", greeting: "Good morning", station: "Heraklion Airport Station", goal: "Today’s goal", question: "questions", start: "Start practice" },
 };
 
-const nav: Array<[RouteId, string]> = [["home", "home"], ["profile","user"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
+const nav: Array<[RouteId, string]> = [["home", "home"], ["profile","user"], ["team","team"], ["learn", "learn"], ["practice", "bolt"], ["arena", "arena"], ["manual", "manual"], ["analytics", "chart"]];
 
 function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   const { state } = useApp();
@@ -94,6 +95,7 @@ function Shell() {
       <div className="route-content">
         {state.route === "home" && <Dashboard go={go}/>}
         {state.route === "profile" && <PersonalWorkspace go={go}/>}
+        {state.route === "team" && <TeamHub/>}
         {state.route === "learn" && <Learning go={go}/>}
         {state.route === "practice" && <CloudPractice/>}
         {state.route === "arena" && <CloudArena/>}
@@ -102,7 +104,7 @@ function Shell() {
         {state.route === "settings" && <Settings/>}
       </div>
     </div>
-    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.slice(0, 5).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
+    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
     {palette && <CommandPalette close={() => setPalette(false)} go={go}/>}
   </div>;
 }

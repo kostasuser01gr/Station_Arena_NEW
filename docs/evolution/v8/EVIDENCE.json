@@ -36,7 +36,18 @@
     "qualification": "SQLite adapter tests and candidate frontend build; actual V8 Workerd/browser pending."
   },
   "increment02": {
+    "commit": "443dde932ae587a7b1d455834f88e375d44d7567",
+    "run": 47663679311,
+    "job": 146126719178,
+    "conclusion": "success",
+    "tests": 69,
+    "failures": 0,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "qualification": "SQLite adapter, typecheck and build, not live/browser"
+  },
+  "increment03": {
     "status": "PENDING_CI",
-    "scope": "Personal persistence and workspace, no production mutations"
+    "scope": "Registry-gated collaboration and privacy, no production mutations"
   }
 }

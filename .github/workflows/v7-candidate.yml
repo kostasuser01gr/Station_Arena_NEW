@@ -6,7 +6,13 @@ on:
       - '.github/workflows/v7-candidate.yml'
       - 'migrations/0005_participant_provenance.sql'
       - 'scripts/v7-resource-report.mjs'
-      - 'tests/v7-*.test.mjs'
+      - 'tests/**'
+      - 'worker/**'
+      - 'src/**'
+      - 'migrations/**'
+      - 'public/**'
+      - 'index.html'
+      - 'integration/**'
 permissions:
   contents: read
 jobs:

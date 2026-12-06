@@ -151,11 +151,50 @@ export default {async fetch(r,env){try{
   if(!await first(db,'SELECT id FROM players WHERE id=?',id))fail(429,'Daily registration capacity reached');
   return json({profile:publicPlayer({id,name})},200,{'Set-Cookie':sessionCookie(secret,86400)});
  }
+ // Recovery is optional and consumes a one-time 256-bit credential. Names never enter this path.
+ if(path==='/api/recovery/exchange'&&r.method==='POST'){
+  const b=await body(r);
+  if(Object.keys(b).length!==1||typeof b.code!=='string'||! /^[a-f0-9]{64}$/.test(b.code))fail(400,'Invalid recovery code');
+  await verifyDatabase(db);
+  const t=now(),minute=Math.floor(t/60000),day=Math.floor(t/86400000),current=cookie(r);
+  if(current&&await first(db,'SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(current),t))fail(409,'Sign out before recovering a profile');
+  // A bounded singleton limits optional recovery attempts, without IP storage or new login limits.
+  const rate=await run(db,`INSERT INTO recovery_budget VALUES(1,?,?,1,1)
+  ON CONFLICT(singleton) DO UPDATE SET minute=excluded.minute,day=excluded.day,
+  minute_count=CASE WHEN recovery_budget.minute=excluded.minute THEN minute_count+1 ELSE 1 END,
+  day_count=CASE WHEN recovery_budget.day=excluded.day THEN day_count+1 ELSE 1 END
+  WHERE (recovery_budget.minute<>excluded.minute OR minute_count<25) AND (recovery_budget.day<>excluded.day OR day_count<250)`,minute,day);
+  if(!rate.meta.changes)return json({error:'Recovery temporarily limited'},429,{'Retry-After':'60'});
+  const verifier=await hash('station-arena-recovery-v1:'+b.code),secret=random(),sid=await hash(secret);
+  // D1 batch is atomic. Only the winning exchange inserts a session and consumes the code.
+  await db.batch([
+   query(db,`INSERT INTO sessions(id,player_id,expires) SELECT ?,c.player_id,? FROM recovery_credentials c JOIN players p ON p.id=c.player_id WHERE c.verifier=? AND p.active=1`,sid,t+86400000,verifier),
+   query(db,`DELETE FROM recovery_credentials WHERE verifier=? AND EXISTS(SELECT 1 FROM sessions s WHERE s.id=? AND s.player_id=recovery_credentials.player_id)`,verifier,sid)
+  ]);
+  const p=await first(db,'SELECT p.id,p.name FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',sid,t);
+  if(!p)fail(401,'Recovery code invalid or already used');
+  return json({profile:publicPlayer(p)},200,{'Set-Cookie':sessionCookie(secret,86400)});
+ }
  if(!cookie(r))fail(401,'Sign in required');
  await verifyDatabase(db);
  const p=await auth(r,db);
  if(r.method==='POST'&&path!=='/api/logout'){const day=new Date().toISOString().slice(0,10);const q=await run(db,`INSERT INTO daily_budget VALUES(?,?,1) ON CONFLICT(player_id,day) DO UPDATE SET mutations=mutations+1 WHERE mutations<250`,p.id,day);if(!q.meta.changes)fail(429,'Daily activity limit reached');}
 
+ if(path==='/api/recovery/issue'&&r.method==='POST'){
+  const b=await body(r);if(Object.keys(b).length)fail(400,'Invalid input');
+  const code=random(),t=now(),sid=await hash(cookie(r)),verifier=await hash('station-arena-recovery-v1:'+code);
+  const issued=await run(db,`INSERT INTO recovery_credentials(player_id,verifier,issued_at)
+   SELECT p.id,?,? FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.player_id=? AND s.expires>? AND p.active=1
+   ON CONFLICT(player_id) DO UPDATE SET verifier=excluded.verifier,issued_at=excluded.issued_at`,verifier,t,sid,p.id,t);
+  if(!issued.meta.changes)fail(401,'Session expired');
+  return json({code});
+ }
+ if(path==='/api/recovery/revoke'&&r.method==='POST'){
+  const b=await body(r);if(Object.keys(b).length)fail(400,'Invalid input');
+  const t=now(),sid=await hash(cookie(r));
+  await run(db,`DELETE FROM recovery_credentials WHERE player_id=? AND EXISTS(SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.player_id=? AND s.expires>? AND p.active=1)`,p.id,sid,p.id,t);
+  return json({ok:true});
+ }
  if(path==='/api/me'&&r.method==='GET'){const continuationHeaders=await continuingSessionHeaders(r,db,p);const totals=await first(db,`SELECT COUNT(*) attempts,COALESCE(SUM(a.correct),0) correct,COALESCE(SUM(a.points),0) xp FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))`,p.id);const rows=await all(db,`WITH recent AS (
  SELECT a.* FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
  ORDER BY a.created DESC,a.id DESC LIMIT 500

@@ -46,7 +46,9 @@
       "incrementEvidence": "Corrected DO raw-vs-quota-equivalent guard and regression commands PASS (run 47645541890). Inventory match verified. No current plan or current usage reserve established."
     },
     "W03": {
-      "status": "PLANNED"
+      "status": "RUNNING",
+      "increment": "Optional one-time recovery token, server verifier, atomic exchange, revocation, bounded rate guard, bilingual UI and synthetic security tests",
+      "next": "Verify hosted CI, actual D1 batch/runtime and browser tests; review resource amplification before release."
     },
     "W04": {
       "status": "PLANNED"
@@ -85,5 +87,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "W01 exact stable-ID provenance from trusted private operation records; W03 design and implement secure recovery on candidate branch while production admission remains locked. W04–W08 remain pending."
+  "next": "Inspect W03 candidate CI; independently continue W04-W08 and W01/W02. No production mutation."
 }

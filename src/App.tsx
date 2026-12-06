@@ -8,6 +8,7 @@ import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./eng
 import { CloudPractice, CloudArena } from "./features/CloudPlay";
 import { api, ApiError, type ProfileData } from "./services/api";
 import { exportProgress } from "./services/storage";
+import { RecoveryEntry, RecoverySettings } from "./features/Recovery";
 
 const copy = {
   el: { home: "Αρχική", learn: "Μάθηση", practice: "Εξάσκηση", arena: "Αρένα", manual: "Εγχειρίδιο", analytics: "Επιδόσεις", settings: "Ρυθμίσεις", search: "Αναζήτηση ή εντολή…", greeting: "Καλημέρα", station: "Σταθμός Αεροδρομίου Ηρακλείου", goal: "Σημερινός στόχος", question: "ερωτήσεις", start: "Έναρξη εξάσκησης" },
@@ -42,6 +43,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
         <Button disabled={busy||!name.trim()} type="submit" icon="arrow">{state.locale === "el" ? "Είσοδος στην πλατφόρμα" : "Enter the platform"}</Button>
         <p className="privacy-note">{state.locale==="el"?"Μόνο το μικρό σου όνομα. Η πρόοδός σου συνδέεται με την ενεργή συνεδρία σε αυτόν τον browser. Σε νέα συσκευή ξεκινάς ξεχωριστή συνεδρία.":"Only your first name is required. Your progress belongs to the active session in this browser. A new device starts a separate session."}</p>
       </form>
+      <RecoveryEntry onSessionCreated={onSessionCreated}/>
     </section>
     <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
   </main>;
@@ -179,6 +181,7 @@ function Settings() {
     <section className="settings-card"><h2>{state.locale === "el" ? "Εμφάνιση" : "Appearance"}</h2><p>{state.locale === "el" ? "Επίλεξε θέμα με άμεση τοπική εφαρμογή." : "Choose a theme applied locally."}</p><div className="theme-grid">{(["light", "dark", "oled", "contrast"] as const).map((theme) => <button key={theme} onClick={() => dispatch({ type: "SET_THEME", theme })} className={state.theme === theme ? "active" : ""}><span className={`theme-preview ${theme}`}/><strong>{theme === "light" ? "Light" : theme === "dark" ? "Dark" : theme === "oled" ? "OLED" : "High contrast"}</strong>{state.theme === theme && <Icon name="check" size={16}/>}</button>)}</div></section>
     <section className="settings-card"><h2>{state.locale === "el" ? "Γλώσσα" : "Language"}</h2><p>{state.locale === "el" ? "Η επιλογή αποθηκεύεται σε αυτή τη συσκευή." : "Your choice is saved on this device."}</p><div className="segmented"><button className={state.locale === "el" ? "active" : ""} onClick={() => dispatch({ type: "SET_LOCALE", locale: "el" })}>Ελληνικά</button><button className={state.locale === "en" ? "active" : ""} onClick={() => dispatch({ type: "SET_LOCALE", locale: "en" })}>English</button></div></section>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
+    <RecoverySettings/>
     <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
     <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>ID {state.profile?.id.slice(0, 8)}…</small></div><Button variant="ghost" onClick={async () => {try{await api("logout",{});dispatch({type:"SET_PROFILE",profile:null});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
   </div></main>;

@@ -215,3 +215,35 @@ test('AUTH-02 invalid and unauthenticated requests reject before D1 quota consum
  assert.equal((await worker.fetch(new Request(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:'{"name":"Synthetic"}'}),env)).status,503);
  assert.equal(prepares,2);
 });
+
+test('optional recovery: same-name isolation, one-time exchange, revocation, origin and rate boundary',async()=>{
+ const {sqlite,call}=await setup();
+ try{
+  const a=await call('login',{name:'Same'}),b=await call('login',{name:'Same'});
+  eq(a,200);eq(b,200);assert.notEqual(a.body.profile.id,b.body.profile.id);
+  eq(await call('recovery/issue',{}),401);
+  const firstCode=eq(await call('recovery/issue',{},a.cookie),200).code;
+  assert.match(firstCode,/^[a-f0-9]{64}$/);
+  const code=eq(await call('recovery/issue',{},a.cookie),200).code;
+  assert.notEqual(code,firstCode);
+  assert.notEqual(sqlite.prepare('SELECT verifier FROM recovery_credentials WHERE player_id=?').get(a.body.profile.id).verifier,code);
+  eq(await call('recovery/exchange',{code:firstCode}),401);
+  eq(await call('recovery/exchange',{code},undefined,{Origin:'https://foreign.invalid'}),403);
+  eq(await call('recovery/exchange',{code},b.cookie),409);
+  const recovered=await Promise.all([call('recovery/exchange',{code}),call('recovery/exchange',{code})]);
+  assert.deepEqual(recovered.map(r=>r.status).sort(),[200,401]);
+  const winner=recovered.find(r=>r.status===200);assert.equal(winner.body.profile.id,a.body.profile.id);
+  assert.match(winner.headers.get('set-cookie'),/HttpOnly; Secure; SameSite=Strict/);
+  assert.equal(eq(await call('me',undefined,b.cookie),200).profile.id,b.body.profile.id);
+  assert.equal(eq(await call('me',undefined,a.cookie),200).profile.id,a.body.profile.id);
+  eq(await call('logout',{},a.cookie),200);eq(await call('me',undefined,a.cookie),401);
+  eq(await call('me',undefined,winner.cookie),200);
+  const revoke=eq(await call('recovery/issue',{},winner.cookie),200).code;
+  eq(await call('recovery/revoke',{},winner.cookie),200);
+  eq(await call('recovery/exchange',{code:revoke}),401);
+  const minute=Math.floor(Date.now()/60000),day=Math.floor(Date.now()/86400000);
+  sqlite.prepare('UPDATE recovery_budget SET minute=?,day=?,minute_count=25,day_count=250 WHERE singleton=1').run(minute,day);
+  eq(await call('recovery/exchange',{code:'a'.repeat(64)}),429);
+  eq(await call('login',{name:'Normal'}),200);
+ }finally{sqlite.close()}
+});

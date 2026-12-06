@@ -96,6 +96,26 @@
       ],
       "failure": "workerd harness implicit module discovery omitted worker/lifetime-totals.mjs; subsequent independent tests skipped",
       "repair": "explicit module list; independent steps run after runtime setup regardless of other test failures"
+    },
+    {
+      "commit": "337e13656175b267c031fde3b7af99b117cdc40c",
+      "run": 47647424247,
+      "conclusion": "success",
+      "scope": "provider sanitizer, synthetic candidate and backend regression"
+    },
+    {
+      "commit": "337e13656175b267c031fde3b7af99b117cdc40c",
+      "run": 47647424327,
+      "conclusion": "in_progress",
+      "verifiedSteps": [
+        "frozen V6 evidence diff",
+        "frozen lockfile install",
+        "dependency audit",
+        "typecheck",
+        "production build",
+        "actual workerd D1 synthetic regression and recovery"
+      ],
+      "remaining": "matched baseline/V7 realtime and Chromium/WebKit steps; no final workflow conclusion"
     }
   ],
   "providerInventory": {
@@ -166,5 +186,19 @@
     ],
     "unitsEvidence": "Provider GraphQL __type descriptions confirm CPU microseconds and duration GB*s",
     "qualification": "Project-filtered delayed UTC-day aggregate; same account observation values do not prove all current account traffic belongs to this project. Peak sockets not current; disconnect labels not proof of benign cause."
+  },
+  "liveReadback": {
+    "observedAt": "2026-12-06T12:07:44.314Z",
+    "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "trafficPercent": 100,
+    "content": {
+      "totalRows": 202,
+      "enabled": 196,
+      "enabledOptions": 621,
+      "enabledCategories": 12
+    },
+    "readOnlyRowsRead": 202,
+    "productionMutations": 0,
+    "qualification": "Aggregate count parity, not a fresh per-ID or answer-key hash audit. No participant records or private question text retrieved."
   }
 }

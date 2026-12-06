@@ -9,9 +9,9 @@
     },
     {
       "id": "V7-PROVENANCE",
-      "scope": "historical backfill only; independent implementation proceeds",
-      "status": "UNRESOLVED",
-      "reason": "Prior private conversation and canonical evidence did not recover exact authoritative test UUID mapping. Preserve UNKNOWN."
+      "scope": "historical backfill only",
+      "status": "UNRESOLVED_NONBLOCKING",
+      "reason": "No trusted stable UUID mapping recovered from prior private or canonical evidence. Existing rows remain UNKNOWN; candidate implementation accepted without historical reclassification."
     }
   ],
   "newFinancialRisks": [

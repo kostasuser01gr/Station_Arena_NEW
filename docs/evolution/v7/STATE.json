@@ -20,36 +20,38 @@
   "candidate": {
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
-    "verifiedWorkstreams": 0,
-    "validatedCommit": "2cdd8391bff15388d6558254783a828446007f5c",
+    "verifiedWorkstreams": 2,
+    "validatedCommit": "337e13656175b267c031fde3b7af99b117cdc40c",
     "ci": {
-      "run": 47647174059,
+      "run": 47647424247,
       "conclusion": "success",
       "integration": {
-        "run": 47647174077,
-        "conclusion": "failure",
-        "reason": "missing workerd harness module"
+        "run": 47647424327,
+        "conclusion": "in_progress",
+        "verifiedStep": "Actual synthetic workerd and recovery: SUCCESS"
       }
     }
   },
   "workstreams": {
     "W01": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Additive provenance views plus bounded operator stable-ID mapping with conflict rollback, no public API; historical mapping not recovered, unknown remains unknown",
       "next": "Verify mapping CI. Historical backfill is non-blocking, no names/records inferred. No production writes.",
-      "incrementEvidence": "Bounded UUID manifest, same-name isolation and atomic conflict rollback synthetic tests PASS; no trusted private historical IDs recovered. UNKNOWN retained."
+      "incrementEvidence": "Stable-ID manifest conflict rollback, equal-name isolation, mixed-room completed history and FK tests PASS; actual workerd additive migration loaded in run 47647424327.",
+      "acceptanceScope": "Candidate implementation only; historical backfill unresolved, never classified from names"
     },
     "W02": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Provider aggregate sanitizer with verified units, UTC-day scope, peak-vs-current separation, disconnect categories, explicit unavailable storage/plan",
       "next": "Verify report tests and persist fresh sanitized report. Production reserve and current plan unresolved.",
-      "incrementEvidence": "Current read-only GraphQL account observations collected 2026-12-06T11:57:42.458Z; no account billing certification. See EVIDENCE.json."
+      "incrementEvidence": "Fresh read-only account/project aggregate observations, provider introspection units, peak-vs-current separation, raw DO request semantics and report/sanitizer tests PASS (47647424247). No recurring monitoring or private telemetry.",
+      "acceptanceScope": "Candidate operator intelligence; current billing and complete reserve remain release-only blockers"
     },
     "W03": {
       "status": "RUNNING",
       "increment": "Optional one-time recovery token, server verifier, atomic exchange, revocation, bounded rate guard, bilingual UI and synthetic security tests",
       "next": "Verify hosted CI, actual D1 batch/runtime and browser tests; review resource amplification before release.",
-      "incrementEvidence": "Hosted synthetic and backend regression commands PASS (47646009261); no production mutation."
+      "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending."
     },
     "W04": {
       "status": "RUNNING",
@@ -61,7 +63,7 @@
       "status": "RUNNING",
       "increment": "Additive incremental lifetime totals cache for new profiles; bounded legacy fallback/backfill, transaction triggers, V6 write compatibility and benchmarks",
       "next": "Validate six-size performance and logical writes; workerd trigger compatibility and production admission.",
-      "incrementEvidence": "Derived cache 100 profile queries, 20k history: 376.71ms -> 0.166ms; synthetic logical writes doubled for new cached practice attempts. Actual D1 runtime/resource comparison pending."
+      "incrementEvidence": "Derived cache 100 profile queries, 20k history: 376.71ms -> 0.166ms; synthetic logical writes doubled for new cached practice attempts. Actual D1 runtime/resource comparison pending. Actual workerd migration and backend regression step PASS; matched runtime resource comparison still pending."
     },
     "W06": {
       "status": "RUNNING",
@@ -102,5 +104,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect repaired integration run and independent steps; capture exact source manifest and resolve actual failures. No production writes."
+  "next": "Read full run 47647424327 and job 146075456592, record exact benchmark/browser evidence, resolve any failures, then commit exact generated source manifest and run frozen preflight. Do not repeat unchanged provider reads or denied billing endpoint."
 }

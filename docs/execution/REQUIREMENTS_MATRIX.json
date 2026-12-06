@@ -330,29 +330,33 @@
     {
       "id": "R19",
       "title": "Bounded synthetic live runtime smoke test",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "depends_on": [
         "R18"
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47518589541",
-        "scripts/production-smoke.mjs"
+        "scripts/production-smoke.mjs",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.first_live_acceptance"
       ],
-      "scope": "Bounded four-request smoke harness tested against synthetic Worker only; actual isolated HTTPS deployment not yet verified.",
+      "scope": "Bounded four-request smoke harness tested against synthetic Worker only; actual isolated HTTPS deployment not yet verified. Existing productionSmoke executed against exact live HTTPS origin: 4/4 GET, security, D1 health, boundary, unauthenticated denial PASS; actual 3 public asset hashes matched.",
       "mandatory": true
     },
     {
       "id": "R20",
       "title": "25 live concurrent active users and resource measurements",
-      "state": "PENDING",
+      "state": "REPAIRING",
       "depends_on": [
         "R19"
       ],
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.first_live_acceptance"
       ],
-      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it.",
+      "scope": "Measure latency, synchronization, errors, quota usage and recovery Integrated simulator measures 68,543 D1 rows read and 1,175 written for sustained 25-client match, excluding setup; live Worker/DO CPU, duration, request units, actual hibernation and quota use remain unmeasured. Actual live provider telemetry is mandatory after deployment; proposed financial methodology does not waive it. Actual 25-member first run timed out during round 1, 20 accepted attempts/46 revisions, no completion claim. Scoped repair candidate in isolated branch; verify CI and redeploy only after pass, then repeat bounded workload. DO telemetry empty, not zero.",
       "mandatory": true
     },
     {

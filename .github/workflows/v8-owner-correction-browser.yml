@@ -1,0 +1,43 @@
+name: V8 owner correction browser acceptance
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - '.github/workflows/v8-owner-correction-browser.yml'
+      - 'tests/v8-owner-correction-browser.e2e.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: v8-owner-correction-browser
+  cancel-in-progress: true
+jobs:
+  browser:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Retain prior targeted CI and exact application inputs
+        run: git diff --exit-code 2345868c10b5422ff5ba9ad23a698e5d11713481 HEAD -- src worker migrations docs/execution docs/evolution/v7 pnpm-lock.yaml package.json
+      - name: Build unchanged corrected candidate for browser execution
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.11.0 --activate
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Pinned browser test dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-owner" --no-audit --no-fund playwright@1.65.0
+          "$RUNNER_TEMP/sa-owner/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa-owner.key" -out "$RUNNER_TEMP/sa-owner.crt" >/dev/null 2>&1
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/sa-owner/node_modules/playwright/index.mjs" >> "$GITHUB_ENV"
+          echo "SA_TEST_TLS_KEY=$RUNNER_TEMP/sa-owner.key" >> "$GITHUB_ENV"
+          echo "SA_TEST_TLS_CERT=$RUNNER_TEMP/sa-owner.crt" >> "$GITHUB_ENV"
+      - name: Actual Chromium and WebKit owner correction
+        run: node tests/v8-owner-correction-browser.e2e.mjs

@@ -118,5 +118,7 @@
   "src/features/ActivityHistory.tsx": "31adfae161a065fca0bfd7d55079a2428ca32dac1cb151dd304e690dcca66f42",
   "tests/v8-activity.test.mjs": "07775ca6ef8c1aac0110237519b75586efc95332bd63a00798464e246207e4eb",
   "integration/v8-resource-envelope.mjs": "25ef292e636c3dbf17461d7d80555509e2aaf319503ccf16fd96e208bb779f4f",
-  "tests/v8-residual-browser.e2e.mjs": "e663b589e1b68f9042d1c0897ce63bfea72be219a5c79c79d0a312c93f7c25d3"
+  "tests/v8-residual-browser.e2e.mjs": "e663b589e1b68f9042d1c0897ce63bfea72be219a5c79c79d0a312c93f7c25d3",
+  "tests/v8-owner-correction-browser.e2e.mjs": "2e280ec1a0583b3cc10e286020fa004e7dca60fd1140a5516a979b53dbd3af76",
+  ".github/workflows/v8-owner-correction-browser.yml": "ff12ea1fa85604e9b2a6c7a3e2d4cf4cfb3883cc234e99cd46cf8ae1a957cc0a"
 }

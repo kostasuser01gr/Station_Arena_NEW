@@ -819,7 +819,7 @@
     "qualification": "A coordination issue was created for a possible one-shot synthetic acceptance rendezvous; no credentials, verifiers or private data posted; no live workflow launched. Do not start until secure enrollment and provider release prerequisites are verified."
   },
   "ownerCorrection": {
-    "status": "CANDIDATE_PENDING_TEST",
+    "status": "TARGETED_CI_PASS_BROWSER_PENDING",
     "priorFrozenSource": "de74e80c5db111e360f8970c51df7f40be1e9668",
     "previousCheckpoint": "fbbf8011cf1456c3bb0c08c16e16f640ff54c2ba",
     "requirementAuthority": "Current direct owner correction",
@@ -857,6 +857,17 @@
       "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
       "trafficPercent": 100,
       "qualification": "Provider-authenticated aggregate read only; no proof of application owner-specific admin mutation authority. Prior security restriction not retried."
+    },
+    "targeted": {
+      "source": "2345868c10b5422ff5ba9ad23a698e5d11713481",
+      "run": 47673064719,
+      "job": 146156457735,
+      "tests": 9,
+      "failures": 0,
+      "typecheck": "PASS",
+      "build": "PASS",
+      "historicalDiffGuard": "PASS",
+      "qualification": "Scope entry and role boundary plus affected collaboration. Positive first-name-only initial login/admin mutation not established."
     }
   }
 }

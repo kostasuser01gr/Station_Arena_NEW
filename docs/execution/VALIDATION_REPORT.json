@@ -658,8 +658,8 @@
     "canonical_promotion": false
   },
   "latest_technical_ci": {
-    "commit": "3c8f2dc66ab60b4236fdbb01b1b705cefe171916",
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613803221",
+    "commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
     "conclusion": "success",
     "backend": {
       "passed": 44,
@@ -1506,8 +1506,23 @@
       "commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
       "ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
       "preflight": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574",
-      "status": "CI_IN_PROGRESS",
-      "browser_measurements": null,
+      "status": "CI_VERIFIED",
+      "browser_measurements": [
+        {
+          "browser": "chromium",
+          "resourcePressure429Recovery": "PASS",
+          "readRequests": 2,
+          "backoffMs": 15000,
+          "postRetries": 0
+        },
+        {
+          "browser": "webkit",
+          "resourcePressure429Recovery": "PASS",
+          "readRequests": 2,
+          "backoffMs": 15001,
+          "postRetries": 0
+        }
+      ],
       "max_automatic_read_retries": 2,
       "retry_statuses": [
         429,
@@ -1522,7 +1537,8 @@
       "automatic_delay_ceiling_ms": 60000,
       "automatic_post_retries": 0,
       "normal_poll_ms": 5000,
-      "background_polls": false
+      "background_polls": false,
+      "qualification": "HTTP 429 recovery exercised in both real browser engines against synthetic server. HTTP 503 shares same read retry path but not separately tested by this regression; no live quota exhaustion test."
     },
     "device_boundary": {
       "local_analytics_existing": true,

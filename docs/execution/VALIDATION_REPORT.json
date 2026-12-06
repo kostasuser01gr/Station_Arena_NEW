@@ -658,16 +658,16 @@
     "canonical_promotion": false
   },
   "latest_technical_ci": {
-    "commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
+    "commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
     "conclusion": "success",
     "backend": {
-      "passed": 44,
-      "total": 44
+      "passed": 45,
+      "total": 45
     },
     "source_manifest": {
-      "verified": 55,
-      "total": 55
+      "verified": 59,
+      "total": 59
     },
     "browser_engines": [
       "chromium",
@@ -1637,9 +1637,17 @@
       "runtime_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
       "runs": {
         "47616240300": {
-          "status": "in_progress",
-          "conclusion": null,
-          "proof": []
+          "status": "completed",
+          "conclusion": "success",
+          "proof": [
+            "2026-12-06T06:06:31.5429104Z ℹ {\"transactionalEventJournal\":\"PASS\",\"rollbackAtomic\":true,\"duplicateEventsPrevented\":true,\"monotonicRevisions\":true,\"roomIsolation\":true,\"privateAnswerFieldsAbsent\":true}",
+            "2026-12-06T06:06:29.8899729Z Verified source files: 59",
+            "2026-12-06T06:06:31.5573248Z ℹ tests 45",
+            "2026-12-06T06:06:31.5573992Z ℹ pass 45",
+            "2026-12-06T06:06:31.5574362Z ℹ fail 0",
+            "2026-12-06T06:08:05.9737298Z {\"browser\":\"chromium\",\"result\":\"PASS\",\"widths\":[320,375,390,430,768,1024,1440,1920],\"practice\":1,\"examAnswers\":5,\"multiplayerBrowserParticipants\":2,\"reconnect\":\"PASS\",\"persistentXP\":720,\"pageErrors\":0}",
+            "2026-12-06T06:08:58.6448438Z {\"browser\":\"webkit\",\"result\":\"PASS\",\"widths\":[320,375,390,430,768,1024,1440,1920],\"practice\":1,\"examAnswers\":5,\"multiplayerBrowserParticipants\":2,\"reconnect\":\"PASS\",\"persistentXP\":720,\"pageErrors\":0}"
+          ]
         },
         "47616240367": {
           "status": "completed",
@@ -1652,7 +1660,28 @@
         }
       },
       "scope": "Authoritative room membership, advance and attempt mutations share D1 batch with metadata journal. Monotonic per-room revision and unique operation keys; no answer keys, scores or credentials in journal. Polling remains active; production DO binding unchanged.",
-      "status": "CI_NOT_FULLY_VERIFIED"
+      "status": "CI_VERIFIED",
+      "post_journal_benchmark": {
+        "polling": {
+          "http": 437,
+          "d1Statements": 1996,
+          "d1RowsRead": 138813,
+          "d1RowsWritten": 1175,
+          "roundLatencyP95Ms": 5075,
+          "answerLatencyP95Ms": 4856
+        },
+        "events": {
+          "http": 312,
+          "d1Statements": 1751,
+          "d1RowsRead": 94693,
+          "d1RowsWritten": 1175,
+          "roundLatencyP95Ms": 79,
+          "answerLatencyP95Ms": 210,
+          "eventLatencyP95Ms": 37
+        },
+        "journalWriteOverheadVersusInitialBenchmark": 393,
+        "qualification": "Existing test-only DO transport still uses separate prototype event publication; D1 journal now atomic and tested, but production transport has not been integrated with it."
+      }
     },
     "production": false
   }

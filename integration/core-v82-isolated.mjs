@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import {randomBytes,randomUUID,createHash} from 'node:crypto';
+import {readFileSync,readdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {migrationStatements} from './v7-migrations.mjs';
+const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
+const token=randomBytes(32).toString('hex'),run=randomBytes(16).toString('hex'),now=Date.now();
+const raw=JSON.stringify({run,bearerHash:createHash('sha256').update(token).digest('hex'),internalKey:randomBytes(32).toString('hex'),starts:now-1000,ends:now+240000});
+const files=['v82-isolated.mjs',...readdirSync('worker').filter(f=>f.endsWith('.mjs')&&f!=='v82-isolated.mjs')];
+const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(f=>({type:'ESModule',path:resolve('worker',f),contents:readFileSync('worker/'+f,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,bindings:{SA_V82_ISOLATED:raw},durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+const base='http://station-arena.test',prefix='/api/v82-accept/', sockets=[];
+async function call(op,slot=0,{cookie,bearer=token,post=true,data={},status=200,rawPath}={}){
+ const r=await mf.dispatchFetch(base+(rawPath??prefix+op),{method:post?'POST':'GET',headers:{Origin:base,'X-SA-Test-Client':String(slot),...(bearer?{Authorization:'Bearer '+bearer}:{}),...(cookie?{Cookie:cookie}:{}),...(post?{'Content-Type':'application/json'}:{})},body:post?JSON.stringify(data):undefined});
+ assert.equal(r.status,status,op);
+ return {body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]};
+}
+try{
+ const db=await mf.getD1Database('DB'),count=async sql=>(await db.prepare(sql).first()).n;
+ for(const f of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())await db.batch(migrationStatements(readFileSync('migrations/'+f,'utf8')).map(s=>db.prepare(s)));
+ await db.prepare("INSERT INTO players(id,name,token_hash) VALUES('historical','Historical fixture','history')").run();
+ await db.prepare("INSERT INTO participant_provenance VALUES('historical','real','original',1)").run();
+ const before=await db.prepare('SELECT * FROM players WHERE id=?').bind('historical').first();
+ await call('login',0,{bearer:'f'.repeat(64),status:404});
+ await call('login',25,{status:404});
+ await call('login',0,{bearer:'',status:404});
+ await call('login',0,{data:{name:'Not allowed'},status:404});
+ assert.equal(await count('SELECT COUNT(*) n FROM players'),1);
+ const repeated=await Promise.all([call('login'),call('login')]);
+ assert.equal(repeated[0].body.profile.id,repeated[1].body.profile.id);
+ assert.equal(repeated[0].cookie,repeated[1].cookie);
+ const register=[repeated[0],...await Promise.all(Array.from({length:24},(_,i)=>call('login',i+1)))];
+ assert.equal(new Set(register.map(x=>x.body.profile.id)).size,25);
+ assert.equal(new Set(register.map(x=>x.cookie)).size,25);
+ assert.ok(register.every(r=>r.body.provenance==='test'&&r.cookie.startsWith('__Host-sa_accept_session=')));
+ assert.equal(await count("SELECT COUNT(*) n FROM participant_provenance WHERE classification='test'"),25);
+ const h=register[0],me=await call('me',0,{cookie:h.cookie,post:false});
+ assert.equal(me.body.profile.id,h.body.profile.id);assert.ok(me.body.expiresAt>Date.now()+29*86400000);
+ await call('me',1,{cookie:h.cookie,post:false,status:404});
+ await call('me',0,{cookie:h.cookie.replace('sa_accept_session','sa_new_session'),post:false,rawPath:'/api/me',status:401});
+ await call('advance',0,{cookie:h.cookie,status:404});
+ await call('lobby',1,{cookie:register[1].cookie,status:404});
+ const lobby=await call('lobby',0,{cookie:h.cookie}); const again=await call('lobby',0,{cookie:h.cookie});
+ assert.equal(again.body.id,lobby.body.id);assert.equal(await count('SELECT COUNT(*) n FROM rooms'),1);
+ await Promise.all(register.slice(1).map((p,i)=>call('join',i+1,{cookie:p.cookie})));
+ const connect=async(i)=>{
+  const r=await mf.dispatchFetch(base+prefix+'events',{headers:{Origin:base,Upgrade:'websocket',Authorization:'Bearer '+token,'X-SA-Test-Client':String(i),Cookie:register[i].cookie}});
+  assert.equal(r.status,101);const s=r.webSocket;sockets.push(s);
+  const first=new Promise((ok,no)=>{const timeout=setTimeout(()=>no(Error('No snapshot')),10000);s.addEventListener('message',e=>{clearTimeout(timeout);ok(JSON.parse(e.data))},{once:true});});
+  s.accept();const frame=await first;assert.equal(frame.snapshot.players.length,25);assert.equal(frame.snapshot.status,'lobby');assert.ok(frame.snapshot.players.every(p=>p.points===0));return s;
+ };
+ await Promise.all(register.map((_,i)=>connect(i)));
+ sockets[2].close(1000,'Test reconnect');await connect(2);
+ const done=await call('finish',0,{cookie:h.cookie});
+ assert.deepEqual(done.body,{closed:true,profiles:25,attempts:0,memberships:25});
+ await call('login',0,{status:404});
+ assert.equal(await count('SELECT COUNT(*) n FROM sessions'),0);
+ assert.equal(await count("SELECT COUNT(*) n FROM v8_participant_registry WHERE evidence_ref GLOB 'sa-v82:accept:*' AND state='active'"),0);
+ assert.equal(await count('SELECT COUNT(*) n FROM attempts'),0);
+ assert.deepEqual(await db.prepare('SELECT * FROM players WHERE id=?').bind('historical').first(),before);
+ assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
+ console.log(JSON.stringify({result:'PASS',scenario:'v82-isolated-targeted',sessions:25,lobbies:1,scoring:0,slotReuse:true,crossSlotDenied:true,temporaryAccessRetired:true}));
+}finally{for(const socket of sockets)try{socket.close(1000,'Done')}catch{};await mf.dispose();}

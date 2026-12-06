@@ -14,8 +14,9 @@ const no=(message,code)=>json({error:message},code);
 const openIn=(db,id)=>first(db,'SELECT 1 FROM v8_participant_registry WHERE player_id=? AND evidence_ref=?',id,OPEN_MARKER);
 const historyJoin=async (request,db,id)=>{
  const p=await auth(request,db);
- const r=await first(db,'SELECT host FROM rooms WHERE id=?',id);
+ const r=await first(db,'SELECT m.host,r.evidence_ref FROM rooms m LEFT JOIN v8_participant_registry r ON r.player_id=m.host WHERE m.id=?',id);
  if(!r)return null;
+ if(r.evidence_ref?.startsWith('sa-v82:accept:'))return no('Room not found',404);
  const [playerOpen,hostOpen]=await Promise.all([openIn(db,p.id),openIn(db,r.host)]);
  return Boolean(playerOpen)===Boolean(hostOpen)?null:no('Room not found',404);
 };

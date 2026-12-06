@@ -111,9 +111,11 @@
         "docs/execution/VALIDATION_REPORT.json#client_first",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
-        "docs/execution/VALIDATION_REPORT.json#realtime_transport"
+        "docs/execution/VALIDATION_REPORT.json#realtime_transport",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367"
       ],
-      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery verified in Chromium and WebKit: 503 retry preserves identity, XP, player count. Category challenge, mistake review, mastery, achievement persistence, analytics, solo/exams, multiplayer reconnect and network interruption, answer formats, keyboard dialog and eight viewports passed; final exact Figma visual/design acceptance and protected educational distribution remain pending. Client-first authoritative acknowledgement verified; additive day-leading budget index verified; bounded pressure recovery CI_VERIFIED. No changed admission limit or client scoring. Figma exact visual and protected distribution pending. Measured synthetic WebSocket/DO transport benefit established (437 vs 312 HTTP requests; 127058 vs 86063 D1 rows read; 5036 vs 37 ms round P95). Atomic D1 journal candidate CI_NOT_FULLY_VERIFIED. Production gateway, revocation/recovery and browser integration not yet accepted.",
+      "scope": "First-name entry in Greek/English and independent secure sessions verified in CI (40/40 backend, both browsers, 8 viewports); name-only cross-device history merging and roster activation superseded for current entry. Prior concurrency/format evidence retained; remaining approved design/feature acceptance, protected educational integration and evidence-based quota policy pending. Transient bootstrap recovery verified in Chromium and WebKit: 503 retry preserves identity, XP, player count. Category challenge, mistake review, mastery, achievement persistence, analytics, solo/exams, multiplayer reconnect and network interruption, answer formats, keyboard dialog and eight viewports passed; final exact Figma visual/design acceptance and protected educational distribution remain pending. Client-first authoritative acknowledgement verified; additive day-leading budget index verified; bounded pressure recovery CI_VERIFIED. No changed admission limit or client scoring. Figma exact visual and protected distribution pending. Measured synthetic WebSocket/DO transport benefit established (437 vs 312 HTTP requests; 127058 vs 86063 D1 rows read; 5036 vs 37 ms round P95). Atomic D1 journal candidate CI_VERIFIED. Production gateway, revocation/recovery and browser integration not yet accepted.",
       "mandatory": true
     },
     {
@@ -230,9 +232,11 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613782803",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613803221",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
+        "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367"
       ],
-      "scope": "Original 0000–0002 isolated migration baseline unchanged; additive 0003 day-leading index verified by application and workerd tests, no destructive history changes. Production migration not executed. Additive 0004 room event journal committed; CI_NOT_FULLY_VERIFIED; no production migration.",
+      "scope": "Original 0000–0002 isolated migration baseline unchanged; additive 0003 day-leading index verified by application and workerd tests, no destructive history changes. Production migration not executed. Additive 0004 room event journal committed; CI_VERIFIED; no production migration.",
       "mandatory": true
     },
     {

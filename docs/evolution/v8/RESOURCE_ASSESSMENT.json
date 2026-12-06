@@ -390,9 +390,12 @@
     "workersRequests": 3000,
     "d1Reads": 703383,
     "d1Writes": 24385,
+    "doRawInvocationPlanningCap": 3000,
     "doDurationGbSeconds": 1500,
+    "doRowsRead": 10000,
+    "doRowsWritten": 10000,
     "d1StorageIncrementBytes": 9795200,
-    "qualification": "Conservative planning arithmetic: prior reserve 706271 D1 reads less 2888 directly observed readback rows not yet reflected in delayed provider account observation. Not a certified quota balance. Reconcile fresh observations before new writes; no paid fallback."
+    "qualification": "Prior bounded reserve reconciled against delayed provider observation. 2888 previously unreflected reads now included; do not subtract twice. Account-level delta conservatively charged to V8, not certified remaining quota. No new paid operations; subscription, invoice balance and shared DO storage remain uncertified. Fresh gate required before live writes."
   },
   "ownerCorrectionObservation": {
     "observedAt": "2026-12-06T16:29:39.518Z",
@@ -497,5 +500,38 @@
       "production": false
     },
     "qualification": "Measured fresh name-entry and mixed phase, not complete incremental provider billable usage. Previous full envelope remains historical, excluding superseded recovery/linked-history operations. Reconcile current reserve before live admission."
+  },
+  "contextRecoveryObservation": {
+    "date": "2026-12-06",
+    "window": "UTC day, query upper bound 17:00Z; delayed account-level metrics",
+    "workersRequests": 2532,
+    "workersErrors": 0,
+    "cpuP95Ms": 4.409,
+    "cpuP99Ms": 5.972,
+    "d1Reads": 599373,
+    "d1Writes": 12420,
+    "doRawInvocations": 1033,
+    "doErrors": 162,
+    "doDurationGbSeconds": 42.33938496,
+    "doRowsRead": 0,
+    "doRowsWritten": 0,
+    "doIncomingMessages": 0,
+    "doOutgoingMessages": 1747,
+    "peakSockets": 25,
+    "workers": 9,
+    "d1": 6,
+    "d1Bytes": 1994752,
+    "d1FileSizeComplete": true,
+    "doNamespaces": 5,
+    "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "activeDeployment": "4fc67e82-9995-4104-8474-c8251e278b22",
+    "trafficPercent": 100,
+    "subscriptionRead": "HTTP_403_BILLING_SCOPE_UNAVAILABLE",
+    "audit": {
+      "since": "2026-12-06T16:44:55Z",
+      "returned": 0,
+      "financialCandidates": 0,
+      "qualification": "Single read returned no records; not billing certification."
+    }
   }
 }

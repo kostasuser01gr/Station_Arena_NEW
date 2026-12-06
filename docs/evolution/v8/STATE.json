@@ -51,7 +51,16 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain only the two explicit unique approved name variations recorded in the personal private mapping. Establish supported private provisioning and independent positive ChatGPT administrative mutation respecting the prior security denial; no alternate transport or bypass. Preserve all 19 IDs and existing migrations. Reconcile bounded reserve, reuse corrected frozen package if application inputs remain unchanged, provision exact roster, deploy and complete affected live gates before main fast-forward.",
+  "next": "Owner must explicitly fill both outstanding unique name variations in the existing private decision record. Establish supported private provisioning (no retry or bypass of previous denial) and independently authenticated application-specific ChatGPT administrative read and positive mutation. Recheck bounded reserve before any live writes. Reuse unchanged corrected frozen package, verify exact roster, deploy and execute affected live acceptance before fast-forward of main; never replay migrations.",
   "executionStatus": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
-  "privateEnrollmentReady": false
+  "privateEnrollmentReady": false,
+  "chatGPTAdminOperational": false,
+  "contextRecovery": {
+    "recoveredHead": "6aef4dafe0d08f4fa7ea08cdacddbe376fb0174d",
+    "applicationInputsUnchanged": true,
+    "providerV7TrafficPercent": 100,
+    "resourceReserveReconciled": true,
+    "liveAdmissionStillRequired": true,
+    "privateDecisionsOutstanding": 2
+  }
 }

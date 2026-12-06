@@ -20,9 +20,9 @@
     },
     {
       "id": "V8-ADMISSION",
-      "status": "BASELINE_ADMISSION_AND_CORRECTED_FREEZE_PRESERVED_LIVE_RECONCILIATION_REQUIRED",
+      "status": "REMAINING_PLANNING_RESERVE_RECONCILED_LIVE_ADMISSION_REQUIRED",
       "scope": "V8 financial admission",
-      "reason": "Corrected self-declared affected workload and frozen package verified; preserve earlier V8 bounded admission, revalidate current provider reserve and actual remaining operations before live writes. Current subscription/billing/shared DO storage not certified."
+      "reason": "Provider inventory and V7 deployment unchanged; delayed reads now include previous pending 2888. Remaining bounded planning reserve reconciled, subscription read HTTP 403. Revalidate before any new live writes; no exact billing or shared DO storage certification."
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",
@@ -46,13 +46,13 @@
       "id": "V8-CHATGPT-ADMIN",
       "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
       "scope": "Independent owner administration",
-      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers."
+      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers. Recovery action inventory exposed no Station Arena-specific action; positive independent mutation remains unverified."
     },
     {
       "id": "V8-UNIQUE-ALIASES",
       "status": "OPEN_EXPLICIT_OWNER_VARIATIONS",
       "scope": "Two collision keys in verified private mapping",
-      "reason": "Private mapping readback: 19 entries, 17 have unique recognition keys, 2 lack any unique key; two colliding recognition keys. Private decision note identifies affected records. No invented aliases."
+      "reason": "Private mapping readback: 19 entries, 17 have unique recognition keys, 2 lack any unique key; two colliding recognition keys. Private decision note identifies affected records. No invented aliases. Current personal decision Page readback confirms both owner-decision fields remain unfilled."
     }
   ]
 }

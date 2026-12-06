@@ -239,6 +239,40 @@
       "productionReady": false,
       "projectDone": false,
       "next": "Resolve only the demonstrated live asset route incompatibility. No application changes, migration rerun, frozen materialization rerun, or repeated successful tests. An exact unchanged frozen release cannot pass its nonredirecting offline asset requirement under observed provider routing; obtain authorization for minimal deployment configuration correction or another explicitly approved equivalent, validate affected production scope, retain V6 until verified."
+    },
+    "routingRepair": {
+      "authorization": "Owner authorized only minimal HTML routing configuration correction",
+      "logicalRelease": "V7",
+      "priorProviderVersion": 7,
+      "priorVersionId": "c45749fd-2368-411c-875e-484ac904bdb7",
+      "frozenSource": "36000dddac98b5a05701074148f84f1abfc05bc7",
+      "configDelta": {
+        "path": "assets.html_handling",
+        "from": "auto-trailing-slash",
+        "to": "none"
+      },
+      "sourceDelta": "cloudflare.config.ts worker.assets.htmlHandling='none'",
+      "unchangedApplicationBytes": true,
+      "documentation": "https://developers.cloudflare.com/workers/static-assets/routing/advanced/html-handling/",
+      "oldRedirectLocation": "Not captured in prior run; /offline inferred from official default routing behavior. Do not expose failed candidate to normal traffic simply to reproduce.",
+      "schemaObjects": 12,
+      "migrationsRepeated": 0,
+      "preRepairObservation": {
+        "workersRequests": 1923,
+        "workersErrors": 0,
+        "d1Reads": 362759,
+        "d1Writes": 9905,
+        "doRequestsRaw": 809,
+        "doRowsRead": 0,
+        "doRowsWritten": 0,
+        "auditAdditionalRecords": 73,
+        "identifiedFinancialChanges": 0,
+        "dayEntries": 171
+      },
+      "financial": "Existing bounded admission remains applicable; observed headroom, not exact quotas or affirmative plan confirmation. No new resource, no paid fallback.",
+      "status": "CONFIGURATION_CORRECTION_AUTHORIZED",
+      "productionReady": false,
+      "projectDone": false
     }
   },
   "workstreams": {
@@ -326,7 +360,7 @@
       "reason": "Production offline.html returns HTTP 307; frozen service worker rejects redirects. V6 restored and independently read back. Need explicitly approved minimal configuration resolution and affected live verification. No source modification authorized under frozen-release instruction."
     }
   ],
-  "next": "Resolve only the demonstrated live asset route incompatibility. No application changes, migration rerun, frozen materialization rerun, or repeated successful tests. An exact unchanged frozen release cannot pass its nonredirecting offline asset requirement under observed provider routing; obtain authorization for minimal deployment configuration correction or another explicitly approved equivalent, validate affected production scope, retain V6 until verified.",
+  "next": "Apply exact JSON merge patch to retained latest provider version 7 with deploy=false; verify inherited modules, bindings and routing, then targeted live acceptance.",
   "production": {
     "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
     "deploymentId": "3b964e30-bae3-4b6d-b383-1a513b47fd4f",

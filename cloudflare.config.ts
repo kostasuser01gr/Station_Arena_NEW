@@ -9,7 +9,7 @@ export default defineConfig({worker:{
  compatibilityDate:'2026-07-30',
  workersDev:true,
  previewUrls:false,
- assets:{notFoundHandling:'single-page-application',runWorkerFirst:true},
+ assets:{htmlHandling:'none',notFoundHandling:'single-page-application',runWorkerFirst:true},
  env:{DB:bindings.d1({name:'station-arena-new-db',id:databaseId}),ASSETS:bindings.assets(),ROOM_EVENTS:bindings.durableObject({worker:'station-arena-new',exportName:'StationArenaRoomEvents'})},
  exports:{StationArenaRoomEvents:workerExports.durableObject({storage:'sqlite'})}
 }});

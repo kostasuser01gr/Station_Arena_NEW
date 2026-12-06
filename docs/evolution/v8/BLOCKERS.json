@@ -8,9 +8,9 @@
     },
     {
       "id": "V8-ENROLLMENT-DELIVERY",
-      "status": "OPEN_PRODUCTION_BLOCKING",
+      "status": "OWNER_MEDIATED_PREPARATION_AUTHORIZED",
       "scope": "Approved private aliases, stable identity provisioning and individual delivery",
-      "reason": "No verified per-person alternate spelling list or authorized private delivery destination/channel. Canonical first names verified, collision safe; no invitation sent or issued live."
+      "reason": "Deterministic alias methodology authorized and verified. Owner-private handoff created, no credentials or real identities provisioned yet. Participant-specific unconfirmed aliases deferred to proof-bound confirmation."
     },
     {
       "id": "V8-LEGACY-LINK",
@@ -20,9 +20,9 @@
     },
     {
       "id": "V8-ADMISSION",
-      "status": "OPEN_RELEASE_ONLY",
+      "status": "RESOLVED_BOUNDED_ADMISSION",
       "scope": "V8 financial admission",
-      "reason": "Fresh resource and audit observations and proposed reserve support conditional headroom; exact current subscription/shared DO storage unresolved. V7 controlled method does not automatically transfer."
+      "reason": "Owner-authorized V8-specific controlled methodology; fresh observations, historical Free continuity, unchanged resources and measured reserve corroborate bounded admission. Exact subscription/billing/shared DO storage not independently certified."
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",

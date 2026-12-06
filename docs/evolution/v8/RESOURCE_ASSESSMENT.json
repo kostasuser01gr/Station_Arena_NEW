@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "method": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 plus V7_CONTROLLED_ADMISSION_20261206 historical scope only",
-  "status": "RELEASE_ADMISSION_LOCKED",
+  "status": "ADMITTED_BOUNDED",
   "authorizedAdditionalEUR": 0,
   "nominalLimitsHistoricalV7": {
     "workersRequests": 100000,
@@ -291,5 +291,62 @@
     "d1Writes": 63195,
     "doDurationGbSeconds": 11457.66061504,
     "qualification": "Arithmetic after proposed reserve using delayed observations and nominal Free limits; not provider-certified quota or cost guarantee."
+  },
+  "controlledAdmission": {
+    "method": "V8_CONTROLLED_ADMISSION_20261206",
+    "ownerAuthorization": "Current direct V8 final enrollment and controlled release directive",
+    "decision": "ADMITTED_BOUNDED",
+    "observedAt": "2026-12-06T15:55:01.981Z",
+    "historicalEvidence": "R23 and V7 same-day account-specific Free evidence, V7 terminal observation and exact unchanged resources; not automatic transfer of V7 authorization",
+    "audit": {
+      "since": "2026-12-06T15:44:18.052Z",
+      "records": 10,
+      "complete": true,
+      "identifiedPlanChanges": 0,
+      "previousIncrementRecords": 12
+    },
+    "currentSubscriptionAffirmativelyVerified": false,
+    "exactSharedDoStorageAvailable": false,
+    "accountWideBillingLedgerAvailable": false,
+    "inventory": {
+      "workers": 9,
+      "d1": 6,
+      "d1Bytes": 1789952,
+      "doNamespaces": 5
+    },
+    "observed": {
+      "workersRequests": 2532,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.409,
+      "cpuP99Ms": 5.972,
+      "d1Reads": 502756,
+      "d1Writes": 11805,
+      "doRawInvocations": 1033,
+      "doErrors": 162,
+      "doDurationGbSeconds": 42.33938496,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "peakSockets": 25
+    },
+    "reserve": {
+      "workersRequests": 3000,
+      "d1Reads": 800000,
+      "d1Writes": 25000,
+      "doRawInvocationPlanningCap": 3000,
+      "doDurationGbSeconds": 1500,
+      "doRowsRead": 10000,
+      "doRowsWritten": 10000,
+      "d1StorageIncrementBytes": 10000000
+    },
+    "conditionalHeadroom": {
+      "workersRequests": 94468,
+      "d1Reads": 3697244,
+      "d1Writes": 63195,
+      "doDurationGbSeconds": 11457.66061504
+    },
+    "basis": "Measured full lifecycle 906 API/upgrade calls, 176317 D1 reads and 4952 writes including migrations and provisioning; two-engine browser 52 API and 16 assets. Allow one bounded live 25-client run and 2 browser activations, 19 real pending identities, pre/post integrity scans, readback and rollback. D1 reserve exceeds two measured full-workload reads plus illustrative browser estimates, writes exceed four workloads. No new class, namespace, binding or application-defined DO SQLite storage. Existing DO source Git blob 6e0602baaa6eea0463e40d97d79a6fb88600eae6. Observations delayed; raw invocations are not billable equivalent. CPU/DO duration are not synthetic-measured. Unknown storage not zero; bounded risk acceptance under current owner methodology.",
+    "stop": "Stop on any unexpected quota, financial, identity, migration, storage or security error; no paid fallback; preserve V7 rollback. No assurance of exact current plan, billing balance or remaining quota.",
+    "additionalEURCap": 0,
+    "rollbackVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29"
   }
 }

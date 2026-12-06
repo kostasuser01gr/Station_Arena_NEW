@@ -14,7 +14,7 @@
   "workstreams": {
     "P01": {
       "status": "MEMBERSHIP_VERIFIED_PRIVATE_ENROLLMENT_PENDING",
-      "scope": "19/19 approved private membership recovered; three clipped fields corroborated; canonical spellings and collision handling verified; explicit individual alternate aliases and approved private delivery unresolved; no real provisioned identities."
+      "scope": "19/19 approved private membership recovered; three clipped fields corroborated; canonical spellings and collision handling verified; explicit individual alternate aliases and approved private delivery unresolved; no real provisioned identities.; owner-authorized deterministic transliteration verified; personal private handoff surface established"
     },
     "P02": {
       "status": "HOSTED_CANDIDATE_VALIDATED",
@@ -42,7 +42,7 @@
     },
     "P08": {
       "status": "HOSTED_FULL_ENVELOPE_PASS_PRODUCTION_LOCKED",
-      "scope": "74 historical hosted tests retained, 16 affected V8 tests, full synthetic Workerd lifecycle (25 clients, 906 requests, 176317 D1 reads, 4952 writes), 2 corrected browsers pass; current provider observation and proposed V8 reserve documented. Admission, production migrations, live validation, and main promotion not performed."
+      "scope": "74 historical hosted tests retained, 16 affected V8 tests, full synthetic Workerd lifecycle (25 clients, 906 requests, 176317 D1 reads, 4952 writes), 2 corrected browsers pass; current provider observation and proposed V8 reserve documented. Admission, production migrations, live validation, and main promotion not performed.; frozen release preflight and transfer verified; V8-specific controlled admission granted"
     }
   },
   "implementationDone": false,
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Resolve individually approved aliases and private invitation delivery authority; establish V8-specific financial admission under current verified evidence or explicit controlled method. Preserve latest candidate and all passing evidence. Only then freeze, migrate 0008–0012, privately provision 19 approved identities, deploy existing Worker, validate affected live security/browser/25-client/resource gates and fast-forward main.",
-  "executionStatus": "BLOCKED_PRODUCTION_ADMISSION"
+  "next": "Apply pending additive 0008–0012 after exact live baseline and full preexisting row fingerprint check. Prepare 19 private owner-mediated activation handoffs, verify registry, upload exact frozen version, execute one-shot synthetic acceptance and rollback on failure.",
+  "executionStatus": "V8_CONTROLLED_ADMISSION_GRANTED_PENDING_MIGRATIONS"
 }

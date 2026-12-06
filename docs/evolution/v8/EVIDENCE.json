@@ -445,5 +445,233 @@
     },
     "status": "LOCKED",
     "reason": "Current subscription and shared DO storage not independently verified; V7 alternative admission scoped to V7. New V8 controlled method or sufficient current evidence required. No financial or production writes."
+  },
+  "aliasFinal": {
+    "commit": "6daf1aa8d94ce362ccff9b0317df9357752269ff",
+    "run": 47669674427,
+    "job": 146145621483,
+    "tests": 6,
+    "failures": 0,
+    "scope": "Greek-to-Latin deterministic derived keys, case/accent/Unicode normalization, mixed-script rejection, collision-bound invitations; Latin canonical names retained, inverse/other aliases require participant confirmation.",
+    "unaffectedEvidenceRetained": true
+  },
+  "frozenV8": {
+    "source": "de74e80c5db111e360f8970c51df7f40be1e9668",
+    "run": 47669793618,
+    "job": 146146003477,
+    "preflight": {
+      "result": "PASS",
+      "scope": "synthetic dry-run build evidence only",
+      "sourceCommit": "de74e80c5db111e360f8970c51df7f40be1e9668",
+      "dependencyInputs": [
+        {
+          "path": "deployment/package.json",
+          "sha256": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2"
+        },
+        {
+          "path": "deployment/pnpm-lock.yaml",
+          "sha256": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab"
+        }
+      ],
+      "files": [
+        {
+          "path": ".cloudflare/output/v1/config.json",
+          "sha256": "d729a2ace1a6dc196821baa7ee185c0841b59f4010de7ca6579836e59c3ef31d",
+          "bytes": 125
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/_headers",
+          "sha256": "aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954",
+          "bytes": 465
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/assets/index-BX2K73O-.css",
+          "sha256": "83dcf4fd6ce43880fc01bc9e1c26b8627afbe03673ba4d1fe6ddacfc4bb01af3",
+          "bytes": 52142
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/assets/index-b4p9IdiT.js",
+          "sha256": "b500167cf5c1196d0ad9daecce0a2fc3c13daaa6f3d0860e90adea2a5b13e230",
+          "bytes": 285910
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/favicon.png",
+          "sha256": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
+          "bytes": 2410
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/index.html",
+          "sha256": "a8140e8eafab01d53afe285552c1dee8cb2e742f44fced8c62579c1b2a2a8e34",
+          "bytes": 692
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/manifest.webmanifest",
+          "sha256": "f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675",
+          "bytes": 479
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/offline.html",
+          "sha256": "079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9",
+          "bytes": 1005
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/pwa-icon-192.png",
+          "sha256": "271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742",
+          "bytes": 9497
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/pwa-icon-512.png",
+          "sha256": "2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf",
+          "bytes": 66142
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/assets/sa-offline-sw.js",
+          "sha256": "b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f",
+          "bytes": 1501
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/bundle/index.js",
+          "sha256": "8ad0283d1b60d163a875004cdf7a0c58a23638cf498cfbb2a0d3118dbdc3cecf",
+          "bytes": 95614
+        },
+        {
+          "path": ".cloudflare/output/v1/workers/default/worker.config.json",
+          "sha256": "29e343d69cc46768220281c4f5d6d4f34ffebaf86a71e16435b965467577be88",
+          "bytes": 583
+        }
+      ],
+      "migrations": [
+        {
+          "path": "migrations/0000_isolation.sql",
+          "sha256": "51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa"
+        },
+        {
+          "path": "migrations/0001.sql",
+          "sha256": "8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0"
+        },
+        {
+          "path": "migrations/0002.sql",
+          "sha256": "5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16"
+        },
+        {
+          "path": "migrations/0003_daily_budget_day.sql",
+          "sha256": "3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5"
+        },
+        {
+          "path": "migrations/0004_room_event_journal.sql",
+          "sha256": "f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317"
+        },
+        {
+          "path": "migrations/0005_participant_provenance.sql",
+          "sha256": "efbdd6c0615b2a59f935e669903349eb1616dc4db9b2b49c3b107e5b177cef1b"
+        },
+        {
+          "path": "migrations/0006_recovery.sql",
+          "sha256": "9b20aa2bc22a298afa0a1867615f58ba9da2c5d460a01ab2e24a7e2a1e775304"
+        },
+        {
+          "path": "migrations/0007_incremental_totals.sql",
+          "sha256": "0f40b24737f960751fe46b5eb0005c5f063145ace8c18bb2e6075be77ad78efa"
+        },
+        {
+          "path": "migrations/0008_v8_registry.sql",
+          "sha256": "edf728e6ca309cd7ef09e71c8d24bd4a1625cc0c6f55eb36e6b77b54816c7f6b"
+        },
+        {
+          "path": "migrations/0009_v8_personal.sql",
+          "sha256": "1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115"
+        },
+        {
+          "path": "migrations/0010_v8_team.sql",
+          "sha256": "e301f3b335115b8038fabf8119dbb03a600719fa6c6fa19865f26120c293a74e"
+        },
+        {
+          "path": "migrations/0011_v8_legacy_links.sql",
+          "sha256": "cd9cc5266dfa8bad744a4f22468e1ff4892ba892ee157915762bdaa6df637115"
+        },
+        {
+          "path": "migrations/0012_v8_individual_challenges.sql",
+          "sha256": "c898f5da19d879e717a2be888a9dd3d9ed15e07463dc333d5922fe200ebd837d"
+        }
+      ],
+      "production": false
+    },
+    "transferSha256": "97989a4d8b5a7b1d8c0696819028e097bb4185fecab9d0201e277dcc7ec4d93c",
+    "decompressedFiles": 11,
+    "bytes": 515857,
+    "configuration": {
+      "html_handling": "none",
+      "not_found_handling": "single-page-application",
+      "run_worker_first": true,
+      "compatibility_date": "2026-07-30",
+      "workersDev": true,
+      "previewUrls": false
+    },
+    "qualification": "Frozen source/byte integrity verified without provider writes; synthetic D1 UUID in dry run replaced only by independently verified existing binding."
+  },
+  "controlledAdmission": {
+    "method": "V8_CONTROLLED_ADMISSION_20261206",
+    "ownerAuthorization": "Current direct V8 final enrollment and controlled release directive",
+    "decision": "ADMITTED_BOUNDED",
+    "observedAt": "2026-12-06T15:55:01.981Z",
+    "historicalEvidence": "R23 and V7 same-day account-specific Free evidence, V7 terminal observation and exact unchanged resources; not automatic transfer of V7 authorization",
+    "audit": {
+      "since": "2026-12-06T15:44:18.052Z",
+      "records": 10,
+      "complete": true,
+      "identifiedPlanChanges": 0,
+      "previousIncrementRecords": 12
+    },
+    "currentSubscriptionAffirmativelyVerified": false,
+    "exactSharedDoStorageAvailable": false,
+    "accountWideBillingLedgerAvailable": false,
+    "inventory": {
+      "workers": 9,
+      "d1": 6,
+      "d1Bytes": 1789952,
+      "doNamespaces": 5
+    },
+    "observed": {
+      "workersRequests": 2532,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.409,
+      "cpuP99Ms": 5.972,
+      "d1Reads": 502756,
+      "d1Writes": 11805,
+      "doRawInvocations": 1033,
+      "doErrors": 162,
+      "doDurationGbSeconds": 42.33938496,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "peakSockets": 25
+    },
+    "reserve": {
+      "workersRequests": 3000,
+      "d1Reads": 800000,
+      "d1Writes": 25000,
+      "doRawInvocationPlanningCap": 3000,
+      "doDurationGbSeconds": 1500,
+      "doRowsRead": 10000,
+      "doRowsWritten": 10000,
+      "d1StorageIncrementBytes": 10000000
+    },
+    "conditionalHeadroom": {
+      "workersRequests": 94468,
+      "d1Reads": 3697244,
+      "d1Writes": 63195,
+      "doDurationGbSeconds": 11457.66061504
+    },
+    "basis": "Measured full lifecycle 906 API/upgrade calls, 176317 D1 reads and 4952 writes including migrations and provisioning; two-engine browser 52 API and 16 assets. Allow one bounded live 25-client run and 2 browser activations, 19 real pending identities, pre/post integrity scans, readback and rollback. D1 reserve exceeds two measured full-workload reads plus illustrative browser estimates, writes exceed four workloads. No new class, namespace, binding or application-defined DO SQLite storage. Existing DO source Git blob 6e0602baaa6eea0463e40d97d79a6fb88600eae6. Observations delayed; raw invocations are not billable equivalent. CPU/DO duration are not synthetic-measured. Unknown storage not zero; bounded risk acceptance under current owner methodology.",
+    "stop": "Stop on any unexpected quota, financial, identity, migration, storage or security error; no paid fallback; preserve V7 rollback. No assurance of exact current plan, billing balance or remaining quota.",
+    "additionalEURCap": 0,
+    "rollbackVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29"
+  },
+  "enrollmentPreparation": {
+    "status": "PRIVATE_OWNER_HANDOFF_ESTABLISHED_NO_CREDENTIALS_YET",
+    "membership": 19,
+    "privateScope": "personal non-shared Page, no public link in canonical records",
+    "delivery": 0,
+    "activation": 0,
+    "legacyLinks": 0
   }
 }

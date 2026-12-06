@@ -1141,6 +1141,21 @@
       "observedAt": "2026-12-06T14:13:02.719Z",
       "method": "PATCH latest JSON Merge Patch deploy=false; inherited assets, no reupload/rematerialization or rebuild",
       "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5"
+    },
+    "promotion": {
+      "logicalRelease": "V7",
+      "providerVersion": 8,
+      "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+      "trafficPercent": 100,
+      "verifiedProviderReadback": true,
+      "workflowCommit": "13134e57b1c0141a60caaa2238f44a4fc39ef35a",
+      "run": 47659764448,
+      "job": 146114371975,
+      "assetRoutingStep": "SUCCESS",
+      "api25": "IN_PROGRESS",
+      "browser": "PENDING",
+      "terminalAcceptance": false
     }
   }
 }

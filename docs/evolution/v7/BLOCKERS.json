@@ -16,8 +16,8 @@
     {
       "id": "V7-LIVE-OFFLINE-REDIRECT",
       "scope": "provider-specific release acceptance",
-      "status": "OPEN_BLOCKING",
-      "reason": "Production offline.html returns HTTP 307; frozen service worker rejects redirects. V6 restored and independently read back. Need explicitly approved minimal configuration resolution and affected live verification. No source modification authorized under frozen-release instruction."
+      "status": "RESOLVED_ASSET_GATE_PASS",
+      "reason": "Authorized provider HTML handling none; existing version 8 at 100%; exact affected route/asset step passed, terminal API/browser acceptance remains pending."
     }
   ],
   "newFinancialRisks": [

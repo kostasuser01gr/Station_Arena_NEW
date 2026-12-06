@@ -21,24 +21,24 @@
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
     "verifiedWorkstreams": 0,
-    "validatedCommit": "6d8c37ed41e824456eb3b1d035e3dd6e1db42872",
+    "validatedCommit": "fdd035e4f33aaf79b97c99a4122cf173ffaf384e",
     "ci": {
-      "run": 47646126905,
+      "run": 47646433787,
       "conclusion": "success"
     }
   },
   "workstreams": {
     "W01": {
       "status": "RUNNING",
-      "increment": "Additive operator provenance registry and completed-attempt aggregate views; synthetic test added",
-      "next": "Establish exact stable-ID provenance from trusted private operation records; unknown remains unknown. Review safe future smoke enrollment; no public classification API. Existing room scores remain intact; no cross-room leaderboard endpoint found.",
+      "increment": "Additive provenance views plus bounded operator stable-ID mapping with conflict rollback, no public API; historical mapping not recovered, unknown remains unknown",
+      "next": "Verify mapping CI. Historical backfill is non-blocking, no names/records inferred. No production writes.",
       "incrementEvidence": "Synthetic provenance and existing backend regression commands PASS; operator-only views, no historical classification inferred"
     },
     "W02": {
       "status": "RUNNING",
       "increment": "Pure scoped quota advisory report and synthetic tests; provider release readback",
-      "next": "Obtain current provider aggregate metrics with verified basis and plan. Never treat missing data as zero.",
-      "incrementEvidence": "Corrected DO raw-vs-quota-equivalent guard and regression commands PASS (run 47645541890). Inventory match verified. No current plan or current usage reserve established."
+      "next": "Complete sanitized report and project-vs-account metrics; verify storage and current plan before promotion.",
+      "incrementEvidence": "Current read-only GraphQL account observations collected 2026-12-06T11:57:42.458Z; no account billing certification. See EVIDENCE.json."
     },
     "W03": {
       "status": "RUNNING",
@@ -54,14 +54,15 @@
     },
     "W05": {
       "status": "RUNNING",
-      "increment": "Reproducible six-history-size SQL covering-index comparison and room-finish parity; no candidate index migration",
-      "next": "Inspect evidence; compare write amplification and incremental aggregate approach before selecting.",
+      "increment": "Additive incremental lifetime totals cache for new profiles; bounded legacy fallback/backfill, transaction triggers, V6 write compatibility and benchmarks",
+      "next": "Validate six-size performance and logical writes; workerd trigger compatibility and production admission.",
       "incrementEvidence": "Covering index exact parity and synthetic timings, 20k rows 203.05ms -> 161.68ms; unbounded scan remains, not selected."
     },
     "W06": {
       "status": "RUNNING",
       "increment": "Deterministic category recommendations and optional bounded server spaced practice",
-      "next": "Verify CI, disabled-question and exam isolation, browser UX and performance."
+      "next": "Verify CI, disabled-question and exam isolation, browser UX and performance.",
+      "incrementEvidence": "Synthetic spaced-practice and recommendation tests plus backend command PASS (47646433787)."
     },
     "W07": {
       "status": "RUNNING",
@@ -71,7 +72,8 @@
     "W08": {
       "status": "RUNNING",
       "increment": "Native manifest, local icons and public-only offline fallback, no private cache or mutation replay",
-      "next": "Browser install/update/offline and rollback tests; confirm actual static assets."
+      "next": "Browser install/update/offline and rollback tests; confirm actual static assets.",
+      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending."
     }
   },
   "constraints": {
@@ -95,5 +97,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect W06–W08 candidate CI; build and run browser/workerd integration; W05 incremental aggregates candidate and W01/W02 independent remaining work."
+  "next": "Inspect W01/W05 candidate tests; run complete credential-free typecheck/build, workerd, browser, migration and PWA integration. Then evaluate actual release risks; production remains locked."
 }

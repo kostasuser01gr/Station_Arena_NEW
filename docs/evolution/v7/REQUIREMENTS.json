@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "scope": "V7 only; historical 25/25 unchanged",
+  "workstreams": {
+    "W01": [
+      "Trusted stable-ID provenance",
+      "Unknown remains unknown",
+      "Operator-only aggregate separation",
+      "Mixed-room personal scores preserved",
+      "No destructive history mutation"
+    ],
+    "W02": [
+      "On-demand sanitized telemetry",
+      "Freshness and scope",
+      "Verified quota basis only",
+      "No added recurring load"
+    ],
+    "W03": [
+      "Optional one-time recovery",
+      "Secure session rotation/exchange",
+      "Same-name isolation",
+      "Origin/replay/rate checks",
+      "Bilingual UI"
+    ],
+    "W04": [
+      "25 active clients",
+      "Ordered unique revisions",
+      "Zero healthy polling",
+      "Matched performance evidence"
+    ],
+    "W05": [
+      "Exact completed lifetime totals",
+      "Bounded cache fallback/backfill",
+      "V6 rollback compatibility",
+      "Measured read/write tradeoff"
+    ],
+    "W06": [
+      "Existing educational bank only",
+      "Spaced practice and deterministic recommendations",
+      "Server authority and exam isolation"
+    ],
+    "W07": [
+      "Preserve visual identity",
+      "Keyboard/mobile/reduced motion",
+      "Chromium and WebKit"
+    ],
+    "W08": [
+      "Native install",
+      "Public-only offline shell",
+      "No private cache or queued mutations",
+      "Safe update/rollback"
+    ]
+  },
+  "terminal": {
+    "implementationDone": "8/8 genuinely verified",
+    "productionReady": "Separate release admission and actual live validation"
+  }
+}

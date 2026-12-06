@@ -1,3 +1,4 @@
+import {migrationStatements} from './v7-migrations.mjs';
 // Real React build + real production gateway + SQLite-backed DO in workerd.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -19,8 +20,8 @@ async function nav(page,name){if(name==='Αρένα'){const n=page.viewportSize(
 try{
  const db=await mf.getD1Database('DB');
  for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort()){
-  const sql=readFileSync('migrations/'+name,'utf8').replace(/^\s*--.*$/gm,'');
-  await db.batch(sql.split(';').map(x=>x.trim()).filter(Boolean).map(x=>db.prepare(x)))
+  const sql=readFileSync('migrations/'+name,'utf8');
+  await db.batch(migrationStatements(sql).map(x=>db.prepare(x)))
  }
  await db.batch(Array.from({length:6},(_,i)=>db.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').bind('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic '+i,en:'Synthetic '+i}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic',en:'Synthetic'}),'SYNTHETIC',1)));
  const origin=(await mf.ready).origin;

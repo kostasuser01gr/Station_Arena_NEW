@@ -1,3 +1,4 @@
+import { LIFETIME_TOTALS_SQL } from './lifetime-totals.mjs';
 const encoder = new TextEncoder();
 const DEPLOYMENT_ID = 'station-arena-new:ed77168a-1734-4671-9bb5-88efb5c18205';
 async function verifyDatabase(db) {
@@ -215,7 +216,7 @@ export default {async fetch(r,env){try{
   await run(db,`DELETE FROM recovery_credentials WHERE player_id=? AND EXISTS(SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.player_id=? AND s.expires>? AND p.active=1)`,p.id,sid,p.id,t);
   return json({ok:true});
  }
- if(path==='/api/me'&&r.method==='GET'){const continuationHeaders=await continuingSessionHeaders(r,db,p);const totals=await first(db,`SELECT COUNT(*) attempts,COALESCE(SUM(a.correct),0) correct,COALESCE(SUM(a.points),0) xp FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))`,p.id);const rows=await all(db,`WITH recent AS (
+ if(path==='/api/me'&&r.method==='GET'){const continuationHeaders=await continuingSessionHeaders(r,db,p);const totals=await first(db,LIFETIME_TOTALS_SQL,p.id,p.id);const rows=await all(db,`WITH recent AS (
  SELECT a.* FROM attempts a WHERE a.player_id=? AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))
  ORDER BY a.created DESC,a.id DESC LIMIT 500
 )

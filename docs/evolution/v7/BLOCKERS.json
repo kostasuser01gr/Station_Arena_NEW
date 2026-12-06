@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "blockers": [
+    {
+      "id": "V7-RELEASE-PLAN",
+      "scope": "production admission only",
+      "status": "UNRESOLVED",
+      "reason": "Current account subscriptions GET returned 403; current applicable plan and all resource reserves not independently established"
+    },
+    {
+      "id": "V7-PROVENANCE",
+      "scope": "historical backfill only; independent implementation proceeds",
+      "status": "UNRESOLVED",
+      "reason": "Prior private conversation and canonical evidence did not recover exact authoritative test UUID mapping. Preserve UNKNOWN."
+    }
+  ],
+  "newFinancialRisks": [
+    "Recovery exchange bounded rate-counter writes and session creation",
+    "Incremental aggregates and triggers additional writes/reads and migration reserve",
+    "Spaced practice bounded history query CPU/read cost",
+    "PWA initial static fetch and update behavior",
+    "Combined 25-client runtime resource regression must be measured"
+  ],
+  "financialMethod": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 preserved; historical plan not unconditional current billing evidence; no repeat denied endpoint."
+}

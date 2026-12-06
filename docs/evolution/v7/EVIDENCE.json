@@ -53,6 +53,12 @@
         },
         "qualification": "Synthetic CPU/wall-clock microbenchmarks, not end-to-end or billed rows; covering index not deployed"
       }
+    },
+    {
+      "commit": "fdd035e4f33aaf79b97c99a4122cf173ffaf384e",
+      "run": 47646433787,
+      "conclusion": "success",
+      "scope": "spaced practice, recommendation, offline policy and backend regressions; browser pending"
     }
   ],
   "providerInventory": {
@@ -72,5 +78,21 @@
     "https://developers.cloudflare.com/d1/platform/pricing/",
     "https://developers.cloudflare.com/durable-objects/platform/pricing/"
   ],
-  "decision": "DO raw analytics cannot be equated to quota-equivalent billed requests without verified matching basis; correction requires new CI."
+  "decision": "DO raw analytics cannot be equated to quota-equivalent billed requests without verified matching basis; correction requires new CI.",
+  "providerObservation": {
+    "observedAt": "2026-12-06T11:57:42.458Z",
+    "windowStart": "2026-12-06T00:00:00Z",
+    "scope": "account",
+    "workerRequests": 1916,
+    "workerErrors": 0,
+    "workerCpuP95Raw": 4303,
+    "d1RowsRead": 339593,
+    "d1RowsWritten": 9883,
+    "doRequestsRaw": 808,
+    "doErrors": 134,
+    "doDurationRaw": 38.977592192,
+    "doRowsRead": 0,
+    "doRowsWritten": 0,
+    "qualification": "GraphQL read-only aggregate, delayed observations. Raw CPU and duration units not independently revalidated in this call. No current billing or complete storage reserve certification."
+  }
 }

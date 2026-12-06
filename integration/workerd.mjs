@@ -1,3 +1,4 @@
+import {migrationStatements} from './v7-migrations.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync,readdirSync} from 'node:fs';
@@ -24,8 +25,8 @@ try{
  const db=await mf.getD1Database('DB');
  eq(await call('health'),503);
  for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort()){
-   const sql=readFileSync('migrations/'+name,'utf8').replace(/^\s*--.*$/gm,'');
-   const statements=sql.split(';').map(x=>x.trim()).filter(Boolean);
+   const sql=readFileSync('migrations/'+name,'utf8');
+   const statements=migrationStatements(sql);
    await db.batch(statements.map(x=>db.prepare(x)));
  }
  eq(await call('health'),200);

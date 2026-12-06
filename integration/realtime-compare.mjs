@@ -1,3 +1,4 @@
+import {migrationStatements} from './v7-migrations.mjs';
 // Real workerd/SQLite/WebSocket experiment, not a production load test.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -10,7 +11,7 @@ const base='http://station-arena.test',N=25;
 const percentile=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
 async function until(test,timeout=12000){const end=Date.now()+timeout;while(!test()){if(Date.now()>end)throw Error('Timed out waiting for consistent client state');await sleep(20)}}
 async function match(mode){
- const mf=new Miniflare(convertV4MiniflareOptions({modules:[{type:'ESModule',path:resolve('integration/realtime-worker.mjs'),contents:readFileSync('integration/realtime-worker.mjs','utf8')},{type:'ESModule',path:resolve('worker/index.mjs'),contents:readFileSync('worker/index.mjs','utf8')}],modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',bindings:{MODE:mode},d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+ const mf=new Miniflare(convertV4MiniflareOptions({modules:[{type:'ESModule',path:resolve('integration/realtime-worker.mjs'),contents:readFileSync('integration/realtime-worker.mjs','utf8')},{type:'ESModule',path:resolve('worker/index.mjs'),contents:readFileSync('worker/index.mjs','utf8')},{type:'ESModule',path:resolve('worker/lifetime-totals.mjs'),contents:readFileSync('worker/lifetime-totals.mjs','utf8')}],modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',bindings:{MODE:mode},d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
  const metric={http:0,gets:0,posts:0,upgrades:0,doRequests:0,wsSent:0,wsReceived:0,duplicates:0,d1Statements:0,d1Read:0,d1Written:0,d1MetaComplete:true,roundLatency:[],answerLatency:[],eventLatency:[]};
  const clients=[];let timer,room,active=true,pollTask=Promise.resolve(),failure=null,roundAt=0,answerAt=0,expectedRound=0;
  function observe(r){const number=k=>Number(r.headers.get(k)??0);metric.doRequests+=number('x-benchmark-do-requests');metric.wsSent+=number('x-benchmark-ws-sent');metric.duplicates+=number('x-benchmark-duplicate');metric.d1Statements+=number('x-benchmark-d1-statements');if(!r.headers.has('x-benchmark-d1-read')||!r.headers.has('x-benchmark-d1-written'))metric.d1MetaComplete=false;else{metric.d1Read+=number('x-benchmark-d1-read');metric.d1Written+=number('x-benchmark-d1-written')}}
@@ -50,8 +51,8 @@ async function match(mode){
  try{
   const db=await mf.getD1Database('DB');
   for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort()){
-   const sql=readFileSync('migrations/'+name,'utf8').replace(/^\s*--.*$/gm,'');
-   await db.batch(sql.split(';').map(x=>x.trim()).filter(Boolean).map(x=>db.prepare(x)));
+   const sql=readFileSync('migrations/'+name,'utf8');
+   await db.batch(migrationStatements(sql).map(x=>db.prepare(x)));
   }
   await db.batch(Array.from({length:6},(_,i)=>db.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').bind('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic '+i,en:'Synthetic '+i}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic',en:'Synthetic'}),'SYNTHETIC',1)));
   const logins=await Promise.all(Array.from({length:N+1},(_,i)=>call('login',{name:'Synthetic '+i},undefined,false)));

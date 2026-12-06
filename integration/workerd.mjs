@@ -135,6 +135,15 @@ try{
  const plan=prepareContentVersion(bankText,indexText,{bankSha256:sha(bankText),indexSha256:sha(indexText),sourceSha256:sourceSha,count,sourceParagraphs:3});
  const approval={version:plan.version,operational:true,translation:true,assessment:true,sourceCompleteness:true,nameOnlyDistributionCleared:true,approvedIds:plan.rows.map(r=>r.id)};
  const startImport=performance.now();
+ // Real workerd D1 recovery transaction and same-name isolation.
+ const recA=await call('login',{name:'RecoveryFixture'}),recB=await call('login',{name:'RecoveryFixture'});
+ assert.equal(recA.status,200);assert.equal(recB.status,200);assert.notEqual(recA.body.profile.id,recB.body.profile.id);
+ const issued=await call('recovery/issue',{},recA.cookie);assert.equal(issued.status,200);
+ const exchanges=await Promise.all([call('recovery/exchange',{code:issued.body.code}),call('recovery/exchange',{code:issued.body.code})]);
+ assert.deepEqual(exchanges.map(x=>x.status).sort(),[200,401]);const recovered=exchanges.find(x=>x.status===200);assert.equal(recovered.body.profile.id,recA.body.profile.id);
+ assert.equal((await call('me',undefined,recB.cookie)).body.profile.id,recB.body.profile.id);
+ assert.equal((await call('me',undefined,recovered.cookie)).body.profile.id,recA.body.profile.id);
+ console.log(JSON.stringify({scenario:'v7-workerd-recovery',result:'PASS',atomicSingleUse:true,sameNameIsolation:true,production:false}));
  const totalBefore=(await db.prepare('SELECT COUNT(*) n FROM questions').first()).n;
  const activeBefore=(await db.prepare('SELECT COUNT(*) n FROM questions WHERE enabled=1').first()).n;
  let batches=0;

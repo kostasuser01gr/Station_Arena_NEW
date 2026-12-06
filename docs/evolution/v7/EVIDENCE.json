@@ -59,6 +59,21 @@
       "run": 47646433787,
       "conclusion": "success",
       "scope": "spaced practice, recommendation, offline policy and backend regressions; browser pending"
+    },
+    {
+      "commit": "3bb361995675540d4605a7cc004af9e3d6e2465d",
+      "run": 47646749691,
+      "conclusion": "success",
+      "scope": "bounded stable-ID mapping, derived cache parity, backend regression",
+      "measurements": {
+        "history": 20000,
+        "iterations": 100,
+        "legacyMs": 376.709606,
+        "cachedMs": 0.165972,
+        "sourceInserts": 15000,
+        "sqliteTotalChanges": 30000,
+        "qualification": "Synthetic SQLite; logical write doubling for cached practice inserts, not provider billed rows"
+      }
     }
   ],
   "providerInventory": {

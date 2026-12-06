@@ -21,9 +21,9 @@
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
     "verifiedWorkstreams": 0,
-    "validatedCommit": "fdd035e4f33aaf79b97c99a4122cf173ffaf384e",
+    "validatedCommit": "3bb361995675540d4605a7cc004af9e3d6e2465d",
     "ci": {
-      "run": 47646433787,
+      "run": 47646749691,
       "conclusion": "success"
     }
   },
@@ -32,7 +32,7 @@
       "status": "RUNNING",
       "increment": "Additive provenance views plus bounded operator stable-ID mapping with conflict rollback, no public API; historical mapping not recovered, unknown remains unknown",
       "next": "Verify mapping CI. Historical backfill is non-blocking, no names/records inferred. No production writes.",
-      "incrementEvidence": "Synthetic provenance and existing backend regression commands PASS; operator-only views, no historical classification inferred"
+      "incrementEvidence": "Bounded UUID manifest, same-name isolation and atomic conflict rollback synthetic tests PASS; no trusted private historical IDs recovered. UNKNOWN retained."
     },
     "W02": {
       "status": "RUNNING",
@@ -56,7 +56,7 @@
       "status": "RUNNING",
       "increment": "Additive incremental lifetime totals cache for new profiles; bounded legacy fallback/backfill, transaction triggers, V6 write compatibility and benchmarks",
       "next": "Validate six-size performance and logical writes; workerd trigger compatibility and production admission.",
-      "incrementEvidence": "Covering index exact parity and synthetic timings, 20k rows 203.05ms -> 161.68ms; unbounded scan remains, not selected."
+      "incrementEvidence": "Derived cache 100 profile queries, 20k history: 376.71ms -> 0.166ms; synthetic logical writes doubled for new cached practice attempts. Actual D1 runtime/resource comparison pending."
     },
     "W06": {
       "status": "RUNNING",
@@ -97,5 +97,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect W01/W05 candidate tests; run complete credential-free typecheck/build, workerd, browser, migration and PWA integration. Then evaluate actual release risks; production remains locked."
+  "next": "Inspect v7-integration and increment CI, capture exact proposed source manifest, resolve failures and persist genuine per-workstream dispositions."
 }

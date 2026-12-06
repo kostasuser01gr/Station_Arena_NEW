@@ -1,0 +1,74 @@
+name: V7 integrated release candidate (no provider writes)
+on:
+  push:
+    branches: [v7-evolution]
+    paths:
+      - '.github/workflows/v7-integration.yml'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'src/**'
+      - 'public/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'integration/**'
+      - 'tests/**'
+      - 'index.html'
+permissions:
+  contents: read
+concurrency:
+  group: v7-integration
+  cancel-in-progress: true
+jobs:
+  integration:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify frozen V6 evidence and generate exact candidate source manifest
+        run: |
+          git diff --exit-code 3957dd6e4d6694319bf39eaa9b119dbea80988df HEAD -- docs/execution
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'; import crypto from 'node:crypto'; import {execFileSync} from 'node:child_process';
+          const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json','utf8'));
+          const paths=execFileSync('git',['diff','--name-only','3957dd6e4d6694319bf39eaa9b119dbea80988df','HEAD'],{encoding:'utf8'}).trim().split('\n').filter(p=>p&&!p.startsWith('docs/evolution/')&&p!=='docs/SOURCE_MANIFEST.json');
+          for(const [p,h] of Object.entries(manifest))if(!paths.includes(p)&&crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('Unchanged source hash mismatch: '+p);
+          for(const p of paths)manifest[p]=crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+          console.log('SA_V7_MANIFEST '+JSON.stringify(manifest))
+          JS
+      - run: npx --yes pnpm@10.11.0 install --frozen-lockfile
+      - run: npx --yes pnpm@10.11.0 audit --audit-level high
+      - run: npx --yes pnpm@10.11.0 run typecheck
+      - run: npx --yes pnpm@10.11.0 run build
+      - name: Install existing pinned synthetic browser and D1 runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
+          npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/sa-test.key" -out "$RUNNER_TEMP/sa-test.crt"
+      - name: Actual synthetic workerd and recovery
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          node integration/workerd.mjs
+      - name: Matched V6 baseline 25-client runtime
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/sa-v6" 3957dd6e4d6694319bf39eaa9b119dbea80988df
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          cd "$RUNNER_TEMP/sa-v6"
+          node integration/realtime-production.mjs
+      - name: Actual V7 25-client realtime and resilience
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          node integration/realtime-production.mjs
+      - name: Chromium and WebKit UI, recovery, PWA
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt" node tests/browser.e2e.mjs
+      - name: Actual production realtime browser integration
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/realtime-browser.mjs

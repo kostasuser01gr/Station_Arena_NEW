@@ -10,7 +10,7 @@ import worker from '../worker/index.mjs';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve('dist');
 const tls={key:readFileSync(process.env.SA_TEST_TLS_KEY),cert:readFileSync(process.env.SA_TEST_TLS_CERT)};
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
 function adapter(sqlite){
   function statement(sql,args=[]){return {bind:(...p)=>statement(sql,p),first:async()=>sqlite.prepare(sql).get(...args)??null,all:async()=>({results:sqlite.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),execute:()=>sqlite.prepare(sql).run(...args)}}
   return {prepare:sql=>statement(sql),batch:async stmts=>{sqlite.exec('BEGIN');try{const result=stmts.map(s=>s.execute());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}};
@@ -231,6 +231,44 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       assert.deepEqual(await f.locator('.question-card ol li').allTextContents(),['C','A','B']);
       console.log(JSON.stringify({browser:name,multipleAnswer:'PASS',procedureSequence:'PASS'}));
     }finally{await formats.close()}
+    // V7 recovery and PWA exercise in fresh independent contexts.
+    const v7=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:375,height:844},reducedMotion:'reduce'});
+    const restored=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce'});
+    try{
+      const a=await v7.newPage(),b=await restored.newPage();
+      for(const page of [a,b]){page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(String(e)))}
+      await login(a,url,0);
+      const original=await a.evaluate(async()=>await (await fetch('/api/me',{cache:'no-store'})).json());
+      await a.locator('.top-actions .avatar').click();
+      await a.getByRole('button',{name:'Δημιουργία / αντικατάσταση'}).click();
+      const issued=a.locator('#issued-recovery');await issued.waitFor();const code=await issued.inputValue();assert.match(code,/^[a-f0-9]{64}$/);
+      assert.equal(await a.evaluate(secret=>JSON.stringify({...localStorage,...sessionStorage}).includes(secret),code),false);
+      await noOverflow(a,name+' recovery settings');
+      await a.getByRole('button',{name:'Απόκρυψη',exact:true}).click();
+      await b.goto(url);await b.locator('#player-name').waitFor();
+      await b.locator('.recovery-panel summary').click();await b.locator('#recovery-code').fill(code);
+      await b.getByRole('button',{name:'Ανάκτηση',exact:true}).click();await b.locator('.app-shell').waitFor();
+      assert.equal((await b.evaluate(async()=>await (await fetch('/api/me',{cache:'no-store'})).json())).profile.id,original.profile.id);
+      await nav(b,'Μάθηση');await b.locator('.recommendation-card').waitFor();await noOverflow(b,name+' recommendations');
+      await b.setViewportSize({width:375,height:844});await noOverflow(b,name+' recommendations mobile');
+      const manifest=await a.evaluate(async()=>await (await fetch('/manifest.webmanifest')).json());
+      assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.equal(manifest.icons.length,2);
+      for(const icon of manifest.icons){const size=await a.evaluate(async src=>{const image=new Image();image.src=src;await image.decode();return [image.naturalWidth,image.naturalHeight]},icon.src);assert.equal(size.join('x'),icon.sizes)}
+      const swSupported=await a.evaluate(()=>('serviceWorker' in navigator)&&window.isSecureContext);
+      if(swSupported){
+        await a.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration('/'))?.active,{},{timeout:20000});
+        await a.reload();await a.locator('.app-shell').waitFor();
+        await a.waitForFunction(()=>!!navigator.serviceWorker.controller);
+        const keys=await a.evaluate(async()=>{const out=[];for(const k of await caches.keys())if(k.startsWith('station-arena-new:offline-'))for(const r of await (await caches.open(k)).keys())out.push(new URL(r.url).pathname);return out.sort()});
+        assert.deepEqual(keys,['/offline.html']);
+        await v7.setOffline(true);
+        try{await a.goto(url);await a.getByRole('heading',{name:'Εκτός σύνδεσης / Offline'}).waitFor();assert.equal(await a.locator('.app-shell').count(),0)}
+        finally{await v7.setOffline(false)}
+        await a.goto(url);await a.locator('.app-shell').waitFor();
+        assert.equal((await a.evaluate(async()=>await (await fetch('/api/me',{cache:'no-store'})).json())).profile.id,original.profile.id);
+      }
+      console.log(JSON.stringify({browser:name,scenario:'v7-recovery-pwa',result:'PASS',recovery:'PASS',manifest:'PASS',icons:'PASS',serviceWorker:swSupported?'PASS':'UNSUPPORTED',noPrivateCache:swSupported?'PASS':'NOT_EXECUTED'}));
+    }finally{await v7.close();await restored.close()}
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));
   }finally{if(browser)await browser.close();await new Promise(ok=>{server.closeAllConnections();server.close(ok)});db.close()}

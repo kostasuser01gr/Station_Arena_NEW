@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/realtime-production-fixture.mjs','worker/realtime.mjs','worker/index.mjs'];
+const files=['integration/realtime-production-fixture.mjs','worker/realtime.mjs','worker/index.mjs','worker/lifetime-totals.mjs'];
 const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',clients=[],stats={http:0,gets:0,posts:0,upgrades:0,frames:0,events:0,statements:0,read:0,written:0,metaComplete:true},N=25;
 let measure=false,roomId,failure=null;
@@ -68,13 +68,13 @@ try{
  const foreign=await mf.dispatchFetch(base+'/api/rooms/'+roomId+'/events',{headers:{Origin:'http://untrusted.test',Upgrade:'websocket',Cookie:host.cookie}});assert.equal(foreign.status,403);
  await Promise.all(clients.slice(1).map(connect));
  const initial=await control(roomId,'metrics');assert.equal(initial.joinBatches,24);assert.ok(initial.peakJoinBatches>=2,'Independent joins were serialized behind broadcasts');assert.ok(initial.peakSnapshotReads>=2,'Independent websocket snapshot reads were serialized');const start=Date.now();measure=true;
- const roundLatencies=[],answerLatencies=[];
+ const roundLatencies=[],answerLatencies=[],ackLatencies=[];
  for(let round=1;round<=5;round++){
   let t=Date.now();await call('rooms/'+roomId+'/advance',{round:round-1},host.cookie);
   await until(()=>clients.every(c=>c.view?.round===round));roundLatencies.push(Date.now()-t);
   // Normal event delivery has no five-second polling or artificial batching.
   await sleep(5200);
-  t=Date.now();await Promise.all(clients.map(c=>call('rooms/'+roomId+'/answer',{round,option:'a'},c.cookie)));
+  t=Date.now();await Promise.all(clients.map(async c=>{const started=performance.now();await call('rooms/'+roomId+'/answer',{round,option:'a'},c.cookie);ackLatencies.push(performance.now()-started)}));
   await call('rooms/'+roomId+'/answer',{round,option:'a'},host.cookie);
   await until(()=>clients.every(c=>c.view?.round===round&&c.view.players.every(p=>p.answered)));answerLatencies.push(Date.now()-t);
   assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=?').bind(roomId,round).first()).n,25);
@@ -89,8 +89,9 @@ try{
  const journal=await db.prepare('SELECT revision,operation FROM room_events WHERE room_id=? ORDER BY revision').bind(roomId).all();
  assert.equal(journal.results.length,156);assert.deepEqual(journal.results.map(e=>e.revision),Array.from({length:156},(_,i)=>i+1));assert.equal(new Set(journal.results.map(e=>e.operation)).size,156);
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(roomId).first()).n,125);
+ const percentile=(xs,p)=>[...xs].sort((a,b)=>a-b)[Math.max(0,Math.ceil(xs.length*p)-1)];
  const comparable=initial.generation===final.generation&&initial.complete&&final.complete&&stats.metaComplete;
- console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-integrated',clients:N,rounds:5,elapsedMs:Date.now()-start,requests:stats.http,gets:stats.gets,posts:stats.posts,upgrades:stats.upgrades,frames:stats.frames,logicalEvents:stats.events,uniqueAnswers:125,journalRevisions:156,pointsPerPlayer:600,roundSyncMaxMs:Math.max(...roundLatencies),answerSyncMaxMs:Math.max(...answerLatencies),d1RowsRead:comparable?stats.read+final.read-initial.read:null,d1RowsWritten:comparable?stats.written+final.written-initial.written:null,d1Statements:comparable?stats.statements+final.statements-initial.statements:null,meterGenerationStable:comparable,syntheticRemoteAnswerDelayMs:35,peakConcurrentUpgradeSnapshotReads:initial.peakSnapshotReads,peakConcurrentJoinBatches:initial.peakJoinBatches,peakConcurrentAnswerBatches:final.peakAnswerBatches,answerBatches:final.answerBatches-initial.answerBatches,publicationFlushes:final.publicationFlushes-initial.publicationFlushes,production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'production-realtime-integrated',clients:N,rounds:5,elapsedMs:Date.now()-start,requests:stats.http,gets:stats.gets,posts:stats.posts,upgrades:stats.upgrades,frames:stats.frames,logicalEvents:stats.events,uniqueAnswers:125,journalRevisions:156,pointsPerPlayer:600,roundSyncMaxMs:Math.max(...roundLatencies),answerSyncMaxMs:Math.max(...answerLatencies),ackLatencyMs:{n:ackLatencies.length,p50:percentile(ackLatencies,.5),p95:percentile(ackLatencies,.95),p99:percentile(ackLatencies,.99),max:Math.max(...ackLatencies)},roundSyncP95Ms:percentile(roundLatencies,.95),answerSyncP95Ms:percentile(answerLatencies,.95),d1RowsRead:comparable?stats.read+final.read-initial.read:null,d1RowsWritten:comparable?stats.written+final.written-initial.written:null,d1Statements:comparable?stats.statements+final.statements-initial.statements:null,meterGenerationStable:comparable,syntheticRemoteAnswerDelayMs:35,peakConcurrentUpgradeSnapshotReads:initial.peakSnapshotReads,peakConcurrentJoinBatches:initial.peakJoinBatches,peakConcurrentAnswerBatches:final.peakAnswerBatches,answerBatches:final.answerBatches-initial.answerBatches,publicationFlushes:final.publicationFlushes-initial.publicationFlushes,production:false}));
  // Separate synthetic room: forced publication failure cannot erase accepted D1 operations.
  const second=(await call('rooms/create',{},logins[N].cookie)).data.id;
  const a={cookie:logins[N].cookie,room:second,view:null},b={cookie:logins[N+1].cookie,room:second,view:null};clients.push(a,b);

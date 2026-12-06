@@ -175,6 +175,18 @@
       },
       "compatibilityDate": "2026-07-30",
       "newDoLifecycleChanges": null
+    },
+    "promotionAttempt1": {
+      "status": "ROLLED_BACK_VERIFIED",
+      "cause": "Acceptance harness fetch redirect:'error' unsupported; no application request executed",
+      "failedPromotion": "e5822a90-5604-4d0b-97b6-d31bb8b29f35",
+      "rollbackDeployment": "460f9706-f7c0-4c21-8d1b-edc4a7e225b6",
+      "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
+      "verified": true,
+      "assetChecks": 0,
+      "candidateVersionRetained": "c45749fd-2368-411c-875e-484ac904bdb7",
+      "migrationPreserved": true,
+      "correction": "Use manual redirect mode and explicit HTTP status checking; no application or source change."
     }
   },
   "workstreams": {
@@ -256,5 +268,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Do not repeat migration or upload. Exact V7 version 7 is verified unpromoted; V6 remains active. Promote with rollback guard and verify live assets, security, affected functionality, resource observations, and 25 simultaneous active clients before terminal acceptance."
+  "next": "Resume from verified V6 rollback deployment 460f9706-f7c0-4c21-8d1b-edc4a7e225b6. No repeat migration or upload. Correct test harness redirect mode, verify V6 and exact retained V7 version, then bounded re-promotion and live validation."
 }

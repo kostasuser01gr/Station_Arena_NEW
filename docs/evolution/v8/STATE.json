@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Obtain genuine supported private production enrollment authorization and permitted invocation for the hardened helper. No prior denial retry or alternate transport. Strict roster and atomic admission 5/5 PASS; affected fixture/runtime/browser validation and refreeze PASS; reuse current frozen 11-file package. Reconcile fresh bounded financial admission, independently verify exact approved private mapping, complete legitimate enrollment, production readback, deploy, safe affected live acceptance, main promotion. Administration independent.",
+  "next": "Obtain genuine supported private production enrollment authorization and permitted hardened invocation. Technical validation and freeze complete; do not reopen or rebuild without relevant changes. Use active ENROLLMENT_READINESS.md; fresh bounded financial admission, exact private mapping verification and legitimate enrollment, independent production registry readback, existing Worker deployment from active frozen source 87469c80f5806ab45cb6ccd776da17aa5bc1daa7, affected live acceptance including 25 clients, historical integrity and rollback readiness, main fast-forward. Administration independent; prior denial binding.",
   "executionStatus": "CORE_BLOCKED_SUPPORTED_PRIVATE_PROVISIONING_ADMIN_SEPARATE",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -131,7 +131,7 @@
         "requirement": "Exact 19-profile / 25-active-client concurrency shape, no duplicate scoring",
         "status": "HOSTED_EXACT_ROSTER_SHAPE_PASS_LIVE_REQUIRED",
         "dependsOn": [],
-        "evidence": "CI 47680205386 job 146179244806: synthetic 19 profiles, 37 keys, 25 simultaneous sockets, 19 unique answers from 25 answer requests, no duplicate scores, all converged, participant admin denied"
+        "evidence": "CI 47680205386 job 146179244806: synthetic 19 profiles, 37 keys, 25 simultaneous sockets, 19 unique answers from 25 answer requests, no duplicate scores, all converged, participant admin denied; affected fixture compatibility CI 47682441269 SUCCESS."
       },
       {
         "id": "CORE-06",
@@ -214,7 +214,7 @@
       "observedAt": "2026-12-06T16:44:31.033Z",
       "qualification": "Historical canonical readback only, not a new provider check"
     },
-    "next": "Obtain genuine supported private production enrollment authorization and permitted invocation for the hardened helper. No prior denial retry or alternate transport. Strict roster and atomic admission 5/5 PASS; affected fixture/runtime/browser validation and refreeze PASS; reuse current frozen 11-file package. Reconcile fresh bounded financial admission, independently verify exact approved private mapping, complete legitimate enrollment, production readback, deploy, safe affected live acceptance, main promotion. Administration independent.",
+    "next": "Obtain genuine supported private production enrollment authorization and permitted hardened invocation. Technical validation and freeze complete; do not reopen or rebuild without relevant changes. Use active ENROLLMENT_READINESS.md; fresh bounded financial admission, exact private mapping verification and legitimate enrollment, independent production registry readback, existing Worker deployment from active frozen source 87469c80f5806ab45cb6ccd776da17aa5bc1daa7, affected live acceptance including 25 clients, historical integrity and rollback readiness, main fast-forward. Administration independent; prior denial binding.",
     "provisioningCapabilityFeedback": {
       "status": "PROVIDER_FEEDBACK_SUBMITTED_AUTHORIZATION_UNRESOLVED",
       "submissionId": "797b7c2d-06a2-4830-93e1-dc07f4fecdc4",
@@ -227,14 +227,19 @@
       "atomicDashboardEnrollmentVerified": false
     },
     "enrollmentReadiness": {
-      "status": "SYNTHETIC_ENROLLMENT_CONTRACT_PASS_AUTHORIZATION_PENDING",
+      "status": "HARDENED_SYNTHETIC_CONTRACT_PASS_PRODUCTION_AUTHORIZATION_PENDING",
       "contract": "docs/evolution/v8/ENROLLMENT_READINESS.md",
       "productionAuthorization": false,
       "atomicDashboardEnrollmentVerified": false,
       "run": 47681897019,
       "job": 146184637517,
       "scenariosPassed": "3/3",
-      "batchStatements": 94
+      "batchStatements": 94,
+      "historicalContract": "history/ENROLLMENT_READINESS.pre-reconciliation.md",
+      "hardeningRun": 47682545962,
+      "hardeningScenariosPassed": "5/5",
+      "atomicHelperAdmissionVerified": true,
+      "activeFrozenSource": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7"
     },
     "enrollmentHardening": {
       "status": "STRICT_ROSTER_AND_ATOMIC_INITIAL_ADMISSION_SYNTHETIC_PASS_REFROZEN",

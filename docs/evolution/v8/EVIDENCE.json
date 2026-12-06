@@ -2249,5 +2249,19 @@
       "previewUrls": false
     },
     "qualification": "Changed private enrollment source is not exposed by the deployed bundle. New preflight confirms all 11 deployable file hashes and compressed payloads exactly match prior independently decompressed freeze; only synthetic D1 UUID in generated config changed. No provider upload or production authorization."
+  },
+  "enrollmentRunbookReconciliation": {
+    "status": "RECONCILED_ACTIVE_RUNBOOK_HISTORICAL_EVIDENCE_PRESERVED",
+    "base": "c9c2cf675ed9d58e59febed27847e8416fdc20c0",
+    "activeDocument": "docs/evolution/v8/ENROLLMENT_READINESS.md",
+    "archivedDocument": "docs/evolution/v8/history/ENROLLMENT_READINESS.pre-reconciliation.md",
+    "activeFrozenSource": "87469c80f5806ab45cb6ccd776da17aa5bc1daa7",
+    "hardeningRun": 47682545962,
+    "affectedRefreezeRun": 47682699904,
+    "productionAuthorization": false,
+    "changesToApplicationInputs": 0,
+    "additionalCIRuns": 0,
+    "productionMutations": 0,
+    "additionalPaidOperations": 0
   }
 }

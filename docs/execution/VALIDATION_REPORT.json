@@ -186,6 +186,59 @@
         "rowsWritten": 18
       },
       "scope": "Actual provider deployment; no live smoke, concurrency, actual usage or final approval claim yet."
+    },
+    "first_live_acceptance": {
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47621352986",
+      "production": true,
+      "result": "FAIL_LIVE_CONCURRENCY",
+      "smoke": {
+        "result": "PASS",
+        "requests": 4,
+        "htmlSecurity": "PASS",
+        "apiBoundary": "PASS",
+        "unauthenticatedProfile": "DENIED",
+        "exactAssetsVerified": 3
+      },
+      "room": {
+        "id": "b7119e06cab353b52a64ce71",
+        "status": "active",
+        "round": 1,
+        "participants": 25,
+        "acceptedAttempts": 20,
+        "revisions": 46,
+        "firstAttemptMs": 1796540971625,
+        "lastAttemptMs": 1796540990136,
+        "elapsedBetweenAcceptedWritesMs": 18511,
+        "syntheticSessionsAfterCleanup": 0
+      },
+      "failure": "Node client HTTP TimeoutError at 20s; first live match did not finish. Browser step skipped.",
+      "analytics": {
+        "workers": {
+          "requests": 156,
+          "errors": 0,
+          "cpuTimeP50Raw": 2612,
+          "cpuTimeP99Raw": 7153
+        },
+        "d1": {
+          "rowsRead": 6321,
+          "rowsWritten": 479
+        },
+        "doInvocationGroups": 0,
+        "doPeriodicGroups": 0,
+        "qualification": "Provider observations after first run; missing DO groups unknown, not zero. CPU quantile units not asserted here. No quota failure observed."
+      },
+      "repair": {
+        "candidate": "ca54c249b40a07df8427196ab768f8475fb022c6",
+        "branch": "live-timeout-repair-20261206",
+        "reason": "Demonstrated first-round live request timeout; likely serialized per-answer remote D1 and broadcast path, not assumed provider quota exhaustion.",
+        "scope": "Allow independent authoritative answer D1 batches to overlap; preserve atomic journal, serialize/coalesce publication, retain recovery alarm while mutations or dirty journal pending. No UI, scoring, migration, dependencies or participant limits changed.",
+        "ci": {
+          "application": 47622036204,
+          "runtime": 47622036121,
+          "preflight": 47622036209
+        },
+        "production": false
+      }
     }
   },
   "ledger_checks": [

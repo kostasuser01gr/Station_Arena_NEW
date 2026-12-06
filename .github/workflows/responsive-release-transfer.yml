@@ -108,17 +108,17 @@ jobs:
           import zlib from 'node:zlib';
           const root='.cloudflare/output/v1/workers/default';
           const files=['bundle/index.js','assets/_headers','assets/index.html','assets/favicon.png',...fs.readdirSync(root+'/assets/assets').sort().map(p=>'assets/assets/'+p)];
-          const expected={"bundle/index.js":"2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5","assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/assets/index-C10KJqkN.js":"bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9"};
+          const expected={"assets/index.html":"1f2549017d96bd9a980969103829cdf2cda897e1f35645c95de0f752f2e1aa91","assets/assets/index-D5lVjOvA.css":"e23e64864a5bbcb9e12f8405473cb142e751117fd74bbc9d75dd5eb2f9203c60","bundle/index.js":"2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5","assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/assets/index-Dyp8koP1.js":"bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9"};
           const css=files.filter(p=>/^assets\/assets\/index-[A-Za-z0-9_-]+\.css$/.test(p));
           if(files.length!==6||css.length!==1||files.some(p=>!expected[p]&&p!=='assets/index.html'&&p!==css[0]))throw Error('Release output drift');
           const html=fs.readFileSync(root+'/assets/index.html','utf8'),styles=fs.readFileSync(root+'/'+css[0],'utf8');
-          if(!html.includes(css[0].slice('assets'.length))||!html.includes('/assets/index-C10KJqkN.js')||!styles.includes('overflow-wrap:anywhere')||!styles.includes('36px minmax(0,1fr) auto'))throw Error('Missing responsive correction');
+          if(!html.includes(css[0].slice('assets'.length))||!html.includes('/assets/index-Dyp8koP1.js')||!styles.includes('overflow-wrap:anywhere')||!styles.includes('36px minmax(0,1fr) auto'))throw Error('Missing responsive correction');
           const payload={source:'b4dabccd119cc091f959401ae68a1a4eeb0bbc19',files:files.map(path=>{
             const b=fs.readFileSync(root+'/'+path),sha=crypto.createHash('sha256').update(b).digest('hex');
             if(expected[path]&&sha!==expected[path])throw Error('Unchanged release output drift '+path);
             return {path,sha,size:b.length,gzip:zlib.gzipSync(b,{level:9}).toString('base64')};
           })};
-          console.log(JSON.stringify({result:'PASS',scenario:'responsive_release_delta',source:payload.source,unchanged:Object.keys(expected),changed:css.concat('assets/index.html'),hashes:payload.files.map(({path,sha,size})=>({path,sha,size}))}));
+          console.log(JSON.stringify({result:'PASS',scenario:'responsive_release_delta',source:payload.source,unchanged:['bundle/index.js','assets/_headers','assets/favicon.png','assets/assets/index-Dyp8koP1.js'],changed:css.concat('assets/index.html'),hashes:payload.files.map(({path,sha,size})=>({path,sha,size}))}));
           const data=Buffer.from(JSON.stringify(payload)).toString('base64');
           const chunks=data.match(/.{1,4096}/g);
           console.log('SA_RELEASE_COUNT '+chunks.length+' '+crypto.createHash('sha256').update(data).digest('hex'));

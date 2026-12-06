@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "fad70f159cae89a5d1811aa8f77124eefd97ecad",
+  "parent_checkpoint_commit": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4080,6 +4080,65 @@
         "R06"
       ],
       "denominator": 25
+    }
+  },
+  "company_scope_explicit_operator_attestation_20261206": {
+    "event": "company_scope_explicit_operator_attestation",
+    "date": "2026-12-06",
+    "parent": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
+    "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "activeVersion": 5,
+    "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+    "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+    "questions": 196,
+    "options": 621,
+    "categories": 12,
+    "operatorAttestation": {
+      "status": "EXPLICIT_SCOPE_CONFIRMED",
+      "provenance": "Direct current project operator statement; operator-provided attestation, not independently authenticated corporate correspondence.",
+      "trainingAuthorizationPreserved": true,
+      "applicableCurrentCompanyProcedures": true,
+      "publicDistributionExistingProductionUrl": true,
+      "firstNameOnlyWithoutEmployeeIdentityVerification": true,
+      "exactVersionOperatorAcceptancePreserved": true,
+      "independentHumanReviewClaimed": false,
+      "independentlyAuthenticatedCompanyDocumentClaimed": false
+    },
+    "technicalAcceptance": {
+      "status": "VERIFIED_AGENT",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#educational_methodology_applied_20261206"
+    },
+    "R04": "VERIFIED",
+    "importer": {
+      "guardUnchanged": true,
+      "approvalBasis": "Existing exact-version operator acceptance + approved agent technical acceptance + explicit operator attestation of actual company scope. Trusted operator approval must bind all 196 exact IDs separately; no inference from bank data.",
+      "stageExecuted": false,
+      "activationExecuted": false,
+      "financialAndProviderAdmissionRequiredBeforeWrites": true
+    },
+    "gates": {
+      "before": 19,
+      "after": 20,
+      "denominator": 25
+    },
+    "providerWrites": 0,
+    "ownerLocalActions": 0,
+    "newPaidServices": 0,
+    "productionComplete": false,
+    "crossRecordValidation": {
+      "result": "PASS",
+      "counts": {
+        "PENDING": 5,
+        "RUNNING": 0,
+        "FAILED": 0,
+        "REPAIRING": 0,
+        "BLOCKED": 0,
+        "VERIFIED": 20
+      },
+      "eligible": [
+        "R06",
+        "R21"
+      ]
     }
   }
 }

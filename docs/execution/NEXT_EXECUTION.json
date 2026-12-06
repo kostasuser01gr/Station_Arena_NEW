@@ -2,14 +2,14 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "fad70f159cae89a5d1811aa8f77124eefd97ecad",
+  "parent_checkpoint_commit": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
   "parallel_independent_tasks": [
-    "R04",
-    "R06"
+    "R06",
+    "R21"
   ],
   "next_eligible_tasks": [
-    "R04",
-    "R06"
+    "R06",
+    "R21"
   ],
   "blocked_admission": null,
   "resume_rule": "Read current HEAD; reconcile changed source or evidence before mutation. Recheck account plan and remaining quotas via authorized read-only capability before provisioning. Never import confidential data to public GitHub. Preserve name-only entry; no additional participant authentication or unapproved changes. Continue R02/R06 only under existing approved scope. Before any application mutation re-audit intervening revisions and explicit scope. The current tested source is technical evidence, not approval of unresolved policies. Preserve the affected-task hold. Do not repeat 103-page visual review; resolve source gaps and remaining detailed extraction. R06-02 accessibility repair verified; do not reopen without regression evidence. Preserve verified multiplayer reconciliation and public question DTO fixes; do not repeat appendix index searches absent new source access or evidence. R02/R06 remain incomplete; no automatic canonical promotion. Concurrent exam completion and mobile offline recovery are verified in synthetic CI; do not repeat except as regression for relevant changes. Retain all unresolved authorization and source gates. No automatic canonical promotion. Apply the execution constitution in this record; implement only required/supporting changes; no repeated validation without regression concern. Do not reopen verified multiple-answer or sequencing implementation without regression evidence. Do not repeat visual classification or native-image semantic review of these 84 objects; address missing source payloads and remaining extraction/approval only. The constitution governs minimum sufficient changes and no new gates. R02/R06 remain pending; admission and financial holds remain unchanged. Preserve verified continuing-session renewal, 196 private candidate inventory and read-only smoke harness. Do not repeat their unchanged tests or generate extra candidates simply for activity. No name-based recovery or unapproved production provisioning. Preserve the verified dry-run configuration, source/build hashes, private review and synthetic import/rollback evidence; do not repeat unless affected by changes. Real provisioning remains fail-closed.",
@@ -17,13 +17,13 @@
   "private_content_recovery": {
     "archive_name": "Station-Arena-private-content-196.zip",
     "sha256": "7e6e0264cbbb6e34c4893565e0413f253a9cffc8653fe4886dfb14127ca3c060",
-    "import_allowed": false,
-    "reason": "Company approval existence attested by operator; existing training-use authorization retained. Only current-policy and unrestricted public first-name-only scope not expressly established.",
+    "import_allowed": true,
+    "reason": "R04 VERIFIED. Exact version approved, current-policy and unrestricted first-name-only distribution scope explicitly attested by operator. Bounded actual content import requires provider/financial admission, unchanged canonical importer and private transport.",
     "questions": 196,
     "archive_sha256": "30a968d64a2aac4c3debb8d5f2369a6857b2c5d87b9563a0c90f4d264d3370e7",
     "archive_storage": "Private conversation artifact only; no questions or answer keys in public repository",
     "all_disabled": true,
-    "approval": "TECHNICAL_OPERATOR_ACCEPTED_COMPANY_APPROVAL_ATTESTED_SCOPE_UNCONFIRMED",
+    "approval": "EXACT_VERSION_ACCEPTED_COMPANY_SCOPE_OPERATOR_ATTESTED",
     "review_package": {
       "name": "Station-Arena-private-review-package-196.zip",
       "sha256": "dbfcfb917ff9cb42d7e22abb548ac929b69f60c2ccea82bd565b464cae32a969",
@@ -357,20 +357,19 @@
     "adopted": true
   },
   "continuation_boundary": {
-    "status": "INTERRUPTED_RECOVERABLE",
-    "remaining_independent_work_not_exhausted": false,
-    "exact_next": "Use docs/execution/VALIDATION_REPORT.json#company_authorization_attestation_reconciled_20261206. Exact version 2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b technically and explicitly operator accepted, company approval existence attested. Do not repeat searches or request training/operator acceptance or impose a new documentary format. Establish only the actual granted scope for current operational policies and unrestricted public first-name-only distribution, as a genuine accurately attributed confirmation. If both covered, reconcile R04 and existing approval guard, then stage disabled, verify, activate and complete actual R06/R21–R24 including AUTH-02, 25 simultaneous participants, privacy/security, rollback and final financial verification. Otherwise do not expose content outside granted scope. Preserve v5, 19/25, R15–R20.",
+    "status": "RUNNING",
+    "remaining_independent_work_not_exhausted": true,
+    "exact_next": "R04 VERIFIED. Do not request further approval. Read pinned final private archive and canonical importer, recheck current exact provider identity and Free-tier bounded admission, privately transfer exact version, stage disabled, verify all rows, activate approved 196, validate R21 and real R06/R22/AUTH-02/25 participants, controlled history-preserving rollback/restore and R23 final financial verification; R24 only after 25/25. No repeat deployment or CI; v5 retained.",
     "blocking_dependencies": [
-      "R04: company approval existence attested; precise applicable current-policy and unrestricted public first-name-only distribution scope not established. No new documentary requirement.",
-      "R06: actual authorized educational workload, feature and AUTH-02 validation.",
-      "R21: genuine R04 authorization before live stage/activation.",
-      "R22–R24: actual approved content, functionality/security/privacy, controlled rollback and post-activation financial verification."
+      "R21: actual private importer stage, exact verification, activation and production evidence after financial/provider admission.",
+      "R06: actual educational workload and AUTH-02 acceptance.",
+      "R22–R24: actual functionality/security/privacy, controlled rollback and post-activation financial verification."
     ],
     "cloud_writes": 18,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,
-    "qualification": "Current attestation recorded and prior scope reconciled. No repeated search, technical validation, provider mutation or new approval requirement. Further activation depends on actual granted scope."
+    "qualification": "Company scope fully attested, R04 closed; actual live operations now eligible, no company approval blocker."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",

@@ -12,6 +12,12 @@
       "scope": "historical backfill only",
       "status": "UNRESOLVED_NONBLOCKING",
       "reason": "No trusted stable UUID mapping recovered from prior private or canonical evidence. Existing rows remain UNKNOWN; candidate implementation accepted without historical reclassification."
+    },
+    {
+      "id": "V7-LIVE-OFFLINE-REDIRECT",
+      "scope": "provider-specific release acceptance",
+      "status": "OPEN_BLOCKING",
+      "reason": "Production offline.html returns HTTP 307; frozen service worker rejects redirects. V6 restored and independently read back. Need explicitly approved minimal configuration resolution and affected live verification. No source modification authorized under frozen-release instruction."
     }
   ],
   "newFinancialRisks": [
@@ -123,5 +129,56 @@
     "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
     "productionReady": false,
     "projectDone": false
+  },
+  "promotionAttempt2": {
+    "status": "ROLLED_BACK_VERIFIED",
+    "liveRun": 47658374835,
+    "job": 146109993084,
+    "workflowCommit": "206c817ffd4f73422f05cd0ac0a534c7745f0ec5",
+    "promotedVersion": "c45749fd-2368-411c-875e-484ac904bdb7",
+    "promotionDeployment": "99b5cee8-a357-4491-b150-d50acc0c0135",
+    "failedAt": "2026-12-06T14:01:42.247132Z",
+    "failedStage": "Exact production assets and security boundary",
+    "observedFailure": "/offline.html HTTP 307; nonredirecting exact asset required by frozen service worker (redirect:'error').",
+    "rootCause": "Provider asset HTML canonicalization with auto-trailing-slash is a supported inference, not a fully confirmed redirect-target diagnosis. The returned status alone proves offline install requirement is unsatisfied. No API participant or browser stage executed.",
+    "rollbackDeployment": "3b964e30-bae3-4b6d-b383-1a513b47fd4f",
+    "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "rollbackTrafficPercent": 100,
+    "verifiedAt": "2026-12-06T14:02:38.769Z",
+    "inventory": {
+      "workers": 9,
+      "d1": 6,
+      "durableObjectNamespaces": 5,
+      "d1AccountBytes": 1650688,
+      "priorD1AccountBytes": 1613824,
+      "deltaBytes": 36864
+    },
+    "postRollback": {
+      "verifiedAt": "2026-12-06T14:03:04.204Z",
+      "bank": {
+        "total": 202,
+        "enabled": 196,
+        "options": 621,
+        "categories": 12
+      },
+      "profiles": 171,
+      "attempts": 440,
+      "rooms": 14,
+      "roomEvents": 456,
+      "sessions": 0,
+      "foreignKeyViolations": 0,
+      "v7SchemaObjects": 12,
+      "migrationsRetained": true,
+      "historyCountsMatchPreMigration": true,
+      "qualification": "Exact historical fingerprints verified before/after each migration; post-rollback aggregate counts match, not a new complete fingerprint. No test identities created by failed run. No new resource or paid provisioning; current ledger and precise shared DO storage remain unavailable."
+    },
+    "postRollbackReadOnlyRowsRead": 3374,
+    "postRollbackRowsWritten": 0,
+    "live25": "SKIPPED",
+    "affectedBrowser": "SKIPPED",
+    "implementationDone": true,
+    "productionReady": false,
+    "projectDone": false,
+    "next": "Resolve only the demonstrated live asset route incompatibility. No application changes, migration rerun, frozen materialization rerun, or repeated successful tests. An exact unchanged frozen release cannot pass its nonredirecting offline asset requirement under observed provider routing; obtain authorization for minimal deployment configuration correction or another explicitly approved equivalent, validate affected production scope, retain V6 until verified."
   }
 }

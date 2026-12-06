@@ -250,7 +250,27 @@
         "prepared_rows": 196,
         "altered_hash_rejected": true,
         "native_paragraph_locators": 196,
-        "visual_or_pdf_locators": 0
+        "visual_or_pdf_locators": 0,
+        "owner_authorization": {
+          "content_version": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+          "archive_sha256": "e5f66bb9bfa68b0d0680e7cb239706d8f0cf6405551e40c2d4bfea3b50d0648a",
+          "private_approval_package": "Station-Arena-Exact-Version-Approval-20261206.json",
+          "package_sha256": "d986dd8b4bed95a8fb9232145c759999f79bf9e34120a085a517db13fc7c41d9",
+          "owner_attests_company_authorization_for_manual_based_training": true,
+          "independent_company_evidence_received": false,
+          "unverified_internet_first_name_distribution_scope": "NOT_ESTABLISHED",
+          "source_span_checks": {
+            "passed": 196,
+            "total": 196
+          },
+          "targeted_policy_review": {
+            "manual_supported": 19,
+            "reviewed": 19,
+            "current_policy_verified": 0
+          },
+          "historical_75_flag_mapping_recovered": false,
+          "activated_questions": 0
+        }
       }
     },
     "archive_recovery_status": "ORIGINAL_ARCHIVE_NOT_RECOVERED; prior original evidence preserved; new disabled version persisted privately"
@@ -265,7 +285,53 @@
     "cloud_writes": 0,
     "alternative_account_metadata": "No subscription plan field",
     "alternative_analytics": "Empty dataset; cannot establish remaining quota",
-    "checked_date": "2026-12-05"
+    "checked_date": "2026-12-05",
+    "latest_readback": {
+      "dashboard_date": "2026-12-05",
+      "billing_pdf_sha256": "12727c4abd27f2af9edebd5e9f15f44b9466dd4289381e5a4f98da47e3816c4e",
+      "plans_pdf_sha256": "094ceb9eb48f4399296133aabf90558129bf252553020129ba8fced4bec6235d",
+      "account_matched": true,
+      "workers_free_active": true,
+      "subscription_usd": 0,
+      "payment_method_on_file": false,
+      "nominal_limits": {
+        "workers": 100,
+        "d1": 10,
+        "requests_day": 100000,
+        "cpu_ms": 10,
+        "rows_read_day": 5000000,
+        "rows_written_day": 100000,
+        "storage_bytes": 5000000000
+      },
+      "inventory_readback_20261206": {
+        "workers": 8,
+        "d1": 5,
+        "storage_bytes": 643072,
+        "authorized_targets_exist": false
+      },
+      "weekly_positive_control": {
+        "range": "2026-11-29 through 2026-12-05",
+        "requests": 1925,
+        "errors": 0,
+        "rows_read": 5,
+        "rows_written": 5
+      },
+      "daily_readback_20261206": {
+        "current_groups": {
+          "workers": 0,
+          "d1": 0
+        },
+        "prior_groups": {
+          "workers": 0,
+          "d1": 0
+        },
+        "meaning": "empty result groups, not measured zero usage"
+      },
+      "illustrative_prior_workload_requests": 5566,
+      "qualification": "Prior synthetic workload + polling estimate, not live upper bound. Current remaining daily allowance and actual D1 rows/CPU need verified measurements; recheck immediately before any authorized provisioning. Billing Read no longer needed merely to prove subscription.",
+      "cloud_writes": 0,
+      "paid_services": 0
+    }
   },
   "feature_inspection": {
     "source_commit": "ef0cf4390ad20773fa595c0f72db810c6b237455",
@@ -277,7 +343,11 @@
     "category_challenge": "PASS",
     "mistake_review": "PASS",
     "campaign_mastery": "PASS (synthetic runtime)",
-    "achievement_persistence": "PASS (synthetic runtime)"
+    "achievement_persistence": "PASS (synthetic runtime)",
+    "figma_latest": {
+      "unresolved_comments": 0,
+      "visual_parity": "NOT_VERIFIED: Figma Make rendering unsupported"
+    }
   },
   "execution_ledger_ci": {
     "source_commit": "7c036f1c9cfff3e5b58fbe465d16b9a7e2e9943a",
@@ -588,16 +658,16 @@
     "canonical_promotion": false
   },
   "latest_technical_ci": {
-    "commit": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
+    "commit": "3c8f2dc66ab60b4236fdbb01b1b705cefe171916",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613803221",
     "conclusion": "success",
     "backend": {
-      "passed": 43,
-      "total": 43
+      "passed": 44,
+      "total": 44
     },
     "source_manifest": {
-      "verified": 54,
-      "total": 54
+      "verified": 55,
+      "total": 55
     },
     "browser_engines": [
       "chromium",
@@ -1244,12 +1314,60 @@
   "financial_permission": {
     "status": "BLOCKED",
     "prior_http_status": 403,
-    "minimum_read_only_permission": "Billing Read (billing:read)",
+    "minimum_read_only_permission": null,
     "scope": "Only the connected Cloudflare account; subscriptions and billing usage read endpoints",
-    "required": "Confirm active Workers Free subscription and applicable account-wide remaining quotas; D1 usage may need additional authorized analytics read evidence.",
+    "required": "Current account-wide remaining daily Worker requests and D1 rows allowance, with analytics latency acknowledged; no Billing Read request solely to reprove Free plan.",
     "spending_authorized": false,
     "provider_mutation_authorized": false,
-    "no_repeat_without_changed_scope": true
+    "no_repeat_without_changed_scope": true,
+    "subscription_verified_by_dashboard": true,
+    "prior_403_not_repeated": true,
+    "redacted_evidence": {
+      "dashboard_date": "2026-12-05",
+      "billing_pdf_sha256": "12727c4abd27f2af9edebd5e9f15f44b9466dd4289381e5a4f98da47e3816c4e",
+      "plans_pdf_sha256": "094ceb9eb48f4399296133aabf90558129bf252553020129ba8fced4bec6235d",
+      "account_matched": true,
+      "workers_free_active": true,
+      "subscription_usd": 0,
+      "payment_method_on_file": false,
+      "nominal_limits": {
+        "workers": 100,
+        "d1": 10,
+        "requests_day": 100000,
+        "cpu_ms": 10,
+        "rows_read_day": 5000000,
+        "rows_written_day": 100000,
+        "storage_bytes": 5000000000
+      },
+      "inventory_readback_20261206": {
+        "workers": 8,
+        "d1": 5,
+        "storage_bytes": 643072,
+        "authorized_targets_exist": false
+      },
+      "weekly_positive_control": {
+        "range": "2026-11-29 through 2026-12-05",
+        "requests": 1925,
+        "errors": 0,
+        "rows_read": 5,
+        "rows_written": 5
+      },
+      "daily_readback_20261206": {
+        "current_groups": {
+          "workers": 0,
+          "d1": 0
+        },
+        "prior_groups": {
+          "workers": 0,
+          "d1": 0
+        },
+        "meaning": "empty result groups, not measured zero usage"
+      },
+      "illustrative_prior_workload_requests": 5566,
+      "qualification": "Prior synthetic workload + polling estimate, not live upper bound. Current remaining daily allowance and actual D1 rows/CPU need verified measurements; recheck immediately before any authorized provisioning. Billing Read no longer needed merely to prove subscription.",
+      "cloud_writes": 0,
+      "paid_services": 0
+    }
   },
   "canonical_reconciliation": {
     "previous_tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
@@ -1349,5 +1467,85 @@
     "browser_page_errors": 0,
     "deployment_preflight": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269268",
     "production": false
+  },
+  "client_first": {
+    "scope": "Client-first efficiency supporting R06/AUTH-02, not a new acceptance gate.",
+    "acknowledgement": {
+      "commit": "491f5bc397f12b8a2f94040911dee39908b9d061",
+      "ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613554555",
+      "status": "CI_VERIFIED",
+      "chromium": {
+        "post": 2,
+        "immediateSnapshotGet": 0,
+        "storedSubmissions": 2
+      },
+      "webkit": {
+        "post": 2,
+        "immediateSnapshotGet": 0,
+        "storedSubmissions": 2
+      },
+      "scope": "Only participant's own authoritative accepted submission flag; no client scores, no changed API or normal polling interval. Up to 125 eliminated immediate GETs per 25-client five-round browser match; total traffic reduction not measured."
+    },
+    "daily_budget_index": {
+      "commit": "3c8f2dc66ab60b4236fdbb01b1b705cefe171916",
+      "migration": "migrations/0003_daily_budget_day.sql",
+      "status": "CI_VERIFIED",
+      "app_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613803221",
+      "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613782803",
+      "workerd_source_commit": "cf40ad163bf716afbfd699e157f19632e68a67f8",
+      "prior_migrations_unchanged": true,
+      "synthetic_history_rows": 7025,
+      "before_vm_steps": 21243,
+      "after_vm_steps": 220,
+      "query_plan": "SCAN -> SEARCH day-leading covering index",
+      "identical_counts": true,
+      "history_preserved": true,
+      "qualification": "VM-step counts measured in isolated SQLite, not actual D1 rows, CPU or billing; extra index adds storage and insert maintenance. Existing admission limits unchanged."
+    },
+    "pressure_recovery": {
+      "commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
+      "ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
+      "preflight": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574",
+      "status": "CI_IN_PROGRESS",
+      "browser_measurements": null,
+      "max_automatic_read_retries": 2,
+      "retry_statuses": [
+        429,
+        503
+      ],
+      "minimum_delay_ms": [
+        10000,
+        20000
+      ],
+      "jitter_ms": 999,
+      "honor_retry_after": true,
+      "automatic_delay_ceiling_ms": 60000,
+      "automatic_post_retries": 0,
+      "normal_poll_ms": 5000,
+      "background_polls": false
+    },
+    "device_boundary": {
+      "local_analytics_existing": true,
+      "local_nonsecret_preferences_existing": true,
+      "service_worker_indexeddb_outbox": "NOT_ADDED: no demonstrated necessity outweighing private state/session/cache risks",
+      "static_offload": "NOT_CHANGED: preserve Worker-first routing and mandatory HTML/API headers until equivalent live verification",
+      "authoritative_scoring_and_private_content_server_only": true
+    },
+    "production": false
+  },
+  "vercel_isolation": {
+    "date": "2026-12-06",
+    "owner_disconnect_authorized": true,
+    "verified_existing_projects": [
+      "stationarenanew00",
+      "stationarenanew",
+      "deployment"
+    ],
+    "previous_repository": "kostasuser01gr/Station_Arena_NEW",
+    "linked_projects_readback": "all three absent from authenticated team's linked-project list; individual project records still present",
+    "external_statuses_on_new_candidate": [],
+    "disconnect_performed_by_agent": false,
+    "agent_deployments": 0,
+    "agent_deletions": 0
   }
 }

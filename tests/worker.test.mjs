@@ -166,3 +166,32 @@ test('daily admission count uses day-leading index and retains historical activi
   t.diagnostic(JSON.stringify({dailyBudgetIndex:'PASS',syntheticRows:total,baselinePlan,indexedPlan,historyPreserved:true,identicalCounts:true}));
  }finally{sqlite.close()}
 });
+
+test('transactional room journal records ordered, idempotent and private-data-free mutations',async(t)=>{
+ const {sqlite,call,login}=await setup();
+ try{
+  const a=await login(0),b=await login(1),outsider=await login(2);
+  const room=eq(await call('rooms/create',{},a),200);assert.equal(room.revision,1);
+  const id=room.id,events=()=>sqlite.prepare('SELECT revision,operation,kind,player_id,round,status FROM room_events WHERE room_id=? ORDER BY revision').all(id);
+  assert.equal(eq(await call('rooms/join',{id},b),200).revision,2);
+  assert.equal(eq(await call('rooms/join',{id},b),200).revision,2);
+  eq(await call('rooms/'+id+'/advance',{round:0},outsider),404);
+  assert.equal(events().length,2);
+  assert.equal(eq(await call('rooms/'+id+'/advance',{round:0},a),200).revision,3);
+  eq(await call('rooms/'+id+'/answer',{round:1,option:'not-valid'},a),400);
+  assert.equal(events().length,3);
+  // Inject a journal write failure. The accepted attempt and its event must roll back together.
+  sqlite.exec("CREATE TRIGGER fail_event BEFORE INSERT ON room_events WHEN NEW.kind='answered' BEGIN SELECT RAISE(ABORT,'synthetic event failure'); END");
+  eq(await call('rooms/'+id+'/answer',{round:1,option:'a'},a),503);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').get(id).n,0);
+  assert.equal(events().length,3);sqlite.exec('DROP TRIGGER fail_event');
+  await Promise.all([a,b,a,b].map(c=>call('rooms/'+id+'/answer',{round:1,option:'a'},c))).then(results=>results.forEach(r=>eq(r,200)));
+  const view=eq(await call('rooms/'+id,undefined,a),200);assert.equal(view.revision,5);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').get(id).n,2);
+  assert.deepEqual(events().map(e=>e.revision),[1,2,3,4,5]);
+  assert.deepEqual(events().map(e=>e.kind),['membership','membership','round','answered','answered']);
+  assert.ok(events().every(e=>Object.keys(e).sort().join(',')==='kind,operation,player_id,revision,round,status'));
+  const other=eq(await call('rooms/create',{},outsider),200);assert.notEqual(other.id,id);assert.equal(other.revision,1);
+  t.diagnostic(JSON.stringify({transactionalEventJournal:'PASS',rollbackAtomic:true,duplicateEventsPrevented:true,monotonicRevisions:true,roomIsolation:true,privateAnswerFieldsAbsent:true}));
+ }finally{sqlite.close()}
+});

@@ -11,7 +11,7 @@ This project does not ship an invented D1 UUID, active cloud resource, API token
 | API routing | `/api/*` must be handled by the Worker, never SPA fallback |
 | SPA routes | static assets / single-page fallback |
 | Worker name | `station-arena-new` (new resource only) |
-| Migration baseline | `0000_isolation.sql`, `0001.sql`, `0002.sql` in that order (fresh database only) |
+| Migration baseline | `0000_isolation.sql`, `0001.sql`, `0002.sql`, `0003_daily_budget_day.sql` in that order (fresh database only) |
 | Public host | new Worker-specific free provider hostname after billing and deployment gates |
 | Secret handling | no participant credentials; opaque session cookie and server-only hash |
 

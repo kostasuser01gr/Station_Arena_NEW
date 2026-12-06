@@ -1,0 +1,32 @@
+name: V8 Core enrollment hardening
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - 'integration/core-v8-enrollment-hardening.mjs'
+      - '.github/workflows/v8-core-enrollment-hardening.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Preserve unaffected release and historical inputs
+        run: git diff --exit-code 9c73eb65bbf92cdbddff2f24a2545cf6f82e0518 HEAD -- worker src public migrations deployment cloudflare.config.ts package.json pnpm-lock.yaml docs/execution docs/evolution/v7 ':!worker/v8-registry.mjs'
+      - name: Pinned isolated D1 runtime
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sa-enrollment-hardening" --no-audit --no-fund miniflare@5.20261201.0-beta
+          echo "SA_MINIFLARE_MODULE=$RUNNER_TEMP/sa-enrollment-hardening/node_modules/miniflare/dist/src/index.js" >> "$GITHUB_ENV"
+      - name: Strict roster and forced concurrent enrollment races
+        run: node integration/core-v8-enrollment-hardening.mjs
+      - name: Evidence boundary
+        run: echo "Invented fixture records in isolated ephemeral D1 only. No private roster, production connection, authorization or deployment."

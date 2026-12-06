@@ -39,11 +39,10 @@
   "newResources": 0,
   "paidOperationsInitiated": 0,
   "unverified": [
-    "Current subscription",
-    "Exact account-wide billing ledger",
-    "Exact shared DO storage",
-    "Current account-scope reserve",
-    "Browser workload request counts, actual provider reserve and V8-specific release admission; complete provider billing/CPU/DO storage cannot be derived from synthetic D1 metadata."
+    "Affirmative current subscription and exact billing ledger",
+    "Exact shared DO SQL storage",
+    "V8-specific controlled admission including treatment of unresolved plan/storage and provider-billable usage",
+    "Actual production V8 CPU, migration and live acceptance observations"
   ],
   "admissionRule": "Reconcile fresh scoped provider observations and applicable current limits, including all V8 operations and uncertainty, before any provider mutation. Obtain genuine V8 admission; the V7 owner-approved amendment is scoped to V7. Stop on quota, cost, identity, security, migration or storage errors. No paid fallback, no owner-local execution.",
   "fullSyntheticEnvelope": {
@@ -223,5 +222,74 @@
     "doNamespaces": 5,
     "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
     "traffic": 100
+  },
+  "currentProviderObservation": {
+    "observedAt": "2026-12-06T15:40:52.647Z",
+    "window": "UTC day",
+    "workersRequests": 2532,
+    "workersErrors": 0,
+    "cpuP95Ms": 4.409,
+    "cpuP99Ms": 5.972,
+    "d1Reads": 499047,
+    "d1Writes": 11805,
+    "doRawInvocations": 1033,
+    "doErrors": 162,
+    "doDurationGbSeconds": 42.33938496,
+    "doRowsRead": 0,
+    "doRowsWritten": 0,
+    "doIncomingMessages": 0,
+    "doOutgoingMessages": 1747,
+    "peakSockets": 25,
+    "qualification": "Delayed account-scope GraphQL observations; raw DO invocations are not billable equivalent, reported errors include historical activity, no exact billing balance or shared DO storage assertion."
+  },
+  "incrementalAudit": {
+    "since": "2026-12-06T14:30:33.499Z",
+    "end": "2026-12-06T15:44:18.052Z",
+    "count": 12,
+    "complete": true,
+    "financialCandidates": 0,
+    "qualification": "Incremental audit keyword screen; corroborates continuity, not affirmative current subscription attestation."
+  },
+  "browserEnvelope": {
+    "api": 52,
+    "mutations": 14,
+    "assets": 16
+  },
+  "proposedV8Reserve": {
+    "status": "PROPOSED_NOT_ADMITTED",
+    "workersRequests": 3000,
+    "d1Reads": 800000,
+    "d1Writes": 25000,
+    "doRawInvocationsPlanningCap": 3000,
+    "doDurationGbSeconds": 1500,
+    "doRowsRead": 10000,
+    "doRowsWritten": 10000,
+    "d1StorageIncrementBytes": 10000000,
+    "basis": "906 measured gateway requests plus 52 browser API and 16 static requests; 176317 measured D1 reads plus illustrative 52 x 2971 maximum observed gateway reads = 330809; 4952 measured writes plus 52 x 20 observed gateway maximum = 5992. Rounded planning reserve adds substantial headroom for 19 real enrollments, 25 acceptance clients, verification, live drift and bounded retry. Browser D1 values are illustrative projections, not measured upper bounds. DO duration and SQLite reserve are conservative planning assumptions, not measured V8 limits; no exact DO storage or production V8 CPU evidence."
+  },
+  "nominalFreeLimitsCurrent": {
+    "workersRequests": 100000,
+    "workersCpuMsPerInvocation": 10,
+    "d1Reads": 5000000,
+    "d1Writes": 100000,
+    "d1StorageBytes": 5000000000,
+    "doRequests": 100000,
+    "doDurationGbSeconds": 13000,
+    "doRowsRead": 5000000,
+    "doRowsWritten": 100000,
+    "doSqlStorageBytes": 5000000000,
+    "sources": [
+      "https://developers.cloudflare.com/workers/platform/limits/",
+      "https://developers.cloudflare.com/d1/platform/pricing/",
+      "https://developers.cloudflare.com/durable-objects/platform/pricing/"
+    ]
+  },
+  "projectedHeadroom": {
+    "status": "CONDITIONAL_ON_FREE",
+    "workersRequests": 94468,
+    "d1Reads": 3700953,
+    "d1Writes": 63195,
+    "doDurationGbSeconds": 11457.66061504,
+    "qualification": "Arithmetic after proposed reserve using delayed observations and nominal Free limits; not provider-certified quota or cost guarantee."
   }
 }

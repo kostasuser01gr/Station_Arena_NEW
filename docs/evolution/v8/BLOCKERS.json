@@ -2,27 +2,39 @@
   "blockers": [
     {
       "id": "V8-ROSTER",
+      "status": "RESOLVED_MEMBERSHIP",
+      "scope": "Private membership source",
+      "reason": "19/19 recovered; three clipped fields corroborated against exact employee identifiers in private scheduling source. No raw fields in GitHub."
+    },
+    {
+      "id": "V8-ENROLLMENT-DELIVERY",
       "status": "OPEN_PRODUCTION_BLOCKING",
-      "scope": "Real roster population/secure private invite delivery",
-      "reason": "All 19 approved membership entries verified against original private screenshot and exact employee-identifier schedule corroboration; individual approved alternate spellings and authorized private delivery remain unresolved. Never infer historical ownership."
+      "scope": "Approved private aliases, stable identity provisioning and individual delivery",
+      "reason": "No verified per-person alternate spelling list or authorized private delivery destination/channel. Canonical first names verified, collision safe; no invitation sent or issued live."
     },
     {
       "id": "V8-LEGACY-LINK",
       "status": "SYNTHETIC_TESTED",
       "scope": "Verified legacy ownership",
-      "reason": "Ownership linking tests pass; real ownership evidence remains necessary per participant."
+      "reason": "Ownership-proof tests passed; actual linking requires participant proof, never name match. Unknown history retained."
     },
     {
       "id": "V8-ADMISSION",
       "status": "OPEN_RELEASE_ONLY",
-      "scope": "V8 workload and financial/resource admission",
-      "reason": "V7 controlled admission does not automatically cover V8 new workload."
+      "scope": "V8 financial admission",
+      "reason": "Fresh resource and audit observations and proposed reserve support conditional headroom; exact current subscription/shared DO storage unresolved. V7 controlled method does not automatically transfer."
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",
-      "status": "OPEN_CANDIDATE_SCOPE",
-      "scope": "Complete unfinished activity lifecycle/history, comprehensive accessibility/visual acceptance and full incremental resource envelope",
-      "reason": "Passing scoped hosted tests do not establish every requested acceptance assertion or production operation."
+      "status": "HOSTED_TARGETED_PASS",
+      "scope": "Residual lifecycle/accessibility/resource",
+      "reason": "16 targeted tests, full synthetic Workerd envelope and both corrected browsers passed. Safe resume selects latest eligible owned activity. No full formal accessibility certification or live production assertion."
+    },
+    {
+      "id": "V8-LIVE-ACCEPTANCE",
+      "status": "BLOCKED_BY_ADMISSION",
+      "scope": "Freeze, migrate, provision, deploy, live acceptance, main promotion",
+      "reason": "Conditional release prerequisites unmet; no live writes."
     }
   ]
 }

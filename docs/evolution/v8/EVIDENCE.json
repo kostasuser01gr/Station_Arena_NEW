@@ -142,20 +142,10 @@
     "productionWritesDuringV8": 0
   },
   "terminalCandidate": {
-    "status": "HOSTED_SCOPED_PASS",
-    "tests": 74,
-    "failures": 0,
-    "productionReady": false,
-    "implementationDone": false,
-    "projectDone": false,
-    "canonicalMainSynchronized": false,
-    "productionMutation": false,
-    "remaining": [
-      "Real approved private roster, private invitation delivery and ownership evidence",
-      "Complete inactive/expired unfinished-activity archive and lifecycle acceptance; comprehensive accessibility and visual acceptance",
-      "V8 full workload reserve, current applicable financial admission",
-      "Frozen deployable artifact, validated live additive migrations, actual provider promotion and live acceptance"
-    ]
+    "status": "HOSTED_RESIDUAL_ACCEPTANCE_PASS_PRODUCTION_LOCKED",
+    "sourceCommit": "d5539f1eced7f8a6869d03845d55ffaae48e99d2",
+    "allProductionFlags": false,
+    "qualification": "Scoped lifecycle, resource and browser evidence passes. Production roster delivery, explicit aliases, exact admission and live acceptance outstanding. Resume defaults to latest eligible owned session/room; history includes other activity records."
   },
   "rosterRecovery": {
     "status": "MEMBERSHIP_VERIFIED_19_OF_19",
@@ -358,5 +348,102 @@
     "totalD1Statements": 7407,
     "actualProvider": false,
     "qualification": "Isolated Workerd metadata. Includes all measured gateway phases, direct migrations and provisioning, and stable DO D1 meter; synthetic seeding, clock manipulation, diagnostic readback and browser static traffic excluded. Not actual billing or CPU/duration measurement."
+  },
+  "residualBrowserFinal": {
+    "commit": "d5539f1eced7f8a6869d03845d55ffaae48e99d2",
+    "run": 47668174708,
+    "job": 146140861519,
+    "status": "PASS",
+    "chromium": "PASS",
+    "webkit": "PASS",
+    "viewportWidths": [
+      320,
+      375,
+      390,
+      430,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "privateFragment": "PASS",
+    "existingSessionPreserved": "PASS",
+    "firstNameConfirmation": "PASS",
+    "formWidths": "PASS",
+    "keyboardFocus": "PASS",
+    "currentNavigation": "PASS",
+    "fourThemeContrast": "PASS",
+    "reducedMotion": "PASS",
+    "individualChallenge": "PASS",
+    "activityTimeline": "PASS",
+    "crossDevicePreferenceRefresh": "PASS",
+    "requests": {
+      "api": 52,
+      "mutations": 14,
+      "assets": 16
+    },
+    "qualification": "Hosted isolated browser fixture, not production or a formal complete WCAG conformance audit. Successful previous PWA and Workerd evidence retained under exact diff guards. The earlier failed test displayed only a synthetic fixture token; corrected assertion does not print tokens."
+  },
+  "productionReadbackContinuation": {
+    "observedDate": "2026-12-06",
+    "providerVersion": 8,
+    "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+    "trafficPercent": 100,
+    "approvedQuestions": 196,
+    "options": 621,
+    "categories": 12,
+    "profiles": 198,
+    "unknown": 171,
+    "test": 27,
+    "attempts": 571,
+    "rooms": 16,
+    "v8SchemaObjects": 0,
+    "foreignKeyViolations": 0,
+    "changedDb": false,
+    "qualification": "Read-only aggregate checks. The isolated size-matched model used 14 historical rooms, actual production has 16; not an exact production clone."
+  },
+  "v8AdmissionAssessment": {
+    "provider": {
+      "observedAt": "2026-12-06T15:40:52.647Z",
+      "window": "UTC day",
+      "workersRequests": 2532,
+      "workersErrors": 0,
+      "cpuP95Ms": 4.409,
+      "cpuP99Ms": 5.972,
+      "d1Reads": 499047,
+      "d1Writes": 11805,
+      "doRawInvocations": 1033,
+      "doErrors": 162,
+      "doDurationGbSeconds": 42.33938496,
+      "doRowsRead": 0,
+      "doRowsWritten": 0,
+      "doIncomingMessages": 0,
+      "doOutgoingMessages": 1747,
+      "peakSockets": 25,
+      "qualification": "Delayed account-scope GraphQL observations; raw DO invocations are not billable equivalent, reported errors include historical activity, no exact billing balance or shared DO storage assertion."
+    },
+    "audit": {
+      "since": "2026-12-06T14:30:33.499Z",
+      "end": "2026-12-06T15:44:18.052Z",
+      "count": 12,
+      "complete": true,
+      "financialCandidates": 0,
+      "qualification": "Incremental audit keyword screen; corroborates continuity, not affirmative current subscription attestation."
+    },
+    "reserve": {
+      "status": "PROPOSED_NOT_ADMITTED",
+      "workersRequests": 3000,
+      "d1Reads": 800000,
+      "d1Writes": 25000,
+      "doRawInvocationsPlanningCap": 3000,
+      "doDurationGbSeconds": 1500,
+      "doRowsRead": 10000,
+      "doRowsWritten": 10000,
+      "d1StorageIncrementBytes": 10000000,
+      "basis": "906 measured gateway requests plus 52 browser API and 16 static requests; 176317 measured D1 reads plus illustrative 52 x 2971 maximum observed gateway reads = 330809; 4952 measured writes plus 52 x 20 observed gateway maximum = 5992. Rounded planning reserve adds substantial headroom for 19 real enrollments, 25 acceptance clients, verification, live drift and bounded retry. Browser D1 values are illustrative projections, not measured upper bounds. DO duration and SQLite reserve are conservative planning assumptions, not measured V8 limits; no exact DO storage or production V8 CPU evidence."
+    },
+    "status": "LOCKED",
+    "reason": "Current subscription and shared DO storage not independently verified; V7 alternative admission scoped to V7. New V8 controlled method or sufficient current evidence required. No financial or production writes."
   }
 }

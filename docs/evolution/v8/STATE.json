@@ -13,36 +13,36 @@
   },
   "workstreams": {
     "P01": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved; explicit operator alias replacement and suspended identity reactivation with new private invite; actual 25 synthetic stable-ID activations, no live roster; original screenshot recovered: 19 visible entries, three fields corroborated privately by exact employee identifier; membership 19/19; private alias/delivery unresolved"
+      "status": "MEMBERSHIP_VERIFIED_PRIVATE_ENROLLMENT_PENDING",
+      "scope": "19/19 approved private membership recovered; three clipped fields corroborated; canonical spellings and collision handling verified; explicit individual alternate aliases and approved private delivery unresolved; no real provisioned identities."
     },
     "P02": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Verified archive link with current registry session and legacy one-time recovery, no active older sessions/activities, one atomic association and code consume; no merge or reclassification; revoke other devices; candidate browser/runtime pending; Chromium/WebKit cross-context recovery passed; actual private enrollment/delivery pending; fragment-only private invitation link and first-name confirmation candidate"
+      "status": "HOSTED_CANDIDATE_VALIDATED",
+      "scope": "Private one-use fragment invitation, first-name confirmation, existing session preserved, secure recovery and ownership-proof legacy linking passed in hosted candidate; real individual activation pending."
     },
     "P03": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "Server preferences with optimistic revision and receipt, keyset history, stable idempotent practice starts and resume; room creation and comprehensive activity continuity still pending; linked private history and immediate resume routing; mixed concurrent practice/room/team and browser resume passed; complete inactive/expired unfinished-activity archive not established; unified paginated activity timeline, individual challenge and focus-based preference refresh candidate"
+      "status": "HOSTED_RESIDUAL_VALIDATED",
+      "scope": "Unified paginated private history of practice/exam/multiplayer/individual and collective challenges/collaboration; lifecycle statuses, safe latest-eligible resume, idempotency, revision-aware focus/online preference refresh validated. Other historical activities remain visible."
     },
     "P04": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "status": "HOSTED_RESIDUAL_VALIDATED",
       "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links; combined owned history, lifetime totals, mastery and adaptive question selection"
     },
     "P05": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "status": "HOSTED_RESIDUAL_VALIDATED",
       "scope": "Real registry-scoped team directory, goals/challenges/activities/announcements, operator creation/closure, transactional participant-reported completion and opt-in feed"
     },
     "P06": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
+      "status": "HOSTED_RESIDUAL_VALIDATED",
       "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
     },
     "P07": {
-      "status": "SCOPED_CANDIDATE_VALIDATED",
-      "scope": "First-name-first activation, dedicated profile/settings; team navigation and integrated browser acceptance pending; team hub and five-destination mobile navigation; eight viewport widths both engines passed, no comprehensive V8 accessibility/visual audit claimed; entry/recovery width, contrast, current navigation, focus and reduced motion corrections candidate"
+      "status": "HOSTED_TARGETED_ACCESSIBILITY_VALIDATED",
+      "scope": "Chromium/WebKit, eight widths, entry/recovery widths, four-theme contrast, keyboard focus/current navigation, reduced motion, activity timeline and cross-device preference refresh pass. Not formal full WCAG certification."
     },
     "P08": {
-      "status": "HOSTED_INTEGRATION_PASS_PRODUCTION_LOCKED",
-      "scope": "74 unit/regression, frozen frontend typecheck/build, isolated actual Workerd 25 mixed clients, Chromium and WebKit on isolated app fixture and trustworthy loopback PWA passed; live acceptance, migration admission and promotion not performed.; full synthetic envelope PASS (906 requests/176317 D1 reads/4952 D1 writes), browser same-document fragment correction pending"
+      "status": "HOSTED_FULL_ENVELOPE_PASS_PRODUCTION_LOCKED",
+      "scope": "74 historical hosted tests retained, 16 affected V8 tests, full synthetic Workerd lifecycle (25 clients, 906 requests, 176317 D1 reads, 4952 writes), 2 corrected browsers pass; current provider observation and proposed V8 reserve documented. Admission, production migrations, live validation, and main promotion not performed."
     }
   },
   "implementationDone": false,
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Verify targeted same-document invitation fragment/browser correction. Resource workload independently passed; continue current account observation, private alias/delivery readiness and V8 admission.",
-  "executionStatus": "RESIDUAL_CANDIDATE_VALIDATION"
+  "next": "Resolve individually approved aliases and private invitation delivery authority; establish V8-specific financial admission under current verified evidence or explicit controlled method. Preserve latest candidate and all passing evidence. Only then freeze, migrate 0008–0012, privately provision 19 approved identities, deploy existing Worker, validate affected live security/browser/25-client/resource gates and fast-forward main.",
+  "executionStatus": "BLOCKED_PRODUCTION_ADMISSION"
 }

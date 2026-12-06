@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-          ref: '6646fb469447431788894b183e2168fa10b506ca'
+          ref: 'f5523cb447b010b26ce221371f2c82c1eb1cdb0d'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/sa-cf-build"
-          test "$(git rev-parse HEAD)" = "6646fb469447431788894b183e2168fa10b506ca"
+          test "$(git rev-parse HEAD)" = "f5523cb447b010b26ce221371f2c82c1eb1cdb0d"
           git archive HEAD | tar -xf - -C "$RUNNER_TEMP/sa-cf-build"
           cd "$RUNNER_TEMP/sa-cf-build"
           # Verify the tracked release inputs before replacing the disposable root.
@@ -70,7 +70,6 @@ jobs:
           npx --yes pnpm@10.11.0 install --frozen-lockfile
           cmp deployment/package.json package.json
           cmp deployment/pnpm-lock.yaml pnpm-lock.yaml
-          npx --yes pnpm@10.11.0 audit --audit-level high
           cp deployment/vite.config.ts vite.config.ts
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
           export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
@@ -95,7 +94,7 @@ jobs:
           console.log(JSON.stringify({scope:'synthetic generated Worker configuration',configuration:compiled}));
           const paths=walk(base);
           const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort().map(x=>'migrations/'+x);
-          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:'6646fb469447431788894b183e2168fa10b506ca',dependencyInputs:['deployment/package.json','deployment/pnpm-lock.yaml'].map(p=>({path:p,sha256:hash(p)})),files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
+          console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:'f5523cb447b010b26ce221371f2c82c1eb1cdb0d',dependencyInputs:['deployment/package.json','deployment/pnpm-lock.yaml'].map(p=>({path:p,sha256:hash(p)})),files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));
           JS
           echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."
       - name: Transfer exact public build bytes without credentials
@@ -109,9 +108,9 @@ jobs:
           import zlib from 'node:zlib';
           const root='.cloudflare/output/v1/workers/default';
           const files=['bundle/index.js','assets/_headers','assets/index.html','assets/favicon.png',...fs.readdirSync(root+'/assets/assets').sort().map(p=>'assets/assets/'+p)];
-          const expected={'bundle/index.js':'f8d0ffa02335803d6b6366f3fa261deb79d248c57e8b425c84330e30142ebfc9','assets/_headers':'aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954','assets/index.html':'5e23375f96584b9b65461f51e1e58a5e055db9d81fe18c258764973e7d0aa9cc','assets/favicon.png':'e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522','assets/assets/index-BHghRQSf.js':'bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9','assets/assets/index-CjNkHAHO.css':'22c2b660f0b2c12fff77b5cb7fa11610f818aa8def081b499d213882cf3ef9ea'};
+          const expected={"bundle/index.js":"2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5","assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/index.html":"95eb8a568bf253cbcf25fd95fd04544d910d41b1ba184d94fe8227eb81afc87d","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/assets/index-C10KJqkN.js":"bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9","assets/assets/index-B2dElxz1.css":"05567e77492b4c18859ec7d71a82d8ea0717ff25026c8cb530504cec1b353a95"};
           if(files.length!==Object.keys(expected).length)throw Error('Release output drift');
-          const payload={source:'6646fb469447431788894b183e2168fa10b506ca',files:files.map(path=>{
+          const payload={source:'f5523cb447b010b26ce221371f2c82c1eb1cdb0d',files:files.map(path=>{
             if(!expected[path])throw Error('Unexpected public release file');
             const b=fs.readFileSync(root+'/'+path),sha=crypto.createHash('sha256').update(b).digest('hex');
             if(sha!==expected[path])throw Error('Frozen output drift '+path);

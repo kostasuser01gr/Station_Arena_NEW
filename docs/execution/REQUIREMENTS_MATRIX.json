@@ -315,15 +315,16 @@
     {
       "id": "R18",
       "title": "Provision new isolated Worker and static assets",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "depends_on": [
         "R17",
         "R16"
       ],
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.release"
       ],
-      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation. Exact fresh D1 admitted; deploy only frozen byte-verified Worker/assets and same-Worker SQLite class.",
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation. Exact fresh D1 admitted; deploy only frozen byte-verified Worker/assets and same-Worker SQLite class. Actual exact frozen Worker and assets uploaded; new same-Worker SQLite namespace created, active version 100% and six-call release identity guard PASS. Preview disabled. Synthetic fixtures only; R19–R24 remain open.",
       "mandatory": true
     },
     {

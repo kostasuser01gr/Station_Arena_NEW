@@ -658,23 +658,23 @@
     "canonical_promotion": false
   },
   "latest_technical_ci": {
-    "commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
-    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
+    "commit": "6646fb469447431788894b183e2168fa10b506ca",
+    "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
     "conclusion": "success",
     "backend": {
-      "passed": 45,
-      "total": 45
+      "passed": 46,
+      "total": 46
     },
     "source_manifest": {
-      "verified": 59,
-      "total": 59
+      "verified": 64,
+      "total": 64
     },
     "browser_engines": [
       "chromium",
       "webkit"
     ],
     "browser_page_errors": 0,
-    "canonical_promotion": false
+    "canonical_promotion": true
   },
   "resume_regression": {
     "schema_version": 1,
@@ -1367,12 +1367,64 @@
       "qualification": "Prior synthetic workload + polling estimate, not live upper bound. Current remaining daily allowance and actual D1 rows/CPU need verified measurements; recheck immediately before any authorized provisioning. Billing Read no longer needed merely to prove subscription.",
       "cloud_writes": 0,
       "paid_services": 0
+    },
+    "realtime_validation_budget": {
+      "classification": "Supporting R15/R20 validation estimate; no additional acceptance gate or runtime participant cap",
+      "date": "2026-12-06",
+      "account_readback": {
+        "workers": 8,
+        "d1": 5,
+        "d1Bytes": 643072,
+        "durableObjectNamespaces": 4,
+        "sqliteNamespaces": 4,
+        "legacyNamespaces": 0,
+        "targetsAbsent": true,
+        "observedSqlNamespaceStorageMaximaSumBytes": 307200,
+        "storageCoverage": "3 of 4 SQLite namespaces reported; no assumption of zero for fourth",
+        "utcDayUsage": "Workers, D1, DO invocation/periodic datasets returned empty groups; unknown exact remaining daily quotas, not measured zero",
+        "observedDOWeek": {
+          "requests": 1737,
+          "rowsRead": 23738,
+          "rowsWritten": 6229,
+          "reportedDuration": 5.564655744,
+          "reportedCpuTime": 1669470,
+          "periodicUsageDate": "2026-12-02"
+        }
+      },
+      "planEvidence": "Account-specific Free dashboard and no-payment-method evidence already verified 2026-12-05; no repeated Billing Read request",
+      "providerHardCaps": {
+        "workersRequestsDay": 100000,
+        "d1ReadsDay": 5000000,
+        "d1WritesDay": 100000,
+        "doRequestsDay": 100000,
+        "doDurationGbSecondsDay": 13000,
+        "doReadsDay": 5000000,
+        "doWritesDay": 100000,
+        "doSqlStorageBytes": 5000000000
+      },
+      "validationReserveEstimate": {
+        "workersRequests": 2000,
+        "d1RowsRead": 400000,
+        "d1RowsWritten": 10000,
+        "doRequests": 2000,
+        "doRowsRead": 10000,
+        "doRowsWritten": 10000,
+        "doDurationGbSeconds": 1000,
+        "notes": "Conservative engineering reserve for a single bounded synthetic acceptance session including setup, reconnect, failure recovery and teardown. Based on 25-client integrated simulator evidence; NOT measured billing, exact hard upper bound or runtime restriction. Duration reserve allows two rooms at 0.125 GB for one hour each (900 GB-s) plus margin; actual hibernation/CPU and DO units need provider observation."
+      },
+      "admissionResolution": "Separate pre-deployment R15 existing-account quota/plan readback and reserve admission from R20 actual new-release measurements. Do not demand measurements of nonexistent production resources at R15. Check current shared headroom against reserve immediately before any write, preserve provider enforced Free quota failure, abort on quota errors; no automatic paid fallback. Existing R15 quota evidence remains incomplete because current daily groups are empty and one namespace storage is not reported. No provider writes or waiver of content/visual/isolation dependencies.",
+      "providerReferences": [
+        "https://developers.cloudflare.com/workers/platform/limits/",
+        "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+        "https://developers.cloudflare.com/d1/reference/faq/"
+      ],
+      "production": false
     }
   },
   "canonical_reconciliation": {
     "previous_tested_source_commit": "d57abe3c7e6a9d7e2b3f65a59da8cd8a62a3f345",
-    "latest_complete_application_ci": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "latest_candidate": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "latest_complete_application_ci": "6646fb469447431788894b183e2168fa10b506ca",
+    "latest_candidate": "6646fb469447431788894b183e2168fa10b506ca",
     "actual_scope_diff": [
       ".github/workflows/deployment-preflight.yml",
       ".github/workflows/workerd.yml",
@@ -1384,9 +1436,9 @@
       "scripts/private-content-import.mjs",
       "tests/private-content-import.test.mjs"
     ],
-    "authority_promotion": false,
+    "authority_promotion": true,
     "authorization_hold_preserved": true,
-    "reason": "Technical source evidence is not retroactive owner approval."
+    "reason": "Exact source branch tested in all three CI pipelines and fast-forwarded to main; no production gate or external approval promoted."
   },
   "first_name_entry": {
     "commit": "1f1eb2ec806fa117886b218dea3882d8a293cfa3",
@@ -1683,6 +1735,108 @@
         "qualification": "Existing test-only DO transport still uses separate prototype event publication; D1 journal now atomic and tested, but production transport has not been integrated with it."
       }
     },
-    "production": false
+    "production": false,
+    "production_integration": {
+      "base": "5dd5c199cbd5aac2558c53e223dbd1f32a4f1970",
+      "commit": "6646fb469447431788894b183e2168fa10b506ca",
+      "branch": "realtime-convergence-20261206",
+      "canonical_promotion": "FAST_FORWARD_VERIFIED",
+      "status": "CI_VERIFIED",
+      "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
+      "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
+      "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580210",
+      "backend": {
+        "passed": 46,
+        "total": 46
+      },
+      "source_manifest": {
+        "verified": 64,
+        "total": 64
+      },
+      "browser_engines": [
+        "chromium",
+        "webkit"
+      ],
+      "legacy_regression_viewports": [
+        320,
+        375,
+        390,
+        430,
+        768,
+        1024,
+        1440,
+        1920
+      ],
+      "real_websocket_browser_tests": [
+        {
+          "browser": "chromium",
+          "healthyPollingGets": 0,
+          "reconnect": "PASS",
+          "actualWebSockets": 3,
+          "mobileOverflow": false,
+          "pageErrors": 0
+        },
+        {
+          "browser": "webkit",
+          "healthyPollingGets": 0,
+          "reconnect": "PASS",
+          "actualWebSockets": 3,
+          "mobileOverflow": false,
+          "pageErrors": 0
+        }
+      ],
+      "workerd": {
+        "clients": 25,
+        "rounds": 5,
+        "elapsedMs": 54313,
+        "requests": 286,
+        "gets": 150,
+        "posts": 136,
+        "upgrades": 0,
+        "frames": 3275,
+        "logicalEvents": 3275,
+        "uniqueAnswers": 125,
+        "journalRevisions": 156,
+        "pointsPerPlayer": 600,
+        "roundSyncMaxMs": 95,
+        "answerSyncMaxMs": 347,
+        "d1RowsRead": 68543,
+        "d1RowsWritten": 1175,
+        "d1Statements": 2359,
+        "meterGenerationStable": true,
+        "scope": "Measured sustained match after connection and lobby setup; comparison to previous benchmark is not like-for-like because initial upgrades and reconnect are excluded. Test-only metering adapter around actual production class/gateway; not provider billing metrics."
+      },
+      "recovery": {
+        "publicationFailure": "accepted operation persisted; reconnect snapshot recovered",
+        "duplicateScoring": false,
+        "logoutRevocation": "PASS",
+        "directDatabaseRevocation": "PASS",
+        "missingRoom": "DENIED",
+        "unauthenticatedUpgrade": "DENIED",
+        "foreignOrigin": "DENIED",
+        "foreignRoom": "DENIED",
+        "clientEventInjection": "DENIED",
+        "independentRoomIsolation": "PASS",
+        "actualHibernationEviction": "NOT_MEASURED",
+        "crashBetweenCommitAndBroadcastAlarmRecovery": "Implemented durable one-shot alarm; direct process-crash test not executed."
+      },
+      "configuration": {
+        "worker": "station-arena-new",
+        "database": "station-arena-new-db",
+        "entrypoint": "worker/realtime.mjs",
+        "binding": "ROOM_EVENTS",
+        "class": "StationArenaRoomEvents",
+        "storage": "sqlite",
+        "classLifecycle": "StationArenaRoomEvents:created:sqlite",
+        "previewUrls": false,
+        "migrations_preserved": 5,
+        "deployment_lock_sha256": "704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab",
+        "synthetic_bundle_sha256": "f8d0ffa02335803d6b6366f3fa261deb79d248c57e8b425c84330e30142ebfc9",
+        "synthetic_config_sha256": "f30ce00650f5d51ce6eee8bbd972a6fff23d33bdd2b3350efd05f91687da9a10",
+        "release_guard": "Requires exact namespace ID, same Worker/class, SQLite backend, complete namespace inventory, exact active version and D1 binding; synthetic tests only."
+      },
+      "scope": "Actual gateway/React integration; core D1 answer path replaces full room snapshots with targeted member/current question queries; monotonic event deltas; no continuous polling when realtime capability present; legacy core compatibility retained. No scoring moved to clients. No new runtime dependency or fifth-party provider.",
+      "production": false
+    }
   }
 }

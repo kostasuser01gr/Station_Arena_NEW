@@ -22,7 +22,7 @@
   "public/favicon.png": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
   "scripts/prepare-participant.mjs": "2f809fcf4f31ed3919cf17eb1dcbf38daf3134a0dcfcd897c1045eb016cead2e",
   "scripts/prepare-private-seed.mjs": "8cc9c2308c5da94e77f72640d91d0e80e5abd5131997484c30b90c99b84dcfa6",
-  "src/App.tsx": "229608b86a9212bf415c0a626b63a51f96516a62c5b00bbfa9c578c2baaa5252",
+  "src/App.tsx": "476c76922bc100194fb2e77ded898670e7ef2a4f358a25d7c583031cfeebd3d2",
   "src/app/AppContext.tsx": "e67f0555f9fca290948e66b7229023c15a77c136139fd11c288c5e6ba24512d7",
   "src/components/Ui.tsx": "dc65a24d6a45e4adae09c4d42f32974f071d60e3e708732799ddca9308214415",
   "src/data/content.ts": "f64fe2c1af4247e2efdc6e3392cd3d1690f717c91c12807d6562fc752422fa20",
@@ -96,7 +96,7 @@
   "worker/v8-api.mjs": "936d2076a4365a7498f8e190026faf390536d92fc087c0336d81648a84c46897",
   "worker/v8-realtime.mjs": "a7d3f4d3a73aa04ef22a24e878bd193e1fce781000a68f19058e31ba91bdca03",
   "tests/v8-registry.test.mjs": "c29d45d0094af1cefbf8eff59e32b3cc18fd934dd1665ff01e11a733f525c286",
-  ".github/workflows/v8-candidate.yml": "819d3119cb7613624085a49cc944783c2f7a115dfb9fb775e0c9f29335bf2e7b",
+  ".github/workflows/v8-candidate.yml": "0bb0d4e998b301cad4711f3aadbabec27767be13ad0998e85158f8561f67cf9d",
   "migrations/0009_v8_personal.sql": "1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115",
   "worker/v8-personal.mjs": "0901c7b310d81f4a69fd8348f2efea27a3b952df0bfbe08131599d9b7ff4f8e4",
   "src/features/PersonalWorkspace.tsx": "f9634c39808580b3b20885afb976dc426a1cdd235e0141366ddee98ec4b39ad0",
@@ -118,5 +118,5 @@
   "src/features/ActivityHistory.tsx": "31adfae161a065fca0bfd7d55079a2428ca32dac1cb151dd304e690dcca66f42",
   "tests/v8-activity.test.mjs": "07775ca6ef8c1aac0110237519b75586efc95332bd63a00798464e246207e4eb",
   "integration/v8-resource-envelope.mjs": "25ef292e636c3dbf17461d7d80555509e2aaf319503ccf16fd96e208bb779f4f",
-  "tests/v8-residual-browser.e2e.mjs": "44ef0234556303229bd3c4e1e94a8154938b40d01c8c71071fc23ae78d9d7718"
+  "tests/v8-residual-browser.e2e.mjs": "e663b589e1b68f9042d1c0897ce63bfea72be219a5c79c79d0a312c93f7c25d3"
 }

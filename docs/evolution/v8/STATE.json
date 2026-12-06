@@ -42,7 +42,7 @@
     },
     "P08": {
       "status": "HOSTED_INTEGRATION_PASS_PRODUCTION_LOCKED",
-      "scope": "74 unit/regression, frozen frontend typecheck/build, isolated actual Workerd 25 mixed clients, Chromium and WebKit on isolated app fixture and trustworthy loopback PWA passed; live acceptance, migration admission and promotion not performed."
+      "scope": "74 unit/regression, frozen frontend typecheck/build, isolated actual Workerd 25 mixed clients, Chromium and WebKit on isolated app fixture and trustworthy loopback PWA passed; live acceptance, migration admission and promotion not performed.; full synthetic envelope PASS (906 requests/176317 D1 reads/4952 D1 writes), browser same-document fragment correction pending"
     }
   },
   "implementationDone": false,
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Read targeted resource-envelope and residual browser acceptance. Record independently verified original membership and remaining private delivery. Keep production locked until V8 admission and private individual enrollment.",
+  "next": "Verify targeted same-document invitation fragment/browser correction. Resource workload independently passed; continue current account observation, private alias/delivery readiness and V8 admission.",
   "executionStatus": "RESIDUAL_CANDIDATE_VALIDATION"
 }

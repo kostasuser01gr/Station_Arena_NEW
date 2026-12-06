@@ -28,6 +28,7 @@ function PlayerEntry({ onSessionCreated, initialInvitation }: { onSessionCreated
   const [invitation,setInvitation]=useState(initialInvitation);
   const [activationStep,setActivationStep]=useState(!!initialInvitation);
   const [useLink,setUseLink]=useState(!!initialInvitation);
+  useEffect(()=>{if(initialInvitation){setInvitation(initialInvitation);setUseLink(true);setActivationStep(true);setError("")}},[initialInvitation]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
@@ -235,6 +236,10 @@ function Application({initialInvitation}:{initialInvitation:string}) {
   const [phase,setPhase]=useState<"loading"|"ready"|"retry">("loading");
   const [revision,setRevision]=useState(0);
   const [pendingInvitation,setPendingInvitation]=useState(initialInvitation);
+  useEffect(()=>{
+    const receive=()=>{const fragment=window.location.hash;if(!fragment.startsWith("#invite="))return;const token=/^#invite=[a-f0-9]{64}$/.test(fragment)?fragment.slice(8):"";window.history.replaceState(null,"",window.location.pathname+window.location.search);if(!state.profile&&token)setPendingInvitation(token)};
+    window.addEventListener("hashchange",receive);receive();return()=>window.removeEventListener("hashchange",receive);
+  },[state.profile?.id]);
   const retry=()=>{setPhase("loading");setRevision(v=>v+1)};
   useEffect(()=>{
     let active=true;

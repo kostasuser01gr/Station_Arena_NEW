@@ -42,8 +42,186 @@
     "Current subscription",
     "Exact account-wide billing ledger",
     "Exact shared DO storage",
-    "Complete incremental V8 release/workload envelope including activation, provisioning, preferences, archive-linked history queries, browser and migration work",
-    "Current account-scope reserve"
+    "Current account-scope reserve",
+    "Browser workload request counts, actual provider reserve and V8-specific release admission; complete provider billing/CPU/DO storage cannot be derived from synthetic D1 metadata."
   ],
-  "admissionRule": "Reconcile fresh scoped provider observations and applicable current limits, including all V8 operations and uncertainty, before any provider mutation. Obtain genuine V8 admission; the V7 owner-approved amendment is scoped to V7. Stop on quota, cost, identity, security, migration or storage errors. No paid fallback, no owner-local execution."
+  "admissionRule": "Reconcile fresh scoped provider observations and applicable current limits, including all V8 operations and uncertainty, before any provider mutation. Obtain genuine V8 admission; the V7 owner-approved amendment is scoped to V7. Stop on quota, cost, identity, security, migration or storage errors. No paid fallback, no owner-local execution.",
+  "fullSyntheticEnvelope": {
+    "commit": "a5be12e01e13da1da83735eea9fa1bd8823b8e23",
+    "run": 47667903826,
+    "job": 146139997123,
+    "result": "PASS",
+    "scenario": "v8-full-resource-envelope",
+    "participants": 25,
+    "bank": {
+      "enabled": 196,
+      "options": 621,
+      "categories": 12
+    },
+    "historicalSynthetic": {
+      "profiles": 198,
+      "attempts": 571,
+      "rooms": 14
+    },
+    "phases": [
+      {
+        "name": "activation",
+        "http": 25,
+        "gets": 0,
+        "posts": 25,
+        "upgrades": 0,
+        "read": 1350,
+        "written": 150,
+        "statements": 150
+      },
+      {
+        "name": "preferences",
+        "http": 50,
+        "gets": 25,
+        "posts": 25,
+        "upgrades": 0,
+        "read": 400,
+        "written": 200,
+        "statements": 300
+      },
+      {
+        "name": "cross-device-recovery",
+        "http": 50,
+        "gets": 0,
+        "posts": 50,
+        "upgrades": 0,
+        "read": 350,
+        "written": 225,
+        "statements": 225
+      },
+      {
+        "name": "session-renewal",
+        "http": 25,
+        "gets": 25,
+        "posts": 0,
+        "upgrades": 0,
+        "read": 9950,
+        "written": 25,
+        "statements": 175
+      },
+      {
+        "name": "team-directory-objectives-announcements-joins",
+        "http": 54,
+        "gets": 25,
+        "posts": 29,
+        "upgrades": 0,
+        "read": 10427,
+        "written": 166,
+        "statements": 428
+      },
+      {
+        "name": "multiplayer-and-concurrent-collaboration",
+        "http": 391,
+        "gets": 175,
+        "posts": 187,
+        "upgrades": 29,
+        "read": 59612,
+        "written": 110,
+        "statements": 1422
+      },
+      {
+        "name": "history-practice-and-post-room-analytics",
+        "http": 77,
+        "gets": 26,
+        "posts": 51,
+        "upgrades": 0,
+        "read": 17803,
+        "written": 375,
+        "statements": 637
+      },
+      {
+        "name": "individual-challenges-and-activity-history",
+        "http": 100,
+        "gets": 25,
+        "posts": 75,
+        "upgrades": 0,
+        "read": 21493,
+        "written": 500,
+        "statements": 775
+      },
+      {
+        "name": "interrupted-examination-and-resume",
+        "http": 75,
+        "gets": 25,
+        "posts": 50,
+        "upgrades": 0,
+        "read": 11537,
+        "written": 575,
+        "statements": 875
+      },
+      {
+        "name": "legacy-proof-linked-profile-and-paginated-history",
+        "http": 8,
+        "gets": 5,
+        "posts": 3,
+        "upgrades": 0,
+        "read": 6629,
+        "written": 14,
+        "statements": 42
+      },
+      {
+        "name": "closure-and-session-teardown",
+        "http": 51,
+        "gets": 0,
+        "posts": 51,
+        "upgrades": 0,
+        "read": 513,
+        "written": 54,
+        "statements": 308
+      }
+    ],
+    "totals": {
+      "gateway": {
+        "requests": 906,
+        "gets": 331,
+        "posts": 546,
+        "upgrades": 29,
+        "read": 140064,
+        "written": 2394,
+        "statements": 5337,
+        "maxGatewayStatements": 16,
+        "maxGatewayRead": 2971,
+        "maxGatewayWrite": 20
+      },
+      "doD1": {
+        "read": 34936,
+        "written": 1493,
+        "statements": 1899,
+        "publicationFlushes": 186,
+        "qualification": "Metered D1 calls within one stable DO generation; not DO SQLite storage or billable duration"
+      },
+      "direct": {
+        "migration": {
+          "read": 1182,
+          "written": 615,
+          "statements": 18
+        },
+        "provision": {
+          "read": 135,
+          "written": 450,
+          "statements": 153
+        }
+      }
+    },
+    "totalD1Read": 176317,
+    "totalD1Written": 4952,
+    "totalD1Statements": 7407,
+    "actualProvider": false,
+    "qualification": "Isolated Workerd metadata. Includes all measured gateway phases, direct migrations and provisioning, and stable DO D1 meter; synthetic seeding, clock manipulation, diagnostic readback and browser static traffic excluded. Not actual billing or CPU/duration measurement."
+  },
+  "providerInventory": {
+    "observedAt": "2026-12-06T15:37:09.289Z",
+    "workers": 9,
+    "d1": 6,
+    "d1Bytes": 1789952,
+    "d1FileSizeComplete": true,
+    "doNamespaces": 5,
+    "activeVersion": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "traffic": 100
+  }
 }

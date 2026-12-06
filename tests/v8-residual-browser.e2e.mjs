@@ -44,11 +44,11 @@ async function apiCall(page,path,body){return page.evaluate(async({path,body})=>
 async function nav(page,name){const n=page.viewportSize().width<=760?'Mobile navigation':'Primary';const button=page.getByRole('navigation',{name:n,exact:true}).getByRole('button',{name,exact:true});await button.focus();await button.press('Enter');assert.equal(await button.getAttribute('aria-current'),'page');await page.waitForFunction(()=>document.activeElement?.classList.contains('route-content'))}
 function contrast(a,b){const l=x=>{const rgb=x.replace('#','').match(/../g).map(z=>parseInt(z,16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]};return (Math.max(l(a),l(b))+.05)/(Math.min(l(a),l(b))+.05)}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
- const b=await engine.launch({headless:true}),f=await fixture();const contexts=[],requests={api:0,assets:0,mutations:0};let leaked=false;const code=f.roster.issued[0].code;
+ const b=await engine.launch({headless:true}),f=await fixture();const contexts=[],requests={api:0,assets:0,mutations:0};let leaked=false;const code=f.roster.issued[0].code,otherCode=f.roster.issued[1].code;
  try{
-  const open=async()=>{const c=await b.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce'});contexts.push(c);const p=await c.newPage();p.setDefaultTimeout(20000);p.on('request',r=>{if(r.url().includes(code))leaked=true;if(new URL(r.url()).pathname.startsWith('/api/')){requests.api++;if(r.method()==='POST')requests.mutations++}else requests.assets++});return p};
+  const open=async()=>{const c=await b.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce'});contexts.push(c);const p=await c.newPage();p.setDefaultTimeout(20000);p.on('request',r=>{if(r.url().includes(code)||r.url().includes(otherCode))leaked=true;if(new URL(r.url()).pathname.startsWith('/api/')){requests.api++;if(r.method()==='POST')requests.mutations++}else requests.assets++});return p};
   const page=await open();await page.goto(f.url+'/#invite='+code);await page.locator('#player-name').waitFor();
-  assert.equal(await page.evaluate(()=>location.hash),'');assert.equal(await page.locator('#activation-invitation').count(),0);
+  await page.waitForFunction(()=>location.hash==='');assert.equal(await page.locator('#activation-invitation').count(),0);
   assert.equal(await page.evaluate(()=>document.activeElement?.id),'player-name');
   await responsive(page,name+' private invitation');
   const recovery=page.locator('.entry-panel>.recovery-panel summary');await recovery.focus();await recovery.press('Enter');assert.equal(await recovery.evaluate(e=>e.parentElement.open),true);
@@ -76,7 +76,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   assert.equal((await apiCall(page,'v8/preferences',{operationId:crypto.randomUUID(),expectedRevision:p.revision,locale:'en',theme:p.theme,dailyGoal:12,avatar:p.avatar,shareContributions:p.shareContributions})).status,200);
   await other.bringToFront();await other.evaluate(()=>window.dispatchEvent(new Event('focus')));await other.getByRole('navigation',{name:'Primary',exact:true}).getByRole('button',{name:'My profile',exact:true}).waitFor();
   await other.locator('.top-actions .avatar').click();await other.getByLabel('Daily learning goal').waitFor();assert.equal(await other.getByLabel('Daily learning goal').inputValue(),'12');
-  const current=(await apiCall(other,'me')).data.profile.id;const member=f.roster.issued[1].code;await other.goto(f.url+'/#invite='+member);await other.locator('.app-shell').waitFor();assert.equal((await apiCall(other,'me')).data.profile.id,current);assert.equal(await other.evaluate(()=>location.hash),'');
+  const current=(await apiCall(other,'me')).data.profile.id;const member=f.roster.issued[1].code;await other.goto(f.url+'/#invite='+member);await other.locator('.app-shell').waitFor();assert.equal((await apiCall(other,'me')).data.profile.id,current);await other.waitForFunction(()=>location.hash==='');
   assert.equal(leaked,false);
   console.log(JSON.stringify({result:'PASS',scenario:'v8-residual-browser',browser:name,fragmentPrivate:true,firstNameConfirmation:true,existingSessionPreserved:true,matchingFormWidths:true,keyboardFocus:true,navigationCurrent:true,contrastFourThemes:true,reducedMotion:true,activityTimeline:true,individualChallenge:true,crossDevicePreferenceRefresh:true,viewportWidths:widths,requests,production:false}));
  }finally{for(const c of contexts)await c.close();f.server.closeAllConnections();await new Promise(ok=>f.server.close(ok));f.db.close();await b.close()}

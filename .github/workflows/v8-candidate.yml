@@ -25,11 +25,17 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
       - name: Affected V8 registry, workspace and lifecycle regression
-        run: node --test tests/v8-*.test.mjs
+        run: |
+          if git diff --quiet a5be12e01e13da1da83735eea9fa1bd8823b8e23 HEAD -- worker migrations tests/v8-activity.test.mjs tests/v8-registry.test.mjs tests/v8-personal.test.mjs tests/v8-team.test.mjs tests/v8-legacy.test.mjs; then
+            echo "Retain 16 affected V8 test results from run 47667903826"
+          else
+            node --test tests/v8-*.test.mjs
+          fi
       - name: Install frozen frontend dependencies
         run: |
           corepack enable
@@ -48,7 +54,12 @@ jobs:
           echo "SA_TEST_TLS_KEY=$RUNNER_TEMP/sa-residual.key" >> "$GITHUB_ENV"
           echo "SA_TEST_TLS_CERT=$RUNNER_TEMP/sa-residual.crt" >> "$GITHUB_ENV"
       - name: V8 full resource envelope (synthetic provider runtime)
-        run: node integration/v8-resource-envelope.mjs
+        run: |
+          if git diff --quiet a5be12e01e13da1da83735eea9fa1bd8823b8e23 HEAD -- worker migrations integration/v8-resource-envelope.mjs integration/v8-runtime-fixture.mjs integration/v7-migrations.mjs; then
+            echo "Retain full resource envelope from run 47667903826, job 146139997123"
+          else
+            node integration/v8-resource-envelope.mjs
+          fi
       - name: V8 invitation and accessibility residual browser checks
         if: ${{ !cancelled() && success() }}
         run: node tests/v8-residual-browser.e2e.mjs

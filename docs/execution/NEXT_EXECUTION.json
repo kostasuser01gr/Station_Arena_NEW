@@ -122,7 +122,27 @@
         "prepared_rows": 196,
         "altered_hash_rejected": true,
         "native_paragraph_locators": 196,
-        "visual_or_pdf_locators": 0
+        "visual_or_pdf_locators": 0,
+        "owner_authorization": {
+          "content_version": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+          "archive_sha256": "e5f66bb9bfa68b0d0680e7cb239706d8f0cf6405551e40c2d4bfea3b50d0648a",
+          "private_approval_package": "Station-Arena-Exact-Version-Approval-20261206.json",
+          "package_sha256": "d986dd8b4bed95a8fb9232145c759999f79bf9e34120a085a517db13fc7c41d9",
+          "owner_attests_company_authorization_for_manual_based_training": true,
+          "independent_company_evidence_received": false,
+          "unverified_internet_first_name_distribution_scope": "NOT_ESTABLISHED",
+          "source_span_checks": {
+            "passed": 196,
+            "total": 196
+          },
+          "targeted_policy_review": {
+            "manual_supported": 19,
+            "reviewed": 19,
+            "current_policy_verified": 0
+          },
+          "historical_75_flag_mapping_recovered": false,
+          "activated_questions": 0
+        }
       }
     }
   },
@@ -230,17 +250,17 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
-    "latest_candidate": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
+    "commit": "3c8f2dc66ab60b4236fdbb01b1b705cefe171916",
+    "latest_candidate": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269197",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
-    "workerd_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47531269268",
-    "preflight_commit": "1b27f993efdd16f60a821fba667b9adcc8ee981c",
-    "backend_tests": 43,
-    "source_manifest_hashes": 54,
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613803221",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613782803",
+    "workerd_commit": "cf40ad163bf716afbfd699e157f19632e68a67f8",
+    "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613803248",
+    "preflight_commit": "3c8f2dc66ab60b4236fdbb01b1b705cefe171916",
+    "backend_tests": 44,
+    "source_manifest_hashes": 55,
     "synthetic_clients": 25,
     "production": false,
     "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
@@ -249,6 +269,10 @@
     "session_bootstrap_ci": {
       "run_id": 47531269197,
       "status": "SUCCESS"
+    },
+    "pressure_recovery_ci": {
+      "run_id": 47614045527,
+      "status": "CI_IN_PROGRESS"
     }
   },
   "execution_constitution": {
@@ -261,12 +285,12 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Obtain R15 Billing Read and account-wide quota readback; obtain independent operational, translation, assessment, source completeness and name-only distribution approval of exact reviewed private version dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e, including 75 current-policy flags. Reconcile remaining relevant visual coverage and exact Figma design acceptance; keep raw Manual and real answer data private. Calibrate AUTH-02 with quota evidence, then follow existing isolated production and live 25-client gates. No Cloudflare writes before admission.",
+    "exact_next": "Complete current resource-pressure CI if pending; reconcile real account-wide remaining daily quotas, exact Figma visual acceptance and distribution scope of approved private content; calibrate AUTH-02 using actual workload evidence; follow R16–R24 isolated production gates. Vercel Git connections verified absent; no unrelated mutations.",
     "blocking_dependencies": [
-      "R15 minimum Billing Read scope and current account-wide quota verification",
-      "R02 relevant visual/source completeness within owner-defined Operations Manual scope; no blanket missing-workbook gate",
-      "R04 independent operational, translation, assessment, source completeness and name-only distribution clearance of exact reviewed revision; 75 current-policy flags; 196 disabled",
-      "AUTH-02 existing shared admission bound requires security/quota justification"
+      "R15 actual daily quota headroom and deployment-time readback; Free plan verified, no repeat of prior HTTP 403",
+      "R02 relevant visual/source completeness within Manual scope",
+      "R04 exact reviewed version operational/current-policy and unrestricted first-name distribution clearance; owner company authorization attested, no independent approval fabricated",
+      "R06 exact Figma visual and protected educational integration; AUTH-02 remaining workload measurement"
     ],
     "cloud_writes": 0,
     "owner_local_actions": 0,

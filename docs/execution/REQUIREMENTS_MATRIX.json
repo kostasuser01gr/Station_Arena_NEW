@@ -299,22 +299,23 @@
     {
       "id": "R17",
       "title": "Provision new isolated D1 and verify identity/migrations",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "depends_on": [
         "R14",
         "R15",
         "R16"
       ],
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#live_cloudflare.d1_provisioning"
       ],
-      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval. Synthetic-only provisioning authorized by explicit amendment; no education/visual prerequisite for synthetic candidate. Await R16. R15 and R16 prerequisite verification completed; exact fresh isolated D1 creation now eligible.",
+      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval. Synthetic-only provisioning authorized by explicit amendment; no education/visual prerequisite for synthetic candidate. Await R16. R15 and R16 prerequisite verification completed; exact fresh isolated D1 creation now eligible. Actual new D1 provisioned, exact UUID and fresh empty schema independently read back, five exact hash-verified migrations applied and identity/empty app state confirmed. No previous application touched.",
       "mandatory": true
     },
     {
       "id": "R18",
       "title": "Provision new isolated Worker and static assets",
-      "state": "BLOCKED",
+      "state": "PENDING",
       "depends_on": [
         "R17",
         "R16"
@@ -322,7 +323,7 @@
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ],
-      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation.",
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation. Synthetic-only release authorized; no private content activation. Exact fresh D1 admitted; deploy only frozen byte-verified Worker/assets and same-Worker SQLite class.",
       "mandatory": true
     },
     {

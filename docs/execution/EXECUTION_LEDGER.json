@@ -884,6 +884,44 @@
       "ownerLocalActions": 0,
       "newPaidServices": 0,
       "productionComplete": false
+    },
+    {
+      "event": "v5_dashboard_financial_admission",
+      "date": "2026-12-06",
+      "sourceCandidate": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "scope": "One bounded update of existing isolated synthetic-only Worker; exact frozen release; preserve D1/DO, schema/history, production URL. No new provisioning, paid changes or real educational activation.",
+      "ownerAuthorization": "Explicit current user instruction authorizing exact candidate and account-specific dashboard evidence as alternative to blocked billing API.",
+      "financialEvidence": [
+        {
+          "kind": "Subscriptions",
+          "displayedTimestamp": "2026-12-05 16:23",
+          "sha256": "12727c4abd27f2af9edebd5e9f15f44b9466dd4289381e5a4f98da47e3816c4e",
+          "bytesHashMatch": true,
+          "pages": 2,
+          "displayed": "Workers Free active; no payment method on file."
+        },
+        {
+          "kind": "Workers plans",
+          "displayedTimestamp": "2026-12-06 10:58",
+          "sha256": "e98b01e404af457a3a75d217ef3cea4db28859143c1cfd7a35ffccaad137fc47",
+          "bytesHashMatch": true,
+          "pages": 9,
+          "displayed": "Free $0, Current plan; Free plan quotas."
+        },
+        {
+          "kind": "Invoices",
+          "displayedTimestamp": "2026-12-06 10:59",
+          "sha256": "54520201741b5efe079e1c3b95c0a1628a26a1c9bf30b7681f7364f6d387933c",
+          "bytesHashMatch": true,
+          "pages": 2,
+          "displayed": "No invoices at export time."
+        }
+      ],
+      "accountIdentity": "All three URL account identifiers matched connected account ID and live account detail readback; account identifier and PDFs not published.",
+      "limitation": "Owner-supplied dashboard exports, not a provider-signed financial attestation; timestamps displayed by exports; no invoices is not proof of no delayed/unbilled charges. Previous billing HTTP 403 not repeated. R23 post-deployment final financial verification still pending.",
+      "admission": "AUTHORIZED_UNDER_DASHBOARD_ALTERNATIVE_SUBJECT_TO_IMMEDIATE_RESOURCE_IDENTITY_AND_RESERVE_CHECK",
+      "providerWrites": 0,
+      "releaseTransferRun": 47629721145
     }
   ],
   "tasks": [

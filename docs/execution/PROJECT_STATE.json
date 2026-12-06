@@ -360,5 +360,12 @@
     "verifiedGates": 17,
     "pendingGates": 8,
     "productionComplete": false
+  },
+  "current_source_candidate": {
+    "commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "status": "CANDIDATE_CI_PENDING_FINAL_BROWSER_AND_RUNTIME",
+    "deployedSource": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+    "productionVersion": 4,
+    "scope": "Pre-D1 invalid request rejection and monospace fallback; active release unchanged."
   }
 }

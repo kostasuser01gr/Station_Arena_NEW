@@ -640,6 +640,94 @@
       "ownerLocalActions": 0,
       "paidServices": 0,
       "productionComplete": false
+    },
+    {
+      "event": "auth02_and_visual_minimum_corrections",
+      "date": "2026-12-06",
+      "sourceCandidate": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "activeDeployedSource": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
+      "activeVersion": 4,
+      "auth02": {
+        "commit": "4c92c2277613062ce3301d43518859de52bacb99",
+        "classification": "REQUIRED supporting resource protection",
+        "change": "Reject invalid methods, foreign origins, malformed login and absent/invalid session cookie before D1 access. Valid health/login/authenticated requests still check isolated DB identity. Outer realtime admission and logout reject missing cookie before D1. No quota caps, scoring, identity factor, WebSocket publication or participant count changes.",
+        "validation": "New zero-D1-prepare test with throwing adapter included in successful backend CI step; workerd and deployment preflight success for AUTH-02 revision.",
+        "liveWorkload": {
+          "participants": 25,
+          "rounds": 5,
+          "answers": 125,
+          "workersRequests": 460,
+          "d1RowsRead": 30133,
+          "d1RowsWritten": 1105,
+          "doRequests": 191,
+          "doDurationGbSeconds": 4.816088704,
+          "nominalQuotaFractionsPercent": {
+            "workerRequests": 0.46,
+            "d1RowsRead": 0.60266,
+            "d1RowsWritten": 1.105,
+            "doRequests": 0.191,
+            "doDurationGbSeconds": 0.037047
+          },
+          "qualification": "Measured previous production workload; nominal quota fractions are not remaining account headroom, worst-case resource bound or guaranteed availability. Existing 250x250 guards do not establish comprehensive account-wide quota control. No arbitrary replacement cap; safeguards retained."
+        },
+        "status": "PARTIAL_NOT_DEPLOYED"
+      },
+      "visual": {
+        "commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+        "classification": "REQUIRED correction of demonstrated visual deviation",
+        "referenceComparison": "Recovered Figma export source compared with current CSS and prior live Chromium desktop/mobile captures. Selected color/radius tokens, sidebar, mission grid, page heading, level card, topbar, and original responsive breakpoints match. Exact reference render blocked by private sandbox registry fetch. Source and live-screen comparison is partial, not exact rendered parity.",
+        "deviation": "36 Roboto Mono declarations lacked monospace fallback after remote font import removal.",
+        "change": "36 declarations now specify local monospace fallback; computed font-family check added for desktop/mobile. No dependencies, font binaries, external requests or CSP change.",
+        "status": "COMMITTED_FINAL_BROWSER_PENDING"
+      },
+      "educationVisualCompletion": {
+        "rasterReferencesInspected": 51,
+        "embeddedEmfIconNotRenderable": 1,
+        "finalThree": "Two duplicate bank-transfer images corroborate existing deposit workflow; third is a workbook marker. No additional corrected bank rows required by these three images. No full OCR or independent source completeness claimed."
+      },
+      "ci": {
+        "authCandidate": {
+          "application": {
+            "run": 47628829176,
+            "backendStep": "SUCCESS",
+            "manifestStep": "SUCCESS",
+            "typecheck": "SUCCESS",
+            "build": "SUCCESS",
+            "final": "LAST_OBSERVED_IN_PROGRESS"
+          },
+          "workerd": {
+            "run": 47628829173,
+            "status": "SUCCESS"
+          },
+          "preflight": {
+            "run": 47628829077,
+            "status": "SUCCESS"
+          }
+        },
+        "combined": {
+          "application": {
+            "run": 47629007593,
+            "backendStep": "SUCCESS",
+            "manifestStep": "SUCCESS",
+            "typecheck": "SUCCESS",
+            "build": "SUCCESS",
+            "final": "LAST_OBSERVED_IN_PROGRESS"
+          },
+          "workerd": {
+            "run": 47629007572,
+            "status": "LAST_OBSERVED_IN_PROGRESS"
+          },
+          "preflight": {
+            "run": 47629007615,
+            "status": "LAST_OBSERVED_IN_PROGRESS"
+          }
+        }
+      },
+      "gateStatesUnchanged": true,
+      "providerWrites": 0,
+      "ownerLocalActions": 0,
+      "newPaidServices": 0,
+      "productionComplete": false
     }
   ],
   "tasks": [

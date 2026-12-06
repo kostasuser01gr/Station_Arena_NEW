@@ -190,10 +190,11 @@
     }
   },
   "active_workflow": {
-    "run_id": 47624877589,
-    "kind": "live-synthetic",
-    "status": "SUCCESS",
-    "deployed_source": "2a630d3ae8ea13a8594abb3228c463bf4bacafca"
+    "sourceCandidate": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "applicationRun": 47629007593,
+    "workerdRun": 47629007572,
+    "preflightRun": 47629007615,
+    "status": "CI_PENDING_FINAL_CONCLUSIONS"
   },
   "workerd_result": {
     "commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
@@ -336,7 +337,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Use VALIDATION_REPORT.json#targeted_educational_coverage_20261206. Fourteen demonstrated coverage gaps corrected in existing 196-question/621-option private candidate; do not reconstruct or repeat recovered source checks. Complete remaining targeted assessment/independent approval for exact revised version (including public first-name-only distribution), approved Figma comparison and AUTH-02. Private original Figma export dependency fetch failed in cloud sandbox; use existing artifact/source and live screenshots for closest supported comparison, no public upload. R21 remains gated; R22/R23/R24 remain pending.",
+    "exact_next": "Inspect exact combined candidate f5523cb447b010b26ce221371f2c82c1eb1cdb0d CI runs 47629007593, 47629007572, 47629007615; do not replay without failed evidence. Fix only demonstrated regressions. Private candidate 79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c has 14 corrections, 182 unchanged, 196/621, canonical importer excerpt and private readback PASS. Do not recover/reconstruct again. Obtain independent exact-version educational/current-policy/source/translation/assessment and unrestricted public first-name-only distribution approval. Complete authoritative Figma render or explicit approved alternative source/live method. AUTH-02 early invalid traffic rejection implemented; account-wide workload calibration remains unresolved, no arbitrary caps added or removed. Reconcile real release admission and zero-cost account evidence before authorized deployment/import. Stage real content only after R04, then verify actual activation/functionality/security/privacy/rollback and terminal acceptance. Active release v4 unchanged.",
     "blocking_dependencies": [
       "R02–R04 independent exact source completeness/current-policy/assessment/translation and public name-only distribution clearance",
       "R06 exact Figma visual acceptance and AUTH-02 calibration",

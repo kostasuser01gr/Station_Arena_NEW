@@ -1505,6 +1505,148 @@
       "ownerLocalActions": 0,
       "newPaidServices": 0,
       "productionComplete": false
+    },
+    {
+      "event": "final_blocker_precision_and_query_alternative_decision",
+      "date": "2026-12-06",
+      "parent": "90a922325ac6d69f95c0a2fb11089c0c3b00b3a7",
+      "activeSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+      "activeVersion": 5,
+      "education": {
+        "contentVersion": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+        "bankRows": 196,
+        "options": 621,
+        "categories": 12,
+        "archiveSha256": "cc5aac9f7bbe2e12f936e959922d755e614d92abbc4ebdb3db7344d8225971bc",
+        "manualSha256": "9275be77c2e6282116d1846b66f6c56d72221b3a7e49cd90bed7c36907759ab6",
+        "approvalPackageSha256": "502dfd0ee910ae5352a793672261a7a7dbc6c3eec15ad178083e78bb064e5475",
+        "exactBytesMatch": true,
+        "scope": "Targeted examination of the two already-recorded assessment precision qualifications only; no reopened completed rows, regeneration, new approval requirements or modified bank.",
+        "findings": [
+          {
+            "classification": "Assessment modality precision",
+            "sourceSupport": "Confirmed from exact native Manual text and existing bilingual row; source describes mandatory condition, choice uses weaker modal language. No contradiction of general source principle.",
+            "resolution": "Authorized educational reviewer may accept existing formulation for stated objective or request a precise bilingual revision. Revision would require a separately pinned content version; frozen bytes unchanged."
+          },
+          {
+            "classification": "Assessment action specificity",
+            "sourceSupport": "Confirmed from exact native Manual text and existing bilingual row; choice references a responsibility rule without directly testing the specific cost-allocation decision.",
+            "resolution": "Authorized reviewer may accept existing high-level objective or request a direct decision-focused bilingual wording. Preserve IDs and structure if later authorized; frozen bytes unchanged."
+          }
+        ],
+        "privateSourceReferences": "Exact row identifiers, native paragraph locators and concrete source-derived findings supplied in private conversation and retained in existing private approval packet. No question text, source text, answer keys or approval-package contents added to public repository.",
+        "approval": {
+          "operational": false,
+          "translation": false,
+          "assessment": false,
+          "sourceCompleteness": false,
+          "nameOnlyDistributionCleared": false,
+          "approvedIds": 0
+        },
+        "authority": "Existing company training attestation retained; independent current-policy and exact-version review and explicit unrestricted first-name-only public distribution authorization remain absent.",
+        "action": "No import, staging, activation or bank mutation."
+      },
+      "auth02": {
+        "classification": "Required targeted evaluation; no material production change justified",
+        "baselineEvidence": "docs/execution/VALIDATION_REPORT.json#terminal_education_and_state_reconciliation_20261206",
+        "alternativeQueryEvaluation": {
+          "method": "Remote agent SQLite 3.46.1 in-memory synthetic subset of relevant indexed schema; 196 enabled dummy questions, 12 categories plus disabled dummy; mixed completed/unfinished room and solo history; original correlated indexed count vs pre-grouped per-question count. Stable ID tie-break substituted for random only in benchmark to compare complete ordered IDs and LIMIT 1. No private content, no actual player records, no provider writes.",
+          "cases": 12,
+          "fullRankingEquivalence": "12/12 PASS",
+          "limitOneEquivalence": "12/12 PASS",
+          "rows": [
+            {
+              "history": 0,
+              "all": [
+                7301,
+                6736
+              ],
+              "category": [
+                682,
+                654
+              ]
+            },
+            {
+              "history": 5,
+              "all": [
+                7392,
+                7056
+              ],
+              "category": [
+                738,
+                822
+              ]
+            },
+            {
+              "history": 125,
+              "all": [
+                8192,
+                9310
+              ],
+              "category": [
+                851,
+                3167
+              ]
+            },
+            {
+              "history": 500,
+              "all": [
+                10483,
+                15160
+              ],
+              "category": [
+                1068,
+                9220
+              ]
+            },
+            {
+              "history": 5000,
+              "all": [
+                39097,
+                69169
+              ],
+              "category": [
+                3584,
+                63426
+              ]
+            },
+            {
+              "history": 20000,
+              "all": [
+                135694,
+                246264
+              ],
+              "category": [
+                11971,
+                240529
+              ]
+            }
+          ],
+          "unit": "SQLite VM instruction counts [existing, grouped alternative], not billed reads, provider latency, or live capacity",
+          "decision": "Reject grouped rewrite: at 20,000 history rows it consumes approximately 1.815x all-category and 20.093x category-scoped VM instructions; existing indexed query preserves selective lookup advantage."
+        },
+        "profileAggregation": {
+          "decision": "No new migration or materialized totals now",
+          "basis": "Lifetime authoritative totals currently scan per-player history; previous actual maximum history sample is five attempts, prior accepted 25-client workload showed no capacity deficit. Incremental authoritative aggregate would require transactional initialization, replay/idempotence, completion-aware room/exam accounting, preservation of correct/points totals and extra write/index cost. No evidence that this tradeoff is necessary before real approved content workload."
+        },
+        "participantLocalReuse": {
+          "verifiedSource": [
+            "src/app/AppContext.tsx",
+            "src/App.tsx",
+            "src/features/CloudPlay.tsx"
+          ],
+          "behavior": "Practice reducer ADD_ATTEMPT uses server-acknowledged result, deduplicates retained attempt IDs, updates totals and mastery locally. Dashboard/campaign/achievements derive from state. Profile HYDRATE obtains server totals on bootstrap; completed room/exam refreshes authoritative profile. Preserve current security and synchronization boundaries, no client authority over scoring or identity.",
+          "decision": "Preserve existing behavior; no redundant local cache or additional polling."
+        },
+        "availability": "Existing financial Free boundaries and observed 25-client workload retained. No guarantee of remaining shared-account capacity. Existing daily guards remain unchanged; their policy/aggregate scope not independently resolved. No demonstrated current deficit warrants speculative scaling changes or delaying authorized content activation. Measure real 196-question educational workload after approval, only implement further changes for demonstrated mandatory deficit.",
+        "sourceChanges": 0,
+        "providerMutations": 0
+      },
+      "gateStatesUnchanged": true,
+      "providerWrites": 0,
+      "ownerLocalActions": 0,
+      "newPaidServices": 0,
+      "productionComplete": false
     }
   ],
   "tasks": [

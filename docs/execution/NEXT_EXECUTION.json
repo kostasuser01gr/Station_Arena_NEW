@@ -334,18 +334,19 @@
   },
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
-    "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Do not replay v5 release, CI, source recovery or completed model reviews. Exact frozen content 79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c, 196/621/12, 14 corrected rows technically checked; private approval request Station-Arena-Exact-Version-Approval-Request-79df780c.json SHA256 502dfd0ee910ae5352a793672261a7a7dbc6c3eec15ad178083e78bb064e5475, all approvals false, approved IDs empty. Obtain genuine exact-version reviewer evidence for source, operational/current policy, Greek/English, assessment and explicit unrestricted first-name-only distribution authorization. AUTH-02 measured resource calibration recorded; preserve existing protections, no arbitrary replacements or speculative code. Resolve existing shared daily guard policy and real workload validation. Only after R04 stage authorized frozen rows disabled, verify exact version, activate authorized IDs and perform real educational functionality/security/privacy/history-preserving content rollback and final post-activation financial verification. See VALIDATION_REPORT.json#terminal_education_and_state_reconciliation_20261206. Current v5 remains active, no content enabled.",
+    "remaining_independent_work_not_exhausted": false,
+    "exact_next": "Use VALIDATION_REPORT.json#final_blocker_precision_20261206. Exact frozen archive and existing private approval packet confirmed, two recorded assessment concerns individually explained privately; do not rebuild or reopen unchanged reviews. Indexed adaptive query retained after 12-case equivalent-ranking alternative benchmark; pre-grouped rewrite rejected on measured VM-instruction regression. Existing local authoritative-result presentation retained; no speculative aggregation migration or new caps. Do not make scalability optimization a precondition to authorized educational staging. Obtain completed existing exact-version approval packet with actual operational/current-policy, linguistic, assessment, source-completeness and unrestricted first-name-only distribution evidence and approved IDs. Then execute existing importer disabled staging, exact readback, authorized activation, real educational workload and final AUTH-02/feature/privacy/security/history-preserving rollback/financial acceptance. No repeat deployment or completed CI. Active v5 and 17 verified gates unchanged.",
     "blocking_dependencies": [
-      "R02/R03/R04: independent exact-version educational/source/current-policy/linguistic/assessment and unrestricted public name-only distribution evidence",
-      "R06: existing AUTH-02 guard policy/shared quota availability and real feature acceptance",
-      "R21: R04 before live content import/activation",
-      "R22–R24: actual educational functionality, security/privacy, content rollback and final financial verification"
+      "R02/R03/R04: existing exact-version educational and public distribution approval fields remain false; two assessment precision qualifications addressed privately, not new approval gates.",
+      "R06: existing AUTH-02 policy/shared availability qualification and real educational feature acceptance; no material pre-activation optimization demonstrated.",
+      "R21: genuine exact-version approval before import/activation.",
+      "R22–R24: actual approved content functionality, privacy/security, rollback and final financial verification."
     ],
     "cloud_writes": 18,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
-    "account_wide_cost_independently_verified": false
+    "account_wide_cost_independently_verified": false,
+    "qualification": "Targeted independent work specified for this checkpoint completed; dependent activation and subsequent real-content checks remain blocked by existing approval requirements. No terminal success asserted."
   },
   "historical_record_baseline": {
     "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",

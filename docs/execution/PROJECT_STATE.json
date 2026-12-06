@@ -291,7 +291,7 @@
     "questions": 196,
     "options": 621,
     "activated": 0,
-    "approval": "PENDING_INDEPENDENT_EXACT_VERSION_AND_DISTRIBUTION",
+    "approval": "PENDING_EXISTING_EXACT_VERSION_REVIEW_AND_DISTRIBUTION",
     "qualification": "Targeted corrected disabled candidate; prior reviewed archive and recorded company training authorization preserved. Exact revised version requires independent approval. VALIDATION_REPORT.json#targeted_educational_coverage_20261206 is current candidate evidence.",
     "approval_request_sha256": "502dfd0ee910ae5352a793672261a7a7dbc6c3eec15ad178083e78bb064e5475"
   },
@@ -316,7 +316,8 @@
       "AUTH-04_SUPERSEDED_FOR_CURRENT_FIRST_NAME_ENTRY"
     ],
     "admission_amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206",
-    "amendment_status": "APPROVED_APPLIED"
+    "amendment_status": "APPROVED_APPLIED",
+    "auth02_latest_evidence": "docs/execution/VALIDATION_REPORT.json#final_blocker_precision_20261206"
   },
   "current_participant_admission": {
     "registration": "first-name-only",

@@ -582,6 +582,64 @@
       "verifiedGates": 17,
       "pendingGates": 8,
       "productionComplete": false
+    },
+    {
+      "event": "targeted_educational_coverage_correction",
+      "date": "2026-12-06",
+      "parent": "25d2e65e5b29a823155966dcc8fcc55753a40c9a",
+      "classification": "REQUIRED R02/R03 partial; targeted correction, not new bank reconstruction",
+      "candidate": {
+        "archive": "Station-Arena-Private-196-Coverage-Corrected-20261206.zip",
+        "archiveSha256": "cc5aac9f7bbe2e12f936e959922d755e614d92abbc4ebdb3db7344d8225971bc",
+        "archiveBytes": 153735,
+        "contentVersion": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
+        "parentContentVersion": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+        "parentArchivePreserved": true,
+        "bankSha256": "197c231eae6e1f0951e6629486c46b16260706ef7006aa5373dfba93273085ad",
+        "indexSha256": "00d5fe227b74446dff8344fdfefe5ad645f17fcbeced048cb1596a4c1c653f12",
+        "sqlSha256": "a4d82a3a85e15ca8c7067962e2cfd5ea78f4e4630e7a3d5d4d405ba4ab2160e3",
+        "questions": 196,
+        "options": 621,
+        "modifiedRows": 14,
+        "unchangedRows": 182,
+        "questionIdsPreserved": 196,
+        "optionIdsPreserved": 621,
+        "answerKeysUnchanged": 183,
+        "categories": 12,
+        "formatCounts": {
+          "single": 158,
+          "binary": 2,
+          "multiple": 28,
+          "sequence": 8
+        },
+        "enabled": 0,
+        "storage": "Personal private Library; exact byte readback PASS; no private data in GitHub",
+        "approval": "PENDING_EXACT_VERSION"
+      },
+      "assessment": {
+        "method": "Compared uncovered native paragraph heading sections and corresponding nearby source text, existing bank learning objectives and uncovered native visual references. Targeted review of UI/navigation, financial workflows, identity and vehicle documentation. No sensitive example values retained in corrected questions or public evidence.",
+        "confirmedDeficiencyCount": 14,
+        "qualification": "Four contact sheets inspected (48 raster references; final three references not yet visually assessed this cycle); one embedded PDF icon not renderable by this method and prior PDF evidence retained. Not exhaustive OCR or independent source/assessment/current-policy approval. Section titles and personal contact directory are not treated as stand-alone quiz objectives without evidence. Prior 182 unchanged rows preserved. All 14 changes require exact-version review; source-span structural coverage is not semantic completeness."
+      },
+      "validation": {
+        "sqliteIntegrity": "PASS",
+        "jsonSqlRoundtrip": "PASS",
+        "zipCRC": "PASS",
+        "canonicalPrepareContentVersionExcerpt": "PASS_196",
+        "alteredHashRejected": true,
+        "initialLocatorIssue": "Corrected multi-span locator formatting to existing canonical importer contract before final private Library readback; no importer source change.",
+        "unchangedRowsStructuralEquality": "PASS",
+        "privateLibraryByteReadback": "PASS"
+      },
+      "visualRenderAttempt": {
+        "status": "BLOCKED",
+        "method": "Private cloud sandbox, original export; Corepack package registry fetch failed; no network dependency install, no public artifact upload."
+      },
+      "gateStatesUnchanged": true,
+      "providerWrites": 0,
+      "ownerLocalActions": 0,
+      "paidServices": 0,
+      "productionComplete": false
     }
   ],
   "tasks": [

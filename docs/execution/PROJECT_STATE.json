@@ -301,12 +301,12 @@
     "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
   },
   "current_private_content": {
-    "content_version": "dbc3f23fbf15354c282cc65037b08fd0d66c862d03f76d49ed15723562818d6e",
+    "content_version": "79df780c7c5203f5545093205774fc31a49d1bd145d67634bee1657493f0d71c",
     "questions": 196,
     "options": 621,
     "activated": 0,
     "approval": "PENDING",
-    "qualification": "Historical private_content object retained as earlier candidate evidence; current reviewed exact version authority is VALIDATION_REPORT.json#private_content.reconstruction.reviewed_revision."
+    "qualification": "Targeted corrected disabled candidate; prior reviewed archive and recorded company training authorization preserved. Exact revised version requires independent approval. VALIDATION_REPORT.json#targeted_educational_coverage_20261206 is current candidate evidence."
   },
   "current_authorization": {
     "status": "AFFECTED_TASKS_FROZEN",

@@ -39,9 +39,10 @@
         "docs/execution/VALIDATION_REPORT.json#native_visual_extraction",
         "docs/execution/VISUAL_SOURCE_AUDIT_20261205.json",
         "docs/execution/VALIDATION_REPORT.json#private_content",
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "docs/execution/VALIDATION_REPORT.json#private_content",
+        "docs/execution/VALIDATION_REPORT.json#targeted_educational_coverage_20261206"
       ],
-      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files. Exact original DOCX recovered and SHA verified; 1942 XML paragraphs and 13 tables. Existing completeness gates remain. Owner clarifies Manual is the intended educational scope; do not make unavailable external workbooks blanket blockers where the manual establishes the knowledge. Relevant visual/source completeness and independent confirmation remain pending. 196/196 source-span hashes verified against exact Manual; relevant visual coverage remains pending.",
+      "scope": "All 103 rendered pages reviewed; 84 distinct visual objects reconciled with 103 image references, 83 directly inspected at native source resolution, one embedded icon covered by prior PDF extraction evidence. Private semantic observations retained separately; source hashes verified. Full literal OCR, three missing workbook payloads, linked-source completeness and operational approval remain pending. Targeted Gmail attachment search returned zero matching files. Exact original DOCX recovered and SHA verified; 1942 XML paragraphs and 13 tables. Existing completeness gates remain. Owner clarifies Manual is the intended educational scope; do not make unavailable external workbooks blanket blockers where the manual establishes the knowledge. Relevant visual/source completeness and independent confirmation remain pending. 196/196 source-span hashes verified against exact Manual; relevant visual coverage remains pending. Targeted private coverage correction: 14 rows amended, 182 unchanged, 196 questions and 621 options retained, canonical importer excerpt and private byte readback pass. No content enabled; independent exact-version/source/policy/distribution approval remains pending.",
       "mandatory": true
     },
     {
@@ -54,9 +55,10 @@
       ],
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#private_content",
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "docs/execution/VALIDATION_REPORT.json#private_content",
+        "docs/execution/VALIDATION_REPORT.json#targeted_educational_coverage_20261206"
       ],
-      "scope": "Existing reconstructed bank reviewed against the exact Manual: 196/196 source-located bilingual questions, 73 corrected, all reconstructed IDs, answer keys and 621 options preserved. Private reviewed revision byte-readback PASS. Owner-defined Manual scope accepted; relevant visual coverage and independent source-completeness approval remain pending. All 196 locators in reviewed version refer to native XML paragraphs; no question relies on a visual/PDF locator. Pinned importer preparation excerpt PASS.",
+      "scope": "Existing reconstructed bank reviewed against the exact Manual: 196/196 source-located bilingual questions, 73 corrected, all reconstructed IDs, answer keys and 621 options preserved. Private reviewed revision byte-readback PASS. Owner-defined Manual scope accepted; relevant visual coverage and independent source-completeness approval remain pending. All 196 locators in reviewed version refer to native XML paragraphs; no question relies on a visual/PDF locator. Pinned importer preparation excerpt PASS. Targeted private coverage correction: 14 rows amended, 182 unchanged, 196 questions and 621 options retained, canonical importer excerpt and private byte readback pass. No content enabled; independent exact-version/source/policy/distribution approval remains pending.",
       "mandatory": true
     },
     {
@@ -70,9 +72,10 @@
         "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content",
         "docs/execution/VALIDATION_REPORT.json#private_content",
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "docs/execution/VALIDATION_REPORT.json#private_content",
+        "docs/execution/VALIDATION_REPORT.json#targeted_educational_coverage_20261206"
       ],
-      "scope": "Reviewed revision of reconstructed 196-row bank stored privately, all disabled; source locator and SQLite roundtrip PASS. 75 rows flagged for current-policy confirmation. Independent operational/translation/assessment/source-completeness and name-only distribution approval of exact content version pending; legacy archive flags cannot be reconciled without original bytes. Exact reviewed version preparation PASS; altered checksum rejected. Owner attestation of company authorization recorded; 19 targeted policy cases Manual-supported, not independent current-policy confirmation. Unrestricted internet first-name distribution scope still unverified. Exact bank unchanged and disabled.",
+      "scope": "Reviewed revision of reconstructed 196-row bank stored privately, all disabled; source locator and SQLite roundtrip PASS. 75 rows flagged for current-policy confirmation. Independent operational/translation/assessment/source-completeness and name-only distribution approval of exact content version pending; legacy archive flags cannot be reconciled without original bytes. Exact reviewed version preparation PASS; altered checksum rejected. Owner attestation of company authorization recorded; 19 targeted policy cases Manual-supported, not independent current-policy confirmation. Unrestricted internet first-name distribution scope still unverified. Exact bank unchanged and disabled. Targeted private coverage correction: 14 rows amended, 182 unchanged, 196 questions and 621 options retained, canonical importer excerpt and private byte readback pass. No content enabled; independent exact-version/source/policy/distribution approval remains pending.",
       "mandatory": true
     },
     {

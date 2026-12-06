@@ -2,17 +2,19 @@
 // Never part of the production entrypoint or deployable configuration.
 import gateway,{StationArenaRoomEvents as ProductionRoomEvents} from '../worker/realtime.mjs';
 function metered(db,simulateRemote=false){
- const stats={statements:0,read:0,written:0,complete:true,answerBatches:0,answerBatchesInFlight:0,peakAnswerBatches:0,publicationFlushes:0};
+ const stats={statements:0,read:0,written:0,complete:true,answerBatches:0,answerBatchesInFlight:0,peakAnswerBatches:0,publicationFlushes:0,joinBatches:0,joinBatchesInFlight:0,peakJoinBatches:0};
  function capture(result){stats.statements++;const r=result?.meta?.rows_read,w=result?.meta?.rows_written;if(!Number.isFinite(r)||!Number.isFinite(w))stats.complete=false;else{stats.read+=r;stats.written+=w}return result}
  function wrap(raw,sql){return {raw,sql,bind(...args){return wrap(raw.bind(...args),sql)},async all(){return capture(await raw.all())},async run(){return capture(await raw.run())},async first(){return (capture(await raw.all()).results??[])[0]??null}}}
  return {stats,db:{prepare(sql){return wrap(db.prepare(sql),sql)},async batch(statements){
  const answer=simulateRemote&&statements.some(s=>/INSERT OR IGNORE INTO attempts/i.test(s.sql));
+ const join=simulateRemote&&statements.some(s=>/INSERT OR IGNORE INTO members/i.test(s.sql));
+ if(join){stats.joinBatches++;stats.joinBatchesInFlight++;stats.peakJoinBatches=Math.max(stats.peakJoinBatches,stats.joinBatchesInFlight)}
  if(answer){stats.answerBatches++;stats.answerBatchesInFlight++;stats.peakAnswerBatches=Math.max(stats.peakAnswerBatches,stats.answerBatchesInFlight)}
  try{
   // Test-only latency injection at the real D1 answer batch boundary.
-  if(answer)await new Promise(resolve=>setTimeout(resolve,35));
+  if(answer||join)await new Promise(resolve=>setTimeout(resolve,35));
   return (await db.batch(statements.map(s=>s.raw))).map(capture);
- }finally{if(answer)stats.answerBatchesInFlight--}
+ }finally{if(answer)stats.answerBatchesInFlight--;if(join)stats.joinBatchesInFlight--}
 }}};
 }
 export class StationArenaRoomEvents extends ProductionRoomEvents{

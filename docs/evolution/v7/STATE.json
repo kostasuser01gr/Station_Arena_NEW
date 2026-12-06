@@ -55,7 +55,7 @@
     },
     "implementationDone": true,
     "productionReady": true,
-    "projectDone": false,
+    "projectDone": true,
     "releaseBytes": {
       "source": "36000dddac98b5a05701074148f84f1abfc05bc7",
       "run": 47650517162,
@@ -552,19 +552,29 @@
         "previousActualRollbacksVerified": true
       },
       "mainPromotion": {
-        "method": "fast-forward existing candidate; final commit [skip ci] prevents redundant push CI, no linked Cloudflare build trigger",
-        "expectedPreviousMain": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
-        "status": "PENDING_READBACK"
+        "status": "VERIFIED",
+        "method": "fast-forward; no force, no redeploy",
+        "acceptedCommit": "73012a8881cc4e6ee868095c7567fc2616b75858",
+        "previousMain": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+        "bothBranchesReadBack": true,
+        "cloudflareBuildTriggers": 0,
+        "activeVersionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+        "activeDeploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+        "qualification": "Final closure receipt commit adds only canonical records, then fast-forwards both branches and is independently read back."
       },
       "implementationDone": true,
       "migrationsDone": true,
       "deployed": true,
       "productionReady": true,
-      "projectDone": false
+      "projectDone": true,
+      "canonicalMainSynchronized": true,
+      "executionStatus": "COMPLETED",
+      "nextExecution": null
     },
     "migrationsDone": true,
     "deployed": true,
-    "canonicalMainSynchronized": false
+    "canonicalMainSynchronized": true,
+    "executionStatus": "COMPLETED"
   },
   "workstreams": {
     "W01": {
@@ -659,7 +669,7 @@
       "reason": "Authorized provider HTML handling none; existing version 8 at 100%; exact affected route/asset step passed, terminal API/browser acceptance remains pending."
     }
   ],
-  "next": "Canonical fast-forward of fully accepted V7 into main, then independently read back main and production; no redeployment.",
+  "next": null,
   "production": {
     "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
     "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
@@ -669,7 +679,9 @@
     "providerVersion": 8,
     "productionReady": true,
     "rollbackVersion": "0bb94693-9f68-44a9-a138-4be870178eb5",
-    "projectDone": false,
+    "projectDone": true,
     "terminalEvidence": "docs/evolution/v7/EVIDENCE.json#terminal"
-  }
+  },
+  "executionStatus": "COMPLETED",
+  "nextExecution": null
 }

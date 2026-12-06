@@ -555,7 +555,7 @@
     "https://developers.cloudflare.com/d1/platform/pricing/",
     "https://developers.cloudflare.com/durable-objects/platform/pricing/"
   ],
-  "decision": "PRODUCTION_GO_V7",
+  "decision": "PRODUCTION_GO_V7_TERMINAL_COMPLETE",
   "providerObservation": {
     "observedAt": "2026-12-06T11:57:42.458Z",
     "windowStart": "2026-12-06T00:00:00Z",
@@ -1395,14 +1395,25 @@
       "previousActualRollbacksVerified": true
     },
     "mainPromotion": {
-      "method": "fast-forward existing candidate; final commit [skip ci] prevents redundant push CI, no linked Cloudflare build trigger",
-      "expectedPreviousMain": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
-      "status": "PENDING_READBACK"
+      "status": "VERIFIED",
+      "method": "fast-forward; no force, no redeploy",
+      "acceptedCommit": "73012a8881cc4e6ee868095c7567fc2616b75858",
+      "previousMain": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+      "bothBranchesReadBack": true,
+      "cloudflareBuildTriggers": 0,
+      "activeVersionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+      "activeDeploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+      "qualification": "Final closure receipt commit adds only canonical records, then fast-forwards both branches and is independently read back."
     },
     "implementationDone": true,
     "migrationsDone": true,
     "deployed": true,
     "productionReady": true,
-    "projectDone": false
-  }
+    "projectDone": true,
+    "canonicalMainSynchronized": true,
+    "executionStatus": "COMPLETED",
+    "nextExecution": null
+  },
+  "executionStatus": "COMPLETED",
+  "nextExecution": null
 }

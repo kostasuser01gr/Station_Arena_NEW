@@ -103,6 +103,32 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       for(const page of [p,q]){page.off('request',countSubmit);await page.evaluate(()=>Reflect.deleteProperty(document,'hidden'))}
     }
     await q.reload();await q.locator('.app-shell').waitFor();await nav(q,'Αρένα');await button(q,'Συνέχιση ενεργού δωματίου');await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor();await noOverflow(q,name+' mobile room');
+    // Exercise an actual HTTP 429 on an idempotent room read; keep server scores and
+    // participant identity untouched. The bounded backoff must not cause POST retries.
+    const pressurePath='**/api/rooms/'+code;
+    const pressureReads=[];
+    const pressureWrites=[];
+    const pressureCounter=req=>{if(req.method()==='POST'&&new URL(req.url()).pathname.startsWith('/api/rooms/'))pressureWrites.push(req.url())};
+    const pressureHandler=async route=>{
+      if(route.request().method()!=='GET')return route.continue();
+      pressureReads.push(Date.now());
+      if(pressureReads.length===1)return route.fulfill({status:429,contentType:'application/json',headers:{'Retry-After':'1'},body:JSON.stringify({error:'Synthetic resource pressure'})});
+      return route.continue();
+    };
+    q.on('request',pressureCounter);await q.route(pressurePath,pressureHandler);
+    try{
+      await q.getByRole('alert').filter({hasText:'Προσωρινός περιορισμός πόρων'}).waitFor({timeout:15000});
+      assert.equal(pressureReads.length,1);
+      const recovered=q.waitForResponse(r=>r.url().endsWith('/api/rooms/'+code)&&r.status()===200,{timeout:25000});
+      await recovered;
+      await q.getByRole('alert').filter({hasText:'Προσωρινός περιορισμός πόρων'}).waitFor({state:'hidden',timeout:5000});
+      assert.equal(pressureReads.length,2);
+      assert.ok(pressureReads[1]-pressureReads[0]>=10000);
+      assert.equal(pressureWrites.length,0);
+      assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1').get(code).n,2);
+      console.log(JSON.stringify({browser:name,resourcePressure429Recovery:'PASS',readRequests:pressureReads.length,backoffMs:pressureReads[1]-pressureReads[0],postRetries:pressureWrites.length}));
+    }finally{await q.unroute(pressurePath,pressureHandler);q.off('request',pressureCounter)}
+
     assert.equal(db.prepare('SELECT COUNT(*) n FROM exam_answers').get().n,5);assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts').get().n,8);assert.deepEqual(errors,[]);
     await nav(p,'Μάθηση');
     const pathCard=p.locator('.path-card').filter({has:p.getByRole('heading',{name:'Κρατήσεις & κύκλος μίσθωσης',exact:true})});

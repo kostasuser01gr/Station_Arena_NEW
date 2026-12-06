@@ -13,11 +13,36 @@ async function submit(){if(!round||!canSubmit(round.question,selected)||busy||re
 return <main className="practice-page"><div className="page-heading"><div><p className="eyebrow">SERVER PRACTICE</p><h1>{el?'Εξάσκηση':'Practice'}</h1></div></div>{error&&<p role="alert" className="field-error">{error}</p>}{done?<section className="completion-card"><h2>{el?`Ολοκλήρωση ${count} ερωτήσεων`:`${count} questions completed`}</h2><Button onClick={()=>{setCount(0);setRound(null);setResult(null);setDone(false)}}>{el?'Νέα συνεδρία':'New session'}</Button></section>:!round?<section className="question-card"><label htmlFor="practice-mode">{el?'Τύπος εξάσκησης':'Practice type'}</label><select id="practice-mode" value={review?'review':'mixed'} onChange={e=>setReview(e.target.value==='review')}><option value="mixed">{el?'Προσαρμοσμένη εξάσκηση':'Adaptive practice'}</option><option value="review">{el?'Επανάληψη λαθών':'Review mistakes'}</option></select><label htmlFor="category">{el?'Κατηγορία':'Category'}</label><select id="category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">{el?'Μικτή επανάληψη':'Mixed review'}</option>{learningPaths.filter(p=>state.counts.some(c=>c.category===p.id)).map(p=><option key={p.id} value={p.id}>{p.title[state.locale]}</option>)}</select><Button disabled={busy} onClick={next}>{el?'Έναρξη':'Start'}</Button></section>:<section className="question-card"><Progress value={count/5*100}/><h1>{round.question.prompt[state.locale]}</h1><Answers question={round.question} selected={selected} setSelected={setSelected} disabled={busy||!!result} correct={result?.correctOptionIds??(result?.correctOptionId?[result.correctOptionId]:undefined)}/>{result&&<div role="status" className={`explanation ${result.attempt.correct?'success':'error'}`}><strong>{result.attempt.correct?'✓':'×'} {result.attempt.points} XP</strong><p>{result.explanation[state.locale]}</p><small>{result.source}</small></div>}<div className="question-actions">{result?<Button disabled={busy} onClick={next}>{el?'Συνέχεια':'Continue'}</Button>:<Button disabled={busy||!canSubmit(round.question,selected)} onClick={submit}>{el?'Επιβεβαίωση':'Submit'}</Button>}</div></section>}</main>}
 // Preserve the existing monotonic snapshot rule for every already-open room response.
 // A null view is intentional: a late response must not reopen an exited room.
-function reconcileRoom(old:Room|null,r:Room):Room|null{if(!old||old.id!==r.id||r.round<old.round||old.status==='finished'&&r.status!=='finished')return old;if(r.round===old.round&&r.status===old.status){const previous=new Map(old.players.map(p=>[p.id,p]));if(r.players.length<old.players.length||r.players.some(p=>{const before=previous.get(p.id);return before&&(p.answered<before.answered||p.points<before.points)}))return old}return r}
-export function CloudArena(){const {state,dispatch}=useApp(),el=state.locale==='el';const [room,setRoom]=useState<Room|null>(null),[code,setCode]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[paused,setPaused]=useState(false);const seen=useRef(0);const roomId=room?.id,roundNumber=room?.round;
+function reconcileRoom(old:Room|null,r:Room):Room|null{
+ if(!old||old.id!==r.id||r.round<old.round||r.revision<old.revision||old.status==='finished'&&r.status!=='finished')return old;
+ if(r.round===old.round&&r.status===old.status){
+  const previous=new Map(old.players.map(p=>[p.id,p]));
+  if(r.players.length<old.players.length||r.players.some(p=>p.points<(previous.get(p.id)?.points??0)))return old;
+  // Preserve a trusted POST acknowledgement that arrived ahead of the event stream.
+  return {...r,players:r.players.map(p=>({...p,answered:Math.max(p.answered,previous.get(p.id)?.answered??0)}))};
+ }
+ return r;
+}
+type RoomEvent={revision:number;operation:string;kind:'membership'|'round'|'answered';playerId:string|null;playerName:string|null;round:number;status:Room['status']};
+function applyDeltas(view:Room,events:RoomEvent[]):Room|null{
+ let current=view;
+ for(const e of events){
+  if(!Number.isSafeInteger(e.revision)||typeof e.operation!=='string')return null;
+  if(e.revision<=current.revision)continue;
+  if(e.revision!==current.revision+1||e.round!==current.round||e.status!==current.status)return null;
+  if(e.kind==='answered'&&current.status==='active'&&current.players.some(p=>p.id===e.playerId)){
+   current={...current,revision:e.revision,players:current.players.map(p=>p.id===e.playerId?{...p,answered:1}:p)};
+  }else if(e.kind==='membership'&&current.status==='lobby'&&typeof e.playerId==='string'&&typeof e.playerName==='string'&&!current.players.some(p=>p.id===e.playerId)){
+   const players=[...current.players,{id:e.playerId,name:e.playerName,points:0,answered:0}].sort((a,b)=>b.points-a.points||a.id.localeCompare(b.id));
+   current={...current,revision:e.revision,players};
+  }else return null; // Round changes and unrecognized/gapped deltas require the authoritative snapshot.
+ }
+ return current;
+}
+export function CloudArena(){const {state,dispatch}=useApp(),el=state.locale==='el';const [room,setRoom]=useState<Room|null>(null),[code,setCode]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[paused,setPaused]=useState(false);const seen=useRef(0);const roomId=room?.id,roundNumber=room?.round,realtime=room?.realtime===true;const [sync,setSync]=useState<'connecting'|'live'|'recovering'|'offline'>('connecting');const syncBlocked=realtime&&room?.status!=='finished'&&sync!=='live';
 useEffect(()=>{setSelected([])},[roomId,roundNumber]);
 useEffect(()=>{
- if(!roomId||paused||room?.status==='finished')return;
+ if(!roomId||paused||room?.status==='finished'||realtime)return;
  let stopped=false,inFlight=false,pressureRetries=0,nextAllowedAt=0;
  const started=Date.now();
  const tick=async()=>{
@@ -43,12 +68,89 @@ useEffect(()=>{
  };
  const timer=window.setInterval(tick,5000);
  return()=>{stopped=true;clearInterval(timer)}
-},[roomId,paused,room?.status,el]);
+},[roomId,paused,room?.status,el,realtime]);
+useEffect(()=>{
+ if(!roomId||!realtime||paused||room?.status==='finished')return;
+ let stopped=false,socket:WebSocket|null=null,timer:number|undefined,handshake:number|undefined,failures=0,generation=0,stream:Room|null=null;
+ const id=roomId;
+ const cancelTimers=()=>{window.clearTimeout(timer);window.clearTimeout(handshake)};
+ const stale=()=>{if(!stopped)setSync(navigator.onLine?'recovering':'offline')};
+ const terminal=(msg:string)=>{if(stopped)return;setError(msg);setPaused(true);setSync('offline')};
+ const apply=(r:Room)=>{
+  if(r.id!==id||!Number.isSafeInteger(r.revision)||r.realtime!==true)throw Error('Invalid room snapshot');
+  if(stream&&r.revision<stream.revision)throw Error('Stale room snapshot');
+  stream=r;setRoom(old=>reconcileRoom(old,r));
+ };
+ async function refresh(){
+  const r=await api<Room>(`rooms/${id}`);
+  if(!stopped)apply(r);
+  return r;
+ }
+ function retry(delay?:number){
+  if(stopped)return;
+  stale();cancelTimers();
+  if(!navigator.onLine||document.hidden)return;
+  // Reconnect only on failure, never use continuous polling while healthy.
+  const backoff=Math.min(30000,1000*2**Math.min(failures++,5))+Math.floor(Math.random()*500);
+  timer=window.setTimeout(async()=>{
+   try{
+    const r=await refresh();if(stopped||r.status==='finished')return;connect();
+   }catch(e){
+    if(stopped)return;
+    if(e instanceof ApiError&&[401,403,404,410].includes(e.status)){terminal(message(e));return}
+    if(e instanceof ApiError&&e.retryAfterMs!==undefined&&e.retryAfterMs>60000){terminal(message(e));return}
+    retry(e instanceof ApiError?e.retryAfterMs:undefined)
+   }
+  },Math.max(backoff,delay??0));
+ }
+ function connect(){
+  if(stopped||!navigator.onLine)return;
+  cancelTimers();const epoch=++generation;stream=null;
+  const url=new URL(`/api/rooms/${id}/events`,location.origin);url.protocol=url.protocol==='https:'?'wss:':'ws:';
+  const ws=new WebSocket(url);socket=ws;setSync('connecting');
+  let chain=Promise.resolve();
+  handshake=window.setTimeout(()=>ws.close(),15000);
+  ws.onmessage=e=>{
+   chain=chain.then(async()=>{
+    if(stopped||epoch!==generation||socket!==ws)return;
+    const frame=JSON.parse(String(e.data));
+    if(frame.version!==1||frame.room!==id)throw Error('Invalid event stream');
+    if(frame.kind==='snapshot'){
+     if(stream||frame.revision!==frame.snapshot?.revision)throw Error('Invalid initial revision');
+     apply(frame.snapshot);window.clearTimeout(handshake);failures=0;setSync('live');setError('');return;
+    }
+    if(frame.kind!=='events'||!stream||!Array.isArray(frame.events)||!frame.events.length)throw Error('Invalid event frame');
+    const next=applyDeltas(stream,frame.events);
+    if(next){apply(next);return}
+    // A round transition or gap requires exactly one authoritative snapshot.
+    setSync('recovering');const r=await refresh();
+    if(stopped||epoch!==generation||socket!==ws)return;
+    const maxRevision=Math.max(...frame.events.map((event:RoomEvent)=>event.revision));
+    if(!Number.isSafeInteger(maxRevision)||r.revision<maxRevision)throw Error('Snapshot behind event stream');
+    setSync('live');setError('');
+   }).catch(()=>{if(!stopped&&epoch===generation){stale();ws.close()}});
+  };
+  ws.onerror=()=>{if(!stopped&&epoch===generation)stale()};
+  ws.onclose=e=>{
+   if(stopped||epoch!==generation)return;
+   socket=null;cancelTimers();
+   if(e.code===1008){terminal(el?'Η συνεδρία ή το δωμάτιο έληξε.':'Session or room ended.');return}
+   retry();
+  };
+ }
+ const online=()=>{if(!socket&&!stopped){cancelTimers();retry(0)}};
+ const offline=()=>{stale();cancelTimers();socket?.close()};
+ const visible=()=>{if(!document.hidden&&!socket&&!stopped)online()};
+ setSync('connecting');
+ window.addEventListener('online',online);window.addEventListener('offline',offline);document.addEventListener('visibilitychange',visible);
+ if(navigator.onLine)connect();else stale();
+ return()=>{stopped=true;generation++;cancelTimers();socket?.close(1000,'Room view closed');window.removeEventListener('online',online);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',visible)};
+},[roomId,realtime,paused,room?.status==='finished',el]);
 useEffect(()=>{if(room?.status==='finished'&&seen.current!==room.round){seen.current=room.round;api<ProfileData>('me').then(data=>dispatch({type:'HYDRATE',data})).catch(e=>setError(message(e)))}},[room?.status,room?.round,dispatch]);
 async function action(path:string,b:object={}){if(busy)return;setBusy(true);setError('');try{const r=await api<Room>(path,b);if(roomId)setRoom(old=>reconcileRoom(old,r));else setRoom(r);setPaused(false)}catch(e){setError(message(e))}finally{setBusy(false)}}
 async function resumeRoom(){if(busy)return;setBusy(true);setError('');try{const resume=await api<ResumeState>('resume');if(!resume.roomId)throw new Error(el?'Δεν υπάρχει ενεργό δωμάτιο':'No active room');setRoom(await api<Room>(`rooms/${resume.roomId}`));setPaused(false)}catch(e){setError(message(e))}finally{setBusy(false)}}
 async function answer(){
- if(!room?.question||busy||!state.profile||!canSubmit(room.question,selected))return;
+ if(!room?.question||busy||syncBlocked||!state.profile||!canSubmit(room.question,selected))return;
  const id=room.id,round=room.round,playerId=state.profile.id;
  setBusy(true);setError('');
  try{
@@ -62,7 +164,7 @@ async function answer(){
  }catch(e){setError(message(e))}finally{setBusy(false)}
 }
 const me=room?.players.find(p=>p.id===state.profile?.id);
-return <main><div className="page-heading"><div><p className="eyebrow">MULTIPLAYER CANDIDATE</p><h1>Station Arena</h1><p>{el?'Ιδιωτικά δωμάτια έως 25 συμμετέχοντες':'Private rooms for up to 25 participants'}</p></div></div>{error&&<p className="field-error" role="alert">{error}</p>}{!room?<section className="lobby-card"><Button disabled={busy} onClick={()=>action('rooms/create')}>{el?'Νέο δωμάτιο':'Create room'}</Button><Button variant="secondary" disabled={busy} onClick={resumeRoom}>{el?'Συνέχιση ενεργού δωματίου':'Resume active room'}</Button><label htmlFor="room-code">{el?'Κωδικός δωματίου':'Room code'}</label><input id="room-code" value={code} maxLength={24} onChange={e=>setCode(e.target.value.trim())}/><Button disabled={busy||code.length!==24} onClick={()=>action('rooms/join',{id:code})}>{el?'Συμμετοχή / επανασύνδεση':'Join / reconnect'}</Button></section>:<div className="arena-layout"><section>{room.status==='active'&&room.question?<section className="question-card"><p className="eyebrow">ROUND {room.round}/5</p><h1>{room.question.prompt[state.locale]}</h1><Answers question={room.question} selected={selected} setSelected={setSelected} disabled={busy||!!me?.answered}/><Button disabled={busy||!canSubmit(room.question,selected)||!!me?.answered} onClick={answer}>{me?.answered?(el?'Καταχωρήθηκε':'Submitted'):(el?'Υποβολή':'Submit')}</Button></section>:<EmptyState title={room.status==='finished'?(el?'Ο αγώνας ολοκληρώθηκε':'Match finished'):(el?'Αναμονή συμμετεχόντων':'Waiting for players')} body={`${room.players.length}/25`}/>}</section><aside className="lobby-card"><span className="room-code" style={{overflowWrap:'anywhere'}}>{room.id}</span><Button variant="secondary" onClick={()=>navigator.clipboard.writeText(room.id).catch(e=>setError(message(e)))}>{el?'Αντιγραφή κωδικού':'Copy code'}</Button><div className="player-list">{room.players.map(p=><div key={p.id}><span className="avatar">{p.name.slice(0,1)}</span><p><strong>{p.name}</strong><small>{p.points} XP {p.answered?'✓':''}</small></p></div>)}</div>{room.host&&room.status!=='finished'&&<Button disabled={busy} onClick={()=>action(`rooms/${room.id}/advance`,{round:room.round})}>{room.status==='lobby'?(el?'Έναρξη':'Start'):(el?'Επόμενος γύρος':'Next round')}</Button>}{paused&&<Button onClick={()=>setPaused(false)}>{el?'Συνέχιση συγχρονισμού':'Resume sync'}</Button>}<Button variant="ghost" onClick={()=>{setRoom(null);setCode('');setPaused(false);seen.current=0}}>{el?'Επιστροφή':'Back'}</Button></aside></div>}</main>}
+return <main><div className="page-heading"><div><p className="eyebrow">MULTIPLAYER CANDIDATE</p><h1>Station Arena</h1><p>{el?'Ιδιωτικά δωμάτια έως 25 συμμετέχοντες':'Private rooms for up to 25 participants'}</p></div></div>{error&&<p className="field-error" role="alert">{error}</p>}{room&&realtime&&room.status!=='finished'&&<p role="status" aria-live="polite">{sync==='live'?(el?'Ζωντανός συγχρονισμός':'Live synchronization'):(el?'Ανάκτηση συγχρονισμού — η κατάσταση ενδέχεται να μην είναι ενημερωμένη.':'Recovering synchronization — displayed state may be stale.')}</p>}{!room?<section className="lobby-card"><Button disabled={busy} onClick={()=>action('rooms/create')}>{el?'Νέο δωμάτιο':'Create room'}</Button><Button variant="secondary" disabled={busy} onClick={resumeRoom}>{el?'Συνέχιση ενεργού δωματίου':'Resume active room'}</Button><label htmlFor="room-code">{el?'Κωδικός δωματίου':'Room code'}</label><input id="room-code" value={code} maxLength={24} onChange={e=>setCode(e.target.value.trim())}/><Button disabled={busy||code.length!==24} onClick={()=>action('rooms/join',{id:code})}>{el?'Συμμετοχή / επανασύνδεση':'Join / reconnect'}</Button></section>:<div className="arena-layout"><section>{room.status==='active'&&room.question?<section className="question-card"><p className="eyebrow">ROUND {room.round}/5</p><h1>{room.question.prompt[state.locale]}</h1><Answers question={room.question} selected={selected} setSelected={setSelected} disabled={busy||syncBlocked||!!me?.answered}/><Button disabled={busy||syncBlocked||!canSubmit(room.question,selected)||!!me?.answered} onClick={answer}>{me?.answered?(el?'Καταχωρήθηκε':'Submitted'):(el?'Υποβολή':'Submit')}</Button></section>:<EmptyState title={room.status==='finished'?(el?'Ο αγώνας ολοκληρώθηκε':'Match finished'):(el?'Αναμονή συμμετεχόντων':'Waiting for players')} body={`${room.players.length}/25`}/>}</section><aside className="lobby-card"><span className="room-code" style={{overflowWrap:'anywhere'}}>{room.id}</span><Button variant="secondary" onClick={()=>navigator.clipboard.writeText(room.id).catch(e=>setError(message(e)))}>{el?'Αντιγραφή κωδικού':'Copy code'}</Button><div className="player-list">{room.players.map(p=><div key={p.id}><span className="avatar">{p.name.slice(0,1)}</span><p><strong>{p.name}</strong><small>{p.points} XP {p.answered?'✓':''}</small></p></div>)}</div>{room.host&&room.status!=='finished'&&<Button disabled={busy||syncBlocked} onClick={()=>action(`rooms/${room.id}/advance`,{round:room.round})}>{room.status==='lobby'?(el?'Έναρξη':'Start'):(el?'Επόμενος γύρος':'Next round')}</Button>}{paused&&<Button onClick={()=>setPaused(false)}>{el?'Συνέχιση συγχρονισμού':'Resume sync'}</Button>}<Button variant="ghost" onClick={()=>{setRoom(null);setCode('');setPaused(false);seen.current=0}}>{el?'Επιστροφή':'Back'}</Button></aside></div>}</main>}
 
 function ExamSession(){const {state,dispatch}=useApp(),el=state.locale==='el';const [exam,setExam]=useState<Exam|null>(null),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
 async function start(){if(busy)return;setBusy(true);setError('');try{const resume=await api<ResumeState>('resume');setExam(resume.examId?await api<Exam>(`exams/${resume.examId}`):await api<Exam>('exams/start',{}));setSelected([])}catch(e){setError(message(e))}finally{setBusy(false)}}

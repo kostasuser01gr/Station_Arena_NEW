@@ -1,0 +1,46 @@
+name: Bounded isolated live synthetic acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/live-synthetic-acceptance.yml'
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-live-synthetic-once
+  cancel-in-progress: false
+jobs:
+  live:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SA_LIVE_APPROVED: '1'
+      SA_DEPLOYMENT_ORIGIN: 'https://station-arena-new.kostasfoskolakis19.workers.dev'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run existing smoke guard and bounded 25-client actual HTTPS and WSS acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-ws" --no-audit --no-fund --save-exact ws@8.23.0
+          export SA_WS_MODULE="$RUNNER_TEMP/sa-ws/node_modules/ws/wrapper.mjs"
+          node integration/live-synthetic-acceptance.mjs
+      - name: Actual desktop and mobile browser acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/live-browser-acceptance.mjs
+      - name: Retain synthetic-only rendered visual reference
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: station-arena-live-synthetic-visual
+          path: ${{ runner.temp }}/sa-live-visual/*.png
+          retention-days: 1
+          if-no-files-found: ignore

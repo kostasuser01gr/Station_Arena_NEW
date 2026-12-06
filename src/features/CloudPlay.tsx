@@ -16,7 +16,34 @@ return <main className="practice-page"><div className="page-heading"><div><p cla
 function reconcileRoom(old:Room|null,r:Room):Room|null{if(!old||old.id!==r.id||r.round<old.round||old.status==='finished'&&r.status!=='finished')return old;if(r.round===old.round&&r.status===old.status){const previous=new Map(old.players.map(p=>[p.id,p]));if(r.players.length<old.players.length||r.players.some(p=>{const before=previous.get(p.id);return before&&(p.answered<before.answered||p.points<before.points)}))return old}return r}
 export function CloudArena(){const {state,dispatch}=useApp(),el=state.locale==='el';const [room,setRoom]=useState<Room|null>(null),[code,setCode]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[paused,setPaused]=useState(false);const seen=useRef(0);const roomId=room?.id,roundNumber=room?.round;
 useEffect(()=>{setSelected([])},[roomId,roundNumber]);
-useEffect(()=>{if(!roomId||paused||room?.status==='finished')return;let stopped=false;let inFlight=false;const started=Date.now();const tick=async()=>{if(stopped||inFlight||document.hidden)return;if(Date.now()-started>900000){setPaused(true);return}inFlight=true;try{const r=await api<Room>(`rooms/${roomId}`);if(!stopped){setRoom(old=>reconcileRoom(old,r));setError('')}}catch(e){if(!stopped){setError(message(e));setPaused(true)}}finally{inFlight=false}};const timer=window.setInterval(tick,5000);return()=>{stopped=true;clearInterval(timer)}},[roomId,paused,room?.status]);
+useEffect(()=>{
+ if(!roomId||paused||room?.status==='finished')return;
+ let stopped=false,inFlight=false,pressureRetries=0,nextAllowedAt=0;
+ const started=Date.now();
+ const tick=async()=>{
+  if(stopped||inFlight||document.hidden||Date.now()<nextAllowedAt)return;
+  if(Date.now()-started>900000){setPaused(true);return}
+  inFlight=true;
+  try{
+   const r=await api<Room>(`rooms/${roomId}`);
+   if(!stopped){pressureRetries=0;nextAllowedAt=0;setRoom(old=>reconcileRoom(old,r));setError('')}
+  }catch(e){
+   if(stopped)return;
+   // Only retry idempotent foreground reads, never answer or other POST operations.
+   if(e instanceof ApiError&&(e.status===429||e.status===503)&&pressureRetries<2){
+    const delay=Math.max(10000*2**pressureRetries+Math.floor(Math.random()*1000),e.retryAfterMs??0);
+    if(delay<=60000){
+     pressureRetries++;nextAllowedAt=Date.now()+delay;
+     setError(el?'Προσωρινός περιορισμός πόρων. Ο συγχρονισμός θα δοκιμαστεί ξανά.':'Temporary resource pressure. Synchronization will retry.');
+     return;
+    }
+   }
+   setError(message(e));setPaused(true);
+  }finally{inFlight=false}
+ };
+ const timer=window.setInterval(tick,5000);
+ return()=>{stopped=true;clearInterval(timer)}
+},[roomId,paused,room?.status,el]);
 useEffect(()=>{if(room?.status==='finished'&&seen.current!==room.round){seen.current=room.round;api<ProfileData>('me').then(data=>dispatch({type:'HYDRATE',data})).catch(e=>setError(message(e)))}},[room?.status,room?.round,dispatch]);
 async function action(path:string,b:object={}){if(busy)return;setBusy(true);setError('');try{const r=await api<Room>(path,b);if(roomId)setRoom(old=>reconcileRoom(old,r));else setRoom(r);setPaused(false)}catch(e){setError(message(e))}finally{setBusy(false)}}
 async function resumeRoom(){if(busy)return;setBusy(true);setError('');try{const resume=await api<ResumeState>('resume');if(!resume.roomId)throw new Error(el?'Δεν υπάρχει ενεργό δωμάτιο':'No active room');setRoom(await api<Room>(`rooms/${resume.roomId}`));setPaused(false)}catch(e){setError(message(e))}finally{setBusy(false)}}

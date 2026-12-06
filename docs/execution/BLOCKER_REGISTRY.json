@@ -1,36 +1,42 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-05",
-  "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
-  "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+  "recorded_date": "2026-12-06",
+  "tested_source_commit": "6646fb469447431788894b183e2168fa10b506ca",
+  "parent_checkpoint_commit": "1c2b89b8077e703b77fa55140188cf276778a46e",
   "blockers": [
     {
       "id": "R15",
-      "scope": "Previous subscription and account usage HTTP 403, missing Billing Read. Cloudflare API schema confirms Billing Read for subscription and usage GET endpoints; no new unauthorized retries. Account-wide quota verification still required; no provisioning.",
+      "scope": "Account-specific 2026-12-05 dashboard verifies Workers Free, $0 and no payment method; 8/100 Workers, 5/10 D1, 643072 reported bytes; successful GraphQL weekly positive control. Empty daily groups are not exact zero consumption; current daily headroom and deployment-time readback remain unresolved. Do not request Billing Read solely to reproduce subscription evidence. SQLite-backed DO nominal Free compatibility and 4 existing namespaces verified; weekly analytics positive, exact current daily headroom and storage sum unresolved. No new namespace. Existing-account quota readback repeated 2026-12-06: 8 Workers, 5 D1, 4 SQLite DO namespaces, exact targets absent; 3/4 DO storage groups report maxima totaling 307200 bytes. Current-day usage groups empty, not measured zero. Conservative bounded validation reserve established; pre-existing account headroom at R15 is distinct from new-release live consumption at R20. No Billing Read repeat or waiver. Current mandatory shared-headroom methodology remains in force. Proposed hard-cap/observed-analytics/bounded-budget admission amendment recorded for explicit owner approval; availability risk distinguished from financial exposure. Empty telemetry remains unknown.",
       "depends_on": [],
       "evidence": [
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
-        "docs/execution/VALIDATION_REPORT.json#cloudflare_readback"
+        "docs/execution/VALIDATION_REPORT.json#cloudflare_readback",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission",
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
       ]
     },
     {
       "id": "R17",
-      "scope": "No existing database reuse; only station-arena-new-db",
+      "scope": "No existing database reuse; only station-arena-new-db Existing isolation contract requires content approval before provisioning. Proposed synthetic-only sequencing amendment remains pending owner approval.",
       "depends_on": [
         "R14",
         "R15",
         "R16"
       ],
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+      ]
     },
     {
       "id": "R18",
-      "scope": "Only station-arena-new; no existing Worker, routes or settings reused",
+      "scope": "Only station-arena-new; no existing Worker, routes or settings reused Exact verified source frozen; proposed isolated synthetic-only admission does not permit real content activation.",
       "depends_on": [
         "R17",
         "R16"
       ],
-      "evidence": []
+      "evidence": [
+        "docs/execution/VALIDATION_REPORT.json#financial_permission"
+      ]
     }
   ],
   "independent_work": [
@@ -38,5 +44,12 @@
     "R03",
     "R04",
     "R06"
-  ]
+  ],
+  "historical_record_baseline": {
+    "tested_source_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
+    "recorded_date": "2026-12-05",
+    "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
+  },
+  "proposed_admission_amendment": "R15_R17_SYNTHETIC_ADMISSION_RECONCILIATION_20261206"
 }

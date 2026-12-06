@@ -1,4 +1,4 @@
-name: Bounded isolated live synthetic acceptance - timeout repair
+name: Bounded isolated live synthetic acceptance - join repair
 on:
   push:
     branches: [main]

@@ -1,15 +1,23 @@
 // Test-only adapter for the actual production gateway and DO class.
 // Never part of the production entrypoint or deployable configuration.
 import gateway,{StationArenaRoomEvents as ProductionRoomEvents} from '../worker/realtime.mjs';
-function metered(db){
- const stats={statements:0,read:0,written:0,complete:true};
+function metered(db,simulateRemote=false){
+ const stats={statements:0,read:0,written:0,complete:true,answerBatches:0,answerBatchesInFlight:0,peakAnswerBatches:0,publicationFlushes:0};
  function capture(result){stats.statements++;const r=result?.meta?.rows_read,w=result?.meta?.rows_written;if(!Number.isFinite(r)||!Number.isFinite(w))stats.complete=false;else{stats.read+=r;stats.written+=w}return result}
- function wrap(raw){return {raw,bind(...args){return wrap(raw.bind(...args))},async all(){return capture(await raw.all())},async run(){return capture(await raw.run())},async first(){return (capture(await raw.all()).results??[])[0]??null}}}
- return {stats,db:{prepare(sql){return wrap(db.prepare(sql))},async batch(statements){return (await db.batch(statements.map(s=>s.raw))).map(capture)}}};
+ function wrap(raw,sql){return {raw,sql,bind(...args){return wrap(raw.bind(...args),sql)},async all(){return capture(await raw.all())},async run(){return capture(await raw.run())},async first(){return (capture(await raw.all()).results??[])[0]??null}}}
+ return {stats,db:{prepare(sql){return wrap(db.prepare(sql),sql)},async batch(statements){
+ const answer=simulateRemote&&statements.some(s=>/INSERT OR IGNORE INTO attempts/i.test(s.sql));
+ if(answer){stats.answerBatches++;stats.answerBatchesInFlight++;stats.peakAnswerBatches=Math.max(stats.peakAnswerBatches,stats.answerBatchesInFlight)}
+ try{
+  // Test-only latency injection at the real D1 answer batch boundary.
+  if(answer)await new Promise(resolve=>setTimeout(resolve,35));
+  return (await db.batch(statements.map(s=>s.raw))).map(capture);
+ }finally{if(answer)stats.answerBatchesInFlight--}
+}}};
 }
 export class StationArenaRoomEvents extends ProductionRoomEvents{
- constructor(ctx,env){const m=metered(env.DB);super(ctx,{DB:m.db,ROOM_EVENTS:env.ROOM_EVENTS});this.measure=m.stats;this.generation=crypto.randomUUID();this.failPublish=false}
- async flush(id){if(this.failPublish){this.failPublish=false;throw Error('Synthetic publication failure')}return super.flush(id)}
+ constructor(ctx,env){const m=metered(env.DB,true);super(ctx,{DB:m.db,ROOM_EVENTS:env.ROOM_EVENTS});this.measure=m.stats;this.generation=crypto.randomUUID();this.failPublish=false}
+ async flush(id){this.measure.publicationFlushes++;if(this.failPublish){this.failPublish=false;throw Error('Synthetic publication failure')}return super.flush(id)}
  async testFailure(){this.failPublish=true;return true}
  async testMetrics(){return {generation:this.generation,...this.measure}}
 }

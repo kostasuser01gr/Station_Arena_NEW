@@ -81,7 +81,8 @@
     "plan": "UNRESOLVED; empty entitlements, unavailable browser context, no billing-category audit evidence",
     "doRequestBasis": "PARTIALLY_RESOLVED; observed invocation breakdown and message semantics recorded; no exact remaining quota claim",
     "doStorage": "UNAVAILABLE; zero samples in bounded one-day/seven-day queries, not zero usage",
-    "frozenBytes": "No artifact or transfer chunks retained; one-time credential-free materialization will recover exact bytes",
-    "decision": "Keep V6 active, no schema writes or deployment until genuine admission."
+    "frozenBytes": "VERIFIED_MATERIALIZED; run 47650517162; transfer hash and manifest match",
+    "decision": "Keep V6 active, no schema writes or deployment until genuine admission.",
+    "reserve": "Prospective finite-session stop ceilings calculated, matched runtime reference retained; not current plan or exact quota certification. See EVIDENCE.timeoutRecovery.validationReserve."
   }
 }

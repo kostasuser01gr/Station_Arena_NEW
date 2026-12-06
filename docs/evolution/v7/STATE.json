@@ -55,7 +55,21 @@
     },
     "implementationDone": true,
     "productionReady": false,
-    "projectDone": false
+    "projectDone": false,
+    "releaseBytes": {
+      "source": "36000dddac98b5a05701074148f84f1abfc05bc7",
+      "run": 47650517162,
+      "job": 146085260739,
+      "conclusion": "success",
+      "files": 11,
+      "totalUncompressedBytes": 430363,
+      "chunks": 47,
+      "encodedLength": 190476,
+      "transferSha256": "909c6f9fb19497f86f11a8449d1d02c19213a38b386de66a7c0a57a382eb1f84",
+      "independentTransferHashVerified": true,
+      "manifestMatch": true,
+      "qualification": "CI verified every uncompressed output file hash; independently reassembled log payload and verified SHA-256 and embedded manifest. Reverify decompressed bytes at provider upload boundary. No provider writes."
+    }
   },
   "workstreams": {
     "W01": {
@@ -136,5 +150,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect dedicated one-shot frozen release materialization run triggered by the new workflow. Verify all 11 exact byte hashes and payload checksum; do not rerun previous tests. Release admission remains locked pending fresh applicable Free-plan evidence and relevant shared resource reserve. Do not retry denied billing endpoints. Reconcile live schema and deployment immediately before any authorized write."
+  "next": "Resume only the production-admission gate: obtain authorized fresh account-specific Free-plan confirmation and sufficient account DO storage/usage reserve evidence, without retrying denied billing endpoints or asking for previously supplied PDFs. Do not rerun materialization: retrieve run 47650517162 job 146085260739 logs, verify 47-chunk transfer SHA-256 909c6f9fb19497f86f11a8449d1d02c19213a38b386de66a7c0a57a382eb1f84, decompress and verify 11 hashes against frozen preflight, then follow OPERATIONS.md after admission. Freshly re-read live identity/schema before any write. Pending 0005/0006/0007, no live tests or promotion performed."
 }

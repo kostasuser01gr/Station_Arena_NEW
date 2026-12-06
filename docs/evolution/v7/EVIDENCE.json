@@ -726,9 +726,68 @@
       "preflightRun": 47649033467,
       "artifacts": 0,
       "transferChunks": 0,
-      "status": "MATERIALIZATION_REQUIRED",
-      "qualification": "Exact validated hashes are recorded; byte payload was not retained by preflight. Dedicated one-shot credential-free materialization required; not another implementation or acceptance run."
+      "status": "VERIFIED_MATERIALIZED",
+      "qualification": "Exact validated hashes are recorded; byte payload was not retained by preflight. Dedicated one-shot credential-free materialization required; not another implementation or acceptance run.",
+      "receipt": {
+        "source": "36000dddac98b5a05701074148f84f1abfc05bc7",
+        "run": 47650517162,
+        "job": 146085260739,
+        "conclusion": "success",
+        "files": 11,
+        "totalUncompressedBytes": 430363,
+        "chunks": 47,
+        "encodedLength": 190476,
+        "transferSha256": "909c6f9fb19497f86f11a8449d1d02c19213a38b386de66a7c0a57a382eb1f84",
+        "independentTransferHashVerified": true,
+        "manifestMatch": true,
+        "qualification": "CI verified every uncompressed output file hash; independently reassembled log payload and verified SHA-256 and embedded manifest. Reverify decompressed bytes at provider upload boundary. No provider writes."
+      }
     },
-    "providerMutations": 0
+    "providerMutations": 0,
+    "validationReserve": {
+      "proposedExecutionCaps": {
+        "workersRequests": 2000,
+        "d1Read": 400000,
+        "d1Written": 10000,
+        "doRawInvocationPlanningCap": 2000,
+        "doDurationGbSeconds": 1000,
+        "doRowsRead": 10000,
+        "doRowsWritten": 10000
+      },
+      "nominalFreeReference": {
+        "workersRequests": 100000,
+        "d1Read": 5000000,
+        "d1Written": 100000,
+        "doRawInvocationPlanningCap": 100000,
+        "doDurationGbSeconds": 13000,
+        "doRowsRead": 5000000,
+        "doRowsWritten": 100000
+      },
+      "conditionalArithmeticRemainder": {
+        "workersRequests": 96084,
+        "d1Read": 4260003,
+        "d1Written": 80117,
+        "doRawInvocationPlanningCap": 97192,
+        "doDurationGbSeconds": 11961.022407808,
+        "doRowsRead": 4990000,
+        "doRowsWritten": 90000
+      },
+      "matchedV7Room": {
+        "requests": 286,
+        "d1Read": 69223,
+        "d1Written": 1200
+      },
+      "migration": {
+        "newTables": 4,
+        "views": 2,
+        "triggers": 6,
+        "historyBackfill": false,
+        "existingDataRewrite": false
+      },
+      "newRecovery": "250/day successful rate-counter increments cap; rejected requests still consume read/compute quota",
+      "spacedPractice": "500 is a selected history limit, not a billed rows-read ceiling; query can scan history and fallback. Measure actual D1 resource impact in bounded live acceptance after admission.",
+      "pwa": "Static-only public offline page; no scheduled background work, worker-first configuration may still invoke Worker",
+      "qualification": "These are prospective stop ceilings for a finite acceptance session, not proven consumption bounds or exact quota balances. No claim that all live requests can be metered before they execute. DO invocation arithmetic uses unweighted observed raw values as conservative proxy for observed events only; late/open connections omitted. Plan and storage still unverified."
+    }
   }
 }

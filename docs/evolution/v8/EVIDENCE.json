@@ -96,5 +96,20 @@
       "qualification": "Measured multiplayer/mixed phase only; isolated Workerd meter, not provider billable usage."
     },
     "acceptedHistoryUnchanged": true
+  },
+  "browserContinuation": {
+    "commit": "1235d8eb06a0e50d8d482c77cd0045886df08ae6",
+    "run": 47665575772,
+    "job": 146132644741,
+    "status": "IN_PROGRESS",
+    "reason": "Exact preferences heading avoids ambiguous selector; unchanged runtime inputs preserve prior Workerd evidence."
+  },
+  "productionReadback": {
+    "main": "d4559af48953e9488dc06595361a973a9b3d5c4a",
+    "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+    "trafficPercent": 100,
+    "logicalRelease": "V7",
+    "productionWritesDuringV8": 0
   }
 }

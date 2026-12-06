@@ -51,5 +51,5 @@
   "canonicalMainSynchronized": false,
   "productionMutation": false,
   "migrationsApplied": false,
-  "next": "Read targeted Chromium/WebKit continuation. Real roster and V8 admission remain release gates."
+  "next": "Read run 47665575772/job 146132644741 for targeted browser continuation; resolve any actual failure. Then review outstanding candidate acceptance, private roster and V8-specific resource admission. No production writes."
 }

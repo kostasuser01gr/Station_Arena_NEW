@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "method": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 plus V7_CONTROLLED_ADMISSION_20261206 historical scope only",
+  "status": "RELEASE_ADMISSION_LOCKED",
+  "authorizedAdditionalEUR": 0,
+  "nominalLimitsHistoricalV7": {
+    "workersRequests": 100000,
+    "d1Reads": 5000000,
+    "d1Writes": 100000,
+    "doRequests": 100000,
+    "doDurationGbSeconds": 13000,
+    "d1StorageBytes": 5000000000
+  },
+  "historicV7Reserve": {
+    "workersRequests": 2000,
+    "d1Read": 400000,
+    "d1Written": 10000,
+    "doRawInvocationPlanningCap": 2000,
+    "doDurationGbSeconds": 1000,
+    "doRowsRead": 10000,
+    "doRowsWritten": 10000
+  },
+  "observedV8": {
+    "run": 47665329619,
+    "job": 146131872860,
+    "phase": "25-client mixed multiplayer measured interval; not total activation/setup/practice/teardown workload",
+    "requests": 337,
+    "reads": 79059,
+    "writes": 1425,
+    "statements": 2769,
+    "qualifier": "Synthetic Workerd D1 meta and DO instrumented adapter. Not provider billable usage or a complete release budget."
+  },
+  "comparisonToHistoricalReserve": {
+    "requestsPercent": 16.85,
+    "readsPercent": 19.76475,
+    "writesPercent": 14.25,
+    "qualification": "Diagnostic only, not current reserve or V8 admission. Do not extrapolate daily capacity or claim unlimited Free."
+  },
+  "newResources": 0,
+  "paidOperationsInitiated": 0,
+  "unverified": [
+    "Current subscription",
+    "Exact account-wide billing ledger",
+    "Exact shared DO storage",
+    "Complete incremental V8 release/workload envelope including activation, provisioning, preferences, archive-linked history queries, browser and migration work",
+    "Current account-scope reserve"
+  ],
+  "admissionRule": "Reconcile fresh scoped provider observations and applicable current limits, including all V8 operations and uncertainty, before any provider mutation. Obtain genuine V8 admission; the V7 owner-approved amendment is scoped to V7. Stop on quota, cost, identity, security, migration or storage errors. No paid fallback, no owner-local execution."
+}

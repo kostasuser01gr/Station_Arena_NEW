@@ -14,8 +14,32 @@ concurrency:
   group: v81-synthetic-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  workerd:
+  affected:
     if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      runtime: ${{ steps.paths.outputs.runtime }}
+      browser: ${{ steps.paths.outputs.browser }}
+      freeze: ${{ steps.paths.outputs.freeze }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: paths
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BEFORE" || "$BEFORE" =~ ^0+$ ]]; then BEFORE=ee5b2bea54a8c492417608d29c24cd633f1ed3a4; fi
+          changed() { if git diff --quiet "$BEFORE" HEAD -- "$@"; then echo false; else echo true; fi; }
+          echo "runtime=$(changed worker migrations integration/core-v81-first-entry.mjs integration/v81-runtime-fixture.mjs integration/v81-synthetic-eligibility.mjs)" >> "$GITHUB_OUTPUT"
+          echo "browser=$(changed worker src public migrations tests/v81-first-entry-browser.e2e.mjs integration/v81-synthetic-eligibility.mjs)" >> "$GITHUB_OUTPUT"
+          echo "freeze=$(changed worker src public deployment cloudflare.v81.config.ts integration/v81-release-evidence.mjs)" >> "$GITHUB_OUTPUT"
+  workerd:
+    needs: affected
+    if: needs.affected.outputs.runtime == 'true' 
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
@@ -34,7 +58,8 @@ jobs:
           export SA_MINIFLARE_MODULE="$RUNNER_TEMP/sa81-workerd/node_modules/miniflare/dist/src/index.js"
           node integration/core-v81-first-entry.mjs
   browser:
-    if: github.event.repository.private == false
+    needs: affected
+    if: needs.affected.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -57,7 +82,8 @@ jobs:
           export SA_TEST_TLS_KEY="$RUNNER_TEMP/sa81.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa81.crt"
           node tests/v81-first-entry-browser.e2e.mjs
   dry-run:
-    if: github.event.repository.private == false
+    needs: affected
+    if: needs.affected.outputs.freeze == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

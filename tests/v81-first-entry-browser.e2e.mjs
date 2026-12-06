@@ -6,12 +6,18 @@ import {createServer as createHttps} from 'node:https';
 import {Readable} from 'node:stream';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {candidateGateway} from '../worker/v81-realtime.mjs';
+import worker from '../worker/index.mjs';
+import {firstEntryApi} from '../worker/v81-api.mjs';
+import {v8Api} from '../worker/v8-api.mjs';
+import {v8Personal} from '../worker/v8-personal.mjs';
+import {v8Team} from '../worker/v8-team.mjs';
+import {v8Legacy} from '../worker/v8-legacy.mjs';
+import {v8Activity} from '../worker/v8-activity.mjs';
 import {syntheticEligibility} from '../integration/v81-synthetic-eligibility.mjs';
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
-const gateway=candidateGateway('synthetic');
+// HTTPS browser adapter for the same application HTTP handlers. Workerd tests cover DO and WebSocket transport.
 const widths=[320,375,390,430,768,1024,1440,1920];
 function adapter(sqlite){
  function statement(sql,p=[]){
@@ -34,7 +40,7 @@ async function fixture(){
  }}};
  const serve=protocol=>async(req,res)=>{try{
   const request=new Request(protocol+'://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})});
-  const response=await gateway.fetch(request,env);
+  const response=(await firstEntryApi(request,env,'synthetic'))??(await v8Api(request,env))??(await v8Personal(request,env))??(await v8Team(request,env))??(await v8Legacy(request,env))??(await v8Activity(request,env))??await worker.fetch(request,env);
   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  }catch{res.writeHead(500).end('Synthetic fixture failure');}};
  const server=createHttps({key:readFileSync(process.env.SA_TEST_TLS_KEY),cert:readFileSync(process.env.SA_TEST_TLS_CERT)},serve('https'));

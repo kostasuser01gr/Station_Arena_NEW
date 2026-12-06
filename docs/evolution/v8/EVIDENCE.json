@@ -1594,7 +1594,7 @@
     "mainPromoted": false
   },
   "adminDomainCandidate": {
-    "status": "ISOLATED_DOMAIN_IMPLEMENTED_SYNTHETIC_VALIDATION_PENDING",
+    "status": "ISOLATED_ADMIN_DOMAIN_SYNTHETIC_PASS_PRODUCTION_AUTHORIZATION_BLOCKED",
     "base": "b0b42e2f64f4a9f43dc46796854e86c7ee51d459",
     "paths": [
       "admin/v8-domain.mjs",
@@ -1618,6 +1618,25 @@
     "syntheticOnly": true,
     "releaseInputBoundaryUnchanged": true,
     "productionWrites": 0,
-    "pluginCreated": false
+    "pluginCreated": false,
+    "sourceCommit": "78767cdf2a505a2e078ee40c947262535d2f6765",
+    "runId": 47679067958,
+    "jobId": 146175598487,
+    "runConclusion": "success",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "logDurationMs": 196.676514,
+    "unchangedFrozenWorkerAndHistoricalBoundaryStep": "success",
+    "testScopes": [
+      "Member FK attribution for team create/close, idempotency, invalid payload and cross-scope denial",
+      "Suspension, restoration and session revocation preserve stable identity and progress without invitations",
+      "Restoration rejects collisions; alias proposals validated without mutation; incomplete cached totals explicitly qualified",
+      "No import of isolated candidate by public Worker, no exported request adapter"
+    ],
+    "qualification": "Synthetic domain-only evidence; not positive independent owner authentication, production D1 execution, new public route, complete admin functionality or release acceptance. Legacy unreachable routines preserved; integration remains pending. Existing application and frozen package inputs unchanged.",
+    "additionalPaidOperations": 0,
+    "ciReruns": 0,
+    "migrationsReplayedInProduction": 0
   }
 }

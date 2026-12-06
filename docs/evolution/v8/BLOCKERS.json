@@ -46,7 +46,7 @@
       "id": "V8-CHATGPT-ADMIN",
       "status": "BLOCKED_EXISTING_AUTHORIZED_APP_MUTATION_UNAVAILABLE",
       "scope": "Independent owner administration",
-      "reason": "No Station Arena-specific available action; existing provider read is infrastructure evidence only. Legacy operator dependency remains incompatible with participant-member architecture. Owner explicitly canceled plugin/Sites/new MCP/runtime/infrastructure and paid integration. Independent application admin still required; no positive mutation or authorization established. Isolated domain candidate added for synthetic validation; intentionally no production adapter or route. Positive independent owner authorization remains unavailable."
+      "reason": "No Station Arena-specific available action; existing provider read is infrastructure evidence only. Legacy operator dependency remains incompatible with participant-member architecture. Owner explicitly canceled plugin/Sites/new MCP/runtime/infrastructure and paid integration. Independent application admin still required; no positive mutation or authorization established. Isolated domain candidate added for synthetic validation; intentionally no production adapter or route. Positive independent owner authorization remains unavailable. Targeted isolated business logic CI 47679067958, job 146175598487 passed 4/4. It does not resolve independent owner authorization, runtime integration or supported application invocation; no production route exists."
     },
     {
       "id": "V8-UNIQUE-ALIASES",

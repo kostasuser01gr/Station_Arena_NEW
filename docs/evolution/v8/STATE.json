@@ -30,11 +30,11 @@
     },
     "P05": {
       "status": "AFFECTED_COLLABORATION_PASS_ADMIN_MUTATION_BLOCKED",
-      "scope": "Participant collaboration and team analytics passed with independent admin boundary. Positive authorized management of shared content remains pending."
+      "scope": "Participant collaboration and team analytics passed with independent admin boundary. Positive authorized management of shared content remains pending. Isolated administrative domain create/close synthetic validation passed; no production authorization or invocation established."
     },
     "P06": {
       "status": "AFFECTED_PRIVACY_PASS_ADMIN_MUTATION_BLOCKED",
-      "scope": "Registry scoped visibility, self-declared profile limitation, private legacy exclusion, no participant admin writes, aggregate analytics and declared named contribution preference."
+      "scope": "Registry scoped visibility, self-declared profile limitation, private legacy exclusion, no participant admin writes, aggregate analytics and declared named contribution preference. Isolated profile suspension/restoration, session revocation, alias proposal validation and stats synthetic validation passed; no production administrative access enabled."
     },
     "P07": {
       "status": "SELF_DECLARED_BROWSER_PASS",
@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Verify targeted isolated domain CI. Preserve frozen release inputs. Obtain official supported private provisioning and existing independently authenticated application invocation capability; no denied retries, raw provider substitution or new integration. Only then bind authorized domain and revalidate affected release before production.",
+  "next": "Resolve official host-supported private production provisioning and an existing independently authenticated Station Arena-specific invocation capability. Isolated domain CI 4/4 passed; preserve it and do not rerun without relevant changes. No public admin route, privilege elevation or alternate provider writes. Bind only a genuinely authorized adapter when available; then affected revalidation/refreeze, live admission, production acceptance and main synchronization.",
   "executionStatus": "BLOCKED_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -86,8 +86,11 @@
     "chatGPTAdminOperational": false
   },
   "adminDomainCandidate": {
-    "status": "ISOLATED_DOMAIN_IMPLEMENTED_SYNTHETIC_VALIDATION_PENDING",
+    "status": "ISOLATED_ADMIN_DOMAIN_SYNTHETIC_PASS_PRODUCTION_AUTHORIZATION_BLOCKED",
     "productionAdapterAvailable": false,
-    "liveOwnerAuthorizationVerified": false
+    "liveOwnerAuthorizationVerified": false,
+    "sourceCommit": "78767cdf2a505a2e078ee40c947262535d2f6765",
+    "syntheticTests": "4/4",
+    "ciRun": 47679067958
   }
 }

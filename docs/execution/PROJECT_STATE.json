@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
+  "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V5_REAL_EDUCATIONAL_TRAINING_ACCEPTED_RESPONSIVE_AND_FINANCIAL_CHECKS_PENDING",
+  "verdict": "DEPLOYED_V6_REAL_EDUCATIONAL_BANK_ACTIVE_AFFECTED_LIVE_AND_FINAL_FINANCIAL_PENDING",
   "production_ready": false,
   "counts": {
     "PENDING": 4,
@@ -367,15 +367,29 @@
     "finalFinancialAcceptance": false
   },
   "active_provider_release": {
-    "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-    "versionNumber": 5,
-    "versionId": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
-    "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
+    "sourceCommit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+    "versionNumber": 6,
+    "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "deploymentId": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
     "origin": "https://station-arena-new.kostasfoskolakis19.workers.dev",
     "syntheticFixturesEnabled": 0,
     "educationalQuestionsEnabled": 196,
     "liveRollbackEvidence": "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
-    "educationalEnabled": 196
+    "educationalEnabled": 196,
+    "createdOn": "2026-12-06T11:03:55.524311Z",
+    "activeTrafficPercent": 100,
+    "previewUrls": false,
+    "providerEtag": "7b8ba5f10919ce6f1c2215b4410f2655ecbe81c365ed617bed04ecc917f07183",
+    "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+    "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
+    "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+    "syntheticEnabled": 0,
+    "inventory": {
+      "workers": 9,
+      "d1": 6,
+      "doNamespaces": 5
+    },
+    "liveReleaseEvidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
   },
   "context_recovery_20261206": {
     "checkpoint": "f51e158457ee226bc547bb191927cea336127f09",
@@ -389,14 +403,15 @@
     "productionComplete": false
   },
   "current_source_candidate": {
-    "commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-    "status": "DEPLOYED_V5_AFFECTED_LIVE_CHECKS_PASS",
+    "commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+    "status": "DEPLOYED_V6_AFFECTED_LIVE_CHECK_PENDING",
     "deployedSource": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
     "productionVersion": 5,
     "scope": "Active v5 with pre-D1 rejection and monospace fallback; affected live checks passed.",
     "releaseTransferRun": 47629721145,
     "liveRun": 47631470208,
-    "nativeMobileRun": 47631783730
+    "nativeMobileRun": 47631783730,
+    "evidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
   },
   "educational_methodology": {
     "id": "EDUCATIONAL_AGENT_TECHNICAL_ACCEPTANCE_20261206",

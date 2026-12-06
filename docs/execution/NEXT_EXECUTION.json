@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
+  "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
   "parallel_independent_tasks": [
     "R06",
     "R23"
@@ -359,12 +359,12 @@
   "continuation_boundary": {
     "status": "RUNNING",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Retrieve targeted responsive diagnostic run 47640924991, isolate minimal correction only if reproduced, validate affected production browser views. R04/R21 VERIFIED; no repeat import/activation, API workload or rollback. R23 final independent financial state remains unverified (prior Billing Read 403).",
+    "exact_next": "Read actual v6 responsive acceptance run 47641895240; reconcile R06/R22 if successful. R23 actual rollback and usage verified, independent final billing read unavailable. Do not repeat deployment, import, full 25-client workload, approvals or rollback.",
     "blocking_dependencies": [
-      "R06: observed actual Chromium/WebKit horizontal overflow, target responsive diagnostic; complete affected actual WebKit realtime acceptance.",
-      "R22: R06 and final privacy/security evidence, API scenarios already PASS.",
-      "R23: actual rollback PASS and usage observed; independent final financial state not verified.",
-      "R24: R06/R22/R23."
+      "R06: actual v6 responsive check running; AUTH-02 actual workload observations retained.",
+      "R22: R06; actual security scenario assertions PASS.",
+      "R23: final independent financial state, prior 403 and alternate invoice 404.",
+      "R24: all remaining gates."
     ],
     "cloud_writes": 31,
     "owner_local_actions": 0,

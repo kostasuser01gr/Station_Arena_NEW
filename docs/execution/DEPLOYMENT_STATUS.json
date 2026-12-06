@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
-  "state": "DEPLOYED_V5_AFFECTED_LIVE_VERIFIED_EDUCATIONAL_PENDING",
+  "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
+  "state": "DEPLOYED_V6_RESPONSIVE_CORRECTION_AFFECTED_LIVE_PENDING",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",
   "db_binding": "DB",
   "assets_binding": "ASSETS",
   "url": "https://station-arena-new.kostasfoskolakis19.workers.dev",
-  "production_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+  "production_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
   "cloud_resources_created_by_project": true,
   "live_concurrency": 25,
   "legacy_reuse": "FORBIDDEN",
@@ -21,13 +21,14 @@
     "synthetic": true
   },
   "live_concurrency_evidence": {
-    "sourceCommit": "2a630d3ae8ea13a8594abb3228c463bf4bacafca",
-    "versionNumber": 4,
+    "sourceCommit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
+    "versionNumber": 5,
     "participants": 25,
-    "qualification": "Accepted prior live synthetic workload; v5 affected regression checks passed; no new 25-client replay."
+    "qualification": "Actual activated live five-round workload and provider peak. v6 backend and application JS bytes identical; affected live views separately validated.",
+    "evidence": "docs/execution/VALIDATION_REPORT.json#live_real_training_acceptance_20261206"
   },
-  "version_number": 5,
-  "version_id": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
-  "deployment_id": "faf449e8-00b3-4354-8ce0-94539b474162",
-  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v5_live_acceptance_20261206"
+  "version_number": 6,
+  "version_id": "0bb94693-9f68-44a9-a138-4be870178eb5",
+  "deployment_id": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
+  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
 }

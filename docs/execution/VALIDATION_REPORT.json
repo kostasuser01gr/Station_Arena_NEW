@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
+  "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
   "ci": {
     "url": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47484344606",
     "conclusion": "success",
@@ -4592,5 +4592,102 @@
     "R22": "PENDING_R06",
     "R23": "PENDING_FINAL_FINANCIAL",
     "R24": "PENDING_DEPENDENCIES"
+  },
+  "v6_responsive_correction_20261206": {
+    "classification": "REQUIRED demonstrated defect correction, four CSS rules only, no speculative optimization",
+    "diagnostic": {
+      "run": 47640924991,
+      "job": 146054892862,
+      "conclusion": "success",
+      "chromiumMobileArena": {
+        "viewport": 375,
+        "before": 392,
+        "candidate": 375
+      },
+      "webkitMobileDashboard": {
+        "viewport": 375,
+        "before": 599,
+        "candidate": 375
+      },
+      "reconnectBoth": "PASS",
+      "healthyPollingGets": 0,
+      "qualification": "Candidate CSS injected only during diagnostic; not treated as production acceptance."
+    },
+    "source": {
+      "commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+      "changedRuntimeFiles": [
+        "src/index.css"
+      ],
+      "priorCssSha256": "4ff6884007024c9cf99ed103c0d7549803d8c64b06cc1be1256e6582bf12b230",
+      "newCssSha256": "e4d06799e652810fd77d816eda0532a7791760d0e5727626dcc9f39656271729",
+      "sourceManifestUpdated": true,
+      "unchangedBackendAndJsBytes": true
+    },
+    "transfer": {
+      "firstRun": 47641318590,
+      "firstBuild": "PASS",
+      "firstTransfer": "FAIL_RENAMED_IDENTICAL_JS_ASSET",
+      "secondRun": 47641518171,
+      "secondJob": 146056745855,
+      "status": "SUCCESS",
+      "envelopeSha256": "441ba8848c29435c9be060f0832141678ae880eff87e61c7fa5573c0c63b0f34",
+      "files": 6,
+      "workerSha256": "2f00ec7096c4911ba99edfdd9b56629413e7856867f4ffd458c54fc22cb960f5",
+      "jsSha256": "bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9",
+      "cssSha256": "e23e64864a5bbcb9e12f8405473cb142e751117fd74bbc9d75dd5eb2f9203c60",
+      "htmlSha256": "1f2549017d96bd9a980969103829cdf2cda897e1f35645c95de0f752f2e1aa91"
+    },
+    "release": {
+      "versionNumber": 6,
+      "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+      "deploymentId": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
+      "sourceCommit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+      "createdOn": "2026-12-06T11:03:55.524311Z",
+      "activeTrafficPercent": 100,
+      "previewUrls": false,
+      "providerEtag": "7b8ba5f10919ce6f1c2215b4410f2655ecbe81c365ed617bed04ecc917f07183",
+      "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+      "namespaceId": "05f78816b3a9445ba7070d2002b1c17c",
+      "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+      "educationalEnabled": 196,
+      "syntheticEnabled": 0,
+      "inventory": {
+        "workers": 9,
+        "d1": 6,
+        "doNamespaces": 5
+      }
+    },
+    "readback": {
+      "firstGuard": "Post-update guard failure on raw provider serialization, no retry",
+      "rootCause": "Provider v6 omitted default state:created on existing durable object export; independent readback confirmed semantic identity.",
+      "normalizedConfigEqual": true,
+      "normalizedV5AndV6Sha256": "58dfee61367fd517f5d3a73ccb8a97e91f659fc15e31784161df7009dfe194cd",
+      "sameWorkerEtag": true,
+      "previousVersionAvailable": true,
+      "database": {
+        "questions": 202,
+        "enabled": 196,
+        "syntheticEnabled": 0,
+        "sessions": 0,
+        "players": 167,
+        "attempts": 436,
+        "journal": 444
+      },
+      "qualification": "Provider resource identity, normalized configuration, Worker ETag and counts verified after update. No database or schema write as part of deployment."
+    },
+    "productionAcceptance": {
+      "run": 47641895240,
+      "status": "PENDING",
+      "qualification": "No CSS injection; exact four asset hashes and affected real live Chromium/WebKit views."
+    },
+    "financial": {
+      "priorVerifiedSameAccountFreeDashboard": true,
+      "noPaidResourceProvisioned": true,
+      "noBillingMutation": true,
+      "priorBillingRead403": true,
+      "alternativeUnpaidInvoiceRead404": true,
+      "finalFinancialAcceptance": false
+    },
+    "productionComplete": false
   }
 }

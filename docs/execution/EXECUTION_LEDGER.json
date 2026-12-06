@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "recorded_date": "2026-12-06",
-  "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "ea3473c1b602965513a902728e345505bacb2388",
+  "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+  "parent_checkpoint_commit": "7e5e909ec5c634a80888b19ad07690de6b238210",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -2401,6 +2401,15 @@
       "providerWrites": 2,
       "ownerLocalActions": 0,
       "qualification": "No gate promoted; rollback verified, explicit API assertion outputs retained; diagnostic and financial gap isolated."
+    },
+    {
+      "event": "v6_responsive_correction_deployed",
+      "date": "2026-12-06",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
+      "source": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+      "verifiedGates": 21,
+      "ownerLocalActions": 0,
+      "qualification": "Only CSS defect correction; same Worker and application JS bytes, no new infrastructure. Raw post-update guard reconciled independently. Final live check pending."
     }
   ],
   "tasks": [
@@ -2479,7 +2488,8 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580185",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47618580211",
         "docs/execution/VALIDATION_REPORT.json#realtime_transport",
-        "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206"
+        "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
+        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
       ]
     },
     {
@@ -2658,7 +2668,8 @@
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633557",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
-        "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206"
+        "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
+        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
       ]
     },
     {
@@ -2672,7 +2683,8 @@
         "docs/execution/VALIDATION_REPORT.json#release_readback_preparation",
         "docs/execution/VALIDATION_REPORT.json#financial_permission",
         "docs/execution/VALIDATION_REPORT.json#live_cloudflare.synthetic_fixture_retirement",
-        "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206"
+        "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
+        "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206"
       ]
     },
     {

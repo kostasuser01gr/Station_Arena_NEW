@@ -1,0 +1,85 @@
+name: Station Arena verified release archive
+on:
+  push:
+    branches: [v8.2-archive-finalization]
+    paths: ['.github/workflows/v82-archive-refs.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    if: github.event.repository.private == false && github.repository == 'kostasuser01gr/Station_Arena_NEW' && github.ref == 'refs/heads/v8.2-archive-finalization'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify reachable source history, archive versions, then compare-and-delete only audited obsolete refs
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          repository='kostasuser01gr/Station_Arena_NEW'
+          main='f4ec8e9e36332b1156d9a6a24d91705a6f925d07'
+          isolated='3032a59690d96e98d5fff54e1b05256e750aff11'
+          zero='0'*40
+          tags={'v7':'36000dddac98b5a05701074148f84f1abfc05bc7','v8':'87469c80f5806ab45cb6ccd776da17aa5bc1daa7','v8.1':'97fd125c61de54608b0c49ac5135f300b9efda2b','v8.2':'a440305aadc300d59abb6d9fa35b52a9ca67e59a','v8.2-acceptance':isolated}
+          obsolete={
+            'live-ack-upgrade-repair-20261206':'2a630d3ae8ea13a8594abb3228c463bf4bacafca',
+            'live-join-repair-20261206':'b9c94345b2e5faa2656811429b04ea87c0d47b3a',
+            'live-timeout-repair-20261206':'ca54c249b40a07df8427196ab768f8475fb022c6',
+            'realtime-convergence-20261206':'6646fb469447431788894b183e2168fa10b506ca',
+            'synthetic-admission-approved-20261206':'21db31ebda07b6fddc1dddae32184b36655865ee',
+            'terminal-acceptance-reconciliation-20261206':'38509d322841377b69e8bebd943a56ba13a34f77',
+            'v7-evolution':'d4559af48953e9488dc06595361a973a9b3d5c4a',
+            'v8.1-first-entry':'313823ae669b928e193c45e0ff1550614928f87e'
+          }
+          def api(path):
+            return json.loads(subprocess.check_output(['gh','api','--method','GET',path],text=True))
+          def graph(query,variables):
+            req=json.dumps(dict(query=query,variables=variables))
+            res=json.loads(subprocess.check_output(['gh','api','graphql','--input','-'],input=req,text=True))
+            assert not res.get('errors'), 'GraphQL protection or unsupported action'
+            return res['data']
+          def branch():
+            return api(f'repos/{repository}/git/ref/heads/main')['object']['sha']
+          assert branch()==main, 'Canonical main changed'
+          assert not api(f'repos/{repository}/pulls?state=open&per_page=1'), 'Open pull request exists; stop cleanup'
+          node=api(f'repos/{repository}')['node_id']
+          query='query($name: String!) {repository(owner:"kostasuser01gr",name:"Station_Arena_NEW") {ref(qualifiedName:$name) {target {oid}}}}'
+          def ref(name):
+            result=graph(query,dict(name=name))['repository']['ref']
+            return result['target']['oid'] if result else None
+          def cas(name,before,after):
+            return dict(name=name,beforeOid=before,afterOid=after,force=False)
+          def apply(updates):
+            if updates:
+              graph('mutation($input: UpdateRefsInput!){updateRefs(input:$input){clientMutationId}}',dict(input=dict(repositoryId=node,refUpdates=updates)))
+          def is_ancestor(sha,head):
+            result=api(f'repos/{repository}/compare/{sha}...{head}?per_page=1')
+            return result['merge_base_commit']['sha']==sha and result['behind_by']==0
+          assert all(is_ancestor(sha,main) for name,sha in tags.items() if name!='v8.2-acceptance'), 'Release source not reachable'
+          assert ref('refs/heads/v8.2-isolated-acceptance')==isolated, 'Acceptance branch moved'
+          creates=[]
+          for name,sha in tags.items():
+            existing=ref('refs/tags/'+name)
+            assert existing in (None,sha), 'Tag conflict: '+name
+            if existing is None: creates.append(cas('refs/tags/'+name,zero,sha))
+          apply([cas('refs/heads/main',main,main)]+creates if creates else [])
+          assert all(ref('refs/tags/'+name)==sha for name,sha in tags.items()), 'Tag verification failed'
+          print('Version tags verified:',', '.join(tags))
+          assert not api(f'repos/{repository}/pulls?state=open&per_page=1'), 'Open pull request exists; stop cleanup'
+          deletes=[]
+          for name,sha in obsolete.items():
+            full='refs/heads/'+name
+            existing=ref(full)
+            assert existing in (None,sha), 'Branch drift: '+name
+            if existing is not None:
+              assert is_ancestor(sha,main), 'Unpreserved history: '+name
+              deletes.append(cas(full,sha,zero))
+          apply([cas('refs/heads/main',main,main)]+deletes if deletes else [])
+          assert branch()==main
+          assert all(ref('refs/heads/'+name) is None for name in obsolete)
+          assert ref('refs/heads/v8-evolution')=='ee5b2bea54a8c492417608d29c24cd633f1ed3a4'
+          print('Obsolete refs absent:',', '.join(obsolete))
+          print('PASS: historical tags + compare-and-delete; no force and no history rewrite')
+          PY

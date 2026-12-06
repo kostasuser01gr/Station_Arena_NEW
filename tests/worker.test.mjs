@@ -134,3 +134,35 @@ test('valid continuing browser sessions renew the same private profile without r
 });
 
 test('single Greek or English first names create isolated sessions without roster or extra credentials',async()=>{const {sqlite,call}=await setup();try{const a=await call('login',{name:'  Δοκιμή  '});eq(a,200);assert.equal(a.body.profile.displayName,'Δοκιμή');const b=await call('login',{name:'Δοκιμή'});eq(b,200);assert.notEqual(a.body.profile.id,b.body.profile.id);const c=await call('login',{name:'Alex'});eq(c,200);assert.equal(c.body.profile.displayName,'Alex');const resumed=eq(await call('login',{name:'Δοκιμή'},a.cookie),200);assert.equal(resumed.profile.id,a.body.profile.id);const round=eq(await call('practice/new',{},a.cookie),200);eq(await call('practice/answer',{id:round.id,option:'a'},a.cookie),200);assert.equal(eq(await call('me',undefined,a.cookie),200).totals.attempts,1);assert.equal(eq(await call('me',undefined,b.cookie),200).totals.attempts,0);assert.equal(eq(await call('me',undefined,c.cookie),200).totals.attempts,0);}finally{sqlite.close();}});
+
+test('daily admission count uses day-leading index and retains historical activity',async(t)=>{
+ const {sqlite}=await setup();
+ try{
+  const player=sqlite.prepare('INSERT INTO players(id,name,token_hash) VALUES(?,?,?)');
+  const budget=sqlite.prepare('INSERT INTO daily_budget VALUES(?,?,?)');
+  sqlite.exec('BEGIN');
+  for(let i=0;i<250;i++){
+   const id='indexed-budget-'+i;
+   player.run(id,'Synthetic',id);
+   for(let d=1;d<=28;d++)budget.run(id,'2026-11-'+String(d).padStart(2,'0'),d);
+   if(i<25)budget.run(id,'2026-12-06',0);
+  }
+  sqlite.exec('COMMIT');
+  const countSql='SELECT COUNT(*) n FROM (SELECT 1 FROM daily_budget WHERE day=? LIMIT 250)';
+  const explain=()=>sqlite.prepare('EXPLAIN QUERY PLAN '+countSql).all('2026-12-06').map(x=>x.detail);
+  const indexedPlan=explain();
+  assert.ok(indexedPlan.some(x=>/SEARCH daily_budget USING COVERING INDEX daily_budget_day_player/.test(x)));
+  assert.equal(sqlite.prepare(countSql).get('2026-12-06').n,25);
+  assert.equal(sqlite.prepare(countSql).get('2026-11-01').n,250);
+  const total=sqlite.prepare('SELECT COUNT(*) n FROM daily_budget').get().n;
+  sqlite.exec('DROP INDEX daily_budget_day_player');
+  const baselinePlan=explain();
+  assert.equal(sqlite.prepare(countSql).get('2026-12-06').n,25);
+  assert.equal(sqlite.prepare(countSql).get('2026-11-01').n,250);
+  const migration=readFileSync(new URL('../migrations/0003_daily_budget_day.sql',import.meta.url),'utf8');
+  sqlite.exec(migration);sqlite.exec(migration);
+  assert.deepEqual(explain(),indexedPlan);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM daily_budget').get().n,total);
+  t.diagnostic(JSON.stringify({dailyBudgetIndex:'PASS',syntheticRows:total,baselinePlan,indexedPlan,historyPreserved:true,identicalCounts:true}));
+ }finally{sqlite.close()}
+});

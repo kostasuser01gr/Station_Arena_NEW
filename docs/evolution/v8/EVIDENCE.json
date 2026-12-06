@@ -1398,5 +1398,37 @@
     "buildsRerun": 0,
     "mainPromotion": false,
     "additionalPaidOperationsInitiated": 0
+  },
+  "blockerResolutionDiagnosis": {
+    "status": "ACTIONABLE_BLOCKER_DIAGNOSIS_COMPLETE_RELEASE_LOCKED",
+    "sourceCheckpoint": "cedb5118e6e23f95026d95152c2b3333ccf13d76",
+    "privateAliasDecision": {
+      "pending": 2,
+      "privatePageRead": true,
+      "rawFieldsPublished": false,
+      "required": "Owner supplies one distinct approved first-name variation for each affected participant; verify uniqueness against all approved normalized and transliterated keys privately."
+    },
+    "provisioning": {
+      "implementation": "worker/v8-registry.mjs:110 provisionSelfDeclaredRegistry; private helper, no HTTP endpoint; existing registry must be empty; atomic batch bound 100 statements; no invitations",
+      "providerScopes": "d1.read and d1.write granted; Cloudflare app permission Allow all actions",
+      "classification": "SUPPORTED_PROVIDER_PERMISSION_PRESENT_HOST_SECURITY_DENIAL_UNRESOLVED",
+      "resolution": "Obtain official host/provider review and confirmation of an expressly permitted private provisioning capability for the denied operation. Exact security-denial reason and remedial setting not available in canonical receipt; no new scopes or retries inferred.",
+      "deniedOperationRetried": false
+    },
+    "administration": {
+      "pluginLookup": "Station Arena not installed",
+      "source": "worker/v8-team.mjs:37-60,79-90; create/close private functions require legacy participant operator; normal routes reject admin writes; provisionSelfDeclaredRegistry assigns every participant member",
+      "classification": "MISSING_APPLICATION_INTEGRATION_AND_AUTHORIZATION_IMPLEMENTATION",
+      "resolution": "Requires explicitly approved application-specific owner-authorized control-plane integration with supported ChatGPT write capability; enforce independent principal, preserve member-only quiz role, verify positive authorized and negative unauthorized operations. No role elevation by name/cookie and no raw provider write as substitute.",
+      "officialReferences": [
+        "https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+        "https://help.openai.com/en/articles/20001256-plugins-in-chatgpt",
+        "https://developers.openai.com/plugins/build/auth"
+      ],
+      "capabilityQualification": "Custom remote MCP full support documented for Business/Enterprise/Edu; ChatGPT Sites-hosted plugin documented for any plan but requires hosting and implementation not approved here. Neither option is an approved remedy for the prior security denial; no new infrastructure, auth design or plan change initiated.",
+      "frozenQualification": "Existing frozen candidate remains preserved, not sufficient for positive app administration; if application inputs change, affected validation and new freeze required."
+    },
+    "noProductionChanges": true,
+    "noCIOrMigrationReplay": true
   }
 }

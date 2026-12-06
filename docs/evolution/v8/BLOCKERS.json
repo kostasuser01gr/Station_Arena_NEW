@@ -10,7 +10,7 @@
       "id": "V8-ENROLLMENT-DELIVERY",
       "status": "SUPERSEDED_DELIVERY_PROVISIONING_STILL_BLOCKED",
       "scope": "Approved private aliases, stable identity provisioning and individual delivery",
-      "reason": "Owner removed invitation distribution prerequisite. Prior denied private provisioning remains binding; live registry empty, no alternate transport or bypass."
+      "reason": "Owner removed invitation distribution prerequisite. Prior denied private provisioning remains binding; live registry empty, no alternate transport or bypass. Private provisioning helper exists and D1 read/write scopes are granted; host denial is not a missing Cloudflare scope. Exact permitted remedy requires official capability clarification."
     },
     {
       "id": "V8-LEGACY-LINK",
@@ -46,13 +46,13 @@
       "id": "V8-CHATGPT-ADMIN",
       "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
       "scope": "Independent owner administration",
-      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers. Recovery action inventory exposed no Station Arena-specific action; positive independent mutation remains unverified."
+      "reason": "Previously authenticated provider read and D1 scopes confirmed, but private provisioning denied and no supported independently authorized application-specific positive mutation established. Current self-declared participant admin denial passes on actual Workerd and both browsers. Recovery action inventory exposed no Station Arena-specific action; positive independent mutation remains unverified. Station Arena plugin lookup not installed. Source create/close still requires legacy operator role, whereas self-declared provisioning creates member roles only. Independent application authorization and integration are missing, not merely untested."
     },
     {
       "id": "V8-UNIQUE-ALIASES",
       "status": "OPEN_EXPLICIT_OWNER_VARIATIONS",
       "scope": "Two collision keys in verified private mapping",
-      "reason": "Private mapping readback: 19 entries, 17 have unique recognition keys, 2 lack any unique key; two colliding recognition keys. Private decision note identifies affected records. No invented aliases. Current personal decision Page readback confirms both owner-decision fields remain unfilled."
+      "reason": "Private mapping readback: 19 entries, 17 have unique recognition keys, 2 lack any unique key; two colliding recognition keys. Private decision note identifies affected records. No invented aliases. Current personal decision Page readback confirms both owner-decision fields remain unfilled. Owner must supply one unique first-name variation per affected record, distinct after normalization/transliteration; no private identifiers persisted here."
     }
   ]
 }

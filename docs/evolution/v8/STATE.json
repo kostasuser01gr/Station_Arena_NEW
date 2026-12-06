@@ -51,7 +51,7 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Owner must explicitly fill both outstanding unique name variations in the existing private decision record. Establish supported private provisioning (no retry or bypass of previous denial) and independently authenticated application-specific ChatGPT administrative read and positive mutation. Recheck bounded reserve before any live writes. Reuse unchanged corrected frozen package, verify exact roster, deploy and execute affected live acceptance before fast-forward of main; never replay migrations.",
+  "next": "Obtain two private owner-approved unique variations. Obtain official confirmation of an expressly supported private provisioning capability for prior denied operation; no bypass. Obtain explicit owner decision on supported independently authenticated application-specific admin integration, then validate positive and negative operations. Reuse frozen package only if application inputs unchanged; revalidate affected inputs if implementation changes. No production until release gates pass.",
   "executionStatus": "BLOCKED_UNIQUE_ALIASES_PRIVATE_PROVISIONING_INDEPENDENT_ADMIN",
   "privateEnrollmentReady": false,
   "chatGPTAdminOperational": false,
@@ -62,5 +62,11 @@
     "resourceReserveReconciled": true,
     "liveAdmissionStillRequired": true,
     "privateDecisionsOutstanding": 2
+  },
+  "blockerDiagnosis": {
+    "status": "ACTIONABLE_BLOCKER_DIAGNOSIS_COMPLETE_RELEASE_LOCKED",
+    "provisioning": "HOST_SECURITY_DENIAL_UNRESOLVED",
+    "administration": "MISSING_APPLICATION_INTEGRATION_AND_AUTHORIZATION_IMPLEMENTATION",
+    "privateAliasesPending": 2
   }
 }

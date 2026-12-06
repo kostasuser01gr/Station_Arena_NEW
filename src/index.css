@@ -281,3 +281,9 @@
 .palette-input .palette-close { flex:0 0 auto; border:0; background:transparent; color:inherit; padding:8px; min-width:44px; min-height:44px; cursor:pointer; }
 .palette-input input { min-width:0; }
 .palette-input input:focus-visible, .palette-input .palette-close:focus-visible, .palette-results button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+
+/* Actual activated mobile overflow: shrink intrinsic name tracks without clipping text. */
+.page-heading > div { min-width:0; }
+.page-heading h1 { overflow-wrap:anywhere; }
+.player-list > div { grid-template-columns:36px minmax(0,1fr) auto; }
+.player-list p { min-width:0; overflow-wrap:anywhere; }

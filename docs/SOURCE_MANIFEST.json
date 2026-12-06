@@ -30,7 +30,7 @@
   "src/domain/models.ts": "635b0295340f90c5e2e544523db03b6b865d0e014facf302b674930a69000a08",
   "src/engines/learning.ts": "ccdbb0c3ebb6ed7304a23a6db15d477d84fae53c5b8c7ccbadd2396db721c054",
   "src/features/CloudPlay.tsx": "a2cc09caf36b9287a665c3d02252010952df742296e5b845afe401de3ba7c7d2",
-  "src/index.css": "4ff6884007024c9cf99ed103c0d7549803d8c64b06cc1be1256e6582bf12b230",
+  "src/index.css": "e4d06799e652810fd77d816eda0532a7791760d0e5727626dcc9f39656271729",
   "src/main.tsx": "c17c071e8f05f6318fa9c1dec7767a800ac8770bcd361a30f2493e8a44a770a4",
   "src/services/api.ts": "099afccfe983a8899dc9665c1e88a8a9e125c0df1dd2bb8606412ef0e65f7125",
   "src/services/storage.ts": "e7c27e11187f943fe114a78ef9c49c04af1034f4c68da308a5af8a4b7a362126",

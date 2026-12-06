@@ -28,7 +28,7 @@
       "integration": {
         "run": 47647424327,
         "conclusion": "in_progress",
-        "verifiedStep": "Actual synthetic workerd and recovery: SUCCESS"
+        "verifiedStep": "Actual synthetic workerd and recovery: SUCCESS; matched baseline and V7 25-client runtime: SUCCESS; browser in progress"
       }
     }
   },
@@ -57,7 +57,7 @@
       "status": "RUNNING",
       "increment": "Client event batch reduction preserving ordered revision semantics; parity tests and 25-player frame microbenchmark",
       "next": "Inspect hosted microbenchmark and full 25-client runtime; reject slower candidates.",
-      "incrementEvidence": "Parity PASS; 20k loops of 25-player batch median 145.68ms -> 44.87ms, synthetic CPU only. End-to-end pending."
+      "incrementEvidence": "Parity PASS; 20k loops of 25-player batch median 145.68ms -> 44.87ms, synthetic CPU only. End-to-end pending. Both matched 25-client workerd runtime steps SUCCESS (47647424327); retrieve metrics before final acceptance."
     },
     "W05": {
       "status": "RUNNING",
@@ -104,5 +104,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Read full run 47647424327 and job 146075456592, record exact benchmark/browser evidence, resolve any failures, then commit exact generated source manifest and run frozen preflight. Do not repeat unchanged provider reads or denied billing endpoint."
+  "next": "Inspect remaining browser steps and complete run 47647424327; retrieve job 146075456592 logs and exact source manifest. Verify resource delta and PWA/recovery browser results. Fix any actual failure and run affected tests only."
 }

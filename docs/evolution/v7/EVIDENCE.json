@@ -113,9 +113,11 @@
         "dependency audit",
         "typecheck",
         "production build",
-        "actual workerd D1 synthetic regression and recovery"
+        "actual workerd D1 synthetic regression and recovery",
+        "Matched V6 baseline 25-client runtime",
+        "Actual V7 25-client realtime and resilience"
       ],
-      "remaining": "matched baseline/V7 realtime and Chromium/WebKit steps; no final workflow conclusion"
+      "remaining": "Chromium/WebKit and actual realtime browser step; full log metrics pending."
     }
   ],
   "providerInventory": {
@@ -200,5 +202,14 @@
     "readOnlyRowsRead": 202,
     "productionMutations": 0,
     "qualification": "Aggregate count parity, not a fresh per-ID or answer-key hash audit. No participant records or private question text retrieved."
+  },
+  "storageObservation": {
+    "date": "2026-12-06",
+    "scope": "account",
+    "d1DatabaseCount": 6,
+    "d1FileSizeBytes": 1613824,
+    "d1FileSizeBasis": "Sum of six provider list file_size fields; inventory matched historical count, not a billing report",
+    "doExactStorageReserve": "UNRESOLVED",
+    "doStorageSchema": "Provider introspection exposes max.storedBytes; max samples not assumed to be current account-wide total."
   }
 }

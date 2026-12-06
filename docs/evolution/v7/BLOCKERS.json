@@ -21,5 +21,17 @@
     "PWA initial static fetch and update behavior",
     "Combined 25-client runtime resource regression must be measured"
   ],
-  "financialMethod": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 preserved; historical plan not unconditional current billing evidence; no repeat denied endpoint."
+  "financialMethod": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206 preserved; historical plan not unconditional current billing evidence; no repeat denied endpoint.",
+  "financialEvaluation": {
+    "method": "R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206",
+    "historicalEvidence": "Preserved V6 25/25 acceptance; historical Free dashboard evidence is not current billing attestation.",
+    "newRisks": {
+      "recovery": "Up to 250 syntactically valid exchange attempts/day guard; successful exchange inserts session and consumes credential; issue/revoke use existing authenticated mutation budget. Denied attempts may still consume request/read quota.",
+      "incrementalTotals": "One derived row per initialized profile; up to one additional logical update per completed practice/exam attempt, grouped room-finish updates; provider billing may include indexes. Backfill bounded and not applied.",
+      "spacedPractice": "New optional bounded 500-attempt CTE, D1 measured rows/CPU admission required.",
+      "pwa": "Optional installation requests, static offline shell fetch and SW updates; no polling or background sync."
+    },
+    "currentObservations": "See EVIDENCE.json providerObservation, providerProjectObservation, storageObservation. Exact DO storage reserve and current plan unresolved.",
+    "releaseAdmission": "LOCKED; no provider mutations, billing activation or paid fallback; current historical R23 acceptance not automatically extended to V7."
+  }
 }

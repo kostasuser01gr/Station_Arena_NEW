@@ -250,17 +250,17 @@
     "canonical_promotion": false
   },
   "latest_technical_revision": {
-    "commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
+    "commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
     "latest_candidate": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
     "conclusion": "CI_VERIFIED",
     "canonical_promotion": false,
-    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045527",
-    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47613782803",
-    "workerd_commit": "cf40ad163bf716afbfd699e157f19632e68a67f8",
+    "application_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
+    "workerd_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
+    "workerd_commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
     "preflight_ci": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47614045574",
     "preflight_commit": "39799a9ea2590cab6edc9be4e537cc783073a2c1",
-    "backend_tests": 44,
-    "source_manifest_hashes": 55,
+    "backend_tests": 45,
+    "source_manifest_hashes": 59,
     "synthetic_clients": 25,
     "production": false,
     "frozen_preflight_commit": "95e16fd57bfc4af614acf524d5ce067491a23ad5",
@@ -275,7 +275,7 @@
       "status": "CI_VERIFIED"
     },
     "realtime_benchmark": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
-    "transactional_journal": "CI_NOT_FULLY_VERIFIED"
+    "transactional_journal": "CI_VERIFIED"
   },
   "execution_constitution": {
     "authority": "Direct user instruction, 2026-12-05",
@@ -287,7 +287,7 @@
   "continuation_boundary": {
     "status": "INTERRUPTED_RECOVERABLE",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "Complete any pending journal CI; implement production authenticated D1-journal-driven event gateway and bounded recovery, session revocation and client reconciliation without changing authoritative grading. Validate with pinned toolchain and remeasure overhead, then resolve R15 account-wide actual quota evidence, existing Figma and content-distribution holds and R16–R24 production gates.",
+    "exact_next": "Atomic D1 room event journal and comparative transport benchmark verified in CI. Integrate production authenticated journal-driven DO gateway and client recovery/revocation; prove frozen-toolchain configuration and exact release binding, remeasure integrated overhead. Resolve R15 account-wide quota headroom and existing Figma/educational distribution holds before R16–R24 production admission.",
     "blocking_dependencies": [
       "R15 actual daily quota headroom and deployment-time readback; Free plan verified, no repeat of prior HTTP 403",
       "R02 relevant visual/source completeness within Manual scope",

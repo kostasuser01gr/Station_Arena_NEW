@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "d07f19fad07466ec64b2a5deeb555252e770bf4b",
+  "parent_checkpoint_commit": "0d9e70bb9b0adeca40097817ce13284ff54d9ff8",
   "requirements": [
     {
       "id": "R00",
@@ -435,7 +435,7 @@
     {
       "id": "R23",
       "title": "Deployment traceability, rollback and zero-cost verification",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "depends_on": [
         "R15",
         "R18",
@@ -455,15 +455,16 @@
         "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
         "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
         "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
-        "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206"
+        "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206",
+        "docs/execution/VALIDATION_REPORT.json#final_project_financial_acceptance_20261206"
       ],
-      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests. Actual v4 deployment receipt and independent readback verified. Six exact synthetic fixtures disabled on live D1 without deleting history; no enabled content. Real content rollback and final independent account financial verification remain pending. Exact combined source application/runtime/preflight CI SUCCESS; six release bytes and transfer envelope verified, existing v4 readback preserved; deployment and final acceptance remain gated by current financial evidence and applicable unresolved acceptance requirements. Actual v5 deployment and affected live HTTP/asset, Chromium/WebKit session and visual checks PASS; native WebKit mobile drawer confirmation PASS. Existing D1/DO identities and historical attempts/journal preserved; Free plan admission confirmed from private dashboard evidence, post-release account usage observed. Real content authorization, final acceptance and actual content rollback/financial verification remain pending. Actual authorized educational API/security scenarios PASS before runner cancellation; rollback 196→0→196, seven table fingerprints identical. Actual account usage below Free references; responsive overflow pending diagnostic and independent final financial state not proven. Responsive defect reproduced and minimal CSS candidate verified; exact source built and deployed v6, normalized configuration/Worker bytes/inventory unchanged, affected production check pending. Actual controlled 196→0→196 content rollback verified with seven table fingerprints unchanged; deployment traceability and previous version available; observed post-activation and post-v6 usage below nominal Free limits, no paid provision or billing change. Existing final independent account billing criterion not verified: Billing Read 403, alternative invoice endpoint 404.\nAutonomous reconciliation: all three historical financial PDFs independently byte-hash/account verified and re-inspected privately; same active v6 and unchanged inventory observed; post-v6 aggregate usage below Free references. Targeted searches did not retrieve current independent billing evidence; browser context unavailable; prior denied billing APIs not repeated. Historical evidence preserved, final independent financial state remains unverified.",
+      "scope": "Synthetic release-output and migration fingerprints recorded; 196-row disabled staging, guarded activation and history-preserving rollback verified in workerd. Actual provider version, live rollback and post-deployment zero-cost evidence remain pending. Read-only version receipt guard now synthetic CI verified. Actual deployment receipt and provider readback still required. Actual post-deployment account and release verification remain mandatory; no spending claim inferred from simulator tests. Actual v4 deployment receipt and independent readback verified. Six exact synthetic fixtures disabled on live D1 without deleting history; no enabled content. Real content rollback and final independent account financial verification remain pending. Exact combined source application/runtime/preflight CI SUCCESS; six release bytes and transfer envelope verified, existing v4 readback preserved; deployment and final acceptance remain gated by current financial evidence and applicable unresolved acceptance requirements. Actual v5 deployment and affected live HTTP/asset, Chromium/WebKit session and visual checks PASS; native WebKit mobile drawer confirmation PASS. Existing D1/DO identities and historical attempts/journal preserved; Free plan admission confirmed from private dashboard evidence, post-release account usage observed. Real content authorization, final acceptance and actual content rollback/financial verification remain pending. Actual authorized educational API/security scenarios PASS before runner cancellation; rollback 196→0→196, seven table fingerprints identical. Actual account usage below Free references; responsive overflow pending diagnostic and independent final financial state not proven. Responsive defect reproduced and minimal CSS candidate verified; exact source built and deployed v6, normalized configuration/Worker bytes/inventory unchanged, affected production check pending. Actual controlled 196→0→196 content rollback verified with seven table fingerprints unchanged; deployment traceability and previous version available; observed post-activation and post-v6 usage below nominal Free limits, no paid provision or billing change. Existing final independent account billing criterion not verified: Billing Read 403, alternative invoice endpoint 404.\nAutonomous reconciliation: all three historical financial PDFs independently byte-hash/account verified and re-inspected privately; same active v6 and unchanged inventory observed; post-v6 aggregate usage below Free references. Targeted searches did not retrieve current independent billing evidence; browser context unavailable; prior denied billing APIs not repeated. Historical evidence preserved, final independent financial state remains unverified.\nCURRENT FINAL DISPOSITION: VERIFIED under the explicitly approved project-attributable financial method R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206. Exact live deployment traceability and actual history-preserving rollback PASS; historical Free-plan identity and hashes, official Free enforcement, post-v6 usage and unchanged resource inventory, zero project paid provisions/billing changes establish EUR 0 additional project expenditure for acceptance under applicable Free conditions. Independent current account subscription, accrued/unbilled charges and overall invoice balances remain unverified; separate documented limitation, not a gate under the amended methodology.",
       "mandatory": true
     },
     {
       "id": "R24",
       "title": "Final production acceptance",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "depends_on": [
         "R06",
         "R04",
@@ -473,9 +474,11 @@
         "R23"
       ],
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
+        "docs/execution/VALIDATION_REPORT.json#final_project_financial_acceptance_20261206",
+        "docs/execution/VALIDATION_REPORT.json#terminal_production_acceptance_20261206"
       ],
-      "scope": "Actual isolated HTTPS URL verified and live synthetic capacity passed. All educational, design, security/privacy and final financial criteria remain mandatory; no production completion claim. R06/R22 verified; R23 final independent financial evidence remains the sole mandatory dependency.",
+      "scope": "Actual isolated HTTPS URL verified and live synthetic capacity passed. All educational, design, security/privacy and final financial criteria remain mandatory; no production completion claim. R06/R22 verified; R23 final independent financial evidence remains the sole mandatory dependency.\nCURRENT FINAL DISPOSITION: VERIFIED. All existing mandatory prerequisites R06/R04/R20/R21/R22/R23 are verified. Version 6 actual 100% release, exact responsive asset checks, educational content 196/621/12, 25 simultaneous active participants evidence on unchanged authoritative runtime, security/privacy, history-preserving rollback and amended project-specific zero-additional-cost acceptance retained. All 25 mandatory gates verified. Production ready and project done within the approved scope; unrelated account-wide financial verification remains unavailable and is not certified.",
       "mandatory": true
     }
   ],

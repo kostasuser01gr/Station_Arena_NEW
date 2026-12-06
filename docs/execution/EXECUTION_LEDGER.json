@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "d07f19fad07466ec64b2a5deeb555252e770bf4b",
+  "parent_checkpoint_commit": "0d9e70bb9b0adeca40097817ce13284ff54d9ff8",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -2428,6 +2428,24 @@
       "providerWrites": 0,
       "ownerLocalActions": 0,
       "qualification": "Recovered exact historical PDFs and refreshed authorized provider analytics; final billing evidence unavailable, no gate promoted."
+    },
+    {
+      "event": "final_project_financial_acceptance",
+      "date": "2026-12-06",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#final_project_financial_acceptance_20261206",
+      "verifiedGates": 24,
+      "providerWrites": 0,
+      "ownerLocalActions": 0,
+      "qualification": "R23 promoted under explicit project-attributable methodology; account-wide billing not independently verified."
+    },
+    {
+      "event": "terminal_production_acceptance",
+      "date": "2026-12-06",
+      "evidence": "docs/execution/VALIDATION_REPORT.json#terminal_production_acceptance_20261206",
+      "verifiedGates": 25,
+      "providerWrites": 0,
+      "ownerLocalActions": 0,
+      "qualification": "R24 verified after R23; terminal closure without replay or provider mutation."
     }
   ],
   "tasks": [
@@ -2694,7 +2712,7 @@
     },
     {
       "id": "R23",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
@@ -2706,14 +2724,17 @@
         "docs/execution/VALIDATION_REPORT.json#live_final_rollback_security_usage_20261206",
         "docs/execution/VALIDATION_REPORT.json#v6_responsive_correction_20261206",
         "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
-        "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206"
+        "docs/execution/VALIDATION_REPORT.json#autonomous_financial_reconciliation_20261206",
+        "docs/execution/VALIDATION_REPORT.json#final_project_financial_acceptance_20261206"
       ]
     },
     {
       "id": "R24",
-      "state": "PENDING",
+      "state": "VERIFIED",
       "evidence": [
-        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
+        "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
+        "docs/execution/VALIDATION_REPORT.json#final_project_financial_acceptance_20261206",
+        "docs/execution/VALIDATION_REPORT.json#terminal_production_acceptance_20261206"
       ]
     }
   ],

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
-  "parent_checkpoint_commit": "4520be5750ca4a7e59c70c361ebd6dfceb4d0652",
-  "state": "DEPLOYED_V6_FUNCTIONAL_SECURITY_VERIFIED_FINANCIAL_PENDING",
+  "parent_checkpoint_commit": "0d9e70bb9b0adeca40097817ce13284ff54d9ff8",
+  "state": "DEPLOYED_AND_VERIFIED",
   "worker_target": "station-arena-new",
   "d1_target": "station-arena-new-db",
   "db_binding": "DB",
@@ -13,7 +13,7 @@
   "cloud_resources_created_by_project": true,
   "live_concurrency": 25,
   "legacy_reuse": "FORBIDDEN",
-  "deployment_pipeline": "EXACT_CI_VERIFIED_V5_DEPLOYED_AFFECTED_LIVE_PASS",
+  "deployment_pipeline": "EXACT_V6_DEPLOYED_AFFECTED_LIVE_AND_TERMINAL_ACCEPTANCE_VERIFIED",
   "preflight": {
     "commit": "f28e137a41c3a487253fd5441163350c6860c043",
     "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521055311",
@@ -30,5 +30,8 @@
   "version_number": 6,
   "version_id": "0bb94693-9f68-44a9-a138-4be870178eb5",
   "deployment_id": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
-  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206"
+  "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
+  "production_ready": true,
+  "project_done": true,
+  "terminal_acceptance_evidence": "docs/execution/VALIDATION_REPORT.json#terminal_production_acceptance_20261206"
 }

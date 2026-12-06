@@ -2,11 +2,11 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
+  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
   "project": "Station Arena",
   "repository": "https://github.com/kostasuser01gr/Station_Arena_NEW",
   "branch": "main",
-  "verdict": "DEPLOYED_V5_EDUCATIONAL_AUTHORIZED_PENDING_LIVE_IMPORT",
+  "verdict": "DEPLOYED_V5_EXACT_EDUCATIONAL_BANK_STAGED_DISABLED",
   "production_ready": false,
   "counts": {
     "PENDING": 5,
@@ -306,7 +306,10 @@
     "company_approval_operator_attested": true,
     "company_approval_attestation_evidence": "docs/execution/VALIDATION_REPORT.json#company_authorization_attestation_reconciled_20261206",
     "company_scope_attestation_evidence": "docs/execution/VALIDATION_REPORT.json#company_scope_explicit_operator_attestation_20261206",
-    "company_scope_confirmation_method": "Explicit operator-provided attestation; not independent corporate authentication."
+    "company_scope_confirmation_method": "Explicit operator-provided attestation; not independent corporate authentication.",
+    "staged": 196,
+    "stage_status": "STAGED_VERIFIED_DISABLED",
+    "stage_evidence": "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206"
   },
   "current_authorization": {
     "status": "AFFECTED_TASKS_FROZEN",

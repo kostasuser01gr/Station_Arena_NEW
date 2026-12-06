@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
+  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
   "parallel_independent_tasks": [
     "R06",
     "R21"
@@ -359,13 +359,13 @@
   "continuation_boundary": {
     "status": "RUNNING",
     "remaining_independent_work_not_exhausted": true,
-    "exact_next": "R04 VERIFIED. Do not request further approval. Read pinned final private archive and canonical importer, recheck current exact provider identity and Free-tier bounded admission, privately transfer exact version, stage disabled, verify all rows, activate approved 196, validate R21 and real R06/R22/AUTH-02/25 participants, controlled history-preserving rollback/restore and R23 final financial verification; R24 only after 25/25. No repeat deployment or CI; v5 retained.",
+    "exact_next": "Exact authorized version staged disabled and all 196 rows match canonical importer; see docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206. Do not replay staging. Use unchanged approval guard and separately constructed trusted operator approval for all 196 exact IDs, activate one guarded statement, independently read back, verify real educational acceptance and controlled history-preserving rollback/restore and post-activation financial verification. Preserve v5 and 20 verified gates.",
     "blocking_dependencies": [
       "R21: actual private importer stage, exact verification, activation and production evidence after financial/provider admission.",
       "R06: actual educational workload and AUTH-02 acceptance.",
       "R22–R24: actual functionality/security/privacy, controlled rollback and post-activation financial verification."
     ],
-    "cloud_writes": 18,
+    "cloud_writes": 28,
     "owner_local_actions": 0,
     "additional_paid_services": 0,
     "account_wide_cost_independently_verified": false,

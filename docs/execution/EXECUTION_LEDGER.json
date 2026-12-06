@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
+  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
   "events": [
     {
       "event": "remote_ci_pass",
@@ -2092,6 +2092,70 @@
           "R21"
         ]
       }
+    },
+    {
+      "event": "live_educational_disabled_stage",
+      "date": "2026-12-06",
+      "parent": "7e8766c9e32c0634669e7536838dbe480d05e54f",
+      "contentVersion": "2f444065262b7721f35b14baef039c599e2c30c0b8b84d70a8a6508ad70e7a1b",
+      "archiveSha256": "1502a752091407e242aa4c8257acfacb44cb90c868c1f6585d4f7767d3f915e4",
+      "bankSha256": "379d88df62b06572c2815ddbde9f40c927b2699270bd2bc8e7923046cf8b9f94",
+      "indexSha256": "00d5fe227b74446dff8344fdfefe5ad645f17fcbeced048cb1596a4c1c653f12",
+      "transportSha256": "098ee02bfbdd05d48b4a1e662fae42a7478f62ea8cc19b384ec38d794e773983",
+      "privateTransport": "Private Library only; exact gzip envelope hash and bank/index version checked inside authorized Cloudflare execution, no private public GitHub artifacts.",
+      "importer": "Canonical operator module fetched at exact HEAD. Host adaptation limited to precomputed WebCrypto SHA-256 lookup for the three exact digest inputs and removing ESM import/export syntax; canonical prepare, stage, adapter, approval and guarded enable/disable logic unchanged.",
+      "financialAdmission": {
+        "basis": "Existing verified same-account Free dashboard evidence, unchanged provider inventory and exact v5 identity. Current observed counters within previously documented reserve; no plan or payment mutations. No guarantee of instantaneous shared quota.",
+        "observed": {
+          "workers": 894,
+          "d1RowsRead": 101637,
+          "d1RowsWritten": 3383,
+          "doRequests": 519
+        },
+        "inventory": {
+          "workers": 9,
+          "d1": 6,
+          "durableObjects": 5
+        }
+      },
+      "provider": {
+        "activeVersion": 5,
+        "deploymentId": "faf449e8-00b3-4354-8ce0-94539b474162",
+        "versionId": "a97384bf-9fd9-4baf-bbc3-9875ce56d507",
+        "databaseIdentity": "station-arena-new:ed77168a-1734-4671-9bb5-88efb5c18205",
+        "databaseId": "6955c847-d8c4-4255-a73a-ba12682e4985",
+        "namespaceId": "05f78816b3a9445ba7070d2002b1c17c"
+      },
+      "stage": {
+        "status": "STAGED_VERIFIED_DISABLED",
+        "batches": 10,
+        "rows": 196,
+        "exactMatching": 196,
+        "educationalEnabled": 0,
+        "syntheticEnabled": 0,
+        "totalQuestions": 202,
+        "priorQuestions": 6
+      },
+      "history": {
+        "preserved": true,
+        "players": {
+          "count": 109,
+          "sha256": "b83b3cd7a2e699c5e8e69bdaf9b65ee81a4b1fa44027f29c059e8596642fc72f"
+        },
+        "attempts": {
+          "count": 149,
+          "sha256": "e0f2980d0ef2220b84b0208cbaa0da80507e34273241489867371b6a98b17649"
+        },
+        "journal": {
+          "count": 267,
+          "sha256": "dfb6b166b13e20a6a5b733d5507bf69bfc1f1230c1d9b4063ab6bf2ad29ab073"
+        },
+        "qualification": "Hashes of ordered non-secret historical record projections, not raw credentials or full private records."
+      },
+      "providerWrites": 10,
+      "ownerLocalActions": 0,
+      "newPaidServices": 0,
+      "productionComplete": false
     }
   ],
   "tasks": [
@@ -2336,7 +2400,8 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
         "scripts/private-content-import.mjs",
         "docs/execution/VALIDATION_REPORT.json#content_ingestion",
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "docs/execution/VALIDATION_REPORT.json#private_content",
+        "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206"
       ]
     },
     {

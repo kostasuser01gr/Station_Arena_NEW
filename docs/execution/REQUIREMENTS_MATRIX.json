@@ -2,7 +2,7 @@
   "schema_version": 1,
   "recorded_date": "2026-12-06",
   "tested_source_commit": "f5523cb447b010b26ce221371f2c82c1eb1cdb0d",
-  "parent_checkpoint_commit": "89f9a32ee53551fa1759a0348204f4972ce4f52f",
+  "parent_checkpoint_commit": "7e8766c9e32c0634669e7536838dbe480d05e54f",
   "requirements": [
     {
       "id": "R00",
@@ -399,9 +399,10 @@
         "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47521633553",
         "scripts/private-content-import.mjs",
         "docs/execution/VALIDATION_REPORT.json#content_ingestion",
-        "docs/execution/VALIDATION_REPORT.json#private_content"
+        "docs/execution/VALIDATION_REPORT.json#private_content",
+        "docs/execution/VALIDATION_REPORT.json#live_educational_disabled_stage_20261206"
       ],
-      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending. Reviewed revision is now the candidate for independent approval. No real content import or activation.",
+      "scope": "Historical synthetic disabled import/version/approval/idempotency and rollback implementation verified. Original private bank unavailable; new 196-row source-referenced disabled version reconstructed and persisted privately, importer preparation verified. Exact independent approval and live import remain pending. Reviewed revision is now the candidate for independent approval. No real content import or activation.\nActual exact-version 196/196 disabled staging verified by canonical importer, 202 total questions including six disabled synthetic fixtures; historical player/attempt/journal projections unchanged. Activation and real educational evidence pending.",
       "mandatory": true
     },
     {

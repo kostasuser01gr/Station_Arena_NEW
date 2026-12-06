@@ -1,0 +1,37 @@
+name: V8 isolated registry candidate
+on:
+  push:
+    branches: [v8-evolution]
+    paths:
+      - '.github/workflows/v8-candidate.yml'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'tests/v8-*.test.mjs'
+      - 'src/**'
+      - 'cloudflare.config.ts'
+permissions:
+  contents: read
+concurrency:
+  group: v8-candidate
+  cancel-in-progress: true
+jobs:
+  synthetic:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: V8 registry and unchanged V7 educational kernel regression
+        run: node --test tests/*.test.mjs
+      - name: Install frozen frontend dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.11.0 --activate
+          pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build

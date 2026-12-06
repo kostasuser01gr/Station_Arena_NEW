@@ -22,7 +22,7 @@
   "public/favicon.png": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
   "scripts/prepare-participant.mjs": "2f809fcf4f31ed3919cf17eb1dcbf38daf3134a0dcfcd897c1045eb016cead2e",
   "scripts/prepare-private-seed.mjs": "8cc9c2308c5da94e77f72640d91d0e80e5abd5131997484c30b90c99b84dcfa6",
-  "src/App.tsx": "d31be85b7ee578d0f0058f4a2e6b82163524499da24c828425f4217887370d1c",
+  "src/App.tsx": "24386d6458c870e842e93bd7f931f7b12eff3f1da12d97bd9f067ff4fe7f8642",
   "src/app/AppContext.tsx": "7fae11c89b39a0bea64a0ccf5d3cdfc8f413ff9f437a2dad71d68121e01e5c56",
   "src/components/Ui.tsx": "dc65a24d6a45e4adae09c4d42f32974f071d60e3e708732799ddca9308214415",
   "src/data/content.ts": "f64fe2c1af4247e2efdc6e3392cd3d1690f717c91c12807d6562fc752422fa20",
@@ -48,7 +48,7 @@
   "tests/production-smoke.test.mjs": "e707e80457bc92dd8d9e6013ae578a33d9a6a5363714442a431b4f9eee894c85",
   "scripts/private-content-import.mjs": "77c187e52af0d0c1885ea7ec1db0316245ef6477cd97106f35985199a4f6c75c",
   "tests/private-content-import.test.mjs": "ab6c61bd9ee34d17e70334493733358e23f58f587ee75204572300c2ff4e6ce2",
-  "cloudflare.config.ts": "c49b9fa4f08a895cccfa2ee495f8b925a95c0e1405e543b801a0c112248f8aa5",
+  "cloudflare.config.ts": "7df81ee0b59cbf7340764b942be4ba6096438e31278ade54b5be7fbec2daef34",
   "deployment/vite.config.ts": "f116040155952eb9e9d2eb4dd8cb06336f73b5625f64208b409879e8e5a2c6af",
   ".github/workflows/deployment-preflight.yml": "4da958bc5cf5db58d4451af95e403b76449e4581a0e63222b364b8baeb9bad6e",
   "deployment/package.json": "a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2",
@@ -90,5 +90,11 @@
   "tests/v7-realtime.test.mjs": "4a650b3fe33a33cbbc579df33180bae8aa36c5ad3c082dd620c1ac60d958c6aa",
   "tests/v7-resource-report.test.mjs": "70e0c6fd3143a35f8f3cb6ad693f84e66db836a6e37a1a84049fd17f2f13e2ca",
   "worker/lifetime-totals.mjs": "7afc1a35dd2f0d3ae3b94d603cc9547ae377695c8ede9bcbff46398656199ad5",
-  ".github/workflows/v7-release-preflight.yml": "05d40b34f79db8501e6cc61db8eb4aba0fb693f86bc4ec848ba7cc241ef22f7b"
+  ".github/workflows/v7-release-preflight.yml": "05d40b34f79db8501e6cc61db8eb4aba0fb693f86bc4ec848ba7cc241ef22f7b",
+  "migrations/0008_v8_registry.sql": "edf728e6ca309cd7ef09e71c8d24bd4a1625cc0c6f55eb36e6b77b54816c7f6b",
+  "worker/v8-registry.mjs": "fce1f1673e58154703d48402de1a4f244a32e0f78f2367979caa96e81e01df5b",
+  "worker/v8-api.mjs": "936d2076a4365a7498f8e190026faf390536d92fc087c0336d81648a84c46897",
+  "worker/v8-realtime.mjs": "8bca6fab76619898017f2af11f75a4a67e1628be6689ab500493d1b21b4f386a",
+  "tests/v8-registry.test.mjs": "c29d45d0094af1cefbf8eff59e32b3cc18fd934dd1665ff01e11a733f525c286",
+  ".github/workflows/v8-candidate.yml": "88d7cd6841391a292021f59efaddef997e4d249cdced5fcc95363018e0ceb91b"
 }

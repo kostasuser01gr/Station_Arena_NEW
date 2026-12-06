@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "logicalRelease": "V8",
+  "branch": "v8-evolution",
+  "baseline": {
+    "main": "d4559af48953e9488dc06595361a973a9b3d5c4a",
+    "logicalRelease": "V7",
+    "providerVersion": 8,
+    "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+    "v6Acceptance": "25/25",
+    "v7Acceptance": "8/8"
+  },
+  "workstreams": {
+    "P01": {
+      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "scope": "Private new stable-ID provisioning, explicit alias normalization and collision report, additive registry, suspension and invite replacement; live roster unresolved"
+    },
+    "P02": {
+      "status": "IMPLEMENTED_PARTIAL_UNVERIFIED",
+      "scope": "Candidate Worker entry intercepts /api/login; atomic pending invitation activation, first-name-first UI, reuses existing recovery; verified legacy link and actual browser/runtime acceptance pending"
+    },
+    "P03": {
+      "status": "PENDING"
+    },
+    "P04": {
+      "status": "PENDING"
+    },
+    "P05": {
+      "status": "PENDING"
+    },
+    "P06": {
+      "status": "PENDING"
+    },
+    "P07": {
+      "status": "PENDING"
+    },
+    "P08": {
+      "status": "PENDING"
+    }
+  },
+  "implementationDone": false,
+  "productionReady": false,
+  "projectDone": false,
+  "canonicalMainSynchronized": false,
+  "productionMutation": false,
+  "migrationsApplied": false,
+  "next": "Read hosted candidate CI. Continue P03 server-authoritative history/preferences and safe resume; secure legacy ownership linking, lifecycle/roles, personal/team UI and integrated tests. Do not populate production or deploy until private approved roster/delivery and V8 admission verified."
+}

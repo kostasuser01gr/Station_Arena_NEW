@@ -21,12 +21,17 @@ const nav: Array<[RouteId, string]> = [["home", "home"], ["learn", "learn"], ["p
 function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   const { state } = useApp();
   const [name, setName] = useState("");
+  const [invitation,setInvitation]=useState("");
+  const [activationStep,setActivationStep]=useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if(busy||!name.trim())return;setBusy(true);setError("");
-    try { await api('login',{name:name.trim()}); onSessionCreated(); } catch(e) {setError(e instanceof Error?e.message:(state.locale==='el'?'Η εγγραφή απέτυχε.':'Registration failed.'));} finally {setBusy(false);}
+    if(busy||!name.trim())return;
+    if(!activationStep){setActivationStep(true);setError("");return;}
+    if(!/^[a-f0-9]{64}$/.test(invitation.trim()))return;
+    setBusy(true);setError("");
+    try { await api('login',{name:name.trim(),invitation:invitation.trim()}); setInvitation(""); onSessionCreated(); } catch(e) {setError(e instanceof Error?e.message:(state.locale==='el'?'Η εγγραφή απέτυχε.':'Registration failed.'));} finally {setBusy(false);}
 
   };
   return <main className="entry">
@@ -40,9 +45,10 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
       <form onSubmit={submit} className="entry-form">
         <label htmlFor="player-name">{state.locale === "el" ? "Όνομα" : "First name"}</label>
         <div className="name-input"><Icon name="user"/><input id="player-name" value={name} onChange={(e) => { setName(e.target.value); setError(""); }} type="text" autoComplete="given-name" maxLength={96} required placeholder={state.locale === "el" ? "Το μικρό σου όνομα" : "Your first name"} autoFocus/></div>
+        {activationStep&&<div className="activation-field"><label htmlFor="activation-invitation">{state.locale==="el"?"Ιδιωτική πρόσκληση μίας χρήσης":"Private one-time invitation"}</label><input id="activation-invitation" type="password" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={64} required value={invitation} onChange={e=>{setInvitation(e.target.value);setError("");}} autoFocus/></div>}
         {error && <p className="field-error" role="alert">{error}</p>}
-        <Button disabled={busy||!name.trim()} type="submit" icon="arrow">{state.locale === "el" ? "Είσοδος στην πλατφόρμα" : "Enter the platform"}</Button>
-        <p className="privacy-note">{state.locale==="el"?"Μόνο το μικρό σου όνομα. Η πρόοδός σου συνδέεται με την ενεργή συνεδρία σε αυτόν τον browser. Σε νέα συσκευή ξεκινάς ξεχωριστή συνεδρία.":"Only your first name is required. Your progress belongs to the active session in this browser. A new device starts a separate session."}</p>
+        <Button disabled={busy||!name.trim()||(activationStep&&!/^[a-f0-9]{64}$/.test(invitation.trim()))} type="submit" icon="arrow">{activationStep?(state.locale==="el"?"Ενεργοποίηση προφίλ":"Activate profile"):(state.locale==="el"?"Συνέχεια":"Continue")}</Button>
+        <p className="privacy-note">{state.locale==="el"?"Ξεκίνα με το μικρό σου όνομα και την ιδιωτική πρόσκλησή σου. Το όνομα δεν αποδεικνύει ιδιοκτησία. Για υπάρχουσα πρόοδο χρησιμοποίησε την ανάκτηση.":"Start with your first name and private invitation. A name does not prove ownership. Use recovery for existing progress."}</p>
       </form>
       <RecoveryEntry onSessionCreated={onSessionCreated}/>
     </section>

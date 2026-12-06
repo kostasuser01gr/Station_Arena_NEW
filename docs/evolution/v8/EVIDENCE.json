@@ -1,0 +1,27 @@
+{
+  "baselineReadback": {
+    "main": "d4559af48953e9488dc06595361a973a9b3d5c4a",
+    "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
+    "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",
+    "trafficPercent": 100,
+    "bank": {
+      "enabled": 196,
+      "options": 621,
+      "categories": 12
+    },
+    "provenance": {
+      "test": 27,
+      "unknown": 171
+    },
+    "productionRowsWritten": 0
+  },
+  "initialScope": {
+    "newMigration": "0008_v8_registry.sql",
+    "realRosterPublished": false,
+    "syntheticOnly": true,
+    "workerRuntimePreserved": "worker/realtime.mjs and existing index.mjs unchanged; candidate entry wrapper prevents unrestricted name login",
+    "tests": "PENDING hosted CI",
+    "providerWrites": 0
+  },
+  "roster": "No complete authoritative private roster/ownership mapping recovered; do not infer from names."
+}

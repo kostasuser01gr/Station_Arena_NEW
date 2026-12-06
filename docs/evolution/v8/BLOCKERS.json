@@ -1,0 +1,22 @@
+{
+  "blockers": [
+    {
+      "id": "V8-ROSTER",
+      "status": "OPEN_PRODUCTION_BLOCKING",
+      "scope": "Real roster population/secure private invite delivery",
+      "reason": "No verified current authoritative alias roster and ownership mapping; synthetic validation allowed. Never infer historical identity."
+    },
+    {
+      "id": "V8-LEGACY-LINK",
+      "status": "OPEN_IMPLEMENTATION",
+      "scope": "Verified legacy ownership",
+      "reason": "No implicit merge; design explicit verified ownership path."
+    },
+    {
+      "id": "V8-ADMISSION",
+      "status": "OPEN_RELEASE_ONLY",
+      "scope": "V8 workload and financial/resource admission",
+      "reason": "V7 controlled admission does not automatically cover V8 new workload."
+    }
+  ]
+}

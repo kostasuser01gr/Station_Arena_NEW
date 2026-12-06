@@ -1,0 +1,62 @@
+// Private operator-side provisioning only. Never expose this module as an HTTP route.
+import {hash} from './index.mjs';
+const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('');
+export const inviteVerifier=code=>hash('station-arena-v8-activation:'+code);
+const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
+// Explicit first-name aliases only; no fuzzy matching or automatic cross-script transliteration.
+export function normalizeAlias(value){
+ if(typeof value!=='string'||value.length>192||/[\p{Cc}\p{Cf}]/u.test(value))return null;
+ const s=value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').trim().replace(/ +/g,' ');
+ if(!s||s.length>96||!/^[\p{Script=Greek}\p{Script=Latin}]+(?:[ '’-][\p{Script=Greek}\p{Script=Latin}]+)*$/u.test(s))return null;
+ if(/\p{Script=Greek}/u.test(s)&&/\p{Script=Latin}/u.test(s))return null;
+ return s.replace(/’/g,"'");
+}
+export function normalizeRoster(entries){
+ if(!Array.isArray(entries)||!entries.length||entries.length>25)throw Error('Invalid bounded roster');
+ const seen=new Set(),aliasIndex=new Map();
+ const normalized=entries.map(e=>{
+  if(!e||typeof e.registryId!=='string'||!/^[a-f0-9-]{36}$/.test(e.registryId)||seen.has(e.registryId)||!['member','operator'].includes(e.role)||!['real','test'].includes(e.classification)||typeof e.evidenceRef!=='string'||!e.evidenceRef.trim()||e.evidenceRef.length>160||!Array.isArray(e.aliases)||e.aliases.length>12)throw Error('Invalid approved roster entry');
+  seen.add(e.registryId);
+  const displayName=typeof e.displayName==='string'?e.displayName.trim().normalize('NFC'):'';
+  const keys=[...new Set([displayName,...e.aliases].map(normalizeAlias))];
+  if(keys.includes(null))throw Error('Invalid explicit alias');
+  for(const key of keys){const ids=aliasIndex.get(key)??[];ids.push(e.registryId);aliasIndex.set(key,ids)}
+  return {id:e.registryId,displayName,keys,role:e.role,classification:e.classification,evidenceRef:e.evidenceRef};
+ });
+ return {entries:normalized,collisionCount:[...aliasIndex.values()].filter(x=>x.length>1).length};
+}
+// Requires independently authorized operator input. New IDs only. Existing IDs cause
+// the whole transaction to fail; no historical name matching or implicit linking.
+export async function provisionRegistry(db,entries,{now=Date.now(),ttlMs=86400000}={}){
+ if(!Number.isSafeInteger(now)||now<=0||!Number.isSafeInteger(ttlMs)||ttlMs<60000||ttlMs>604800000)throw Error('Invalid invitation window');
+ const roster=normalizeRoster(entries),issued=[],statements=[];
+ for(const e of roster.entries){
+  const code=token(),verifier=await inviteVerifier(code);
+  statements.push(q(db,'INSERT INTO players(id,name,token_hash) VALUES(?,?,?)',e.id,e.displayName,await hash(token())));
+  statements.push(q(db,"INSERT INTO v8_participant_registry(player_id,state,role,created_at,evidence_ref) VALUES(?,'pending',?,?,?)",e.id,e.role,now,e.evidenceRef));
+  for(const key of e.keys)statements.push(q(db,'INSERT INTO v8_participant_aliases(alias_key,player_id) VALUES(?,?)',key,e.id));
+  statements.push(q(db,'INSERT INTO v8_activation_invitations(player_id,verifier,issued_at,expires_at) VALUES(?,?,?,?)',e.id,verifier,now,now+ttlMs));
+  statements.push(q(db,'INSERT INTO participant_provenance(player_id,classification,evidence_ref,recorded_at) VALUES(?,?,?,?)',e.id,e.classification,e.evidenceRef,now));
+  issued.push({playerId:e.id,code,expiresAt:now+ttlMs});
+ }
+ // D1 batch is atomic. Keep roster batches small; never emit invite material to CI/public logs.
+ if(statements.length>100)throw Error('Provision in smaller authorized batches');
+ await db.batch(statements);
+ return {issued,collisionCount:roster.collisionCount};
+}
+export async function replacePendingInvitation(db,id,{now=Date.now(),ttlMs=86400000}={}){
+ if(!Number.isSafeInteger(now)||now<=0||!Number.isSafeInteger(ttlMs)||ttlMs<60000||ttlMs>604800000)throw Error('Invalid invitation window');
+ const code=token(),verifier=await inviteVerifier(code);
+ const r=await q(db,"INSERT INTO v8_activation_invitations(player_id,verifier,issued_at,expires_at) SELECT r.player_id,?,?,? FROM v8_participant_registry r JOIN players p ON p.id=r.player_id WHERE r.player_id=? AND r.state='pending' AND p.active=1 ON CONFLICT(player_id) DO UPDATE SET verifier=excluded.verifier,issued_at=excluded.issued_at,expires_at=excluded.expires_at",verifier,now,now+ttlMs,id).run();
+ if(r.meta.changes!==1)throw Error('Pending registry identity required');
+ return {playerId:id,code,expiresAt:now+ttlMs};
+}
+export async function suspendRegistryIdentity(db,id){
+ await db.batch([
+ q(db,"UPDATE v8_participant_registry SET state='suspended' WHERE player_id=?",id),
+ q(db,"UPDATE players SET active=0 WHERE id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=? AND state='suspended')",id,id),
+ q(db,"DELETE FROM sessions WHERE player_id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=? AND state='suspended')",id,id),
+ q(db,"DELETE FROM recovery_credentials WHERE player_id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=? AND state='suspended')",id,id),
+ q(db,"DELETE FROM v8_activation_invitations WHERE player_id=? AND EXISTS(SELECT 1 FROM v8_participant_registry WHERE player_id=? AND state='suspended')",id,id)
+ ]);
+}

@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "logicalRelease": "V8",
+  "source": "Owner V8 persistent collaborative intelligence directive 2026-12-06",
+  "workstreams": {
+    "P01": [
+      "Private approved stable-ID roster",
+      "Explicit Greek/English first-name aliases",
+      "Collision detection",
+      "Lifecycle"
+    ],
+    "P02": [
+      "Secret one-time initial activation",
+      "Persistent sessions and recovery",
+      "No enumeration or takeover",
+      "Verified legacy linking; preserve unlinked"
+    ],
+    "P03": [
+      "Server-authoritative activity and preferences",
+      "Idempotent operations, revisions, safe resume",
+      "Complete bounded history",
+      "Honest synchronization status"
+    ],
+    "P04": [
+      "Personal workspace",
+      "Progress, goals, history, mastery, recommendations, milestones"
+    ],
+    "P05": [
+      "Authorized team hub and directory",
+      "Objectives, challenges, activities, announcements, feed"
+    ],
+    "P06": [
+      "Server-side privacy/permissions",
+      "Aggregate team analytics excluding test and handling unknown"
+    ],
+    "P07": [
+      "Unified navigation, premium accessible responsive experience",
+      "Desktop/mobile, keyboard, reduced motion"
+    ],
+    "P08": [
+      "Hosted actual runtime and browser validation, 25 simultaneous active clients",
+      "Resource and migration admission, deploy, live acceptance, main promotion"
+    ]
+  },
+  "constraints": [
+    "EUR 0 additional",
+    "Existing Cloudflare only; no local execution",
+    "No public roster/credentials/answers",
+    "V7 active until V8 accepted",
+    "Preserve V6 25/25, V7 8/8, 196/621/12, 171 UNKNOWN, 27 test"
+  ],
+  "acceptance": [
+    "unique approved profiles",
+    "alias collisions safe",
+    "single-use activation",
+    "cross-device continuity",
+    "preferences and complete history",
+    "safe interruption recovery",
+    "duplicate/concurrency correctness",
+    "team visibility",
+    "analytics classification",
+    "education/scoring unchanged",
+    "25 live active clients",
+    "Chromium and WebKit",
+    "PWA privacy",
+    "Free-tier bounded admission",
+    "no regression"
+  ]
+}

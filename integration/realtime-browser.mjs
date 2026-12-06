@@ -15,7 +15,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,https:
  if(!existsSync(file)||!statSync(file).isFile())file=resolve(root,'index.html');
  return new MFResponse(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]??'application/octet-stream'}})
 }}}));
-async function nav(page,name){await page.getByRole('button',{name,exact:true}).filter({visible:true}).first().click()}
+async function nav(page,name){if(name==='Αρένα'){const n=page.viewportSize().width<=760?'Mobile navigation':'Primary';await page.getByRole('navigation',{name:n,exact:true}).getByRole('button',{name,exact:false}).click()}else await page.getByRole('button',{name,exact:true}).click()}
 try{
  const db=await mf.getD1Database('DB');
  for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort()){

@@ -1563,5 +1563,97 @@
     "disconnect_performed_by_agent": false,
     "agent_deployments": 0,
     "agent_deletions": 0
+  },
+  "realtime_transport": {
+    "benchmark": {
+      "commit": "f35cf2d6f8962ff8e9299fe3c7e358b9322f806a",
+      "run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47615563406",
+      "status": "SUCCESS",
+      "scope": "CI-only experimental transport, 25 simultaneous synthetic clients, five rounds, identical 136 POST operations. No production transport activation.",
+      "polling": {
+        "http": 437,
+        "gets": 301,
+        "posts": 136,
+        "d1Statements": 1860,
+        "d1RowsRead": 127058,
+        "d1RowsWritten": 782,
+        "roundLatencyP95Ms": 5036,
+        "answerLatencyP95Ms": 4828
+      },
+      "events": {
+        "http": 312,
+        "gets": 150,
+        "posts": 136,
+        "upgrades": 26,
+        "doRequests": 162,
+        "wsSent": 3275,
+        "wsReceived": 3301,
+        "d1Statements": 1615,
+        "d1RowsRead": 86063,
+        "d1RowsWritten": 782,
+        "roundLatencyP95Ms": 37,
+        "answerLatencyP95Ms": 104,
+        "eventLatencyP95Ms": 7,
+        "duplicateEventsSuppressed": 5
+      },
+      "uniqueAnswers": 125,
+      "pointsPerPlayer": 600,
+      "initial_failure": {
+        "run_id": 47615487667,
+        "reason": "Miniflare explicit ES module graph missing imported worker; repaired in next revision"
+      },
+      "qualification": "Simulator D1 meta and latency, not live metering; journal overhead not included in this initial benchmark; actual duration and CPU quota evidence unavailable. Prototype lacks production revocation, complete journal recovery, and client integration."
+    },
+    "account_usage": {
+      "date": "2026-12-06",
+      "namespaces": 4,
+      "targetExists": false,
+      "nominalFree": {
+        "classes": 100,
+        "requestsPerDay": 100000,
+        "durationGbSecondsPerDay": 13000,
+        "rowsReadPerDay": 5000000,
+        "rowsWrittenPerDay": 100000,
+        "storageBytes": 5000000000
+      },
+      "weeklyObserved": {
+        "range": "2026-11-30 through 2026-12-06",
+        "requests": 1737,
+        "rowsRead": 23738,
+        "rowsWritten": 6229,
+        "outboundWebsocketMsgCount": 4984,
+        "inboundWebsocketMsgCount": 0,
+        "reportedDuration": 5.5646557439999995,
+        "reportedCpuTime": 1669470
+      },
+      "sqlStorageReportedMaxBytes": 294912,
+      "dailyGroups": "Empty periodic and invocation groups; not exact zero consumption or exact remaining headroom.",
+      "qualification": "GraphQL analytics are observations; storage max is not sum of all namespace storage. No new resource provisioned. Existing R15 status remains blocked."
+    },
+    "transactional_journal": {
+      "commit": "6cf1c1f581eb6b0b0e006213484ba264736665cf",
+      "migration": "migrations/0004_room_event_journal.sql",
+      "app_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240300",
+      "runtime_run": "https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47616240367",
+      "runs": {
+        "47616240300": {
+          "status": "in_progress",
+          "conclusion": null,
+          "proof": []
+        },
+        "47616240367": {
+          "status": "completed",
+          "conclusion": "success",
+          "proof": [
+            "2026-12-06T06:07:44.2024524Z {\"result\":\"PASS\",\"scenario\":\"realtime-transport-comparison\",\"mode\":\"polling\",\"clients\":25,\"rounds\":5,\"elapsedMs\":55107,\"http\":437,\"gets\":301,\"posts\":136,\"upgrades\":0,\"doRequests\":0,\"wsSent\":0,\"wsReceived\":0,\"duplicateEventsSuppressed\":0,\"d1Statements\":1996,\"d1RowsRead\":138813,\"d1RowsWritten\":1175,\"roundLatencyP95Ms\":5075,\"answerLatencyP95Ms\":4856,\"eventLatencyP95Ms\":null,\"uniqueAnswers\":125,\"pointsPerPlayer\":600,\"production\":false}",
+            "2026-12-06T06:08:38.1829592Z {\"result\":\"PASS\",\"scenario\":\"realtime-transport-comparison\",\"mode\":\"events\",\"clients\":25,\"rounds\":5,\"elapsedMs\":53212,\"http\":312,\"gets\":150,\"posts\":136,\"upgrades\":26,\"doRequests\":162,\"wsSent\":3275,\"wsReceived\":3301,\"duplicateEventsSuppressed\":5,\"d1Statements\":1751,\"d1RowsRead\":94693,\"d1RowsWritten\":1175,\"roundLatencyP95Ms\":79,\"answerLatencyP95Ms\":210,\"eventLatencyP95Ms\":37,\"uniqueAnswers\":125,\"pointsPerPlayer\":600,\"production\":false}",
+            "2026-12-06T06:08:38.2098318Z {\"result\":\"PASS\",\"scenario\":\"realtime-comparison-verdict\",\"pollingHttp\":437,\"eventHttp\":312,\"httpRequestsSaved\":125,\"pollingD1Statements\":1996,\"eventD1Statements\":1751,\"roundLatencyP95Ms\":[5075,79],\"answerLatencyP95Ms\":[4856,210],\"production\":false,\"qualification\":\"Synthetic transport only; no provider duration/CPU metering or production admission; prototype has no atomic cross-store outbox or revocation synchronization.\"}"
+          ]
+        }
+      },
+      "scope": "Authoritative room membership, advance and attempt mutations share D1 batch with metadata journal. Monotonic per-room revision and unique operation keys; no answer keys, scores or credentials in journal. Polling remains active; production DO binding unchanged.",
+      "status": "CI_NOT_FULLY_VERIFIED"
+    },
+    "production": false
   }
 }

@@ -819,7 +819,7 @@
     "qualification": "A coordination issue was created for a possible one-shot synthetic acceptance rendezvous; no credentials, verifiers or private data posted; no live workflow launched. Do not start until secure enrollment and provider release prerequisites are verified."
   },
   "ownerCorrection": {
-    "status": "TARGETED_CI_PASS_BROWSER_PENDING",
+    "status": "TARGETED_HOSTED_PASS_INITIAL_IDENTITY_AND_ADMIN_BLOCKED",
     "priorFrozenSource": "de74e80c5db111e360f8970c51df7f40be1e9668",
     "previousCheckpoint": "fbbf8011cf1456c3bb0c08c16e16f640ff54c2ba",
     "requirementAuthority": "Current direct owner correction",
@@ -868,6 +868,61 @@
       "build": "PASS",
       "historicalDiffGuard": "PASS",
       "qualification": "Scope entry and role boundary plus affected collaboration. Positive first-name-only initial login/admin mutation not established."
+    },
+    "browser": {
+      "source": "e8367faf6f54d10a0b453b760d87123567228a93",
+      "applicationSource": "2345868c10b5422ff5ba9ad23a698e5d11713481",
+      "run": 47673294756,
+      "job": 146157221003,
+      "conclusion": "success",
+      "chromium": "PASS",
+      "webkit": "PASS",
+      "viewportWidths": [
+        320,
+        375,
+        390,
+        430,
+        768,
+        1024,
+        1440,
+        1920
+      ],
+      "assertions": [
+        "first-name-only form",
+        "no mandatory invitation field",
+        "unrecognized device fails closed",
+        "existing authenticated session continuity",
+        "all participant admin mutations denied",
+        "equal participation",
+        "private profile isolation",
+        "stale invitation fragment removed without session switch"
+      ],
+      "qualification": "Actual isolated browsers using synthetic established sessions. Not successful new-device initial entry, positive administrator mutation, live production, or complete revised-release acceptance."
+    },
+    "resourceObservation": {
+      "observedAt": "2026-12-06T16:29:39.518Z",
+      "workersRequests": 2532,
+      "d1Reads": 596485,
+      "d1Writes": 12420,
+      "doRawInvocations": 1033,
+      "doDurationGbSeconds": 42.33938496,
+      "d1Bytes": 1994752,
+      "workers": 9,
+      "d1": 6,
+      "doNamespaces": 5,
+      "deltaSincePreviousObservation": {
+        "d1Reads": 8666,
+        "d1Writes": 0,
+        "d1StorageBytes": 0,
+        "workersRequests": 0,
+        "doDurationGbSeconds": 0
+      },
+      "audit": {
+        "count": 6,
+        "complete": true,
+        "identifiedPlanChanges": 0
+      },
+      "qualification": "Delayed account-scope observations, not current plan or invoice certification; no production write, deployment or new resource during correction."
     }
   }
 }

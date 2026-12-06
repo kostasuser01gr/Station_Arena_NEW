@@ -17,7 +17,7 @@
       "scope": "19 approved real participants including owner; 37 recognition keys, 2 collision keys; private mapping unchanged. Mandatory invitation delivery superseded, previous provisioning denial remains binding."
     },
     "P02": {
-      "status": "IDENTITY_CONFLICT_OPEN_TARGETED_CORRECTION",
+      "status": "CORRECTED_HOSTED_PASS_INITIAL_IDENTITY_BLOCKED",
       "scope": "First-name-only normal UI and existing session recognition; new device without proof fail closed, optional existing recovery retained. Previously verified invitation API preserved but not a release prerequisite or normal UI path."
     },
     "P03": {
@@ -29,19 +29,19 @@
       "scope": "Personal workspace, persistent preferences, complete paginated attempts, goal/milestone summaries, resume links; combined owned history, lifetime totals, mastery and adaptive question selection"
     },
     "P05": {
-      "status": "ADMIN_BOUNDARY_CORRECTION_PENDING_TEST",
+      "status": "PARTICIPANT_BOUNDARY_HOSTED_PASS_ADMIN_MUTATION_BLOCKED",
       "scope": "Real registry-scoped team directory, goals/challenges/activities/announcements, operator creation/closure, transactional participant-reported completion and opt-in feed"
     },
     "P06": {
-      "status": "ADMIN_BOUNDARY_CORRECTION_PENDING_TEST",
+      "status": "PARTICIPANT_PRIVACY_BOUNDARY_HOSTED_PASS_ADMIN_MUTATION_BLOCKED",
       "scope": "Provenance-scoped team access and data separation; no private performance fields, opt-in named contributions, minimum 5 contributors and coarsened aggregates"
     },
     "P07": {
-      "status": "HOSTED_TARGETED_ACCESSIBILITY_VALIDATED",
+      "status": "CORRECTED_ENTRY_AND_TEAM_BROWSER_PASS",
       "scope": "Chromium/WebKit, eight widths, entry/recovery widths, four-theme contrast, keyboard focus/current navigation, reduced motion, activity timeline and cross-device preference refresh pass. Not formal full WCAG certification."
     },
     "P08": {
-      "status": "FROZEN_BASELINE_PRESERVED_CORRECTED_SOURCE_PENDING_TEST",
+      "status": "OWNER_CORRECTION_HOSTED_PASS_RELEASE_LOCKED",
       "scope": "Frozen source and 11 exact release files verified; V8-specific controlled admission; all five migrations applied once with unchanged preexisting fingerprints; postmigration usage within reserve. Private provisioning security stop; no upload or live acceptance."
     }
   },
@@ -51,6 +51,6 @@
   "canonicalMainSynchronized": false,
   "productionMutation": true,
   "migrationsApplied": true,
-  "next": "Recover targeted owner-correction browser acceptance. Owner decision required for first-name-only initial access vs independent private profile ownership; no unapproved new proof requirement. Supported admin mutation and private provisioning remain blocked.",
-  "executionStatus": "OWNER_CORRECTION_CANDIDATE_VALIDATION"
+  "next": "Owner decision required on independent first-device identity evidence compatible with the intended first-name-only UX; no extra mechanism implemented. Independently establish supported owner-specific ChatGPT admin authorization and secure private provisioning without retrying denied operation. Preserve exact 19-ID mapping, no invitation delivery prerequisite, no migration replay. New source requires corrected freeze and affected live/resource acceptance. Keep V7 active.",
+  "executionStatus": "BLOCKED_INITIAL_IDENTITY_AND_INDEPENDENT_ADMIN_AUTHORIZATION"
 }

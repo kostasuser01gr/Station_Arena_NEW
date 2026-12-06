@@ -20,9 +20,9 @@
     },
     {
       "id": "V8-ADMISSION",
-      "status": "RESOLVED_BOUNDED_ADMISSION",
+      "status": "BASELINE_ADMISSION_PRESERVED_CORRECTION_REVALIDATION_REQUIRED",
       "scope": "V8 financial admission",
-      "reason": "Owner-authorized V8-specific controlled methodology; fresh observations, historical Free continuity, unchanged resources and measured reserve corroborate bounded admission. Exact subscription/billing/shared DO storage not independently certified."
+      "reason": "Previous V8-specific controlled admission and completed migration evidence retained; new source not yet frozen or fully accepted. Observed reads within reserve, no additional writes or storage increase; current plan/billing/shared DO storage not certified."
     },
     {
       "id": "V8-RESIDUAL-ACCEPTANCE",
@@ -40,13 +40,13 @@
       "id": "V8-INITIAL-IDENTITY",
       "status": "OPEN_OWNER_DECISION",
       "scope": "First-name-only entry vs private ownership on an unrecognized device",
-      "reason": "Names are public/guessable recognition attributes; two alias collision keys; no independent ownership signal on a new browser. Cannot safely issue a session or choose a stable private profile. No extra participant mechanism authorized. Existing session and optional proof recovery preserved."
+      "reason": "Actual Chromium/WebKit confirms first-name-only form and existing secure session continuity; unrecognized device fails closed, no new session or arbitrary selection. First names alone cannot prove ownership (including unique aliases); two collision keys. Owner decision required before any extra participant-facing mechanism."
     },
     {
       "id": "V8-CHATGPT-ADMIN",
       "status": "OPEN_AUTHORIZED_MUTATION_CAPABILITY",
       "scope": "Independent owner administration",
-      "reason": "Authenticated Cloudflare connector and aggregate registry read verified, D1 scopes recorded; prior private provisioning denied. No supported app-specific owner mutation authorization established. All participant-cookie administration closed in corrected candidate; no new endpoint or infrastructure."
+      "reason": "Provider-authenticated aggregate registry read verified, D1 read/write scopes recorded; prior private provisioning denied. Corrected candidate rejects administrative creation/closure for all participant cookies in 9 targeted tests and both browser engines. No verified application-specific positive owner mutation. No new public admin endpoint."
     }
   ]
 }

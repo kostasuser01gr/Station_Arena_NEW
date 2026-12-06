@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "date": "2026-12-06",
+  "baseline": {
+    "main": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+    "deployedSource": "b4dabccd119cc091f959401ae68a1a4eeb0bbc19",
+    "versionId": "0bb94693-9f68-44a9-a138-4be870178eb5",
+    "deploymentId": "d1c05546-aaca-4493-9cbb-ecdb2d550e35",
+    "trafficPercent": 100,
+    "verifiedHistoricalGates": 25,
+    "providerReadback": "VERIFIED",
+    "rollback": "V6 unchanged"
+  },
+  "candidate": {
+    "branch": "v7-evolution",
+    "releaseAdmission": "LOCKED",
+    "verifiedWorkstreams": 0
+  },
+  "workstreams": {
+    "W01": {
+      "status": "RUNNING",
+      "increment": "Additive operator provenance registry and completed-attempt aggregate views; synthetic test added",
+      "next": "Inspect CI; establish trusted stable-ID provenance and production smoke policy; integrate only applicable global analytics"
+    },
+    "W02": {
+      "status": "RUNNING",
+      "increment": "Pure scoped quota advisory report and synthetic tests; provider release readback",
+      "next": "Inspect CI; collect bounded sanitized telemetry, implement operator runbook and verify plan evidence"
+    },
+    "W03": {
+      "status": "PLANNED"
+    },
+    "W04": {
+      "status": "PLANNED"
+    },
+    "W05": {
+      "status": "PLANNED"
+    },
+    "W06": {
+      "status": "PLANNED"
+    },
+    "W07": {
+      "status": "PLANNED"
+    },
+    "W08": {
+      "status": "PLANNED"
+    }
+  },
+  "constraints": {
+    "additionalEUR": 0,
+    "provider": "Cloudflare Free exclusively",
+    "ownerLocalExecution": false,
+    "content": "196 questions / 621 options / 12 categories unchanged",
+    "historicalRecords": "immutable"
+  },
+  "blockers": [
+    {
+      "id": "V7-RELEASE-PLAN",
+      "scope": "production admission only",
+      "status": "UNRESOLVED",
+      "reason": "Current account subscriptions GET returned 403; current applicable plan and all resource reserves not independently established"
+    },
+    {
+      "id": "V7-PROVENANCE",
+      "scope": "historical backfill only",
+      "status": "UNRESOLVED",
+      "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
+    }
+  ],
+  "next": "Read candidate push CI results; repair failures before workstream advancement. Then W01 trusted provenance and W02 telemetry. No production writes."
+}

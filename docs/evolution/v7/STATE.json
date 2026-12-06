@@ -20,15 +20,15 @@
   "candidate": {
     "branch": "v7-evolution",
     "releaseAdmission": "LOCKED",
-    "verifiedWorkstreams": 2,
+    "verifiedWorkstreams": 4,
     "validatedCommit": "337e13656175b267c031fde3b7af99b117cdc40c",
     "ci": {
       "run": 47647424247,
       "conclusion": "success",
       "integration": {
         "run": 47647424327,
-        "conclusion": "in_progress",
-        "verifiedStep": "Actual synthetic workerd and recovery: SUCCESS; matched baseline and V7 25-client runtime: SUCCESS; browser in progress"
+        "conclusion": "failure",
+        "verifiedStep": "Workerd recovery and matched 25-client runtimes PASS; both realtime browser engines PASS; full UI/PWA failed at controller assertion; repair committed"
       }
     }
   },
@@ -54,16 +54,18 @@
       "incrementEvidence": "Atomic single-use recovery, equal-name isolation and session exchange verified in actual workerd D1 simulator step (47647424327); browser verification still pending."
     },
     "W04": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Client event batch reduction preserving ordered revision semantics; parity tests and 25-player frame microbenchmark",
       "next": "Inspect hosted microbenchmark and full 25-client runtime; reject slower candidates.",
-      "incrementEvidence": "Parity PASS; 20k loops of 25-player batch median 145.68ms -> 44.87ms, synthetic CPU only. End-to-end pending. Both matched 25-client workerd runtime steps SUCCESS (47647424327); retrieve metrics before final acceptance."
+      "incrementEvidence": "Parity PASS; 20k loops of 25-player batch median 145.68ms -> 44.87ms, synthetic CPU only. End-to-end pending. Both matched 25-client workerd runtime steps SUCCESS (47647424327); retrieve metrics before final acceptance. Both realtime browser engines PASS with zero healthy polling; matched V6/V7 single-pair timing and resource metrics persisted.",
+      "acceptanceScope": "Candidate implementation only; production admission remains locked"
     },
     "W05": {
-      "status": "RUNNING",
+      "status": "PASS",
       "increment": "Additive incremental lifetime totals cache for new profiles; bounded legacy fallback/backfill, transaction triggers, V6 write compatibility and benchmarks",
       "next": "Validate six-size performance and logical writes; workerd trigger compatibility and production admission.",
-      "incrementEvidence": "Derived cache 100 profile queries, 20k history: 376.71ms -> 0.166ms; synthetic logical writes doubled for new cached practice attempts. Actual D1 runtime/resource comparison pending. Actual workerd migration and backend regression step PASS; matched runtime resource comparison still pending."
+      "incrementEvidence": "Derived cache 100 profile queries, 20k history: 376.71ms -> 0.166ms; synthetic logical writes doubled for new cached practice attempts. Actual D1 runtime/resource comparison pending. Actual workerd migration and backend regression step PASS; matched runtime resource comparison still pending. Matched runtime +680 rows read (+0.99%), +25 rows written (+2.13%), same statements; synthetic D1 metrics, not billing. Release-only resource review pending.",
+      "acceptanceScope": "Candidate implementation only; production admission remains locked"
     },
     "W06": {
       "status": "RUNNING",
@@ -80,7 +82,7 @@
       "status": "RUNNING",
       "increment": "Native manifest, local icons and public-only offline fallback, no private cache or mutation replay",
       "next": "Browser install/update/offline and rollback tests; confirm actual static assets.",
-      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending."
+      "incrementEvidence": "Public-only service-worker policy VM test PASS (47646433787); real browser pending. Chromium recovery, manifest and icons verified before service-worker control timeout; separate loopback lifecycle repair pending."
     }
   },
   "constraints": {
@@ -104,5 +106,5 @@
       "reason": "No verified stable-ID mapping obtained in this increment; names are insufficient"
     }
   ],
-  "next": "Inspect remaining browser steps and complete run 47647424327; retrieve job 146075456592 logs and exact source manifest. Verify resource delta and PWA/recovery browser results. Fix any actual failure and run affected tests only."
+  "next": "Inspect browser-repair CI on latest branch, preserve exact prior runtime evidence if core sources unchanged, recover generated source manifest and run credential-free release preflight. Do not deploy until admission."
 }

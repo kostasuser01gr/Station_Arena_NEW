@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync,readdirSync,statSync} from 'node:fs';
 import {createServer} from 'node:https';
+import {createServer as createLoopbackServer} from 'node:http';
 import {Readable} from 'node:stream';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -23,6 +24,70 @@ async function fixture(){
   const server=createServer(tls,async(req,res)=>{try{const r=new Request('https://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})});const result=await worker.fetch(r,env);res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));}catch(e){res.writeHead(500);res.end('Test server failure');console.error(e)}});
   await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok)});
   return {db,server,url:'https://127.0.0.1:'+server.address().port};
+}
+// Loopback HTTP is a potentially trustworthy origin in browsers. No authentication,
+// production data or TLS exceptions are used for the service-worker lifecycle fixture.
+async function checkPwaLifecycle(browser,name){
+  let version=1,offline=false,rollback=false,posts=0;
+  const workerBytes=readFileSync(resolve(root,'sa-offline-sw.js'),'utf8');
+  assert.match(workerBytes,/offline-v7-1/);
+  const server=createLoopbackServer((req,res)=>{
+    const u=new URL(req.url,'http://127.0.0.1');
+    const send=(status,type,body)=>{res.writeHead(status,{'Content-Type':type,'Cache-Control':'no-store'});res.end(body)};
+    if(offline){req.socket.destroy();return}
+    if(u.pathname==='/api/me')return send(401,'application/json','{"error":"Not authenticated"}');
+    if(u.pathname==='/api/pwa-probe'){
+      if(req.method==='POST')posts++;
+      return send(200,'application/json','{"syntheticPrivate":"never-cache-this"}');
+    }
+    if(u.pathname==='/sa-offline-sw.js'){
+      if(rollback)return send(404,'text/plain','Not found');
+      return send(200,'text/javascript',workerBytes.replace('offline-v7-1','offline-v7-'+version));
+    }
+    if(rollback&&u.pathname==='/')return send(200,'text/html','<!doctype html><title>Rollback fixture</title><h1>V6 rollback fixture</h1>');
+    const file=resolve(root,'.'+u.pathname);
+    if(file!==root&&!file.startsWith(root+sep))return send(403,'text/plain','Forbidden');
+    try{const p=statSync(file).isFile()?file:resolve(root,'index.html');send(200,mime[extname(p)]||'application/octet-stream',readFileSync(p))}
+    catch{return send(404,'text/plain','Not found')}
+  });
+  await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok)});
+  const url='http://127.0.0.1:'+server.address().port+'/';
+  const ctx=await browser.newContext({viewport:{width:375,height:844},serviceWorkers:'allow'});
+  try{
+    let page=await ctx.newPage();page.setDefaultTimeout(20000);
+    await page.goto(url);await page.locator('#player-name').waitFor();
+    assert.equal(await page.evaluate(()=>window.isSecureContext&&'serviceWorker' in navigator),true,name+' loopback secure context');
+    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration('/'))?.active);
+    // A fresh navigation, rather than a hard reload, establishes real control.
+    await page.close();page=await ctx.newPage();page.setDefaultTimeout(20000);
+    await page.goto(url);await page.locator('#player-name').waitFor();
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    const cacheState=()=>page.evaluate(async()=>{const out={};for(const k of await caches.keys())if(k.startsWith('station-arena-new:offline-'))out[k]=(await (await caches.open(k)).keys()).map(r=>new URL(r.url).pathname).sort();return out});
+    assert.deepEqual(await cacheState(),{'station-arena-new:offline-v7-1':['/offline.html']});
+    assert.equal(await page.evaluate(async()=>(await (await fetch('/api/pwa-probe')).json()).syntheticPrivate),'never-cache-this');
+    assert.equal(await page.evaluate(async()=>(await fetch('/api/pwa-probe',{method:'POST',body:'synthetic'})).status),200);
+    assert.equal(posts,1);
+    offline=true;
+    assert.equal(await page.evaluate(async()=>{try{await fetch('/api/pwa-probe',{method:'POST',body:'offline'});return false}catch{return true}}),true);
+    await page.goto(url);await page.getByRole('heading',{name:'Εκτός σύνδεσης / Offline'}).waitFor();
+    assert.equal(await page.locator('.app-shell').count(),0);
+    offline=false;
+    await page.goto(url);await page.locator('#player-name').waitFor();assert.equal(posts,1);
+    assert.deepEqual(await cacheState(),{'station-arena-new:offline-v7-1':['/offline.html']});
+    // A byte-changed candidate must wait while a controlled page remains open.
+    version=2;
+    await page.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration('/');await reg.update()});
+    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration('/'))?.waiting);
+    assert.equal(await page.locator('#player-name').count(),1);
+    await page.close();page=await ctx.newPage();page.setDefaultTimeout(20000);
+    await page.goto(url);await page.locator('#player-name').waitFor();
+    await page.waitForFunction(async()=>{const ks=await caches.keys();return ks.includes('station-arena-new:offline-v7-2')&&!ks.includes('station-arena-new:offline-v7-1')});
+    assert.deepEqual(await cacheState(),{'station-arena-new:offline-v7-2':['/offline.html']});
+    rollback=true;await page.goto(url);await page.getByRole('heading',{name:'V6 rollback fixture'}).waitFor();
+    assert.equal(await page.evaluate(async()=>(await fetch('/api/pwa-probe')).status),200);
+    assert.deepEqual(await cacheState(),{'station-arena-new:offline-v7-2':['/offline.html']});
+    console.log(JSON.stringify({browser:name,scenario:'v7-pwa-lifecycle',result:'PASS',actualController:true,offlinePublicOnly:true,privateCacheAbsent:true,mutationReplay:false,updateWaiting:true,oldCacheRetired:true,rollbackNetworkFirst:true,qualification:'secure loopback browser lifecycle; synthetic rollback HTML, not provider deployment'}));
+  }finally{offline=false;await ctx.close();server.closeAllConnections();await new Promise(ok=>server.close(ok))}
 }
 const widths=[320,375,390,430,768,1024,1440,1920];
 async function noOverflow(page,label){
@@ -254,20 +319,8 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       const manifest=await a.evaluate(async()=>await (await fetch('/manifest.webmanifest')).json());
       assert.equal(manifest.display,'standalone');assert.equal(manifest.scope,'/');assert.equal(manifest.icons.length,2);
       for(const icon of manifest.icons){const size=await a.evaluate(async src=>{const image=new Image();image.src=src;await image.decode();return [image.naturalWidth,image.naturalHeight]},icon.src);assert.equal(size.join('x'),icon.sizes)}
-      const swSupported=await a.evaluate(()=>('serviceWorker' in navigator)&&window.isSecureContext);
-      if(swSupported){
-        await a.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration('/'))?.active,{},{timeout:20000});
-        await a.reload();await a.locator('.app-shell').waitFor();
-        await a.waitForFunction(()=>!!navigator.serviceWorker.controller);
-        const keys=await a.evaluate(async()=>{const out=[];for(const k of await caches.keys())if(k.startsWith('station-arena-new:offline-'))for(const r of await (await caches.open(k)).keys())out.push(new URL(r.url).pathname);return out.sort()});
-        assert.deepEqual(keys,['/offline.html']);
-        await v7.setOffline(true);
-        try{await a.goto(url);await a.getByRole('heading',{name:'Εκτός σύνδεσης / Offline'}).waitFor();assert.equal(await a.locator('.app-shell').count(),0)}
-        finally{await v7.setOffline(false)}
-        await a.goto(url);await a.locator('.app-shell').waitFor();
-        assert.equal((await a.evaluate(async()=>await (await fetch('/api/me',{cache:'no-store'})).json())).profile.id,original.profile.id);
-      }
-      console.log(JSON.stringify({browser:name,scenario:'v7-recovery-pwa',result:'PASS',recovery:'PASS',manifest:'PASS',icons:'PASS',serviceWorker:swSupported?'PASS':'UNSUPPORTED',noPrivateCache:swSupported?'PASS':'NOT_EXECUTED'}));
+      console.log(JSON.stringify({browser:name,scenario:'v7-recovery-manifest',result:'PASS',recovery:'PASS',manifest:'PASS',icons:'PASS'}));
+      await checkPwaLifecycle(browser,name);
     }finally{await v7.close();await restored.close()}
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:name,result:'PASS',widths,practice:1,examAnswers:5,multiplayerBrowserParticipants:2,reconnect:'PASS',persistentXP:720,pageErrors:errors.length}));

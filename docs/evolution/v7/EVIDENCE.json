@@ -106,7 +106,7 @@
     {
       "commit": "337e13656175b267c031fde3b7af99b117cdc40c",
       "run": 47647424327,
-      "conclusion": "in_progress",
+      "conclusion": "failure",
       "verifiedSteps": [
         "frozen V6 evidence diff",
         "frozen lockfile install",
@@ -115,9 +115,51 @@
         "production build",
         "actual workerd D1 synthetic regression and recovery",
         "Matched V6 baseline 25-client runtime",
-        "Actual V7 25-client realtime and resilience"
+        "Actual V7 25-client realtime and resilience",
+        "Chromium and WebKit production realtime browser integration: PASS, no healthy polling, reconnect, three sockets each, no overflow/page errors"
       ],
-      "remaining": "Chromium/WebKit and actual realtime browser step; full log metrics pending."
+      "failure": "UI/PWA browser scenario Chromium HTTPS reload never obtained service worker controller, line 261, after recovery, recommendations and manifest/icon assertions; WebKit full UI skipped by fail-fast script",
+      "measurements": {
+        "v6": {
+          "elapsedMs": 57949,
+          "requests": 286,
+          "gets": 150,
+          "posts": 136,
+          "frames": 3275,
+          "events": 3275,
+          "uniqueAnswers": 125,
+          "journalRevisions": 156,
+          "pointsPerPlayer": 600,
+          "roundSyncMaxMs": 358,
+          "answerConvergenceMaxMs": 3786,
+          "d1RowsRead": 68543,
+          "d1RowsWritten": 1175,
+          "d1Statements": 2359
+        },
+        "v7": {
+          "elapsedMs": 54888,
+          "requests": 286,
+          "gets": 150,
+          "posts": 136,
+          "frames": 3275,
+          "events": 3275,
+          "uniqueAnswers": 125,
+          "journalRevisions": 156,
+          "pointsPerPlayer": 600,
+          "roundSyncMaxMs": 352,
+          "answerConvergenceMaxMs": 526,
+          "ackSamples": 125,
+          "ackP50Ms": 204.421,
+          "ackP95Ms": 453.892,
+          "ackP99Ms": 479.303,
+          "ackMaxMs": 479.665,
+          "d1RowsRead": 69223,
+          "d1RowsWritten": 1200,
+          "d1Statements": 2359
+        },
+        "qualification": "One matched synthetic workerd pair, not production timing or provider billed usage. Timing variation not causal evidence; candidate frame microbenchmark separate."
+      },
+      "repair": "Separate secure loopback HTTP service-worker fixture using actual built bytes; test control, offline fallback, private cache absence, POST non-replay, waiting update and network-first synthetic rollback. Keep authenticated recovery on HTTPS; no TLS downgrade."
     }
   ],
   "providerInventory": {

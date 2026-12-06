@@ -4,7 +4,6 @@ on:
     branches: [v7-evolution]
     paths:
       - '.github/workflows/v7-integration.yml'
-      - 'docs/SOURCE_MANIFEST.json'
       - 'src/**'
       - 'public/**'
       - 'worker/**'
@@ -53,20 +52,28 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
           npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/sa-test.key" -out "$RUNNER_TEMP/sa-test.crt"
+      - name: Check whether already validated runtime inputs changed
+        id: runtime_delta
+        run: |
+          if git diff --quiet 337e13656175b267c031fde3b7af99b117cdc40c HEAD -- src public worker migrations integration index.html package.json pnpm-lock.yaml; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Actual synthetic workerd and recovery
-        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' && steps.runtime_delta.outputs.changed == 'true' }}
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/workerd.mjs
       - name: Matched V6 baseline 25-client runtime
-        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' && steps.runtime_delta.outputs.changed == 'true' }}
         run: |
           git worktree add --detach "$RUNNER_TEMP/sa-v6" 3957dd6e4d6694319bf39eaa9b119dbea80988df
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           cd "$RUNNER_TEMP/sa-v6"
           node integration/realtime-production.mjs
       - name: Actual V7 25-client realtime and resilience
-        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' && steps.runtime_delta.outputs.changed == 'true' }}
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/realtime-production.mjs
@@ -74,7 +81,7 @@ jobs:
         if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt" node tests/browser.e2e.mjs
       - name: Actual production realtime browser integration
-        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime_setup.outcome == 'success' && steps.runtime_delta.outputs.changed == 'true' }}
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/realtime-browser.mjs

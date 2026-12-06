@@ -61,6 +61,6 @@
   ".github/workflows/ci.yml": "0cced9b32371784614396fb279641845e5e9a3e5e8ec0576a54b9ab574778bde",
   "integration/realtime-browser.mjs": "eaa17526d25d47df9f571c248776f393b013ebd5445d3852d439b80dd381cb5c",
   "integration/realtime-production-fixture.mjs": "043e14825636f1f6c010867fd35c7584f58b8c6d0989478664039af565e248ad",
-  "integration/realtime-production.mjs": "4af9c4965e45381cc1c329f331d9ffea11dd77776211000dc4e070fb2d6bb4f1",
-  "worker/realtime.mjs": "69cb5dd30953e3d5793977d624936cc025ecf3fca3622e10e0e881d0bcd26e07"
+  "integration/realtime-production.mjs": "89d354b9089fcae908d8b9ca41ce2a5acba4784da3cb4662d6ba96d04847d950",
+  "worker/realtime.mjs": "f907e6f4aea6ab9d78d019f689128ebf02f3e5e7f50b9caf7067467842f94cd8"
 }

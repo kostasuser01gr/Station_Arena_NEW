@@ -1210,5 +1210,48 @@
         "logs": "Unavailable while running (404 BlobNotFound)"
       }
     }
+  },
+  "terminalApi": {
+    "run": 47659764448,
+    "job": 146114371975,
+    "conclusion": "cancelled",
+    "cause": "Runner did not exit after all API PASS assertions; exact process handle cause not proven. Browser step skipped.",
+    "assets": {
+      "status": "PASS",
+      "exactAssetHashes": 9,
+      "directAndSpaRoutes": 3,
+      "offlineStatus": 200,
+      "offlineRedirect": false
+    },
+    "api": {
+      "status": "PASS",
+      "participants": 25,
+      "rounds": 5,
+      "uniqueAnswers": 125,
+      "journalRevision": 156,
+      "duplicateAcks": 5,
+      "concurrent25Open": true,
+      "leaderboard": "PASS",
+      "profileHistory": "PASS",
+      "interruptionRecovered": true,
+      "roundLatencyMaxMs": 1963,
+      "answerLatencyMaxMs": 3139,
+      "requests": 475,
+      "security": "PASS",
+      "recovery": "PASS",
+      "spacedPractice": "PASS",
+      "lifetimeTotals": "PASS"
+    },
+    "provenance": {
+      "status": "PASS",
+      "exactHashMatched": 25,
+      "inserted": 25,
+      "unknown": 171,
+      "testAttempts": 131,
+      "foreignKeyViolations": 0,
+      "noNamesUsed": true
+    },
+    "browser": "SKIPPED_PENDING",
+    "noRepeatedWorkload": true
   }
 }

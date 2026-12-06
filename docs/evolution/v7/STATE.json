@@ -367,6 +367,49 @@
           "logs": "Unavailable while running (404 BlobNotFound)"
         }
       }
+    },
+    "terminalApi": {
+      "run": 47659764448,
+      "job": 146114371975,
+      "conclusion": "cancelled",
+      "cause": "Runner did not exit after all API PASS assertions; exact process handle cause not proven. Browser step skipped.",
+      "assets": {
+        "status": "PASS",
+        "exactAssetHashes": 9,
+        "directAndSpaRoutes": 3,
+        "offlineStatus": 200,
+        "offlineRedirect": false
+      },
+      "api": {
+        "status": "PASS",
+        "participants": 25,
+        "rounds": 5,
+        "uniqueAnswers": 125,
+        "journalRevision": 156,
+        "duplicateAcks": 5,
+        "concurrent25Open": true,
+        "leaderboard": "PASS",
+        "profileHistory": "PASS",
+        "interruptionRecovered": true,
+        "roundLatencyMaxMs": 1963,
+        "answerLatencyMaxMs": 3139,
+        "requests": 475,
+        "security": "PASS",
+        "recovery": "PASS",
+        "spacedPractice": "PASS",
+        "lifetimeTotals": "PASS"
+      },
+      "provenance": {
+        "status": "PASS",
+        "exactHashMatched": 25,
+        "inserted": 25,
+        "unknown": 171,
+        "testAttempts": 131,
+        "foreignKeyViolations": 0,
+        "noNamesUsed": true
+      },
+      "browser": "SKIPPED_PENDING",
+      "noRepeatedWorkload": true
     }
   },
   "workstreams": {
@@ -454,7 +497,7 @@
       "reason": "Authorized provider HTML handling none; existing version 8 at 100%; exact affected route/asset step passed, terminal API/browser acceptance remains pending."
     }
   ],
-  "next": "Resume existing run 47659764448, job 146114371975; wait for its terminal evidence without repeating migrations, upload, routing change, or live tests. If the run's API assertions completed but runner exit hangs, inspect complete logs and resolve only the demonstrated harness issue; do not re-run accepted workload. Browser gate, stable-ID provenance and final usage/terminal records remain. Restore V6 on material regression.",
+  "next": "Run only skipped Chromium/WebKit browser scope; exact ID classification and final provider telemetry, canonical main promotion after acceptance.",
   "production": {
     "versionId": "967e6c2e-dd1d-42d0-b23c-e44dc7f30b29",
     "deploymentId": "4fc67e82-9995-4104-8474-c8251e278b22",

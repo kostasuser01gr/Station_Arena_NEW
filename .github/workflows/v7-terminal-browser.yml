@@ -1,0 +1,56 @@
+name: V7 terminal browser-only acceptance
+on:
+  push:
+    branches: [v7-evolution]
+    paths: ['.github/workflows/v7-terminal-browser.yml']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-v7-browser-once
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.event.repository.private == false && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    env:
+      SA_LIVE_APPROVED: '1'
+      SA_DEPLOYMENT_ORIGIN: 'https://station-arena-new.kostasfoskolakis19.workers.dev'
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Affected live browser recovery and offline acceptance
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/sa-browser" --no-audit --no-fund --save-exact playwright@1.65.0
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs"
+          "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
+          cat > "$RUNNER_TEMP/v7-browser.mjs" <<'SA_BROWSER'
+          import {createHash} from 'node:crypto';
+          import {pathToFileURL} from 'node:url';
+          const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+          const url=process.env.SA_DEPLOYMENT_ORIGIN;
+          const check=(x,c)=>{if(!x)throw Error(c)};
+          const me=p=>p.evaluate(async()=>await (await fetch('/api/me',{cache:'no-store'})).json());
+          const overflow=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
+          for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+           let browser,ctx,restored,stage='launch';
+           try{
+           browser=await engine.launch({headless:true});ctx=await browser.newContext({viewport:{width:375,height:844},reducedMotion:'reduce',serviceWorkers:'allow'});restored=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'allow'});
+           let a=await ctx.newPage();const b=await restored.newPage();for(const p of [a,b])p.setDefaultTimeout(20000);
+           stage='login';await a.goto(url);await a.locator('#player-name').waitFor();check(await a.locator('.entry-form input').count()===1,'name_only');await a.locator('#player-name').fill('SAV7RepairBrowser'+name);
+           const login=a.waitForResponse(r=>r.url().endsWith('/api/login')&&r.request().method()==='POST');await a.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();
+           const d=await (await login).json();console.log('SA_V7_TEST_ID_SHA256 '+createHash('sha256').update(d.profile.id).digest('hex'));await a.locator('.app-shell').waitFor();const original=await me(a);
+           stage='recovery';await a.locator('.top-actions .avatar').click();await a.getByRole('button',{name:'Δημιουργία / αντικατάσταση'}).click();const issued=a.locator('#issued-recovery');await issued.waitFor();const code=await issued.inputValue();check(/^[a-f0-9]{64}$/.test(code),'recovery_shape');check(!(await a.evaluate(s=>JSON.stringify({...localStorage,...sessionStorage}).includes(s),code)),'secret_storage');check(await overflow(a),'mobile_overflow');await a.getByRole('button',{name:'Απόκρυψη',exact:true}).click();
+           await b.goto(url);await b.locator('#player-name').waitFor();await b.locator('.recovery-panel summary').click();await b.locator('#recovery-code').fill(code);await b.getByRole('button',{name:'Ανάκτηση',exact:true}).click();await b.locator('.app-shell').waitFor();check((await me(b)).profile.id===original.profile.id,'identity');
+           stage='recommendations';await b.getByRole('navigation',{name:'Primary',exact:true}).getByRole('button',{name:'Μάθηση',exact:true}).click();await b.locator('.recommendation-card').waitFor();check(await overflow(b),'desktop_overflow');await b.setViewportSize({width:375,height:844});check(await overflow(b),'recommendation_overflow');
+           stage='manifest';const m=await a.evaluate(async()=>await(await fetch('/manifest.webmanifest')).json());check(m.display==='standalone'&&m.scope==='/'&&m.icons.length===2,'manifest');for(const icon of m.icons){const size=await a.evaluate(async src=>{const i=new Image();i.src=src;await i.decode();return [i.naturalWidth,i.naturalHeight]},icon.src);check(size.join('x')===icon.sizes,'icon');}
+           stage='service_worker';await a.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration('/'))?.active,{},{timeout:20000});await a.close();a=await ctx.newPage();a.setDefaultTimeout(20000);await a.goto(url);await a.waitForFunction(()=>!!navigator.serviceWorker.controller);const cached=await a.evaluate(async()=>{const out=[];for(const k of await caches.keys())for(const r of await(await caches.open(k)).keys())out.push(new URL(r.url).pathname);return out.sort()});check(JSON.stringify(cached)==='["/offline.html"]','public_only_cache');check((await me(a)).profile.id===original.profile.id,'online_identity');
+           stage='offline';await ctx.setOffline(true);await a.goto(url);await a.getByRole('heading',{name:'Εκτός σύνδεσης / Offline'}).waitFor();await ctx.setOffline(false);await a.goto(url);await a.locator('.app-shell').waitFor();check((await me(a)).profile.id===original.profile.id,'restored_identity');
+           console.log(JSON.stringify({scenario:'v7_live_browser',browser:name,result:'PASS',recovery:'PASS',recommendation:'PASS',responsive:'PASS',manifest:'PASS',serviceWorker:'PASS',offline:'PASS',publicOnlyCache:'PASS'}));
+           }catch(e){console.error(JSON.stringify({scenario:'v7_live_browser',browser:name,result:'FAIL',stage,code:/^[a-zA-Z0-9_]+$/.test(String(e.message))?e.message:'sanitized_failure'}));process.exitCode=1;break}
+           finally{for(const c of [ctx,restored])if(c){await c.setOffline(false).catch(()=>{});await c.request.post(url+'/api/logout',{headers:{Origin:url},data:{},timeout:8000}).catch(()=>{});await c.close().catch(()=>{})}await browser?.close().catch(()=>{})}
+          }
+          SA_BROWSER
+          node "$RUNNER_TEMP/v7-browser.mjs"

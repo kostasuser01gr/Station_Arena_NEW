@@ -1,9 +1,11 @@
 name: Cloudflare deployment preflight (no writes)
 on:
   push:
-    branches: [main]
+    branches: [main, realtime-convergence-20261206]
     paths:
       - 'cloudflare.config.ts'
+      - 'worker/**'
+      - 'migrations/**'
       - 'deployment/vite.config.ts'
       - 'deployment/package.json'
       - 'deployment/pnpm-lock.yaml'
@@ -16,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: station-arena-deployment-preflight
+  group: station-arena-deployment-preflight-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   dry-run:
@@ -98,6 +100,8 @@ jobs:
           for(const required of [base+'/config.json',worker+'/worker.config.json',worker+'/bundle/index.js',worker+'/assets/index.html']){
             if(!fs.existsSync(required)||!fs.statSync(required).isFile())throw Error('Missing build output: '+required);
           }
+          const compiled=JSON.parse(fs.readFileSync(worker+'/worker.config.json','utf8'));
+          console.log(JSON.stringify({scope:'synthetic generated Worker configuration',configuration:compiled}));
           const paths=walk(base);
           const migrations=fs.readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort().map(x=>'migrations/'+x);
           console.log(JSON.stringify({result:'PASS',scope:'synthetic dry-run build evidence only',sourceCommit:process.env.GITHUB_SHA,dependencyInputs:['deployment/package.json','deployment/pnpm-lock.yaml'].map(p=>({path:p,sha256:hash(p)})),files:paths.map(p=>({path:p,sha256:hash(p),bytes:fs.statSync(p).size})),migrations:migrations.map(p=>({path:p,sha256:hash(p)})),production:false}));

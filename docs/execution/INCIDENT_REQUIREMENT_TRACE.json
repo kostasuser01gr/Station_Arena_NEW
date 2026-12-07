@@ -1066,7 +1066,7 @@
     {
       "id": "ADM-01",
       "requirement": "Independent Administration",
-      "status": "BLOCKED_CURRENT",
+      "status": "EXCLUDED_FROM_CORE_SCOPE",
       "source": [
         {
           "path": "admin/v8-domain.mjs",
@@ -1095,8 +1095,9 @@
       ],
       "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
       "integration_evidence": [],
-      "production_verification": "Not established for the permanent replacement",
-      "next": "Preserve synthetic 4/4; authorized independent owner authenticator, adapter and invocation receipt not available. Never use participant auth."
+      "production_verification": "Not applicable to current Core; Administration inactive.",
+      "next": "Explicit owner scope amendment, 2026-12-07. Historical code and synthetic evidence preserved. Administration remains inactive and inaccessible; no credential enrollment, public endpoint, or further Administration development in this release.",
+      "core_gate": false
     },
     {
       "id": "VAL-25",
@@ -1472,9 +1473,12 @@
     "independent_review": "Three-way package review found non-conflicting behavior already incorporated: exact authenticated reload, station-day analytics/daily missions, learner errors and accessibility improvements, current participant history semantics, withdrawn-exam recovery, and validated session/host protections. Managed recovery supersedes draft legacy behavior. Exclude legacy deadline auto-advance by design to preserve emergency protection. This is not a request to merge or deploy main."
   },
   "independent_administration_current": {
-    "state": "NOT_ADMITTED",
+    "state": "EXCLUDED_FROM_CORE_SCOPE",
+    "blocks_core": false,
+    "active": false,
     "synthetic": "47679067958 job 146175598487 4/4 retained",
-    "blocker": "No independently enrolled owner credential and approved exact application invocation. Provider account access and participant authentication cannot confer owner authority. Current Core changes do not expose administration."
+    "prior_admission_limitation": "No independently enrolled owner credential and approved exact application invocation. Provider account access and participant authentication cannot confer owner authority. Current Core changes do not expose administration.",
+    "scope_decision": "Explicit owner scope amendment, 2026-12-07. Historical code and synthetic evidence preserved. Administration remains inactive and inaccessible; no credential enrollment, public endpoint, or further Administration development in this release."
   },
   "latest_hosted_acceptance_exact_source": {
     "source": "3ac51a5341c0789d3535d89f9028881c4ccf0013",
@@ -1625,11 +1629,36 @@
   },
   "terminal_provider_gate": {
     "status": "NO_GO_PROVIDER_PROVISIONING",
-    "owner_scope": "Conditional authorization retained: one private Preview, one synthetic-only D1, its local DO, dedicated hostname Access only; no Worker-level/account-wide or unrelated change. EUR 0.00.",
+    "owner_scope": "One private Preview, one synthetic-only D1 database and one Preview-local DO remain conditional on current zero-cost evidence and explicit provider permissions. Zero Trust activation, payment details, paid fallback and production or account-wide changes are denied. Preview-only OIDC is not admission; genuine protection before Worker invocation remains mandatory.",
     "access_lookup": "Read-only exact-hostname Access app lookup returned HTTP 403; actual policy and edit capability not verified.",
     "financial": "No current Workers/D1/DO/Zero Trust Plan/Usage and applicable remaining account allowance established. Historical evidence retained privately; no denied billing retry, activation or plan change.",
     "preview_urls": "Previously read disabled; do not broaden parent routing or public ingress.",
     "production": "Unchanged emergency deployment; no writes, resources, live tests, release freeze or main change.",
-    "next": "Obtain current allowance evidence and scoped provider/Access authority; then independently verify exact hostname authentication and independent D1/DO readback before authorized synthetic tests."
+    "next": "Obtain current allowance evidence and scoped provider/Access authority; then independently verify exact hostname authentication and independent D1/DO readback before authorized synthetic tests.",
+    "historical_owner_scope": "Conditional authorization retained: one private Preview, one synthetic-only D1, its local DO, dedicated hostname Access only; no Worker-level/account-wide or unrelated change. EUR 0.00."
+  },
+  "current_core_release": {
+    "scope": {
+      "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "blocks_core": false,
+      "active": false,
+      "owner_credential_enrollment": false,
+      "public_endpoint": false,
+      "development_authorized": false
+    },
+    "verified_candidate": {
+      "commit": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "ci": {
+        "application": 47881159944,
+        "workerd": 47881159927,
+        "no_write_preflight": 47881159984,
+        "status": "SUCCESS"
+      },
+      "evidence_scope": "HOSTED_SYNTHETIC_AND_NO_WRITE_PREFLIGHT_ONLY"
+    },
+    "owner_decision_date": "2026-12-07",
+    "admission": "NO_GO_PROVIDER_ADMISSION",
+    "next": "NO-GO: verify current zero-cost provider admission and a supported, authorized exact-hostname ingress that protects before Worker invocation without payment details, then verify disjoint synthetic D1 and Preview-local Durable Object identities before any test writes. Preserve emergency protection; actual live 25-client acceptance and managed-aware rollback/forward recovery remain mandatory. No production freeze for traffic, deployment, or main synchronization until all Core gates pass."
   }
 }

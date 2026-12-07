@@ -5278,11 +5278,9 @@
       }
     },
     "pending": [
-      "Hosted browser and exact candidate CI readback",
       "Managed lobby browser lifecycle and WebKit/PWA acceptance",
       "Full bilingual screen, identity, accessibility and application reliability audit",
-      "Financial admission, additive schema/rollback rehearsal and controlled isolated 25-client live acceptance",
-      "Independent Administration authorization and invocation; separate from Core"
+      "Financial admission, additive schema/rollback rehearsal and controlled isolated 25-client live acceptance"
     ],
     "latest_admission_checkpoint": {
       "record": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
@@ -5303,7 +5301,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Continue with dated proof of the current plan and allowance, then independently authorize a named private Preview and distinct test D1. Verify both binding IDs and test access before any writes or provider load. Preserve the active emergency runtime; no deployment, freeze for traffic, or main synchronization until actual provider rollback and live acceptance pass. Independent Administration remains separate.",
+    "next_eligible_action": "NO-GO: verify current zero-cost provider admission and a supported, authorized exact-hostname ingress that protects before Worker invocation without payment details, then verify disjoint synthetic D1 and Preview-local Durable Object identities before any test writes. Preserve emergency protection; actual live 25-client acceptance and managed-aware rollback/forward recovery remain mandatory. No production freeze for traffic, deployment, or main synchronization until all Core gates pass.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -5337,7 +5335,26 @@
       "browser": 47861557507,
       "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
-    "current_cloudflare_admission": "NO_GO: no verified isolated testing resources; cost unverified"
+    "current_cloudflare_admission": "NO_GO: no verified isolated testing resources; cost unverified",
+    "core_administration_scope": {
+      "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "blocks_core": false,
+      "active": false,
+      "owner_credential_enrollment": false,
+      "public_endpoint": false,
+      "development_authorized": false
+    },
+    "verified_core_candidate": {
+      "commit": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "ci": {
+        "application": 47881159944,
+        "workerd": 47881159927,
+        "no_write_preflight": 47881159984,
+        "status": "SUCCESS"
+      },
+      "evidence_scope": "HOSTED_SYNTHETIC_AND_NO_WRITE_PREFLIGHT_ONLY"
+    }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

@@ -575,7 +575,13 @@
       "browser": 47861557507,
       "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
-    "current_cloudflare_admission": "NO_GO: no verified isolated testing resources; cost unverified"
+    "current_cloudflare_admission": "NO_GO: no verified isolated testing resources; cost unverified",
+    "preview_conditional_admission": {
+      "status": "NO_GO_PROVIDER_PROVISIONING",
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json#preview_conditional_admission",
+      "owner_scope_already_granted_conditionally": true,
+      "remaining": "Verify current plan and allowance, scoped provider permissions and private Preview access; then prove distinct provider binding identities."
+    }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

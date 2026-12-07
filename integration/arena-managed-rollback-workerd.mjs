@@ -9,13 +9,21 @@ import {migrationStatements} from './v7-migrations.mjs';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
 const scratch=mkdtempSync(join(tmpdir(),'arena-managed-rollback-'));
 const database=randomUUID(),base='http://station-arena.test';
-const files=readdirSync('worker').filter(p=>p.endsWith('.mjs')).map(p=>'worker/'+p);
-const options=rollback=>convertV4MiniflareOptions({
- modules:[rollback?'integration/arena-rollback-fixture.mjs':'integration/arena-model-fixture.mjs',...files].map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),
- modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',
- bindings:{SA_ARENA_MODEL:rollback?'0':'1'},d1Databases:{DB:database},d1Persist:join(scratch,'d1'),
- durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:join(scratch,'do')
-});
+const files=readdirSync('worker').filter(p=>p.endsWith('.mjs')).sort().map(p=>'worker/'+p);
+const preview=process.env.SA_ARENA_TEST_PREVIEW_LOOPBACK==='1';
+const options=rollback=>{
+ const entry=preview
+  ?(rollback?'worker/arena-preview-rollback-gateway.mjs':'worker/arena-preview-gateway.mjs')
+  :(rollback?'integration/arena-rollback-fixture.mjs':'integration/arena-model-fixture.mjs');
+ return convertV4MiniflareOptions({
+  // The simulator registers the class under an unused alias. The Preview
+  // adapter uses the real Workerd ctx.exports in the Worker and the DO.
+  modules:[entry,...files.filter(p=>p!==entry)].map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),
+  modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',
+  bindings:{SA_ARENA_MODEL:preview?'1':rollback?'0':'1'},d1Databases:{DB:database},d1Persist:join(scratch,'d1'),
+  durableObjects:{[preview?'SIMULATOR_EXPORT_REGISTRATION':'ROOM_EVENTS']:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:join(scratch,'do')
+ });
+};
 const mf=new Miniflare(options(false));
 const cookieHeader=cookie=>cookie?{Cookie:cookie}:{};
 async function call(path,payload,cookie,status=200){
@@ -36,6 +44,7 @@ try{
  const register=async name=>call('login',{name},(await call('register/prepare',{})).cookie);
  const owner=await register('Κώστας'),guest=await register('Νίκος'),outsider=await register('Μάνος');
  const p=owner.data.profile.id,g=guest.data.profile.id,now=Date.now();
+ if(preview)assert.equal((await db.prepare("SELECT classification FROM participant_provenance WHERE player_id=?").bind(p).first()).classification,'test');
  await run(db,"INSERT INTO rooms(id,host,created,status,round) VALUES(?,?,?,'finished',1)",room,p,now-30000);
  await run(db,'INSERT INTO members(room_id,player_id) VALUES(?,?),(?,?)',room,p,room,g);
  await run(db,'INSERT INTO attempts(id,player_id,question_id,room_id,round,answer,correct,points,created) VALUES(?,?,?,?,?,?,?,?,?)','original-score',p,'q0',room,1,'a',1,120,now-25000);
@@ -70,7 +79,7 @@ try{
  assert.deepEqual(await snapshot(db),before);
 
  // Same D1 database and DO namespace, different Worker bundle. Intentionally omit model
- // opt-in from environment: the immutable rollback entry point keeps managed reads active.
+ // opt-in from the legacy fixture environment. The Preview adapter always requires its own setup.
  await mf.setOptions(options(true));
  db=await mf.getD1Database('DB');
  const frozen=(await call(root,undefined,guest.cookie)).data;
@@ -122,5 +131,5 @@ try{
  assert.equal(resumed.round,2);assert.equal(resumed.generation,2);
  assert.deepEqual((await snapshot(db)).attempts,before.attempts);
  assert.deepEqual((await db.prepare('PRAGMA foreign_key_check').all()).results,[]);
- console.log(JSON.stringify({result:'PASS',scenario:'managed-aware-worker-rollback-and-recovery',multiplayerWritesFrozen:true,previousWriterFenced:true,wholeBatchRollback:true,managedStateAndScoresPreserved:true,participantIsolation:true,reconnect:true,sameRoundResumed:true,production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'managed-aware-worker-rollback-and-recovery',previewLoopback:preview,multiplayerWritesFrozen:true,previousWriterFenced:true,wholeBatchRollback:true,managedStateAndScoresPreserved:true,participantIsolation:true,reconnect:true,sameRoundResumed:true,production:false}));
 }finally{ws?.close();await mf.dispose();rmSync(scratch,{recursive:true,force:true});}

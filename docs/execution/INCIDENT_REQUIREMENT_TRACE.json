@@ -1536,5 +1536,27 @@
     "changes": 0,
     "live_preview_count": 0,
     "qualification": "No participant records selected. This is not a full historical-data audit or account cost evidence."
+  },
+  "preview_conditional_admission": {
+    "owner_scope": "Conditionally authorized one private Preview, one separate synthetic D1 and its Preview-local Durable Object; no provisioning until independently verified EUR 0.00 eligibility and provider permissions.",
+    "decision": "NO_GO_PROVIDER_PROVISIONING",
+    "financial": "Prior dated same-account evidence recovered privately. It does not establish current plan or remaining allowance. Existing Billing Read denial not repeated. No current verification of scoped Worker edit, D1 write or private Preview access.",
+    "isolation_correction": "Use only ctx.exports.StationArenaRoomEvents in the Worker and DurableObjectState; refuse named ROOM_EVENTS. The previous named dry-run binding is never used for Preview.",
+    "provenance": "Preview-only application entrypoints run in synthetic scope; explicit binding allowlist avoids importing production secrets. Original Core and production-shaped entrypoints unchanged.",
+    "evidence": {
+      "pure_regression_tests": 3,
+      "workerd_normal_rollback": "PASS_SYNTHETIC",
+      "workerd_preview_loopback_rollback_forward_recovery": "PASS_SYNTHETIC",
+      "new_hosted": "PENDING_EXACT_CI",
+      "provider_preview_created": false,
+      "provider_namespace_verified": false,
+      "pinned_cf_local_build": {
+        "active_bundle_sha256": "0d504b0374da65a7f83790db61006a22964024f8864b22b1f84f27043ae6a5be",
+        "paired_rollback_bundle_sha256": "5fbd889ac28473e331570121fd0356d62285b42613ce14520d3937a45f624229",
+        "result": "PASS_BUILD_ONLY_SENTINEL_NO_PROVIDER",
+        "binding_shape": "Both emitted configs contain only the synthetic D1 sentinel, ASSETS, SA_ARENA_MODEL and a SQLite class export; no ROOM_EVENTS named binding, no routes."
+      }
+    },
+    "next": "Obtain current plan and allowance and verify exact Cloudflare permission and private access. Then create only the conditionally authorized resources, read back independent D1 and DO identities, and start synthetic Workerd/Cloudflare provider tests only if both are disjoint from production."
   }
 }

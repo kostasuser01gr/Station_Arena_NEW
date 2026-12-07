@@ -1358,7 +1358,7 @@
       "production": false
     }
   },
-  "next_eligible_action": "Obtain fresh plan and account usage/allowance plus verified scoped permissions and hostname policy, including legitimate private Preview URL reachability without broadening production routing. Then prove actual distinct D1/DO readback before writes; keep emergency and main unchanged.",
+  "next_eligible_action": "Obtain current allowance evidence and scoped provider/Access authority; then independently verify exact hostname authentication and independent D1/DO readback before authorized synthetic tests.",
   "branch_readback_91cece7": {
     "main": "9616097958dfbf2e1ea8f53f95fc43533531664d",
     "candidate": "91cece7cc25d6df979641c0b6d9c7e1f5eb53a3b",
@@ -1591,5 +1591,45 @@
       "pinned_cli": "cf 1.0.0-rc.1 Preview deploy subcommand available. Read-only help confirmed; no deploy invoked."
     },
     "current_admission_readback": "No newer same-account billing evidence was found. Read-only browser reached sign-in. No write permission or private hostname policy verified. No repeated denied billing calls or provisioning."
+  },
+  "provider_configuration_exact_hosted_acceptance": {
+    "source": "9ffe689d920368ea591bf00d1579331a6e7e0b24",
+    "browser": {
+      "run": 47866625429,
+      "result": "PASS_SYNTHETIC",
+      "tests": 112,
+      "source_hashes": 193,
+      "foreground_managed_ms": {
+        "chromium": 79,
+        "webkit": 267
+      },
+      "same_room_and_round_recovered": true,
+      "pwa": "PASS_BOTH",
+      "unhandled_js_guard": "PASS_BOTH"
+    },
+    "workerd": {
+      "run": 47866625485,
+      "result": "PASS_SYNTHETIC",
+      "simultaneous_clients": 25,
+      "managed_push_p95_ms": 105,
+      "managed_snapshot_p95_ms": 148,
+      "samples": 125,
+      "event_triggered_presence_writes": 0,
+      "paired_normal_and_loopback_rollback": "PASS"
+    },
+    "preflight": {
+      "run": 47866625765,
+      "result": "PASS_NO_WRITES",
+      "release_transfer": "NOT_DONE"
+    }
+  },
+  "terminal_provider_gate": {
+    "status": "NO_GO_PROVIDER_PROVISIONING",
+    "owner_scope": "Conditional authorization retained: one private Preview, one synthetic-only D1, its local DO, dedicated hostname Access only; no Worker-level/account-wide or unrelated change. EUR 0.00.",
+    "access_lookup": "Read-only exact-hostname Access app lookup returned HTTP 403; actual policy and edit capability not verified.",
+    "financial": "No current Workers/D1/DO/Zero Trust Plan/Usage and applicable remaining account allowance established. Historical evidence retained privately; no denied billing retry, activation or plan change.",
+    "preview_urls": "Previously read disabled; do not broaden parent routing or public ingress.",
+    "production": "Unchanged emergency deployment; no writes, resources, live tests, release freeze or main change.",
+    "next": "Obtain current allowance evidence and scoped provider/Access authority; then independently verify exact hostname authentication and independent D1/DO readback before authorized synthetic tests."
   }
 }

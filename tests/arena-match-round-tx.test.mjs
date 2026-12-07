@@ -1,0 +1,177 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {adoptLegacyLobby,recordLobbyPresence,joinLobby,lobbySnapshot,markLobbyReady,startRematch,transitionMatchRound} from '../worker/arena-match-store.mjs';
+
+const code='a'.repeat(24), matchId='b'.repeat(24), NOW=1700000000000;
+const op=n=>`f8be9848-b067-4091-9365-${String(n).padStart(12,'0')}`;
+const ctx=(actorId,now=NOW)=>({code,actorId,now,sessionId:`${actorId}-session`});
+const schema=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+function fixture(){
+ const sql=new DatabaseSync(':memory:');
+ sql.exec("PRAGMA foreign_keys=ON");
+ sql.exec(schema('migrations/0001.sql'));sql.exec(schema('migrations/0004_room_event_journal.sql'));sql.exec(schema('migrations/0004_room_event_journal.sql'));sql.exec(schema('deployment/arena-match-model.candidate.sql'));
+ for(const actor of ['host','guest',...Array.from({length:25},(_,i)=>'p'+i)]){
+  sql.prepare('INSERT INTO players(id,name,token_hash) VALUES(?,?,?)').run(actor,actor,actor+'-token');
+  sql.prepare('INSERT INTO sessions VALUES(?,?,?)').run(actor+'-session',actor,NOW+3600000);
+ }
+ for(let i=1;i<=5;i++)sql.prepare("INSERT INTO questions VALUES(?,'cat',1,'prompt','[]','[]','[]','source',1)").run('q'+i);
+ sql.prepare("INSERT INTO rooms(id,host,created,status) VALUES(?,'host',?,'finished')").run(code,NOW-86400000);
+ sql.prepare("INSERT INTO members VALUES(?,'host'),(?,'guest')").run(code,code);
+ sql.prepare("INSERT INTO attempts VALUES('legacy-answer','host','q1',?,1,'x',1,120,?)").run(code,NOW-86300000);
+ const wrap=(query,parameters=[])=>({bind:(...args)=>wrap(query,args),first:()=>sql.prepare(query).get(...parameters)??null,
+  run:()=>({meta:{changes:Number(sql.prepare(query).run(...parameters).changes)}})});
+ const db={prepare:wrap,batch:async stmts=>{sql.exec('BEGIN');try{const out=stmts.map(stmt=>stmt.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
+ const tr=(action,round,generation,n,now,actor='host',questionId)=>transitionMatchRound(db,{...ctx(actor,now),matchId,round,generation,action,questionId,operationId:op(n)});
+ const ready=async(now,epoch)=>{
+  for(const name of ['host','guest']){
+   assert.ok(await recordLobbyPresence(db,ctx(name,now)));
+   assert.equal(await markLobbyReady(db,{...ctx(name,now),epoch}),true);
+  }
+ };
+ const start=async()=>{
+  await adoptLegacyLobby(db,ctx('host'));
+  await ready(NOW,1);
+  assert.equal((await startRematch(db,{...ctx('host'),revision:0,matchId,operationId:op(0)})).ok,true);
+ };
+ return {sql,db,tr,ready,start};
+}
+
+test('joins require adoption and valid session, converge at 25, and never expose the prior match',async t=>{
+ const {db,sql}=fixture();t.after(()=>sql.close());
+ assert.equal(await joinLobby(db,ctx('p0')),null);
+ await adoptLegacyLobby(db,ctx('host'));
+ assert.equal(await lobbySnapshot(db,ctx('p0')),null);
+ assert.equal(await joinLobby(db,{...ctx('p0'),sessionId:'host-session'}),null);
+ assert.equal(await joinLobby(db,ctx('p0',NOW+3600000)),null);
+ const result=await Promise.all(Array.from({length:25},(_,i)=>joinLobby(db,ctx('p'+i))));
+ assert.equal(result.filter(Boolean).length,23);
+ assert.equal((await joinLobby(db,ctx('p0'))).memberCount,25);
+ const snapshot=await lobbySnapshot(db,ctx('host'));
+ assert.equal(snapshot.matchId,null);assert.equal(snapshot.canPlay,0);assert.equal(snapshot.revision,23);
+ assert.equal('attempts' in snapshot,false);
+});
+
+test('sparse five-round incident cannot auto-finish; recover, finish explicitly, and retain legacy history',async t=>{
+ const {db,sql,tr,ready,start}=fixture();t.after(()=>sql.close());
+ const original=sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code);
+ await start();
+ const initial=await tr('open',0,0,1,NOW+1,'host','q1');
+ assert.equal(initial.phase,'open');
+ assert.deepEqual(await tr('open',0,0,1,NOW+2,'host','q5'),initial);
+ assert.equal(sql.prepare("SELECT question_id FROM room_rounds WHERE room_id=? AND round=1").get(matchId).question_id,'q1');
+ assert.equal(sql.prepare("SELECT count(*) n FROM room_events WHERE room_id=? AND kind='round'").get(matchId).n,1);
+ assert.equal((await tr('deadline',1,1,2,NOW+45000,'guest')).ok,false);
+ const expiries=await Promise.all([tr('deadline',1,1,3,NOW+45001,'guest'),tr('deadline',1,1,4,NOW+45001,'host')]);
+ assert.equal(expiries.filter(r=>r.phase==='paused').length,1);
+ assert.equal(expiries.filter(r=>!r.ok).length,1);
+ assert.equal((await tr('finish',1,1,5,NOW+45002)).ok,false);
+ assert.equal((await tr('resume',1,1,6,NOW+45002)).ok,false);
+ await ready(NOW+45002,3);
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW+45002))).readyCount,2);
+ assert.equal((await tr('resume',1,1,6,NOW+45002)).generation,2);
+ assert.equal((await tr('deadline',1,1,7,NOW+90002,'guest')).ok,false);
+ const current=await lobbySnapshot(db,ctx('guest',NOW+50000));
+ assert.equal(current.code,code);assert.equal(current.matchId,matchId);assert.equal(current.round,1);
+ assert.equal((await joinLobby(db,ctx('p0',NOW+50000))).matchId,null);
+ for(let round=1;round<=5;round++){
+  const at=NOW+45002+round*45000+(round-1), gen=round===1?2:1;
+  sql.prepare("INSERT INTO attempts VALUES(?,'guest',?,?,?,'x',1,120,?)").run('answer-'+round,'q'+round,matchId,round,at-1);
+  assert.equal((await tr('deadline',round,gen,10*round+1,at,'guest')).phase,'review');
+  assert.equal((await tr('deadline',round,gen,10*round+2,at+1,'guest')).ok,false);
+  const a=round===5?'finish':'next', q=round===5?undefined:'q'+(round+1);
+  assert.equal((await tr(a,round,gen,10*round+3,at+1,'guest',q)).ok,false);
+  const valid=await tr(a,round,gen,10*round+4,at+1,'host',q);
+  assert.equal(valid.phase,round===5?'sealed':'open');
+  assert.deepEqual(await tr(a,round,gen,10*round+4,at+2,'host',q),valid);
+ }
+ const snap=await lobbySnapshot(db,ctx('guest',NOW+300000));
+ assert.equal(snap.state,'open');assert.equal(snap.matchId,null);
+ assert.equal(snap.matchState,'finished');assert.equal(snap.lastFinishedMatchId,matchId);
+ assert.equal((await lobbySnapshot(db,ctx('p0',NOW+300000))).lastFinishedMatchId,null);
+ assert.equal(sql.prepare('SELECT count(*) n FROM attempts WHERE room_id=?').get(matchId).n,5);
+ assert.deepEqual(sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code),original);
+ assert.equal(sql.prepare('PRAGMA foreign_key_check').all().length,0);
+});
+
+test('failed side effect rolls back round operation and can safely retry',async t=>{
+ const {sql,tr,start}=fixture();t.after(()=>sql.close());
+ await start();
+ sql.exec("CREATE TRIGGER reject_lifecycle BEFORE INSERT ON arena_match_round_lifecycle BEGIN SELECT raise(ABORT,'test rollback'); END");
+ await assert.rejects(tr('open',0,0,1,NOW+1,'host','q1'),/test rollback/);
+ assert.equal(sql.prepare('SELECT count(*) n FROM arena_match_round_operations').get().n,0);
+ assert.equal(sql.prepare('SELECT count(*) n FROM room_rounds').get().n,0);
+ sql.exec('DROP TRIGGER reject_lifecycle');
+ assert.equal((await tr('open',0,0,1,NOW+1,'host','q1')).ok,true);
+});
+
+test('six-member match with two submissions pauses at first empty round even under later repeated deadline',async t=>{
+ const {db,sql,tr}=fixture();t.after(()=>sql.close());
+ await adoptLegacyLobby(db,ctx('host'));
+ for(const actor of ['p0','p1','p2','p3'])assert.ok(await joinLobby(db,ctx(actor)));
+ for(const actor of ['host','guest','p0','p1','p2','p3']){
+  assert.ok(await recordLobbyPresence(db,ctx(actor)));
+  assert.ok(await markLobbyReady(db,{...ctx(actor),epoch:1}));
+ }
+ assert.equal((await lobbySnapshot(db,ctx('host'))).readyCount,6);
+ assert.ok((await startRematch(db,{...ctx('host'),revision:4,matchId,operationId:op(0)})).ok);
+ let phase=await tr('open',0,0,1,NOW+1,'host','q1');
+ assert.equal(phase.phase,'open');
+ for(const round of [1,2]){
+  sql.prepare("INSERT INTO attempts VALUES(?,?,?, ?,?,'x',1,120,?)")
+   .run('sparse-'+round,round===1?'guest':'p0','q'+round,matchId,round,phase.deadline-1);
+  assert.equal((await tr('deadline',round,1,10+round,phase.deadline,'p1')).phase,'review');
+  phase=await tr('next',round,1,20+round,phase.deadline+1,'host','q'+(round+1));
+  assert.equal(phase.phase,'open');
+ }
+ assert.equal((await tr('deadline',3,1,30,phase.deadline,'p2')).phase,'paused');
+ const later=NOW+600000;
+ for(const [index, round] of [3,4,5].entries())
+  assert.equal((await tr('deadline',round,1,40+index,later,'p3')).ok,false);
+ assert.equal((await tr('finish',5,1,44,later)).ok,false);
+ const snap=await lobbySnapshot(db,ctx('host',later));
+ assert.deepEqual({phase:snap.phase,round:snap.round,state:snap.matchState,members:snap.memberCount},
+  {phase:'paused',round:3,state:'playing',members:6});
+ assert.equal(sql.prepare('SELECT count(*) n FROM attempts WHERE room_id=?').get(matchId).n,2);
+});
+
+test('foreground leases require currently valid sessions and stale readiness never starts a match',async t=>{
+ const {db,sql}=fixture();t.after(()=>sql.close());
+ await adoptLegacyLobby(db,ctx('host'));
+ assert.equal(await markLobbyReady(db,{...ctx('guest'),epoch:1}),false);
+ assert.equal(await recordLobbyPresence(db,{...ctx('guest'),sessionId:'host-session'}),false);
+ for(const actor of ['host','guest']){
+  assert.ok(await recordLobbyPresence(db,ctx(actor)));
+  assert.ok(await markLobbyReady(db,{...ctx(actor),epoch:1}));
+ }
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW+44999))).readyCount,2);
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW+45000))).readyCount,0);
+ assert.equal((await startRematch(db,{...ctx('host',NOW+45000),revision:0,matchId,operationId:op(0)})).ok,false);
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW))).readyCount,2);
+ sql.prepare('DELETE FROM sessions WHERE id=?').run('guest-session');
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW))).readyCount,1);
+ assert.equal(await recordLobbyPresence(db,ctx('guest',NOW+100)),false);
+});
+
+test('host succession waits 90s and atomically chooses a verified enrolled member',async t=>{
+ const {db,sql,tr,start}=fixture();t.after(()=>sql.close());
+ await start();
+ assert.ok(await joinLobby(db,ctx('p0')));
+ const initial=await tr('open',0,0,1,NOW+1,'host','q1');
+ assert.equal(initial.phase,'open');
+ assert.ok(await recordLobbyPresence(db,ctx('p0',NOW+89999)));
+ assert.ok(await recordLobbyPresence(db,ctx('guest',NOW+89999)));
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW+89999))).owner,1);
+ assert.equal((await lobbySnapshot(db,ctx('guest',NOW+89999))).owner,0);
+ await Promise.all(['guest','guest','p0','p0'].map(a=>recordLobbyPresence(db,ctx(a,NOW+90000))));
+ assert.equal((await lobbySnapshot(db,ctx('guest',NOW+90000))).owner,1);
+ assert.equal((await lobbySnapshot(db,ctx('p0',NOW+90000))).owner,0);
+ assert.equal(sql.prepare('SELECT host FROM rooms WHERE id=?').get(matchId).host,'guest');
+ assert.equal(sql.prepare('SELECT host FROM rooms WHERE id=?').get(code).host,'host');
+ assert.equal(sql.prepare('SELECT revision FROM arena_lobbies').get().revision,4);
+ assert.equal(sql.prepare("SELECT count(*) n FROM room_events WHERE room_id=? AND operation LIKE 'arena-host:%'").get(matchId).n,1);
+ assert.ok(await recordLobbyPresence(db,ctx('host',NOW+90001)));
+ assert.equal((await lobbySnapshot(db,ctx('guest',NOW+90001))).owner,1);
+});

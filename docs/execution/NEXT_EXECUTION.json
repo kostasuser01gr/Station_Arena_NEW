@@ -488,6 +488,39 @@
     ],
     "release_admission": "LOCKED",
     "no_historical_data_changes": true,
-    "independent_administration": true
+    "independent_administration": true,
+    "infra_scope": {
+      "canonical": "GitHub",
+      "production": "Cloudflare Workers",
+      "persistent_state": "Cloudflare D1",
+      "coordination": "Cloudflare Durable Objects",
+      "vercel": "CANCELLED_BY_OWNER",
+      "additional_expenditure_eur": 0
+    },
+    "production_gate": "NO_GO_PERMANENT_CANDIDATE",
+    "baseline": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "continuation_branch": "fix/separate-room-match-round",
+    "evidence": {
+      "unit": "91/91 synthetic tests",
+      "managed_workerd": "PASS: independent room/match/round, transactional scoring, stable code, history",
+      "legacy_workerd": "PASS: 25 synthetic Workerd sockets, five empty alarm waits remain active, host succession and reconnect",
+      "targeted_chromium": "PASS: interrupted websocket, same room restoration",
+      "historical_incident": "6 participants, 5 completed rounds, 2 submissions, 3 empty rounds; original production records unchanged",
+      "production": "Emergency containment only; no candidate deployment, live 25-client acceptance or additive schema applied",
+      "hosted_ci_emergency": {
+        "run": 47818146360,
+        "hash_step": "PASS",
+        "browser_step": "FAIL",
+        "workerd_run": 47818146394,
+        "no_writes_preflight_run": 47818146207
+      }
+    },
+    "pending": [
+      "Hosted browser and exact candidate CI readback",
+      "Managed lobby browser lifecycle and WebKit/PWA acceptance",
+      "Full bilingual screen, identity, accessibility and application reliability audit",
+      "Financial admission, additive schema/rollback rehearsal and controlled isolated 25-client live acceptance",
+      "Independent Administration authorization and invocation; separate from Core"
+    ]
   }
 }

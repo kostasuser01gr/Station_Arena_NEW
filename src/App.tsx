@@ -5,8 +5,11 @@ import { Icon } from "./design-system/Icon";
 import { learningPaths, missions } from "./data/content";
 import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
-import { CloudPractice, CloudArena } from "./features/CloudPlay";
+import { CloudPractice } from "./features/CloudPlay";
+import { ArenaWorkspace } from "./features/ArenaWorkspace";
 import { api, ApiError, type ProfileData } from "./services/api";
+import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
+import { stationDay, useStationDay } from "./services/station-clock";
 import {RecoveryEntry,RecoverySettings} from "./features/Recovery";
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
@@ -59,7 +62,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   };
   return <main className="entry">
     <section className="entry-panel">
-      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
+      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>{el?"ΜΑΘΗΣΗ • ΠΑΙΧΝΙΔΙ • ΠΡΟΟΔΟΣ":"LEARN • COMPETE • GROW"}</small></div></div>
       <div className="entry-copy">
         <div className="entry-language"><label htmlFor="entry-language">{el?"Γλώσσα":"Language"}</label>
           <select id="entry-language" value={state.locale} onChange={event=>dispatch({type:"SET_LOCALE",locale:event.currentTarget.value==="en"?"en":"el"})}>
@@ -110,7 +113,8 @@ function Shell() {
   }, [mobileMenu]);
   const previousRoute=useRef(state.route);
   useEffect(()=>{if(previousRoute.current!==state.route){previousRoute.current=state.route;contentRef.current?.focus()}},[state.route]);
-  const go = (route: RouteId, category?: string, review?: boolean) => { if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
+  useEffect(()=>{if(state.profile?.id&&lastRoomViewed(state.profile.id))dispatch({type:"SET_ROUTE",route:"arena"})},[state.profile?.id,dispatch]);
+  const go = (route: RouteId, category?: string, review?: boolean) => { if(state.profile?.id){if(route!=="arena")rememberRoomViewed(state.profile.id,null);else if(category&&/^[a-f0-9]{24}$/.test(category))rememberRoomViewed(state.profile.id,category)}if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
   return <div className="app-shell">
     <aside id="workspace-sidebar" ref={sidebarRef} className={`sidebar ${mobileMenu ? "mobile-open" : ""}`} onKeyDown={(event) => {
       if (event.key === "Escape" && mobileMenu) {
@@ -120,9 +124,9 @@ function Shell() {
       }
     }}>
       <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
-      <nav aria-label="Primary">
+      <nav aria-label={state.locale==="el"?"Κύρια πλοήγηση":"Primary navigation"}>
         <span className="nav-label">{state.locale === "el" ? "ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ" : "WORKSPACE"}</span>
-        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i>LIVE</i>}</button>)}
+        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i aria-hidden="true">{state.locale==="el"?"ΖΩΝΤΑΝΑ":"LIVE"}</i>}</button>)}
       </nav>
       <div className="sidebar-spacer"/>
       <div className="connection"><span/><div><strong>{state.locale === "el" ? "Συνδεδεμένος" : "Connected"}</strong><small>{state.locale === "el" ? "Συνεδρία διακομιστή" : "Server session"}</small></div></div>
@@ -140,13 +144,13 @@ function Shell() {
         {state.route === "team" && <TeamHub/>}
         {state.route === "learn" && <Learning go={go}/>}
         {state.route === "practice" && <CloudPractice/>}
-        {state.route === "arena" && <CloudArena/>}
+        {state.route === "arena" && <ArenaWorkspace/>}
         {state.route === "manual" && <Manual/>}
         {state.route === "analytics" && <Analytics go={go}/>}
         {state.route === "settings" && <Settings/>}
       </div>
     </div>
-    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
+    <nav className="bottom-nav" aria-label={state.locale==="el"?"Πλοήγηση κινητού":"Mobile navigation"}>{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
     {palette && <CommandPalette close={() => setPalette(false)} go={go}/>}
   </div>;
 }
@@ -157,7 +161,8 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
   const xp = state.totals.xp;
   const level = levelFromXp(xp);
   const correct = state.totals.correct;
-  const todayAttempts=state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString()).length;
+  const day=useStationDay();
+  const todayAttempts=state.attempts.filter(a=>stationDay(a.completedAt)===day).length;
   const accuracy = state.totals.attempts ? Math.round(correct / state.totals.attempts * 100) : null;
   return <main>
     <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div></div>
@@ -227,7 +232,7 @@ function Analytics({ go }: { go: (route: RouteId, category?: string, review?: bo
   const avgTime = timed.length ? (timed.reduce((sum,ms)=>sum+ms,0)/timed.length/1000).toLocaleString(state.locale==="el"?"el-GR":"en-GB",{minimumFractionDigits:1,maximumFractionDigits:1})+" s" : "—";
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale==="el"?"ΑΝΑΛΥΣΗ ΜΑΘΗΣΗΣ":"LEARNING INTELLIGENCE"}</p><h1>{state.locale === "el" ? "Επιδόσεις & γνώση" : "Performance & mastery"}</h1><p>{state.locale === "el" ? "Οι δείκτες υπολογίζονται μόνο από τις δικές σου ολοκληρωμένες ενέργειες." : "Metrics are calculated only from your completed actions."}</p></div></div><section className="insight-kpis"><article><span>{state.locale === "el" ? "Συνολική ακρίβεια" : "Overall accuracy"}</span><strong>{Math.round(correct / total * 100)}%</strong><small>{correct} / {total}</small></article><article><span>{state.locale === "el" ? "Μέσος χρόνος" : "Average time"}</span><strong data-testid="average-response-time">{avgTime}</strong><small data-testid="timed-sample">{timed.length}/{state.attempts.length} {state.locale === "el" ? "μετρημένες πρόσφατες προσπάθειες" : "timed recent attempts"}</small><small>{state.locale==="el"?"Χρόνος server για εξάσκηση/εξέταση· δεν είναι καθαρός χρόνος σκέψης.":"Server elapsed time for practice/exam; not pure thinking time."}</small></article><article><span>{state.locale === "el" ? "Κατηγορίες" : "Categories"}</span><strong>{categories.length}</strong><small>{state.locale === "el" ? "με δεδομένα" : "with data"}</small></article></section>
     <div className="section-heading"><div><h2>{state.locale === "el" ? "Στοχευμένη επανάληψη" : "Targeted revision"}</h2><p>{state.locale === "el" ? "Επανάλαβε ενεργές ερωτήσεις των οποίων η τελευταία ολοκληρωμένη προσπάθεια ήταν λανθασμένη, στις 500 πιο πρόσφατες προσπάθειες." : "Review enabled questions whose latest completed attempt was incorrect, within the most recent 500 attempts."}</p></div><Button onClick={() => go("practice", "", true)}>{state.locale === "el" ? "Επανάληψη λαθών" : "Review mistakes"}</Button></div>
-    <section className="analytics-grid"><article className="analytics-card"><h2>{state.locale === "el" ? "Κατάκτηση ανά κατηγορία" : "Mastery by category"}</h2><div className="mastery-list">{categories.map(({ path, value }) => <div key={path.id}><div><span>{path.title[state.locale]}</span><strong>{value}%</strong></div><Progress value={value ?? 0} name={path.title[state.locale]} tone={(value ?? 0) >= 70 ? "mint" : "amber"}/></div>)}</div></article><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη δραστηριότητα" : "Recent activity"}</h2><div className="activity-list">{state.attempts.slice(-6).reverse().map((a) => <div key={a.id}><span className={a.correct ? "activity-ok" : "activity-no"}><Icon name={a.correct ? "check" : "close"} size={16}/></span><div><strong>{learningPaths.find((p) => p.id === a.categoryId)?.title[state.locale]}</strong><small>{new Intl.DateTimeFormat(state.locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(a.completedAt))}</small></div><em>+{a.points} XP</em></div>)}</div></article></section>
+    <section className="analytics-grid"><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη επίδοση ανά κατηγορία" : "Recent performance by category"}</h2><div className="mastery-list">{categories.map(({ path, value }) => <div key={path.id}><div><span>{path.title[state.locale]}</span><strong>{value}%</strong></div><Progress value={value ?? 0} name={path.title[state.locale]} tone={(value ?? 0) >= 70 ? "mint" : "amber"}/></div>)}</div></article><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη δραστηριότητα" : "Recent activity"}</h2><div className="activity-list">{state.attempts.slice(-6).reverse().map((a) => <div key={a.id}><span className={a.correct ? "activity-ok" : "activity-no"}><Icon name={a.correct ? "check" : "close"} size={16}/></span><div><strong>{learningPaths.find((p) => p.id === a.categoryId)?.title[state.locale]}</strong><small>{new Intl.DateTimeFormat(state.locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(a.completedAt))}</small></div><em>+{a.points} XP</em></div>)}</div></article></section>
   </main>;
 }
 
@@ -237,9 +242,9 @@ function Settings() {
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ" : "PERSONAL SPACE"}</p><h1>{state.locale === "el" ? "Ρυθμίσεις" : "Settings"}</h1></div></div><div className="settings-layout">
     <PersonalPreferences/>
     <RecoverySettings/>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
-    <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Προφίλ κουίζ":"Quiz profile"}</small></div><Button variant="ghost" onClick={async () => {try{await serializeEntry(async()=>{await api("logout",{});setLocal(displayKey,null);setLocal(pendingKey,null);setLocal(logoutKey,crypto.randomUUID());dispatch({type:"SET_PROFILE",profile:null});});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή έως 500 πρόσφατων επιβεβαιωμένων προσπαθειών σε JSON. Το πλήρες ιστορικό παραμένει στο Προφίλ." : "Export up to 500 recent confirmed attempts as JSON. The full history remains in Profile."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
+    <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Δεν είναι διαθέσιμο σε συμμετέχοντες" : "Not available to participants"}</Button></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Προφίλ κουίζ":"Quiz profile"}</small></div><Button variant="ghost" onClick={async () => {try{await serializeEntry(async()=>{await api("logout",{});setLocal(displayKey,null);setLocal(pendingKey,null);setLocal(logoutKey,crypto.randomUUID());dispatch({type:"SET_PROFILE",profile:null});});}catch{alert(state.locale==="el"?"Η αποσύνδεση δεν επιβεβαιώθηκε. Δοκίμασε ξανά.":"Sign-out could not be confirmed. Try again.")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
   </div></main>;
 }
 
@@ -284,9 +289,9 @@ function Application() {
     api<ProfileData>("me").then(async data=>{
       if(!active)return;
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
-      const preferences=await api<Preferences>("v8/preferences");
-      if(!active)return;
-      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
+      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});setPhase("ready");
+      // A settings outage must not turn a verified authenticated session into a sign-out.
+      void api<Preferences>("v8/preferences").then(preferences=>{if(active)dispatch({type:"SET_PREFERENCES",preferences})}).catch(()=>{});
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}
@@ -300,7 +305,7 @@ function Application() {
     const refresh=()=>{
       if(!active||!navigator.onLine||document.visibilityState!=="visible"||Date.now()-last<30000)return;
       last=Date.now();
-      void api<Preferences>("v8/preferences").then(p=>{if(active)dispatch({type:"SET_PREFERENCES",preferences:p})}).catch(e=>{if(active&&e instanceof ApiError&&e.status===401){dispatch({type:"SET_PROFILE",profile:null})}});
+      void api<Preferences>("v8/preferences").then(p=>{if(active)dispatch({type:"SET_PREFERENCES",preferences:p})}).catch(()=>{});
     };
     window.addEventListener("focus",refresh);window.addEventListener("online",refresh);document.addEventListener("visibilitychange",refresh);
     return()=>{active=false;window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);document.removeEventListener("visibilitychange",refresh)};

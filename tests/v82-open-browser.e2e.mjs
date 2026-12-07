@@ -95,6 +95,15 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await guest.getByText('ΓΥΡΟΣ 2/5',{exact:true}).waitFor();
    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').get(id).n,0);
    assert.equal(f.db.prepare('SELECT COUNT(*) n FROM members WHERE room_id=?').get(id).n,2);
+   // A newer unrelated membership must not replace the room of the refreshed tab.
+   const other=(await post(host,'rooms/create',{operationId:'76d855a7-0200-4747-b479-a8d17a410d49'})).data.id;
+   assert.notEqual(other,id);assert.equal((await post(guest,'rooms/join',{id:other})).status,200);
+   await guest.route('**/api/v8/preferences',r=>r.fulfill({status:503,json:{error:'Synthetic temporarily unavailable'}}));
+   await guest.reload();
+   await guest.getByText('ΓΥΡΟΣ 2/5',{exact:true}).waitFor();
+   assert.equal(await guest.locator('.room-code').innerText(),id);
+   assert.equal(f.db.prepare('SELECT COUNT(*) n FROM rooms').get().n,2);
+
    console.log(JSON.stringify({result:'PASS',scenario:'expired-round-with-interrupted-websocket',browser:name,production:false}));
    continue;
   }

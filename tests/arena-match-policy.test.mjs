@@ -60,26 +60,29 @@ test('additive D1 shape can keep one stable lobby and separate legacy/rematch id
 
 test('transactional rematch keeps the join code, enforces readiness, deduplicates retries, and never rewrites scores',async()=>{
  const {DatabaseSync}=await import('node:sqlite');const {readFileSync}=await import('node:fs');
- const {adoptLegacyLobby,markLobbyReady,startRematch}=await import('../worker/arena-match-store.mjs');
+ const {adoptLegacyLobby,recordLobbyPresence,markLobbyReady,startRematch}=await import('../worker/arena-match-store.mjs');
  const sqlite=new DatabaseSync(':memory:');
  try{
-  sqlite.exec("PRAGMA foreign_keys=ON; CREATE TABLE players(id TEXT PRIMARY KEY,active INTEGER DEFAULT 1); CREATE TABLE rooms(id TEXT PRIMARY KEY,host TEXT,created INTEGER,status TEXT DEFAULT 'lobby'); CREATE TABLE members(room_id TEXT,player_id TEXT,PRIMARY KEY(room_id,player_id)); CREATE TABLE attempts(id TEXT PRIMARY KEY,room_id TEXT REFERENCES rooms(id), points INTEGER);");
+  sqlite.exec("PRAGMA foreign_keys=ON; CREATE TABLE players(id TEXT PRIMARY KEY,active INTEGER DEFAULT 1); CREATE TABLE sessions(id TEXT PRIMARY KEY,player_id TEXT,expires INTEGER); CREATE TABLE rooms(id TEXT PRIMARY KEY,host TEXT,created INTEGER,status TEXT DEFAULT 'lobby',round INTEGER DEFAULT 0); CREATE TABLE members(room_id TEXT,player_id TEXT,PRIMARY KEY(room_id,player_id)); CREATE TABLE attempts(id TEXT PRIMARY KEY,room_id TEXT REFERENCES rooms(id), points INTEGER);");
   const code='a'.repeat(24),next='b'.repeat(24),other='c'.repeat(24), now=1700000000000;
-  sqlite.exec("INSERT INTO players(id) VALUES('host'),('guest'),('outsider');");
-  sqlite.prepare("INSERT INTO rooms VALUES(?,'host',?,'finished')").run(code,now-30000);
+  sqlite.exec("INSERT INTO players(id) VALUES('host'),('guest'),('outsider'); INSERT INTO sessions SELECT id,id,2000000000000 FROM players;");
+  sqlite.prepare("INSERT INTO rooms(id,host,created,status) VALUES(?,'host',?,'finished')").run(code,now-30000);
   sqlite.prepare("INSERT INTO members VALUES(?,'host'),(?,'guest')").run(code,code);
   sqlite.prepare('INSERT INTO attempts VALUES(?,?,?)').run('legacy-answer',code,120);
   const old=sqlite.prepare('SELECT * FROM attempts').all();
   sqlite.exec(readFileSync(new URL('../deployment/arena-match-model.candidate.sql',import.meta.url),'utf8'));
+  sqlite.exec(readFileSync(new URL('../migrations/0004_room_event_journal.sql',import.meta.url),'utf8'));
   const wrap=(sql,params=[])=>({bind:(...args)=>wrap(sql,args), first:()=>sqlite.prepare(sql).get(...params)??null,run:()=>({meta:{changes:Number(sqlite.prepare(sql).run(...params).changes)}})});
   const db={prepare:wrap,batch:async stmts=>{sqlite.exec('BEGIN');try{const out=stmts.map(s=>s.run());sqlite.exec('COMMIT');return out}catch(e){sqlite.exec('ROLLBACK');throw e}}};
-  assert.equal(await adoptLegacyLobby(db,{code,actorId:'outsider'}),null);
-  assert.equal((await adoptLegacyLobby(db,{code,actorId:'host'})).code,code);
-  const op={code,actorId:'host',revision:0,matchId:next,now,operationId:'9a760801-bc84-4194-a52c-c538595dcdf0'};
-  assert.equal(await markLobbyReady(db,{code,actorId:'host',epoch:1,now}),true);
-  assert.equal(await markLobbyReady(db,{code,actorId:'outsider',epoch:1,now}),false);
+  assert.equal(await adoptLegacyLobby(db,{code,actorId:'outsider',sessionId:'outsider',now}),null);
+  assert.equal((await adoptLegacyLobby(db,{code,actorId:'host',sessionId:'host',now})).code,code);
+  assert.equal(await recordLobbyPresence(db,{code,actorId:'host',sessionId:'host',now}),true);
+  assert.equal(await recordLobbyPresence(db,{code,actorId:'guest',sessionId:'guest',now}),true);
+  const op={code,actorId:'host',sessionId:'host',revision:0,matchId:next,now,operationId:'9a760801-bc84-4194-a52c-c538595dcdf0'};
+  assert.equal(await markLobbyReady(db,{code,actorId:'host',sessionId:'host',epoch:1,now}),true);
+  assert.equal(await markLobbyReady(db,{code,actorId:'outsider',sessionId:'outsider',epoch:1,now}),false);
   assert.deepEqual(await startRematch(db,op),{ok:false,code:'NOT_READY_OR_STALE'});
-  assert.equal(await markLobbyReady(db,{code,actorId:'guest',epoch:1,now}),true);
+  assert.equal(await markLobbyReady(db,{code,actorId:'guest',sessionId:'guest',epoch:1,now}),true);
   assert.deepEqual(await Promise.all([startRematch(db,op),startRematch(db,op)]),[{ok:true,roomCode:code,matchId:next},{ok:true,roomCode:code,matchId:next}]);
   assert.deepEqual(await startRematch(db,{...op,matchId:other}),{ok:false,code:'OPERATION_CONFLICT'});
   assert.deepEqual(await startRematch(db,{...op,matchId:other,operationId:'5ca0ae38-66b1-42b8-ba09-d8505ec30c12'}),{ok:false,code:'NOT_READY_OR_STALE'});

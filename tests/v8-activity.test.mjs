@@ -37,14 +37,14 @@ test('unified private activity history: expired, interrupted, completed, live, c
  sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)').run('complete',ids[0],'q0','a',1,120,t-1500);
  const exam=crypto.randomUUID();sqlite.prepare("INSERT INTO exams VALUES(?,?,?,?,'active')").run(exam,ids[0],t-1000,t+100000);sqlite.prepare('INSERT INTO exam_items VALUES(?,?,?)').run(exam,1,'q1');
  const expiredExam=crypto.randomUUID();sqlite.prepare("INSERT INTO exams VALUES(?,?,?,?,'active')").run(expiredExam,ids[0],t-20000,t-10000);
- for(const [id,status,created] of [['old-room','active',t-7200000],['current-room','lobby',t-2000],['finished-room','finished',t-8000]]){sqlite.prepare('INSERT INTO rooms(id,host,status,created) VALUES(?,?,?,?)').run(id,ids[0],status,created);sqlite.prepare('INSERT INTO members VALUES(?,?)').run(id,ids[0]);}
+ for(const [id,status,created] of [['old-room','active',t-25*3600000],['returnable-room','active',t-7200000],['current-room','lobby',t-2000],['finished-room','finished',t-8000]]){sqlite.prepare('INSERT INTO rooms(id,host,status,created) VALUES(?,?,?,?)').run(id,ids[0],status,created);sqlite.prepare('INSERT INTO members VALUES(?,?)').run(id,ids[0]);}
  sqlite.prepare("INSERT INTO v8_team_items(id,audience,kind,title,description,target,creator_id,create_hash,created_at,state,closed_at) VALUES('team-test','test','challenge','Synthetic','',2,?, ?,?,'closed',?)").run(ids[0],'a'.repeat(64),t-5000,t-1000);
  sqlite.prepare("INSERT INTO v8_team_participation(item_id,player_id,joined_at) VALUES('team-test',?,?)").run(ids[0],t-4000);
  const rows=[];let cursor=null;do{const r=await call('v8/activity-history?limit=2'+(cursor?'&cursor='+encodeURIComponent(cursor):''),undefined,a.cookie);assert.equal(r.status,200);rows.push(...r.data.items);cursor=r.data.nextCursor}while(cursor);
- assert.equal(rows.length,9);assert.equal(new Set(rows.map(x=>x.key)).size,9);assert.equal(rows.some(x=>x.key.includes('foreign')),false);
+ assert.equal(rows.length,10);assert.equal(new Set(rows.map(x=>x.key)).size,10);assert.equal(rows.some(x=>x.key.includes('foreign')),false);
  assert.equal(rows.find(x=>x.key==='practice:expired').state,'expired');assert.equal(rows.find(x=>x.key==='practice:complete').state,'completed');assert.equal(rows.find(x=>x.key==='practice:active').resumable,false);
  assert.equal(rows.find(x=>x.key==='exam:'+exam).resumable,true);assert.equal(rows.find(x=>x.key==='exam:'+expiredExam).state,'expired');
- assert.equal(rows.find(x=>x.key.startsWith('room:old-room')).state,'expired');assert.equal(rows.find(x=>x.key.startsWith('room:current-room')).resumable,true);assert.equal(rows.find(x=>x.kind==='collective_challenge').state,'interrupted');
+ assert.equal(rows.find(x=>x.key.startsWith('room:old-room')).state,'expired');assert.equal(rows.find(x=>x.key.startsWith('room:returnable-room')).resumable,true);assert.equal(rows.find(x=>x.key.startsWith('room:current-room')).resumable,true);assert.equal(rows.find(x=>x.kind==='collective_challenge').state,'interrupted');
  assert.equal((await call('v8/activity-history',undefined,b.cookie)).data.items.length,1);assert.equal((await call('v8/activity-history')).status,401);
  assert.equal(rows.some(x=>Object.hasOwn(x,'answer')),false);
  }finally{sqlite.close()}

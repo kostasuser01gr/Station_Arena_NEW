@@ -17,7 +17,7 @@ async function admitRoom(request,db,id,join=false){
  const p=await auth(request,db);
  const r=await first(db,'SELECT r.status,r.created,r.deadline,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
  if(!r||(!r.member&&(!join||!['lobby','active'].includes(r.status))))return json({error:'Room not found'},404);
- if(r.status!=='finished'&&roomExpiresAt(r)<Date.now())return json({error:'Room expired'},410);
+ if(r.status!=='finished'&&roomExpiresAt(r)<=Date.now())return json({error:'Room expired'},410);
  return null;
 }
 function withCapability(response){
@@ -82,16 +82,18 @@ export class StationArenaRoomEvents extends DurableObject {
    await verifyDatabase(this.env.DB);
    const p=await auth(request,this.env.DB);
    const view=await snapshot(this.env.DB,id,p);
-   if(pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
-   if(view.status==='finished')return json({error:'Match finished'},409);
-   const expires=view.expiresAt;
-   if(expires<=Date.now())return json({error:'Room expired'},410);
-   const [client,server]=Object.values(new WebSocketPair());
-   this.ctx.acceptWebSocket(server);attached=server;
-   server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
-   server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
-   // Do not wait for other clients' network reads or broadcasts before returning 101.
-   return new Response(null,{status:101,webSocket:client});
+   // Only the final attachment is serialized with election; auth and snapshot I/O stay concurrent.
+   return await this.serial(()=>{
+    if(pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
+    if(view.status==='finished')return json({error:'Match finished'},409);
+    const expires=view.expiresAt;
+    if(expires<=Date.now())return json({error:'Room expired'},410);
+    const [client,server]=Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);attached=server;
+    server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
+    server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
+    return new Response(null,{status:101,webSocket:client});
+   });
   }catch(e){if(attached)close(attached);return safeError(e)}
   finally{
    group.delete(pending);if(!group.size)this.pendingUpgrades.delete(session);
@@ -196,9 +198,9 @@ export class StationArenaRoomEvents extends DurableObject {
    this.lifecycleWake=Math.min(this.lifecycleWake,now+HOST_AWAY_MS);
   }else if(now>=away.since+HOST_AWAY_MS){
    const next=effective.slice().sort((a,b)=>a.a.player.localeCompare(b.a.player))[0].a;
-   if(!this.sockets().some(ws=>ws.deserializeAttachment()?.player===room.host)){
+   if(!effective.some(({ws,a})=>a.player===room.host&&a.expires>Date.now()&&ws.readyState===1)){
     const operation='host:'+room.host+':'+next.player+':'+crypto.randomUUID();
-    await db.batch([
+    const result=await db.batch([
      db.prepare(`UPDATE rooms SET host=? WHERE id=? AND host=? AND status<>'finished'
        AND ${liveRoomSql()} AND EXISTS(SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1
          JOIN members m ON m.player_id=s.player_id AND m.room_id=rooms.id
@@ -207,10 +209,11 @@ export class StationArenaRoomEvents extends DurableObject {
        SELECT r.id,COALESCE((SELECT MAX(e.revision) FROM room_events e WHERE e.room_id=r.id),0)+1,?,'round',NULL,r.round,r.status
        FROM rooms r WHERE r.id=? AND r.host=? AND r.status<>'finished' AND changes()=1 ON CONFLICT(room_id,operation) DO NOTHING`).bind(operation,id,next.player)
     ]);
-    await this.ctx.storage.delete('host-away');
+    if(result[0]?.meta?.changes===1)await this.ctx.storage.delete('host-away');
+    else this.lifecycleWake=Math.min(this.lifecycleWake,Date.now()+2000);
    }
   }else this.lifecycleWake=Math.min(this.lifecycleWake,away.since+HOST_AWAY_MS);
-  // A deadline ends submissions only. Never advance or finish a match from an alarm.
+  // Emergency invariant: a legacy deadline never advances or finishes a match.
  }
  async alarm(){return this.serial(async()=>{
   const sockets=this.sockets();

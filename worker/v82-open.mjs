@@ -1,4 +1,4 @@
-import {auth,verifyDatabase,body,cookie,hash,json,HttpError} from './index.mjs';
+import {verifyDatabase,body,cookie,hash,json,HttpError} from './index.mjs';
 import {normalizeAlias} from './v8-registry.mjs';
 
 export const OPEN_MARKER='sa-v82:open-name:v1';
@@ -11,18 +11,9 @@ const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toSt
 const setCookie=(name,value,age)=>`__Host-${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
 const profile=p=>({profile:{id:p.id,displayName:p.name,createdAt:p.created_at?new Date(p.created_at).toISOString():''},identityModel:'browser-session'});
 const no=(message,code)=>json({error:message},code);
-const openIn=(db,id)=>first(db,'SELECT 1 FROM v8_participant_registry WHERE player_id=? AND evidence_ref=?',id,OPEN_MARKER);
-const historyJoin=async (request,db,id)=>{
- const p=await auth(request,db);
- const r=await first(db,'SELECT host FROM rooms WHERE id=?',id);
- if(!r)return null;
- const [playerOpen,hostOpen]=await Promise.all([openIn(db,p.id),openIn(db,r.host)]);
- return Boolean(playerOpen)===Boolean(hostOpen)?null:no('Room not found',404);
-};
-
 export async function openRegistrationApi(request,env,scope='production'){
  const url=new URL(request.url),path=url.pathname,post=request.method==='POST';
- const routes=['/api/register/reset','/api/register/prepare','/api/login','/api/logout','/api/rooms/join'];
+ const routes=['/api/register/reset','/api/register/prepare','/api/login','/api/logout'];
  if(!routes.includes(path))return null;
  if(!post)return path==='/api/login'||path.startsWith('/api/register/')?no('Method not allowed',405):null;
  if(request.headers.get('Origin')!==url.origin)return no('Origin rejected',403);
@@ -39,12 +30,6 @@ export async function openRegistrationApi(request,env,scope='production'){
    return json({ready:true},200,id?{}:{'Set-Cookie':setCookie('sa_open_attempt',random(),INTENT_AGE)});
   }
   const db=env.DB;
-  if(path==='/api/rooms/join'){
-   const b=await body(request.clone());
-   if(typeof b.id!=='string'||!/^[a-f0-9]{24}$/.test(b.id))return no('Room not found',404);
-   await verifyDatabase(db);
-   return await historyJoin(request,db,b.id);
-  }
   if(path==='/api/logout'){
    if(cookie(request)){await verifyDatabase(db);await q(db,'DELETE FROM sessions WHERE id=?',await hash(cookie(request))).run();}
    const res=json({ok:true});

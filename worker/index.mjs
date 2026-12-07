@@ -256,12 +256,20 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
  }
  const exam=path.match(/^\/api\/exams\/([a-f0-9-]{36})(?:\/(answer))?$/);if(exam){const [,id,act]=exam;const state=await examSnapshot(db,id,p);if(!act&&r.method==='GET')return json(state);if(act==='answer'&&r.method==='POST'){const b=await body(r);if(state.status==='finished')return json(state);if(!Number.isInteger(b.position)||b.position<1||b.position>5)fail(400,'Invalid position');if(b.position<state.position)return json(state);if(b.position!==state.position)fail(409,'Stale position');const q=await first(db,'SELECT q.* FROM exam_items i JOIN questions q ON q.id=i.question_id WHERE i.exam_id=? AND i.position=? AND q.enabled=1',id,b.position);if(!q)fail(409,'Question withdrawn');const {option,correct}=gradeQuestion(q,b.option);const t=now();await db.batch([query(db,`INSERT OR IGNORE INTO exam_answers(exam_id,position,option_id,correct,points,created) SELECT e.id,?,?,?,?,? FROM exams e WHERE e.id=? AND e.player_id=? AND e.status='active' AND e.expires>=? AND (SELECT COUNT(*) FROM exam_answers WHERE exam_id=e.id)=?`,b.position,option,Number(correct),correct?80+40*q.difficulty:0,t,id,p.id,t,b.position-1),query(db,`UPDATE exams SET status='finished' WHERE id=? AND player_id=? AND status='active' AND (SELECT COUNT(*) FROM exam_answers WHERE exam_id=?)=5`,id,p.id,id),query(db,`INSERT OR IGNORE INTO attempts(id,player_id,question_id,answer,correct,points,created) SELECT 'exam:'||e.id||':'||i.position,e.player_id,i.question_id,a.option_id,a.correct,a.points,a.created FROM exams e JOIN exam_items i ON i.exam_id=e.id JOIN exam_answers a ON a.exam_id=i.exam_id AND a.position=i.position WHERE e.id=? AND e.player_id=? AND e.status='finished'`,id,p.id)]);return json(await examSnapshot(db,id,p));}}
  if(path==='/api/rooms/create'&&r.method==='POST'){
-  const id=random().slice(0,24),t=now();
+  const input=await body(r),t=now();
+  // Explicit creates never reopen a prior match. Replaying a request is idempotent.
+  if(input.operationId!==undefined){
+   if(typeof input.operationId!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(input.operationId))fail(400,'Invalid room creation request');
+   const id=(await hash(JSON.stringify(['room:create:v1',p.id,input.operationId.toLowerCase()]))).slice(0,24);
+   await db.batch([query(db,'INSERT OR IGNORE INTO rooms(id,host,created) VALUES(?,?,?)',id,p.id,t),query(db,'INSERT OR IGNORE INTO members(room_id,player_id) SELECT id,? FROM rooms WHERE id=? AND host=?',p.id,id,p.id),memberEvent(db,id,p.id)]);
+   return json(await snapshot(db,id,p));
+  }
+  const id=random().slice(0,24);
   await db.batch([query(db,"INSERT INTO rooms(id,host,created) SELECT ?,?,? WHERE NOT EXISTS (SELECT 1 FROM rooms WHERE host=? AND status<>'finished' AND created>=?)",id,p.id,t,p.id,t-3600000),query(db,'INSERT INTO members SELECT id,? FROM rooms WHERE id=?',p.id,id),memberEvent(db,id,p.id)]);
   const winner=await first(db,"SELECT id FROM rooms WHERE host=? AND status<>'finished' AND created>=? ORDER BY created DESC,id LIMIT 1",p.id,t-3600000);
   if(!winner)fail(409,'Room state requires recovery');return json(await snapshot(db,winner.id,p));
  }
- if(path==='/api/rooms/join'&&r.method==='POST'){const b=await body(r),id=text(b.id,24);await db.batch([query(db,`INSERT OR IGNORE INTO members(room_id,player_id) SELECT id,? FROM rooms WHERE id=? AND status='lobby' AND created>=? AND (SELECT COUNT(*) FROM members WHERE room_id=?)<25`,p.id,id,now()-3600000,id),memberEvent(db,id,p.id)]);return json(await snapshot(db,id,p));}
+ if(path==='/api/rooms/join'&&r.method==='POST'){const b=await body(r),id=text(b.id,24);await db.batch([query(db,`INSERT OR IGNORE INTO members(room_id,player_id) SELECT id,? FROM rooms WHERE id=? AND status IN('lobby','active') AND created>=? AND (SELECT COUNT(*) FROM members WHERE room_id=?)<25`,p.id,id,now()-3600000,id),memberEvent(db,id,p.id)]);return json(await snapshot(db,id,p));}
  const match=path.match(/^\/api\/rooms\/([a-f0-9]{24})(?:\/(advance|answer))?$/);
  if(match){const [,id,action]=match;
  // Submissions require only the requesting member and current question, not all room

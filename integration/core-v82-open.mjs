@@ -1,6 +1,6 @@
 // Only synthetic names and local resources participate.
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -55,10 +55,28 @@ try{
  await call('v8/team/items/'+historicalId+'/participation',{operationId:randomUUID(),action:'join',expectedRevision:0,share:false},firstLogin.cookie,404);
  assert.equal((await call('v8/team',undefined,firstLogin.cookie)).data.items.length,0);
  const oldRoom='b'.repeat(24);
- await run("INSERT INTO rooms(id,host,created) VALUES(?,'historic-id',?)",oldRoom,Date.now());
+ await run("INSERT INTO rooms(id,host,status,created) VALUES(?,'historic-id','finished',?)",oldRoom,Date.now());
  await call('rooms/join',{id:oldRoom},firstLogin.cookie,404);
  if(await scalar('SELECT minute n FROM v8_activation_budget')===Math.floor(Date.now()/60000))await call('login',{name:'Extra'},await begin(),429);
  const host=logins[0],room=(await call('rooms/create',{},host.cookie)).data.id;
+ // Preserve historical access boundaries; test live mixed profiles by explicit room code.
+ const legacyToken='d'.repeat(64),legacyCookie='__Host-sa_new_session='+legacyToken;
+ await run("INSERT INTO sessions(id,player_id,expires) VALUES(?,'historic-id',?)",createHash('sha256').update(legacyToken).digest('hex'),Date.now()+3600000);
+ const op=randomUUID();
+ const fresh=(await call('rooms/create',{operationId:op},host.cookie)).data;
+ assert.notEqual(fresh.id,room);assert.equal(fresh.status,'lobby');
+ assert.equal((await call('rooms/create',{operationId:op},host.cookie)).data.id,fresh.id);
+ const legacyLobby=(await call('rooms/create',{operationId:randomUUID()},legacyCookie)).data;
+ await call('rooms/join',{id:legacyLobby.id},host.cookie);
+ await call('rooms/'+fresh.id+'/advance',{round:0},host.cookie);
+ const late=(await call('rooms/join',{id:fresh.id},legacyCookie)).data;
+ assert.equal(late.round,1);assert.equal(late.players.length,2);
+ await call('rooms/join',{id:fresh.id},legacyCookie);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM members WHERE room_id=? AND player_id=?',fresh.id,'historic-id'),1);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM attempts WHERE room_id=?',fresh.id),0);
+ await call('rooms/'+fresh.id,undefined,logins[1].cookie,404);
+ await call('rooms/join',{id:oldRoom},firstLogin.cookie,404);
+
  await Promise.all(logins.slice(1).map(x=>call('rooms/join',{id:room},x.cookie)));
  assert.equal(await scalar('SELECT COUNT(*) n FROM members WHERE room_id=?',room),25);
  await Promise.all(logins.map(async x=>{const r=await mf.dispatchFetch(base+'/api/rooms/'+room+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:x.cookie}});assert.equal(r.status,101);const socket=r.webSocket;assert.ok(socket);const c={socket,cookie:x.cookie,ready:false,closed:false,revision:0};clients.push(c);socket.addEventListener('close',()=>{c.closed=true});socket.addEventListener('message',e=>{try{const f=JSON.parse(e.data);assert.equal(f.room,room);if(f.kind==='snapshot'){assert.equal(f.snapshot.players.length,25);c.ready=true;c.revision=Math.max(c.revision,f.revision)}else{assert.equal(f.kind,'events');for(const event of f.events){assert.equal(Object.hasOwn(event,'answer'),false);assert.equal(Object.hasOwn(event,'points'),false);c.revision=Math.max(c.revision,event.revision)}}}catch(e){failure=e}});socket.accept()}));

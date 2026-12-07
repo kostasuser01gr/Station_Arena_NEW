@@ -14,7 +14,7 @@ async function admitRoom(request,db,id,join=false){
  await verifyDatabase(db);
  const p=await auth(request,db);
  const r=await first(db,'SELECT r.status,r.created,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
- if(!r||(!r.member&&(!join||r.status!=='lobby')))return json({error:'Room not found'},404);
+ if(!r||(!r.member&&(!join||!['lobby','active'].includes(r.status))))return json({error:'Room not found'},404);
  if(r.status!=='finished'&&r.created<Date.now()-3600000)return json({error:'Room expired'},410);
  return null;
 }

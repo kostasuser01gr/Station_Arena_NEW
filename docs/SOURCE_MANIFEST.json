@@ -36,7 +36,7 @@
   "docs/sa-ts-syntax-test.txt": "1f72fa13be377e48ba8b9568c53c607d6596b05cf1b56f12a19883dee0a2dd61",
   "docs/sa-worker-test.txt": "50a88331172f8e24782b233b111c221b5c220f39a2424e096a03a430a8108cb6",
   "index.html": "e42b63b6f9f7da18b0583a3874c59b14e401e94d45f394420b80a2ec9d6f9cb7",
-  "integration/arena-managed-browser.mjs": "c0d3bd219ad5c52f59c0303dcc9da7a00e2b6ec3744e47887aca425611eccda3",
+  "integration/arena-managed-browser.mjs": "f4e403d1f622baa5cf4b08a070dcc27a10c02af6f7c78597e220aec4a81e052e",
   "integration/arena-managed-rollback-workerd.mjs": "9efa4818d0fdd6f056c86f699825165e87ba5b2a0371abff48fc2e1f7f7a3a92",
   "integration/arena-model-fixture.mjs": "d688732f32fb0a448a56ae0e66f4c7d5f7012188998a4265b1699d15690fd9aa",
   "integration/arena-model-workerd.mjs": "dd497de8cb6f7a93c362fa78399cfa35607857ab2fd53905181e9529a83c766c",

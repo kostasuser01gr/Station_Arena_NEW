@@ -60,8 +60,19 @@ async function testBrowser(engineName,engine){
   browser=await engine.launch({headless:true,...(engineName==='chromium'&&process.env.SA_CHROMIUM_PATH?{executablePath:process.env.SA_CHROMIUM_PATH,args:['--no-sandbox']}:{})});
   const owner=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}});
   const guest=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:850}});
-  const host=await owner.newPage(),participant=await guest.newPage(),errors=[];
-  let lobbyPushes=0,lobbyReads=0,lobbyPresenceWrites=0;
+  const host=await owner.newPage(),participant=await guest.newPage(),errors=[],jsFaults=[],failedOfflineReads=[];
+  let lobbyPushes=0,lobbyReads=0,lobbyPresenceWrites=0,offlineTransition=false,lobbyUrl=null;
+  for(const page of [host,participant]){
+   await page.exposeFunction('auditManagedJsFault',kind=>jsFaults.push(kind));
+   await page.addInitScript(()=>{
+    window.addEventListener('error',event=>{if(event.message)void window.auditManagedJsFault('uncaught error');});
+    window.addEventListener('unhandledrejection',()=>void window.auditManagedJsFault('unhandled rejection'));
+   });
+  }
+  participant.on('requestfailed',request=>{
+   if(offlineTransition&&request.method()==='GET'&&request.url()===lobbyUrl)
+    failedOfflineReads.push({at:performance.now(),url:request.url()});
+  });
   participant.on('websocket',socket=>{
    if(!/\/arena-lobbies\/[0-9a-f]{24}\/events$/.test(socket.url()))return;
    socket.on('framereceived',({payload})=>{
@@ -73,7 +84,10 @@ async function testBrowser(engineName,engine){
    if(req.method()==='GET'&&/\/arena-lobbies\/[0-9a-f]{24}$/.test(path))lobbyReads++;
    if(req.method()==='POST'&&path.endsWith('/presence'))lobbyPresenceWrites++;
   });
-  for(const page of [host,participant]){page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(String(error)));}
+  for(const page of [host,participant]){
+   page.setDefaultTimeout(12000);
+   page.on('pageerror',error=>errors.push({page,offlineTransition,at:performance.now(),message:error.message}));
+  }
   const origin=(await mf.ready).origin;
   await register(host,origin,false,'Δοκιμή');
   await register(participant,origin,true,'Synthetic');
@@ -111,6 +125,7 @@ async function testBrowser(engineName,engine){
   await heading(host,'Γύρος 1').waitFor();
   await host.getByRole('timer',{name:'Δευτερόλεπτα που απομένουν'}).waitFor();
   const path='/api/v8/arena-lobbies/'+code;
+  lobbyUrl=new URL(path,origin).href;
   const snapshot=async page=>page.evaluate(async url=>{
    const res=await fetch(url,{cache:'no-store'});
    if(!res.ok)throw Error('Lobby snapshot returned '+res.status);
@@ -133,6 +148,7 @@ async function testBrowser(engineName,engine){
   assert.equal((await participant.locator('.room-code').textContent()).trim(),code,'Show the shareable lobby code, not the internal match ID');
   await button(participant,'Back').click();
   await heading(participant,'Room '+code).waitFor();
+  offlineTransition=true;
   await guest.setOffline(true);
   await participant.getByText('Offline. The same room will be restored when your network returns.',{exact:true}).waitFor();
   // Expire only this in-memory fixture's first round, then apply the real authenticated
@@ -148,8 +164,13 @@ async function testBrowser(engineName,engine){
   const before=await snapshot(host);
   assert.equal(before.phase,'paused');assert.equal(before.round,1);
   assert.equal(await button(host,'Συνέχιση ίδιου γύρου').isDisabled(),true);
+  const onlineSnapshot=participant.waitForResponse(r=>r.ok()&&((r.url()===lobbyUrl&&r.request().method()==='GET')||(r.url()===lobbyUrl+'/presence'&&r.request().method()==='POST')));
   await guest.setOffline(false);
+  offlineTransition=false;
   await heading(participant,'Round paused').waitFor();
+  const recovered=await (await onlineSnapshot).json();
+  assert.equal(recovered.code,code);assert.equal(recovered.matchId,started.matchId);
+  assert.equal(recovered.phase,'paused');assert.equal(recovered.round,1);
   // Reload in the same browser context; no code entry, adopt or join may be required.
   await participant.reload();
   await participant.locator('.app-shell').waitFor();
@@ -181,8 +202,21 @@ async function testBrowser(engineName,engine){
   });
   await timeline.getByRole('button',{name:'Resume',exact:true}).click();
   await heading(participant,'Room '+code).waitFor();
-  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,lobbyOpenReadRequests,eventTriggeredPresenceWrites:0,restoreAfterStorageLoss:true,exactHistoryNavigation:true,readiness:true,emptyRoundPause:true,reconnect:true,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
+  // WebKit can forward the transport failure while deliberately disconnected as
+  // a pageerror even when JS handled the fetch. Ignore only a one-to-one match
+  // for this participant's exact failed snapshot, inside this offline window.
+  // Never ignore actual uncaught script errors or unhandled rejections.
+  assert.deepEqual(jsFaults,[],'Uncaught browser JS errors or unhandled promises');
+  const unmatched=[];
+  for(const error of errors){
+   const match=engineName==='webkit'&&error.page===participant&&error.offlineTransition&&
+    error.message==='Fetch API cannot load '+lobbyUrl+' due to access control checks.'?
+    failedOfflineReads.findIndex(request=>request.url===lobbyUrl&&Math.abs(request.at-error.at)<1000):-1;
+   if(match===-1)unmatched.push(error.message);
+   else failedOfflineReads.splice(match,1);
+  }
+  assert.deepEqual(unmatched,[],'Unexpected browser page errors');
+  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,lobbyOpenReadRequests,eventTriggeredPresenceWrites:0,restoreAfterStorageLoss:true,exactHistoryNavigation:true,readiness:true,emptyRoundPause:true,reconnect:true,authoritativeSameLobbyAfterReconnect:true,matchedOfflineTransportDiagnostics:errors.length,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
  }finally{if(browser)await browser.close();await mf.dispose();}
 }
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])

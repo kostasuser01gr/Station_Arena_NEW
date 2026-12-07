@@ -1358,7 +1358,7 @@
       "production": false
     }
   },
-  "next_eligible_action": "Read hosted checks on the fixture-repair commit, then continue remaining systemic and branch semantic reconciliations. Keep emergency protection until authorized isolated provider rehearsal, current financial admission, managed activation and controlled 25-client acceptance all pass. Administration stays independent.",
+  "next_eligible_action": "Read exact hosted results for the browser test correction without repeating unchanged proofs. Keep production locked until authorized isolated bindings, provider rollback/forward verification, 25-client live acceptance and current zero-cost scope are independently verified. Independent Administration still needs a separately authenticated owner enrollment and one scoped positive operation.",
   "branch_readback_91cece7": {
     "main": "9616097958dfbf2e1ea8f53f95fc43533531664d",
     "candidate": "91cece7cc25d6df979641c0b6d9c7e1f5eb53a3b",
@@ -1394,5 +1394,86 @@
     "design": "Fixture is the first module. Recursively register deterministic in-repository .mjs Worker sources; no copied dependency list, hidden nodes, symlinks, credentials or out-of-tree content.",
     "hosted": "CI_READBACK_REQUIRED_FOR_CONTAINING_COMMIT",
     "production_changed": false
+  },
+  "current_hosted_candidate_evidence": {
+    "source": "59ed7bb5895300cfd3d75744d73562ac07271e32",
+    "runtime": {
+      "run": 47859764567,
+      "result": "PASS",
+      "managed_clients": 25,
+      "samples": 125,
+      "push_p95_ms": 85,
+      "snapshot_p95_ms": 123,
+      "event_triggered_presence_writes": 0,
+      "same_store_post_write_rollback_and_forward_recovery": "PASS_SYNTHETIC"
+    },
+    "preflight": {
+      "run": 47859764491,
+      "result": "PASS_NO_WRITES",
+      "release_transfer_step": "SKIPPED_NOT_FROZEN"
+    },
+    "browser": {
+      "run": 47859764575,
+      "result": "FAIL_AT_MANAGED_WEBKIT_PAGEERROR",
+      "chromium_managed_propagation_ms": 253,
+      "both_engines_realtime_and_pwa": "PASS",
+      "finding": "An exact guest lobby GET produced a WebKit access-control network diagnostic during the scenario that deliberately interrupts the guest. The full scenario reached its terminal pageerror check; neither accepting the CI as green nor declaring a production CORS defect is justified. The test now independently records uncaught browser JS and requires a successful authoritative same-room/current-round response after reconnect. Only a transport-only report that matches a failed request in the deliberately offline window can be classified separately.",
+      "targeted_local_webkit_rehearsal": {
+        "result": "PASS_SYNTHETIC",
+        "foreground_propagation_ms": 272,
+        "same_room_and_round_response_asserted": true,
+        "both_locales": true,
+        "qualification": "Cloud scratch WebKit; exact hosted rerun still required"
+      }
+    }
+  },
+  "current_cloudflare_admission": {
+    "decision": "NO_GO",
+    "binding_state": "Provider readback: no Station Arena preview; only existing live Station Arena D1. No test target; other apps and D1 databases excluded.",
+    "financial_state": "Usage model standard; no user limits configured. Provider billable usage read denied; prior subscription denial not repeated. Public allowances and project-only analytics do not establish zero incremental cost.",
+    "project_read_only_observation": {
+      "utc_end": "2026-12-07T15:59:01.539Z",
+      "worker_requests": 1621,
+      "worker_errors": 0,
+      "worker_cpu_p99_ms_approx": 9.353,
+      "d1_rows_read": 96107,
+      "d1_rows_written": 1569,
+      "do_invocations": 188,
+      "client_disconnected": 37,
+      "response_stream_disconnected": 32,
+      "qualification": "Emergency runtime only, not current candidate or account billing; no trace-level initiating cause."
+    },
+    "next": "Verify a current account plan and included allowance or sufficient zero-incremental-cost evidence, and authorize an exact distinct D1/preview. Then verify disjoint D1 and DO bindings and restricted, time-bound synthetic access before provider rollback and live test. Do not copy production data or use production D1 for test writes."
+  },
+  "current_provider_emergency_readback": {
+    "source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "deployment_id": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
+    "worker_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+    "traffic_percent": 100,
+    "managed_active": false
+  },
+  "current_branch_semantic_reconciliation": {
+    "intent": "Merge ancestry after semantic comparison while explicitly retaining the verified candidate runtime tree; preserve source branches and original commits.",
+    "first_parent": "59ed7bb5895300cfd3d75744d73562ac07271e32",
+    "source_refs": {
+      "origin": "9616097958dfbf2e1ea8f53f95fc43533531664d",
+      "origin/fix/empty-round-emergency-hold": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+      "origin/fix/multiplayer-resilience": "ae01d6970210c1a3b7ea03194df430ea4e2805f9",
+      "origin/fix/multiplayer-room-continuity": "2d8551ef42928b13e14ce5538b91dbca2f85bbd1",
+      "origin/fix/multiplayer-room-reload": "28503a1e8b3183ce0240f88561069ca43623f0e7",
+      "origin/fix/separate-room-match-round": "59ed7bb5895300cfd3d75744d73562ac07271e32",
+      "origin/fix/systemic-reliability-audit": "8c984cce523ad8b666571fff74c4db8c616ce4d9",
+      "origin/main": "9616097958dfbf2e1ea8f53f95fc43533531664d"
+    },
+    "historical_parents": [
+      "28503a1e8b3183ce0240f88561069ca43623f0e7",
+      "8c984cce523ad8b666571fff74c4db8c616ce4d9"
+    ],
+    "independent_review": "Three-way package review found non-conflicting behavior already incorporated: exact authenticated reload, station-day analytics/daily missions, learner errors and accessibility improvements, current participant history semantics, withdrawn-exam recovery, and validated session/host protections. Managed recovery supersedes draft legacy behavior. Exclude legacy deadline auto-advance by design to preserve emergency protection. This is not a request to merge or deploy main."
+  },
+  "independent_administration_current": {
+    "state": "NOT_ADMITTED",
+    "synthetic": "47679067958 job 146175598487 4/4 retained",
+    "blocker": "No independently enrolled owner credential and approved exact application invocation. Provider account access and participant authentication cannot confer owner authority. Current Core changes do not expose administration."
   }
 }

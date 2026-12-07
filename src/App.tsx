@@ -11,6 +11,7 @@ import { api, ApiError, type ProfileData } from "./services/api";
 import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
 import { stationDay, useStationDay } from "./services/station-clock";
 import {RecoveryEntry,RecoverySettings} from "./features/Recovery";
+import {deviceRequestsDataSaving,optionalRefreshGovernor} from "./services/optional-refresh";
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
@@ -291,8 +292,6 @@ function Application() {
       if(!active)return;
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
       setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});setPhase("ready");
-      // A settings outage must not turn a verified authenticated session into a sign-out.
-      void api<Preferences>("v8/preferences").then(preferences=>{if(active)dispatch({type:"SET_PREFERENCES",preferences})}).catch(()=>{});
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}
@@ -302,13 +301,18 @@ function Application() {
   },[dispatch,revision]);
   useEffect(()=>{
     if(phase!=="ready"||!state.profile?.id)return;
-    let active=true,last=0;
+    let active=true;
+    const governor=optionalRefreshGovernor(()=>performance.now());
     const refresh=()=>{
-      if(!active||!navigator.onLine||document.visibilityState!=="visible"||Date.now()-last<30000)return;
-      last=Date.now();
-      void api<Preferences>("v8/preferences").then(p=>{if(active)dispatch({type:"SET_PREFERENCES",preferences:p})}).catch(()=>{});
+      if(!active||!governor.tryStart(navigator.onLine,document.visibilityState==="visible",deviceRequestsDataSaving(navigator)))return;
+      // Optional settings failure never invalidates a verified participant session.
+      void api<Preferences>("v8/preferences").then(p=>{
+        governor.finish(200);
+        if(active)dispatch({type:"SET_PREFERENCES",preferences:p});
+      }).catch(e=>governor.finish(e instanceof ApiError?e.status:undefined));
     };
     window.addEventListener("focus",refresh);window.addEventListener("online",refresh);document.addEventListener("visibilitychange",refresh);
+    refresh();
     return()=>{active=false;window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);document.removeEventListener("visibilitychange",refresh)};
   },[phase,state.profile?.id,dispatch]);
   if(phase==="loading")return <main role="status" className="entry">{state.locale==="el"?"Φόρτωση συνεδρίας…":"Loading session…"}</main>;

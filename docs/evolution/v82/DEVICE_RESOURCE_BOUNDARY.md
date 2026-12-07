@@ -57,3 +57,39 @@ Identical scenario with synthetic registration, lobby join/readiness, mixed HTTP
 | Synthetic lobby event / snapshot p95 | 90 / 192 ms | 89 / 187 ms |
 
 The verified saving is 25 unnecessary DO invalidations in this scenario, not a reduction in bidirectional Worker traffic or a guarantee of billed savings. Production quota, billing and signed provider records remain unverified. Provider scope remains closed; Independent Administration still requires its own authenticated invocation, not a participant session.
+
+## Index-range query pass: repeatable 25-client synthetic D1 comparison
+
+Room snapshots now aggregate attempts only for the selected room using the
+existing room-leading unique index. The membership check still guards the
+projection and outer result; metadata, questions, points, and answered flags come
+from one SQL statement. History and team item pagination now seek the existing
+composite index using both cursor fields. No index migration, retained cache,
+additional writes, or weakened cohort/authentication/consent checks. Team
+aggregates and opt-in feed still refresh as before; deferring them without a
+freshness contract could keep a withdrawn name visible.
+
+The Workerd fixture replays the prior SQL against the same disposable D1 data
+as the candidate, with 25 clients per side, 420 personal attempts per client,
+two records per cursor timestamp, 420 team items, and three deterministic
+cursor positions. It checks ordered response equality, zero measurement-path writes,
+non-member denial, no-answer member handling, completed snapshot parity, and
+records the actual D1 report and EXPLAIN plans. Reported row reads (not charges):
+
+| Path | Cursor 20 before → after | Cursor 130 before → after | Cursor 300 before → after |
+| --- | ---: | ---: | ---: |
+| Room snapshot (repeated, same room) | 266875 → 5575 | 266875 → 5575 | 266875 → 5575 |
+| Private history page | 11123 → 1124 | 8399 → 1150 | 4149 → 1150 |
+| Team page including its existing aggregates | 16650 → 6675 | 14000 → 6775 | 9750 → 6775 |
+
+The targeted sum is 864696 → 40374 observed rows across these repeated tests,
+not a whole-application saving. The separate short-history mixed flow still
+used 354 gateway requests/upgrades, observed 25407 D1 rows across gateway and
+the two instrumented DOs, and passed 25-client recovery, history and scoring
+checks (p95 88/191 ms for lobby notification/snapshot on that run). Prior mixed
+samples were around 25.3–25.5k rows; do not infer a consistent total gain there.
+Neither fixture is cloud billing or evidence of live provider admission.
+Mandatory protected provider 25-client validation remains open.
+
+References: [SQLite row-value cursor comparisons](https://www.sqlite.org/rowvalue.html#scrolling_window_queries),
+[Cloudflare D1 result metadata](https://developers.cloudflare.com/d1/worker-api/return-object/).

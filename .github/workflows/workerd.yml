@@ -4,6 +4,7 @@ on:
     branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206, fix/separate-room-match-round]
     paths:
       - 'integration/workerd.mjs'
+      - 'integration/resource-query-workerd.mjs'
       - 'integration/realtime-worker.mjs'
       - 'integration/realtime-compare.mjs'
       - 'integration/realtime-production.mjs'
@@ -56,3 +57,8 @@ jobs:
           node integration/arena-managed-rollback-workerd.mjs
           SA_ARENA_TEST_PREVIEW_LOOPBACK=1 node integration/arena-managed-rollback-workerd.mjs
           node integration/core-v82-open.mjs
+      - name: Compare exact D1 query plans and row counts with 25 isolated clients
+        if: github.ref_name == 'fix/separate-room-match-round'
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          node integration/resource-query-workerd.mjs

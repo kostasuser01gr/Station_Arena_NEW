@@ -85,16 +85,22 @@ const roundEvent=(db,id,round,status)=>appendEvent(db,`SELECT r.id,COALESCE((SEL
 const answerEvent=(db,id,room,player,round)=>appendEvent(db,`SELECT a.room_id,COALESCE((SELECT MAX(e.revision) FROM room_events e WHERE e.room_id=a.room_id),0)+1,'answer:'||a.round||':'||a.player_id,'answered',a.player_id,a.round,'active' FROM attempts a WHERE a.id=? AND a.room_id=? AND a.player_id=? AND a.round=?`,id,room,player,round);
 // One SQL statement: room metadata, membership, scores, revision and question are read from one snapshot.
 async function snapshot(db,id,p){
- const rows=await all(db,`SELECT r.id room_id,r.host,r.status,r.round,r.deadline,r.created,
+ const rows=await all(db,`WITH score AS MATERIALIZED (
+ SELECT a.player_id, SUM(CASE WHEN a.round<mr.round OR mr.status='finished' THEN a.points ELSE 0 END) points,
+ MAX(CASE WHEN a.round=mr.round THEN 1 ELSE 0 END) answered
+ FROM attempts a JOIN rooms mr ON mr.id=a.room_id
+ WHERE a.room_id=?2 AND EXISTS(SELECT 1 FROM members mv WHERE mv.room_id=?2 AND mv.player_id=?1)
+ GROUP BY a.player_id
+ )
+ SELECT r.id room_id,r.host,r.status,r.round,r.deadline,r.created,
  COALESCE((SELECT MAX(e.revision) FROM room_events e WHERE e.room_id=r.id),0) revision,
- p.id player_id,p.name,COALESCE(SUM(CASE WHEN a.round<r.round OR r.status='finished' THEN a.points ELSE 0 END),0) points,
- MAX(CASE WHEN a.round=r.round THEN 1 ELSE 0 END) answered,
+ p.id player_id,p.name,COALESCE(score.points,0) points,COALESCE(score.answered,0) answered,
  q.id question_id,q.category,q.difficulty,q.prompt,q.options
- FROM rooms r JOIN members viewer ON viewer.room_id=r.id AND viewer.player_id=?
+ FROM rooms r JOIN members viewer ON viewer.room_id=r.id AND viewer.player_id=?1
  JOIN members m ON m.room_id=r.id JOIN players p ON p.id=m.player_id
- LEFT JOIN attempts a ON a.room_id=m.room_id AND a.player_id=m.player_id
+ LEFT JOIN score ON score.player_id=m.player_id
  LEFT JOIN questions q ON q.id=r.question_id AND q.enabled=1 AND r.status='active'
- WHERE r.id=? GROUP BY p.id ORDER BY points DESC,p.id`,p.id,id);
+ WHERE r.id=?2 ORDER BY points DESC,p.id`,p.id,id);
  if(!rows.length)fail(404,'Room not found');const r=rows[0];
  const serverNow=now(),expiresAt=roomExpiresAt(r);
  if(r.status!=='finished'&&expiresAt<=serverNow)fail(410,'Room expired');

@@ -41,7 +41,7 @@ async function history(db,p,url){
   if(cursor.length>240)fail(400,'Invalid history cursor');
   let c;try{c=JSON.parse(cursor)}catch{fail(400,'Invalid history cursor')}
   if(!Array.isArray(c)||c.length!==2||!Number.isSafeInteger(c[0])||c[0]<0||typeof c[1]!=='string'||c[1].length>160)fail(400,'Invalid history cursor');
-  where=' AND (a.created<? OR (a.created=? AND a.id<?))';args.push(c[0],c[0],c[1]);
+  where=' AND (a.created,a.id)<(?,?)';args.push(c[0],c[1]);
  }
  const rows=await all(db,"SELECT a.id,a.created,a.question_id questionId,q.category categoryId,a.correct,a.points,CASE WHEN a.room_id IS NOT NULL THEN 'multiplayer' WHEN a.id LIKE 'exam:%' THEN 'exam' ELSE 'practice' END mode FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.player_id=? AND "+completed+where+" ORDER BY a.created DESC,a.id DESC LIMIT ?",...args,limit+1);
  const items=rows.slice(0,limit),last=items.at(-1);

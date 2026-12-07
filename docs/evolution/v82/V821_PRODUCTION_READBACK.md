@@ -8,7 +8,7 @@
 - Browser continuity passed using a synthetic existing profile. Live D1 contained zero unexpired sessions explicitly classified as real at readback. A returning real participant or installed-device refresh was not independently observed and is not reported as passed. No impersonation or live scoring.
 - R23 release delta uses the previously approved project-attributable methodology: identical backend endpoints and configuration, no recurring or billable service added, and only bounded verification. This is not a new account-wide billing determination.
 - Independent Administration remains separate. Current participant authorization remains unchanged; no production owner invocation was tested or granted.
-- Repository synchronization is not terminal operational acceptance. The V8.2.1 source tag and branch cleanup require separate verified Git ref readback; existing historical refs must be preserved.
+- Repository synchronization and final archival were verified by Git ref readback. The production evidence and remaining coverage limits are recorded below.
 
 ## Closeout review — 2026-12-07 UTC
 
@@ -22,8 +22,8 @@
 | PWA update and performance | PASS, scoped | Exact live assets, unchanged service worker, offline shell and manifest. Simulation of that service worker fetched the new version on navigation, retained only the public offline shell, and did not intercept private API or mutations. Existing installed physical-device refresh not observed. No general production latency benchmark needed for this asset-only correction; none claimed. |
 | Infrastructure, rollback and R23 | PASS, scoped | Same infrastructure and runtime, previous V8.2 and V7 rollback verified, no new services or migrations, and no new test workload. No account-wide billing guarantee. |
 | Independent Administration | OPEN, separate | Prior synthetic evidence retained. No authorized independent live owner invocation or administration deployment performed. |
-| Git implementation and historical tags | PASS | Before this documentation addition, main and the working branch pointed at `d6efee8a8a6531182f0ecd62e8ca3a59dac2e770`. The branch has no unique commits. Six historical tags matched their recorded targets. |
-| Temporary branch eligibility | PASS, subject to the new tag | No open PRs, no active runs, no branch protection, no Cloudflare Builds triggers for the Worker. Only completed branch-specific validation runs were observed. Recheck the branch tip immediately before deletion. |
-| New tag and final ref inventory | AWAITING AUTHENTICATED REF WRITE | `v8.2.1` was absent at review and must target exact source `5b953e4fd0ee44fa8317a4e2408999f8d5606e8e` rather than the documentation tip. Preserve all prior tags and retain the working branch until the new tag is verified. |
+| Git implementation and historical tags | PASS | The application tree on `main` matches the accepted production source. All six existing tags retain their exact targets: `v7`, `v8`, `v8.1`, `v8.2`, `v8.2-acceptance`, and `archive/v8.2-archive-finalization`. |
+| Temporary branch cleanup | COMPLETE | `v82-presentation-audit` had no open PRs, active runs, branch protection, or Cloudflare Builds triggers. Its verified head `d6efee8a8a6531182f0ecd62e8ca3a59dac2e770` was reachable from `main` before deletion and remains reachable afterward. |
+| New tag and final ref inventory | PASS | Git transport and the GitHub refs API verified `v8.2.1` at accepted production source `5b953e4fd0ee44fa8317a4e2408999f8d5606e8e` before branch deletion. The final inventory is `main` only, seven tags and zero open pull requests. |
 
-**State:** deployed and technically verified; archival closure and genuinely observed participant continuity remain open.
+**State:** V8.2.1 is deployed and technically verified. Archival closure is complete. Real participant continuity and installed physical-device refresh remain **NOT OBSERVED**. Accessibility acceptance remains limited to the recorded synthetic browser and keyboard coverage. Independent Administration still requires an independently authenticated owner identity and a supported, authorized application invocation.

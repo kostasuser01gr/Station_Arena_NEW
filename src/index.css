@@ -12,6 +12,7 @@
   --accent: #1ed898;
   --accent-strong: #087750;
   --accent-soft: #dff9ed;
+  --avatar-foreground: var(--accent-strong);
   --blue: #4b7cf6;
   --amber: #895000;
   --danger: #a92c3b;
@@ -103,7 +104,7 @@
 .connection strong { font-size: 10px; }
 .connection small { font-size: 8px; color: var(--sidebar-muted); margin-top: 2px; }
 .profile-chip { border: 0; border-top: 1px solid #27322d; background: transparent; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 9px; padding: 15px 7px 2px; color: white; text-align: left; cursor: pointer; }
-.profile-chip > span, .avatar { width: 34px; height: 34px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-weight: 800; border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+.profile-chip > span, .avatar { width: 34px; height: 34px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--accent-soft); color: var(--avatar-foreground); font-weight: 800; border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
 .profile-chip strong, .profile-chip small { display: block; }
 .profile-chip strong { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 125px; }
 .profile-chip small { font-size: 9px; color: #73837b; margin-top: 2px; }
@@ -151,6 +152,7 @@
 .level-card h3 { font-size: 14px; margin: 22px 0 16px; }
 .level-bottom { display: flex; justify-content: space-between; color: var(--faint); font: 500 9px "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin-top: 10px; }
 [data-theme="dark"], [data-theme="oled"], [data-theme="contrast"] {
+  --avatar-foreground: var(--accent);
   --progress-mint: var(--accent);
   --progress-amber: var(--amber);
   --progress-blue: var(--blue);

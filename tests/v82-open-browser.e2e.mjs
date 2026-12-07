@@ -170,7 +170,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await p.waitForFunction(()=>document.activeElement?.matches('.command-trigger'));
    await p.setViewportSize({width:320,height:900});
    const menu=p.getByRole('button',{name:'Μενού',exact:true});
-   const navigation=p.getByRole('navigation',{name:'Primary',exact:true});
+   const navigation=p.getByRole('navigation',{name:'Κύρια πλοήγηση',exact:true});
    await navigation.waitFor({state:'hidden'});
    await menu.focus();
    await p.keyboard.press('Enter');
@@ -248,7 +248,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await login(page,'Δοκιμή',200);
    await page.locator('.app-shell').waitFor();
    await clean('dashboard');
-   await page.getByRole('navigation',{name:'Primary'}).getByRole('button',{name:/^Αρένα/}).click();
+   await page.getByRole('navigation',{name:'Κύρια πλοήγηση',exact:true}).getByRole('button',{name:/^Αρένα/}).click();
    await page.getByRole('heading',{name:'Station Arena',exact:true}).waitFor();
    assert.equal(await page.locator('main .eyebrow').innerText(),'ΠΟΛΛΟΙ ΠΑΙΚΤΕΣ');
    await clean('arena');

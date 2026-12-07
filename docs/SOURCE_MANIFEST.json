@@ -146,7 +146,7 @@
   "tests/v8-self-declared.test.mjs": "6919b497eeb12c8d5d4a576b0034fee92f3dc5bf55e18831436dd710a490ec17",
   "tests/v8-team.test.mjs": "d929354bfbb953738cf480816f3957e46c30c5b47bd923cf3724b10507a23fe3",
   "tests/v81-first-entry-browser.e2e.mjs": "7a356f50bc86b9540f3dfe8dc363b322141fe15239cdb0fce961d426e4164669",
-  "tests/v82-open-browser.e2e.mjs": "eb336f328bfc591e3bc50331d7751f5fc8ec0c83e589da7e2e32e8b8d8cf56ce",
+  "tests/v82-open-browser.e2e.mjs": "010aa5d6ec61e6b7de7e98772a34e60d6dad43b3b1f250a89337856ae63b1263",
   "tests/worker.test.mjs": "91d2e697f72786499ceb6d59702471731a8c0ee3f270869de100991f1b47d34a",
   "tsconfig.json": "9a1e96d63eaccd5416b2f78ecaccf2b3a27ca71e213fa5859cf5349c66123bf9",
   "vite.config.ts": "15986b1b8a1f10cf440775053fa21b6800d6890e0b4eb3291e4d3db3746def32",

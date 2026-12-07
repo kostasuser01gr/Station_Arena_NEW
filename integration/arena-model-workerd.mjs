@@ -6,13 +6,18 @@ import {pathToFileURL} from 'node:url';
 import {migrationStatements} from './v7-migrations.mjs';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
 const files=['integration/arena-model-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).map(p=>'worker/'+p)];
-const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',bindings:{SA_ARENA_MODEL:'1'},d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',bindings:{SA_ARENA_MODEL:'1',SA_MEASURE_MANAGED:'1'},d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',sockets=[];
+const meter={get:0,post:0,upgrade:0,bodyBytes:0,wsPayloadBytes:0,d1:{statements:0,read:0,written:0,incomplete:0}};
+function count(r,kind){meter[kind]++;const stats=JSON.parse(r.headers.get('x-test-gateway-db'));assert.ok(stats);
+ for(const key of Object.keys(meter.d1))meter.d1[key]+=stats[key];}
+const doProbe=(kind,id)=>mf.dispatchFetch(base+'/__synthetic-measure/'+kind+'/'+id).then(r=>r.json());
+
 async function waitFor(test){for(let i=0;i<120;i++){if(test())return;await new Promise(r=>setTimeout(r,25));}assert.fail('Managed WebSocket convergence timed out');}
 async function call(path,payload,cookie,status=200){
  const p=payload!==undefined,headers={...(p?{Origin:base,'Content-Type':'application/json'}:{}),...(cookie?{Cookie:cookie}:{})};
  const r=await mf.dispatchFetch(base+'/api/'+path,{method:p?'POST':'GET',headers,body:p?JSON.stringify(payload):undefined});
- const data=await r.json();assert.equal(r.status,status,path+' '+JSON.stringify(data));return {data,cookie:r.headers.get('set-cookie')?.split(';')[0]};
+ count(r,p?'post':'get');const raw=await r.text();meter.bodyBytes+=Buffer.byteLength(raw);const data=JSON.parse(raw);assert.equal(r.status,status,path+' '+JSON.stringify(data));return {data,cookie:r.headers.get('set-cookie')?.split(';')[0]};
 }
 try{
  const db=await mf.getD1Database('DB'),run=(sql,...args)=>db.prepare(sql).bind(...args).run();
@@ -30,7 +35,7 @@ try{
  await call(root,undefined,null,401);
  await call(root+'/adopt',{},outsider.cookie,404);
  await call(root,undefined,outsider.cookie,404);
- const lobbyEvents=credentials=>mf.dispatchFetch(base+'/api/'+root+'/events',{headers:{Origin:base,Upgrade:'websocket',...credentials}});
+ const lobbyEvents=async credentials=>{const r=await mf.dispatchFetch(base+'/api/'+root+'/events',{headers:{Origin:base,Upgrade:'websocket',...credentials}});count(r,'upgrade');return r;};
  assert.equal((await lobbyEvents({})).status,401);
  assert.equal((await lobbyEvents({Cookie:outsider.cookie,Origin:'http://other.synthetic'})).status,403);
  const a=(await call(root+'/adopt',{},owner.cookie)).data;
@@ -56,7 +61,7 @@ try{
   const socket=res.webSocket,entry={socket,frames:0,stamp:null};sockets.push(entry);
   socket.addEventListener('message',e=>{
    try{
-    assert.deepEqual(JSON.parse(e.data),{version:1,kind:'lobby-dirty',code});
+    meter.wsPayloadBytes+=Buffer.byteLength(e.data);assert.deepEqual(JSON.parse(e.data),{version:1,kind:'lobby-dirty',code});
     entry.frames++;entry.stamp=performance.now();
    }catch(error){lobbySocketError=error;}
   });
@@ -64,6 +69,13 @@ try{
  }
  const lobbyClients=await Promise.all(cohort.map(connectLobby));
  await waitFor(()=>lobbySocketError||lobbyClients.every(x=>x.frames>0));if(lobbySocketError)throw lobbySocketError;
+ await new Promise(resolve=>setTimeout(resolve,150));
+ const preReplay=await doProbe('lobby',code);
+ const replayViews=await Promise.all(cohort.map(x=>call(root+'/join',{},x.cookie)));
+ assert.ok(replayViews.every(x=>x.data.revision===replayViews[0].data.revision));
+ await new Promise(resolve=>setTimeout(resolve,150));
+ const afterReplay=await doProbe('lobby',code), replayInvalidations=afterReplay.invalidate-preReplay.invalidate;
+ assert.equal(replayInvalidations,0);
  const latency=[],applicationLatency=[];
  let snapshotRequests=0;
  async function observeTransition(work,expected){
@@ -88,12 +100,12 @@ try{
  let socketFailure;
  async function connect(who){
   const upgrade=await mf.dispatchFetch(base+'/api/'+prefix+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:who.cookie}});
-  assert.equal(upgrade.status,101);const socket=upgrade.webSocket;
+  count(upgrade,'upgrade');assert.equal(upgrade.status,101);const socket=upgrade.webSocket;
   const entry={socket,revision:0,ready:false,closed:false};sockets.push(entry);
   socket.addEventListener('close',()=>{entry.closed=true;});
   socket.addEventListener('message',e=>{
    try{
-    const frame=JSON.parse(e.data);assert.equal(frame.room,m.matchId);
+    meter.wsPayloadBytes+=Buffer.byteLength(e.data);const frame=JSON.parse(e.data);assert.equal(frame.room,m.matchId);
     if(frame.kind==='snapshot'){assert.equal(frame.snapshot.players.length,25);entry.ready=true;}
     else {assert.equal(frame.kind,'events');for(const event of frame.events)assert.equal(Object.hasOwn(event,'answer'),false);}
     entry.revision=Math.max(entry.revision,frame.kind==='snapshot'?frame.revision:frame.events.at(-1)?.revision??0);
@@ -150,5 +162,7 @@ try{
  const lobbyOnly=(await call(root+'/presence',{},guest.cookie)).data;
  assert.equal(lobbyOnly.phase,'paused');assert.equal(lobbyOnly.generation,2);
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(m.matchId).first()).n,1);
- console.log(JSON.stringify({result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedLobbyClients:25,lobbyPushP95Ms,lobbyReadP95Ms,lobbySnapshotRequests:snapshotRequests,lobbyEventSamples:latency.length,eventTriggeredPresenceWrites:0,managedReconnect:true,lobbyOnlyExpiryRecovery:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
+ const lobbyDo=await doProbe('lobby',code),matchDo=await doProbe('match',m.matchId);
+ assert.equal(meter.d1.incomplete+lobbyDo.d1.incomplete+matchDo.d1.incomplete,0,'D1 measurement metadata incomplete');
+ console.log(JSON.stringify({meter,lobbyDo,matchDo,replayInvalidations,result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedLobbyClients:25,lobbyPushP95Ms,lobbyReadP95Ms,lobbySnapshotRequests:snapshotRequests,lobbyEventSamples:latency.length,eventTriggeredPresenceWrites:0,managedReconnect:true,lobbyOnlyExpiryRecovery:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
 }finally{for(const entry of sockets){if(entry.socket.readyState===1)entry.socket.close();}await mf.dispose()}

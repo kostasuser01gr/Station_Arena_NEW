@@ -51,7 +51,7 @@ export async function arenaLobbyApi(request,env,ctx){
    if(!await adoptLegacyLobby(db,context))return reply('ROOM_UNAVAILABLE',404);
    return out(await lobbySnapshot(db,context),now);
   }
-  if(op==='join'){const view=await joinLobby(db,context);if(view)await signal();return out(view,now);}
+  if(op==='join'){const result=await joinLobby(db,{...context,details:true});if(result?.view&&result.changed)await signal();return out(result?.view??null,now);}
   if(op==='presence'){
    const presence=await recordLobbyPresence(db,{...context,details:true});
    if(!presence.member)return reply('ROOM_UNAVAILABLE',404);

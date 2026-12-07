@@ -300,7 +300,8 @@ function Application() {
     return()=>{active=false};
   },[dispatch,revision]);
   useEffect(()=>{
-    if(phase!=="ready"||!state.profile?.id)return;
+    const profileId=state.profile?.id;
+    if(phase!=="ready"||!profileId)return;
     let active=true;
     const governor=optionalRefreshGovernor(()=>performance.now());
     const refresh=()=>{
@@ -308,7 +309,7 @@ function Application() {
       // Optional settings failure never invalidates a verified participant session.
       void api<Preferences>("v8/preferences").then(p=>{
         governor.finish(200);
-        if(active)dispatch({type:"SET_PREFERENCES",preferences:p});
+        if(active)dispatch({type:"SET_PREFERENCES",profileId,preferences:p});
       }).catch(e=>governor.finish(e instanceof ApiError?e.status:undefined));
     };
     window.addEventListener("focus",refresh);window.addEventListener("online",refresh);document.addEventListener("visibilitychange",refresh);
@@ -317,7 +318,7 @@ function Application() {
   },[phase,state.profile?.id,dispatch]);
   if(phase==="loading")return <main role="status" className="entry">{state.locale==="el"?"Φόρτωση συνεδρίας…":"Loading session…"}</main>;
   if(phase==="retry")return <main className="entry"><section className="entry-panel"><p role="alert">{state.locale==="el"?"Η συνεδρία δεν είναι προσωρινά διαθέσιμη. Δοκίμασε ξανά χωρίς νέα εγγραφή.":"Your session is temporarily unavailable. Retry without registering again."}</p><Button onClick={retry}>{state.locale==="el"?"Επανάληψη σύνδεσης":"Retry connection"}</Button></section></main>;
-  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry}/>;
+  return state.profile ? <Shell key={state.profile.id}/> : <PlayerEntry onSessionCreated={retry}/>;
 }
 
 export default function App() {

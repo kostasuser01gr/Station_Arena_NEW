@@ -144,16 +144,17 @@ export async function lobbySnapshot(db,{code,actorId,sessionId,now}){
   LEFT JOIN arena_match_round_lifecycle rr ON rr.match_id=am.id AND rr.round=r.round
   WHERE l.code=? AND l.state='open' AND ${sessionFor('m.player_id')}`,now-readinessMs,now,now-presenceMs,now,now,now-readinessMs,now,now-presenceMs,now,now,actorId,code,sessionId,now);
 }
-export async function joinLobby(db,{code,actorId,sessionId,now}){
+export async function joinLobby(db,{code,actorId,sessionId,now,details=false}){
  if(!validSessionInput(code,actorId,sessionId,now))return null;
- await db.batch([
+ const [insert]=await db.batch([
   q(db,`INSERT OR IGNORE INTO arena_lobby_members(lobby_code,player_id)
    SELECT l.code,? FROM arena_lobbies l WHERE l.code=? AND l.state='open'
    AND (SELECT COUNT(*) FROM arena_lobby_members m WHERE m.lobby_code=l.code)<25
    AND ${sessionFor('?')}`,actorId,code,sessionId,actorId,now),
   q(db,"UPDATE arena_lobbies SET revision=revision+1 WHERE code=? AND changes()=1",code)
  ]);
- return lobbySnapshot(db,{code,actorId,sessionId,now});
+ const view=await lobbySnapshot(db,{code,actorId,sessionId,now});
+ return details?{view,changed:insert?.meta?.changes===1}:view;
 }
 export async function transitionMatchRound(db,{code,actorId,sessionId,operationId,matchId,round,generation,action,now,questionId}){
  const needsQuestion=action==='open'||action==='next';

@@ -617,7 +617,24 @@
           "Existing records and historical verification retained, independent live invocation not verified."
         ],
         "next_eligible_action": "Resume authorized independent items after the production incident; no bypass or hidden scope cancellation."
+      },
+      {
+        "id": "INFRA-VERCEL",
+        "title": "Vercel infrastructure",
+        "source": "Owner scope correction, 2026-12-07",
+        "state": "CANCELLED_BY_OWNER",
+        "scope": "All Station Arena Vercel reconciliation, integration, synchronization, deployment and infrastructure management; historical evidence retained without ongoing requirements.",
+        "next_eligible_action": "None. Do not query or change Vercel as part of Station Arena. Do not touch Station OS, GenOS Studio or unrelated projects."
       }
-    ]
+    ],
+    "infrastructure_scope": {
+      "canonical": "GitHub: source, version control, CI/CD and execution records",
+      "hosting": "Cloudflare Workers",
+      "data": "Cloudflare D1",
+      "multiplayer": "Cloudflare Durable Objects",
+      "vercel": "CANCELLED_BY_OWNER",
+      "other_requirements": "Unchanged",
+      "additional_expenditure_eur": 0
+    }
   }
 }

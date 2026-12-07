@@ -14,10 +14,10 @@ export async function adoptLegacyLobby(db,{code,actorId,sessionId,now}){
   q(db,`INSERT OR IGNORE INTO arena_lobbies(code,legacy_room_id,owner_id,owner_seen_at)
    SELECT r.id,r.id,r.host,? FROM rooms r WHERE r.id=? AND ${member}`,now,code,actorId,sessionId,now),
   q(db,`INSERT OR IGNORE INTO arena_matches(id,lobby_code,ordinal,state,target_rounds)
-   SELECT r.id,r.id,1,CASE WHEN r.status='finished' THEN 'finished' ELSE 'playing' END,5
+   SELECT r.id,r.id,1,CASE WHEN r.status='finished' THEN 'finished' WHEN r.status='lobby' AND r.round=0 THEN 'abandoned' ELSE 'playing' END,5
    FROM rooms r JOIN arena_lobbies l ON l.legacy_room_id=r.id WHERE r.id=? AND ${member}`,code,actorId,sessionId,now),
-  q(db,`UPDATE arena_matches SET state='finished' WHERE id=? AND ordinal=1 AND state='playing'
-   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND r.status='finished' AND ${member})`,code,actorId,sessionId,now),
+  q(db,`UPDATE arena_matches SET state=(SELECT CASE WHEN r.status='finished' THEN 'finished' ELSE 'abandoned' END FROM rooms r WHERE r.id=arena_matches.id) WHERE id=? AND ordinal=1 AND state='playing'
+   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND (r.status='finished' OR (r.status='lobby' AND r.round=0)) AND ${member})`,code,actorId,sessionId,now),
   q(db,`INSERT OR IGNORE INTO arena_lobby_members(lobby_code,player_id)
    SELECT r.id,m.player_id FROM rooms r JOIN arena_lobbies l ON l.legacy_room_id=r.id JOIN members m ON m.room_id=r.id
    WHERE r.id=? AND ${member}`,code,actorId,sessionId,now),
@@ -52,6 +52,11 @@ export async function startRematch(db,{code,actorId,sessionId,revision,operation
  const unresolved="SELECT 1 FROM arena_match_operations WHERE lobby_code=? AND operation_id=? AND fingerprint=? AND match_id IS NULL";
  const op=[code,operationId,fingerprint];
  await db.batch([
+  // Project a genuinely completed legacy match without touching its room or results.
+  q(db,`UPDATE arena_matches SET state='finished' WHERE lobby_code=? AND ordinal=1 AND state='playing'
+   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND r.status='finished')
+   AND EXISTS(SELECT 1 FROM arena_lobbies l WHERE l.code=arena_matches.lobby_code AND l.owner_id=? AND ${sessionFor('l.owner_id')})`,
+   code,actorId,sessionId,now),
   q(db,`INSERT OR IGNORE INTO arena_match_operations(lobby_code,operation_id,actor_id,fingerprint)
    SELECT e.code,?,?,? FROM (${eligible}) e`,operationId,actorId,fingerprint,code,actorId,revision,sessionId,now,cutoff,now,now-presenceMs,now,now,cutoff,now,now-presenceMs,now,now),
   q(db,`INSERT INTO rooms(id,host,created) SELECT ?,?,? WHERE EXISTS(${unresolved})`,matchId,actorId,now,...op),
@@ -118,6 +123,7 @@ export async function lobbySnapshot(db,{code,actorId,sessionId,now}){
  return one(db,`SELECT l.code,l.state,l.revision,l.ready_epoch AS readyEpoch,(l.owner_id=m.player_id) AS owner,
   COALESCE(m.ready_epoch=l.ready_epoch AND m.ready_at BETWEEN ? AND ? AND ${presenceFor('l.code','m.player_id')},0) AS ready,
   (SELECT COUNT(*) FROM arena_lobby_members lm WHERE lm.lobby_code=l.code) AS memberCount,
+  EXISTS(SELECT 1 FROM arena_matches am0 JOIN rooms r0 ON r0.id=am0.id WHERE am0.lobby_code=l.code AND am0.ordinal=1 AND am0.state='playing' AND r0.status<>'finished') AS legacyBusy,
   (SELECT COUNT(*) FROM arena_lobby_members lm JOIN players p ON p.id=lm.player_id AND p.active=1
    WHERE lm.lobby_code=l.code AND lm.ready_epoch=l.ready_epoch AND lm.ready_at BETWEEN ? AND ?
    AND ${presenceFor('l.code','lm.player_id')}) AS readyCount,

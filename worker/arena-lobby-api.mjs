@@ -9,7 +9,7 @@ const codes=new Set(['open','deadline','resume','next','finish']);
 const id=/^[a-f0-9]{24}$/;
 const reply=(error,status)=>json({error},status);
 const out=(o,now)=>o?json({...o,serverNow:now,
- canStart:!!o.owner&&!!o.ready&&o.readyCount>=2&&!o.matchId,
+ canStart:!!o.owner&&!!o.ready&&o.readyCount>=2&&!o.matchId&&!o.legacyBusy,
  canResume:!!o.owner&&o.readyCount>=2&&o.phase==='paused'
 }):reply('ROOM_UNAVAILABLE',404);
 export async function arenaLobbyApi(request,env){
@@ -68,14 +68,19 @@ export async function arenaLobbyApi(request,env){
 }
 export async function guardManagedMatchMutation(request,env){
  if(!config(env)||request.method!=='POST')return null;
- const u=new URL(request.url),m=u.pathname.match(/^\/api\/rooms\/([a-f0-9]{24})\/advance$/);
- if(!m)return null;
+ const u=new URL(request.url),advance=u.pathname.match(/^\/api\/rooms\/([a-f0-9]{24})\/advance$/),join=u.pathname==='/api/rooms/join';
+ if(!advance&&!join)return null;
  if(!cookie(request))return reply('SIGN_IN_REQUIRED',401);
  if(request.headers.get('Origin')!==u.origin)return reply('ORIGIN_REJECTED',403);
  try{
   await verifyDatabase(env.DB);const player=await auth(request,env.DB);
-  const r=await env.DB.prepare(`SELECT 1 FROM arena_matches am JOIN members m ON m.room_id=am.id
-   WHERE am.id=? AND am.ordinal>1 AND m.player_id=?`).bind(m[1],player.id).first();
-  return r?reply('MANAGED_MATCH_TRANSITION_REQUIRED',409):null;
+  const target=advance?.[1]??(await body(request.clone()))?.id;
+  if(!id.test(target??''))return null;
+  const r=await env.DB.prepare(`SELECT EXISTS (SELECT 1 FROM members m WHERE m.room_id=am.id AND m.player_id=?) member
+   FROM arena_matches am WHERE am.id=? AND (am.ordinal>1 OR (am.ordinal=1 AND am.state='abandoned'))`).bind(player.id,target).first();
+  if(!r)return null;
+  // A managed match uses the lobby's ready roster, never the older join route.
+  if(join||!r.member)return reply('ROOM_UNAVAILABLE',404);
+  return reply('MANAGED_MATCH_TRANSITION_REQUIRED',409);
  }catch(e){return reply('ARENA_TEMPORARILY_UNAVAILABLE',e instanceof HttpError?e.status:503)}
 }

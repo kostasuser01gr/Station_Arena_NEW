@@ -5,7 +5,7 @@ import {api,ApiError} from '../services/api';
 
 type Snapshot={
  code:string; state:string; revision:number; readyEpoch:number; owner:boolean; ready:boolean;
- memberCount:number; readyCount?:number; matchId:string|null; matchState?:string; lastFinishedMatchId?:string|null; round:number|null; generation:number|null;
+ memberCount:number; legacyBusy?:boolean; readyCount?:number; matchId:string|null; matchState?:string; lastFinishedMatchId?:string|null; round:number|null; generation:number|null;
  phase:string|null; deadline:number|null; targetRounds:number|null; canPlay:boolean; canStart?:boolean; canResume?:boolean; serverNow?:number;
 };
 type Received={value:Snapshot;receivedAt:number};
@@ -160,7 +160,7 @@ function LobbyView({code,onBack,onPlay}:Props){
   {value&&<section className="question-card" aria-busy={busy}>
    <p>{t('Συμμετέχοντες στο δωμάτιο','Room participants')}: {value.memberCount}{typeof value.readyCount==='number'&&<> · {t('Έτοιμοι','Ready')}: {value.readyCount}</>}</p>
    {closed?<p role="status">{t('Το δωμάτιο έχει κλείσει.','The room is closed.')}</p>:<>
-    {finished?<><h2>{t('Ο αγώνας ολοκληρώθηκε','Match complete')}</h2><p>{t('Το δωμάτιο παραμένει ανοιχτό. Ο επόμενος αγώνας δεν αλλάζει τα προηγούμενα αποτελέσματα.','The room stays open. The next match does not change earlier results.')}</p></>
+    {value.legacyBusy?<><h2>{t('Υπάρχει ενεργός προηγούμενος αγώνας','An earlier match is active')}</h2><p>{t('Ο παλιός αγώνας συνεχίζεται χωρίς αλλαγές. Ο νέος αγώνας μπορεί να ξεκινήσει όταν ολοκληρωθεί.','The earlier match continues unchanged. Start a new match once it finishes.')}</p></>:finished?<><h2>{t('Ο αγώνας ολοκληρώθηκε','Match complete')}</h2><p>{t('Το δωμάτιο παραμένει ανοιχτό. Ο επόμενος αγώνας δεν αλλάζει τα προηγούμενα αποτελέσματα.','The room stays open. The next match does not change earlier results.')}</p></>
      :value.phase==='paused'?<><h2>{t('Ο γύρος είναι σε παύση','Round paused')}</h2><p>{t('Δεν καταχωρήθηκαν απαντήσεις. Δηλώστε ετοιμότητα για να συνεχιστεί ο ίδιος γύρος.','No answers were recorded. Mark yourself ready to resume the same round.')}</p></>
      :value.phase==='review'?<><h2>{t('Ανασκόπηση γύρου','Round review')}</h2><p>{t('Η υποβολή έχει κλείσει.','Submissions are closed.')}</p></>
      :value.phase==='open'?<><h2>{t('Γύρος','Round')} {value.round}</h2>{seconds!==null&&<p role="timer" aria-label={t('Δευτερόλεπτα που απομένουν','Seconds remaining')}>{seconds}</p>}{seconds===0&&<p role="status">{t('Ο χρόνος έληξε. Αναμονή ενημέρωσης από τον διακομιστή.','Time is up. Waiting for the server to update.')}</p>}</>

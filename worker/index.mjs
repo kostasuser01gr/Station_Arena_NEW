@@ -105,7 +105,7 @@ export const viableExamSql=(alias)=>`NOT EXISTS (SELECT 1 FROM exam_items ei JOI
   AND NOT EXISTS (SELECT 1 FROM exam_answers ea WHERE ea.exam_id=ei.exam_id AND ea.position=ei.position))`;
 async function activeExam(db,p){return first(db,`SELECT e.id FROM exams e WHERE e.player_id=? AND e.status='active' AND e.expires>=? AND ${viableExamSql('e')} ORDER BY e.created DESC,e.id DESC LIMIT 1`,p.id,now());}
 // Both authenticated HTTP progression and the room coordinator use the same D1 guards.
-async function advanceRoom(db,id,p,expectedRound){
+async function advanceRoom(db,id,p,expectedRound,arenaModel=false){
  const room=await snapshot(db,id,p),t=now();
   if(expectedRound!==room.round)fail(409,'Stale round');
   if(room.status==='finished')fail(409,'Match finished');
@@ -115,6 +115,7 @@ async function advanceRoom(db,id,p,expectedRound){
   // After the stored deadline, any existing member may advance; only the host can start.
   // Concurrent admissions and advance retries are each checked inside the D1 write.
   const canAdvance=`id=? AND round=? AND status<>'finished' AND ${liveRoomSql()}
+    ${arenaModel?"AND NOT EXISTS (SELECT 1 FROM arena_matches am WHERE am.id=rooms.id AND (am.ordinal>1 OR (am.ordinal=1 AND am.state='abandoned')))":""}
     AND EXISTS (SELECT 1 FROM members m WHERE m.room_id=rooms.id AND m.player_id=?)
     AND (? IS NULL OR EXISTS (SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1 WHERE s.id=? AND s.player_id=? AND s.expires>?))
     AND ((status='active' AND deadline<=?) OR (host=? AND (status='lobby' OR NOT EXISTS
@@ -328,7 +329,7 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
  const room=await snapshot(db,id,p);if(!action&&r.method==='GET')return json(room);
  if(action==='advance'&&r.method==='POST'){
   if(env.SA_ARENA_MODEL==='1'&&await first(db,'SELECT 1 FROM arena_matches WHERE id=? AND ordinal>1',id))fail(409,'Managed match transition required','MANAGED_MATCH_TRANSITION_REQUIRED');
-  return json(await advanceRoom(db,id,p,(await body(r)).round));
+  return json(await advanceRoom(db,id,p,(await body(r)).round,env.SA_ARENA_MODEL==='1'));
  }
  }
  fail(404,'Not found');

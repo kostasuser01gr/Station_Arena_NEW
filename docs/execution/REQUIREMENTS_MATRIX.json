@@ -513,15 +513,15 @@
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
         "owner_requirement": "Keep the same room and code for rematches; preserve the result of each distinct match.",
         "priority": "critical",
-        "state": "PARTIALLY_IMPLEMENTED",
+        "state": "VERIFIED_SYNTHETIC_AT_BASELINE",
         "depends_on": [
           "MR-01"
         ],
         "acceptance_criteria": "Keep the same room and code for rematches; preserve the result of each distinct match.",
         "verification_evidence": [
-          "Candidate server transition policy and additive schema verified in four model tests; no production table changes."
+          "Hosted Workerd 47822472265 and browser 47822472226 at exact baseline; no production activation."
         ],
-        "next_eligible_action": "Integrate authenticated D1 transactions and public-room/internal-match mapping; browser rematch and reload regression; test concurrent/stale commands."
+        "next_eligible_action": "Validate browser additions and clear production admission blockers."
       },
       {
         "id": "MR-03",
@@ -529,15 +529,15 @@
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
         "owner_requirement": "Only start with real ready participants; pause or wait when participation is absent; display the authoritative clock.",
         "priority": "critical",
-        "state": "PARTIALLY_IMPLEMENTED",
+        "state": "VERIFIED_SYNTHETIC_AT_BASELINE",
         "depends_on": [
           "MR-02"
         ],
         "acceptance_criteria": "Only start with real ready participants; pause or wait when participation is absent; display the authoritative clock.",
         "verification_evidence": [
-          "Candidate policy blocks empty pause completion, validates readiness epoch and preserves round on resume."
+          "Hosted Workerd 47822472265 and browser 47822472226 at exact baseline; no production activation."
         ],
-        "next_eligible_action": "Implement runtime and UI bindings; require room/match generation proof on replays."
+        "next_eligible_action": "Validate browser additions and clear production admission blockers."
       },
       {
         "id": "AUD-01",
@@ -545,13 +545,13 @@
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
         "owner_requirement": "Reconcile authorized file hashes without bypassing validation.",
         "priority": "high",
-        "state": "IMPLEMENTED_UNVERIFIED",
+        "state": "VERIFIED_FOR_BASELINE",
         "depends_on": [],
         "acceptance_criteria": "Reconcile authorized file hashes without bypassing validation.",
         "verification_evidence": [
-          "Main manifest update ad9b4ad; complete SHA-256 set verified locally."
+          "CI 47822472226 at 46695f9014f428118b5079829d976bb31145cb85 succeeded with source hash check."
         ],
-        "next_eligible_action": "Verify the hosted canonical workflow on the exact new source; do not report the workflow passed before readback."
+        "next_eligible_action": "Keep validator; verify only changes on the new candidate."
       },
       {
         "id": "AUD-02",
@@ -667,6 +667,19 @@
       "controlled_cloudflare": "BLOCKED_NO_AUTHORIZED_ISOLATED_STATE",
       "financial_admission": "BASELINE_MEASURED_CANDIDATE_NOT_ADMITTED",
       "production_changed": false
-    }
-  }
+    },
+    "scope": "CURRENT_MULTIPLAYER_INCIDENT",
+    "source_trace": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+    "verified_baseline": "46695f9014f428118b5079829d976bb31145cb85",
+    "verified_baseline_ci": [
+      47822472226,
+      47822472265
+    ],
+    "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "production_ready": false,
+    "admission": "NO_GO_PERMANENT_CANDIDATE",
+    "next_eligible_action": "Validate new managed browser and provider-free release build; do not activate or migrate until rollback containment, authorized isolated Cloudflare acceptance and zero additional cost are verified.",
+    "vercel": "CANCELLED_BY_OWNER"
+  },
+  "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

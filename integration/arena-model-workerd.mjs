@@ -49,6 +49,7 @@ try{
  assert.equal((await call(root+'/rematch',op,owner.cookie)).data.matchId,m.matchId);
  const prefix='rooms/'+m.matchId;
  await call(prefix+'/advance',{round:0},owner.cookie,409);
+ await call('rooms/join',{id:m.matchId},guest.cookie,404);
  const advance=(action,round,generation,cookie=owner.cookie,operationId=randomUUID(),status=200)=>
   call(root+'/round',{operationId,matchId:m.matchId,action,round,generation},cookie,status);
  let socketFailure;

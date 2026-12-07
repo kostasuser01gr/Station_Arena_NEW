@@ -417,6 +417,19 @@
       "controlled_cloudflare": "BLOCKED_NO_AUTHORIZED_ISOLATED_STATE",
       "financial_admission": "BASELINE_MEASURED_CANDIDATE_NOT_ADMITTED",
       "production_changed": false
-    }
-  }
+    },
+    "scope": "CURRENT_MULTIPLAYER_INCIDENT",
+    "source_trace": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+    "verified_baseline": "46695f9014f428118b5079829d976bb31145cb85",
+    "verified_baseline_ci": [
+      47822472226,
+      47822472265
+    ],
+    "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "production_ready": false,
+    "admission": "NO_GO_PERMANENT_CANDIDATE",
+    "next_eligible_action": "Validate new managed browser and provider-free release build; do not activate or migrate until rollback containment, authorized isolated Cloudflare acceptance and zero additional cost are verified.",
+    "vercel": "CANCELLED_BY_OWNER"
+  },
+  "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

@@ -1,9 +1,11 @@
 name: Cloudflare deployment preflight (no writes)
 on:
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206]
+    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206, fix/separate-room-match-round]
     paths:
       - 'cloudflare.config.ts'
+      - 'cloudflare.arena-candidate.config.ts'
+      - 'deployment/arena-match-model.candidate.sql'
       - 'worker/**'
       - 'migrations/**'
       - 'deployment/vite.config.ts'
@@ -83,6 +85,12 @@ jobs:
           cp deployment/vite.config.ts vite.config.ts
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
           export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          if [[ "$GITHUB_REF_NAME" == fix/separate-room-match-round ]]; then
+            node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("docs/SOURCE_MANIFEST.json"));for(const p of ["cloudflare.arena-candidate.config.ts","deployment/arena-match-model.candidate.sql"]) if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==m[p]) throw Error("Managed release input drift: "+p)'
+            unset CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+            export SA_ARENA_NO_PROVISION=1
+            cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          fi
           npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
           test -s .cloudflare/output/v1/config.json
           # Record the exact synthetic build output and migration bytes without publishing secrets.

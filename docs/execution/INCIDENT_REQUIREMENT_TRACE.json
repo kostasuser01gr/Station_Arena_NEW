@@ -1,0 +1,1207 @@
+{
+  "verified_candidate": "46695f9014f428118b5079829d976bb31145cb85",
+  "canonical_main": "9616097958dfbf2e1ea8f53f95fc43533531664d",
+  "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+  "provider_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+  "candidate_ci": [
+    47822472226,
+    47822472265
+  ],
+  "decision": "NO_GO_PERMANENT_CANDIDATE",
+  "historical_V6": "Existing top-level 25 checks are historical, not current admission. Source blob equality is not live verification.",
+  "worktrees": "One recoverable project worktree at the exact candidate was clean before this delta. Prior ephemeral volume did not survive; its unpushed contents cannot be independently re-enumerated. Other projects were not opened.",
+  "current_delta": "See branch commit and subsequent CI; original passing test evidence applies only to the baseline.",
+  "branches": [
+    {
+      "branch": "origin",
+      "head": "9616097958dfbf2e1ea8f53f95fc43533531664d",
+      "unique_commits_vs_verified_candidate": 0,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "fix/empty-round-emergency-hold",
+      "head": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+      "unique_commits_vs_verified_candidate": 0,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "fix/multiplayer-resilience",
+      "head": "ae01d6970210c1a3b7ea03194df430ea4e2805f9",
+      "unique_commits_vs_verified_candidate": 0,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "fix/multiplayer-room-continuity",
+      "head": "2d8551ef42928b13e14ce5538b91dbca2f85bbd1",
+      "unique_commits_vs_verified_candidate": 0,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "fix/multiplayer-room-reload",
+      "head": "28503a1e8b3183ce0240f88561069ca43623f0e7",
+      "unique_commits_vs_verified_candidate": 1,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "fix/separate-room-match-round",
+      "head": "46695f9014f428118b5079829d976bb31145cb85",
+      "unique_commits_vs_verified_candidate": 0,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "fix/systemic-reliability-audit",
+      "head": "8c984cce523ad8b666571fff74c4db8c616ce4d9",
+      "unique_commits_vs_verified_candidate": 2,
+      "action": "Preserve; no deletion, force push or blind merge"
+    },
+    {
+      "branch": "main",
+      "head": "9616097958dfbf2e1ea8f53f95fc43533531664d",
+      "unique_commits_vs_verified_candidate": 0,
+      "action": "Preserve; no deletion, force push or blind merge"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R00-R03",
+      "requirement": "V6 discovery, manual extraction, OCR and normalization",
+      "status": "HISTORICAL_ONLY",
+      "source": [
+        {
+          "path": "docs/execution/REQUIREMENTS_MATRIX.json",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "0022cffa94c5af21f4d23667f86a8ec0c49ea9e0",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Historical prior release evidence only",
+      "next": "Prior V6 records retained; the original manual and extracts are not distributed or reimported."
+    },
+    {
+      "id": "R04",
+      "requirement": "Exact authorized educational bank only",
+      "status": "IN_PRODUCTION_PRIOR_EVIDENCE",
+      "source": [
+        {
+          "path": "scripts/private-content-import.mjs",
+          "candidate_source_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "9df193af7bec798233fc97c25cdc34e04a329645",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/PRODUCTION_EVIDENCE.md",
+          "candidate_source_commit": "ff5aa121acd9da774dc0e4c8ccaf369bed4a26be",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "cfcdb36013192bf4611894077bddbb42fe6c9e77",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Historical prior release evidence only",
+      "next": "Verify content identity for final release; do not extend distribution authorization."
+    },
+    {
+      "id": "R05-R06",
+      "requirement": "Figma-derived UX, feature parity and design acceptance",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "src/App.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f444d092f5c331d925a78094ed2179bcb71e40b3",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "DESIGN_SYSTEM.md",
+          "candidate_source_commit": "2bd24189b3c43d20109bb00b41b6ee89c34f6961",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "08ad0728226aa58e7433421b86b886015bafbf54",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/PRESENTATION_AUDIT.md",
+          "candidate_source_commit": "5b953e4fd0ee44fa8317a4e2408999f8d5606e8e",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "b207dbbec465076f4d2d159e63c10d07a0967f1d",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Current release full visual and language parity remains open."
+    },
+    {
+      "id": "R07-R10",
+      "requirement": "Canonical GitHub, free CI, locked dependencies and build",
+      "status": "CANDIDATE_CI_PASS",
+      "source": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "candidate_source_commit": "939949d89e39ce91b76cc1777f0d4af0a07b160e",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "6469b8f8e86185c86792b3d2536b8962f9593777",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "docs/SOURCE_MANIFEST.json",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "15c98d31e5f7db4fd1e11b758e5f7401c7fe28ed",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "package.json",
+          "candidate_source_commit": "80959f1a0e15bcef7717491eb80abc12c311e48d",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "2d2ee0f3c178258b1b5776c3a6143c47cea29523",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "candidate_source_commit": "2bd24189b3c43d20109bb00b41b6ee89c34f6961",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "42bdb3142217bc8f2f7a78c95f9eba7e380320cc",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [
+        47822472226,
+        47822472265
+      ],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Preserve exact successful CI, validate only newly affected branches; main remains protected."
+    },
+    {
+      "id": "R11-R14",
+      "requirement": "Worker and SQLite regressions, browsers, isolation and synthetic capacity",
+      "status": "CANDIDATE_CI_PASS",
+      "source": [
+        {
+          "path": "tests/browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "c3064a38e39ed3f5066c756805214efd23685713",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "integration/arena-model-workerd.mjs",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "integration/core-v82-open.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "5b9791f9b2a368e9922d949be1f165bde13c5c71",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [
+        47822472226,
+        47822472265
+      ],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Existing CI is not acceptance of the live successor."
+    },
+    {
+      "id": "R15-R18",
+      "requirement": "Provider scope, account quotas, deployment binding and isolated resources",
+      "status": "BLOCKED_CURRENT",
+      "source": [
+        {
+          "path": "cloudflare.v82.config.ts",
+          "candidate_source_commit": "a440305aadc300d59abb6d9fa35b52a9ca67e59a",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "8af5e47401bfe9ee5e5665af31ce9b6e898bcc48",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/execution/COST_CONSTRAINTS.json",
+          "candidate_source_commit": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "0ff35a2dd3c0df1f4b42dbc8af72370cf4f1e9e3",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Historical provisioning applies only to original deployment. Current dedicated acceptance D1 and zero-cost admission not verified."
+    },
+    {
+      "id": "R19-R20",
+      "requirement": "Bounded live smoke and 25-client capacity",
+      "status": "BLOCKED_CURRENT",
+      "source": [
+        {
+          "path": "docs/evolution/v82/LIVE_ACCEPTANCE.md",
+          "candidate_source_commit": "1199244a532cca1466f91c1b40f3ae809e52fa67",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "a0983ec1dc6cffadceb247b7b0adfaa23e7f3e3c",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Historical V8.2 live acceptance is distinct. New release requires protected isolated 25-client run."
+    },
+    {
+      "id": "R21",
+      "requirement": "Private import and training verification",
+      "status": "HISTORICAL_PLUS_CURRENT_PENDING",
+      "source": [
+        {
+          "path": "scripts/private-content-import.mjs",
+          "candidate_source_commit": "90f874b34e8d008c5f3bbd090b19a35fbdd6f048",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "9df193af7bec798233fc97c25cdc34e04a329645",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/PRODUCTION_EVIDENCE.md",
+          "candidate_source_commit": "ff5aa121acd9da774dc0e4c8ccaf369bed4a26be",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "cfcdb36013192bf4611894077bddbb42fe6c9e77",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Historical prior release evidence only",
+      "next": "Do not change bank or publish source manual. Read back only authorized aggregate integrity for successor."
+    },
+    {
+      "id": "R22",
+      "requirement": "Privacy, security, accessibility and features",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "tests/browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "c3064a38e39ed3f5066c756805214efd23685713",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/v82-open-browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da8101b8548d80e6f540149f3bd34faaf404e7ed",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "docs/evolution/v82/V823_RELEASE_ACCEPTANCE.md",
+          "candidate_source_commit": "cd171c9114f929a4d0b80c2d89411edf0938c404",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "5c525a4b58daf08ea8645f6562941ff2f02c578b",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Broad visual and assistive coverage as well as controlled provider verification remain."
+    },
+    {
+      "id": "R23-R24",
+      "requirement": "Rollback, traceability, zero cost and terminal acceptance",
+      "status": "BLOCKED_CURRENT",
+      "source": [
+        {
+          "path": "docs/execution/COST_CONSTRAINTS.json",
+          "candidate_source_commit": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "0ff35a2dd3c0df1f4b42dbc8af72370cf4f1e9e3",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/execution/DEPLOYMENT_STATUS.json",
+          "candidate_source_commit": "c9e28bb490a4e1539ba30554e7daafaac71f9e1c",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "195cd65d8153ec62fb492f94381c858d391bcc38",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Do not deploy, migrate D1 or synchronize main while blocked."
+    },
+    {
+      "id": "ID-V8",
+      "requirement": "Approved V8 list and self-declared matching",
+      "status": "SUPERSEDED_FOR_CURRENT",
+      "source": [
+        {
+          "path": "docs/evolution/v8/OWNER_CORRECTION.json",
+          "candidate_source_commit": "f9f5717a786a4ad13078453b5f2db71d655c0967",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "469d20db4278202425e036b50bf7f43fc8f92847",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v8/ENROLLMENT_READINESS.md",
+          "candidate_source_commit": "ee5b2bea54a8c492417608d29c24cd633f1ed3a4",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "68cf49d9ab589721bde4ca4ec7f0903a5835ab99",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Frozen evidence retained. Do not revive roster or publish participant records."
+    },
+    {
+      "id": "ID-V81",
+      "requirement": "19/37 exact roster, lazy profiles and alternative authority",
+      "status": "SUPERSEDED_FOR_CURRENT",
+      "source": [
+        {
+          "path": "docs/evolution/v81/FIRST_ENTRY.md",
+          "candidate_source_commit": "1e18353d558fe1395e38d8f34753ef5d5598c47c",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "810aeb795c0b8302ef388c4da18df6f4e59aa72a",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v81/EVIDENCE.json",
+          "candidate_source_commit": "313823ae669b928e193c45e0ff1550614928f87e",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "45468ea9c95694c7eda6bb21e2da1706614b1dad",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Preserve the accepted synthetic lineage; V8.2 no longer uses a roster. No independent roster-transfer workaround."
+    },
+    {
+      "id": "ID-V82",
+      "requirement": "Name-only creation, distinct same-name profiles, returning sessions and optional recovery",
+      "status": "IN_PRODUCTION_PRIOR_EVIDENCE",
+      "source": [
+        {
+          "path": "worker/v82-open.mjs",
+          "candidate_source_commit": "2d8551ef42928b13e14ce5538b91dbca2f85bbd1",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f67391c329250aa3d10d8e8d01851e7764b84d3a",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "src/features/Recovery.tsx",
+          "candidate_source_commit": "a52645a485ee4f6cbb9ba92267173da2e035500e",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f8006afcdc996b4e1fa36de36e9bb338168f20f9",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/v82-open-browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da8101b8548d80e6f540149f3bd34faaf404e7ed",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Historical prior release evidence only",
+      "next": "Preserve exact V8.2 readbacks and no recovery by name alone. Recheck changed successor browser paths."
+    },
+    {
+      "id": "ID-HIST",
+      "requirement": "Avoid repeat signup, rolling 30-day sessions, personal continuity",
+      "status": "IN_PRODUCTION_PRIOR_EVIDENCE",
+      "source": [
+        {
+          "path": "worker/v82-open.mjs",
+          "candidate_source_commit": "2d8551ef42928b13e14ce5538b91dbca2f85bbd1",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f67391c329250aa3d10d8e8d01851e7764b84d3a",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/v8-personal.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "148b771968532b24bfc97b9db261aef7990d3908",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/V821_PRODUCTION_READBACK.md",
+          "candidate_source_commit": "0d68f02ac9a071aa95b78d35a831c8daa03e73ea",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "4cb01ea61dc23c507d20644feeadc792cb33f892",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Historical prior release evidence only",
+      "next": "Synthetic continuity is not proof of actual individual participant activity."
+    },
+    {
+      "id": "GIT-HIST",
+      "requirement": "Release history, tags, branches and approvals",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "docs/evolution/v82/PRODUCTION_EVIDENCE.md",
+          "candidate_source_commit": "ff5aa121acd9da774dc0e4c8ccaf369bed4a26be",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "cfcdb36013192bf4611894077bddbb42fe6c9e77",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/V821_PRODUCTION_READBACK.md",
+          "candidate_source_commit": "0d68f02ac9a071aa95b78d35a831c8daa03e73ea",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "4cb01ea61dc23c507d20644feeadc792cb33f892",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "No branches/tags removed. Preserve unique commits. Fast-forward main only after admission."
+    },
+    {
+      "id": "MR-01",
+      "requirement": "Emergency containment: no deadline-driven empty finish",
+      "status": "LIVE_EMERGENCY_ONLY",
+      "source": [
+        {
+          "path": "worker/realtime.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da6e2c1d0dfc0c853168a69630c06094bebdf73e",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Emergency source and provider version read back",
+      "next": "100% emergency deployment; do not promote superseded auto-transition code."
+    },
+    {
+      "id": "MR-02",
+      "requirement": "Separate identities, sessions, connections, lobbies, matches, rounds, readiness and history",
+      "status": "CANDIDATE_CI_PASS",
+      "source": [
+        {
+          "path": "worker/arena-match-store.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/arena-match-policy.mjs",
+          "candidate_source_commit": "8b54ddf887d5ffa43f0e1ef683a85a685cc37c99",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/arena-model-gateway.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "deployment/arena-match-model.candidate.sql",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [
+        47822472226,
+        47822472265
+      ],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Not bound in production. Additive compatibility and post-activation rollback are distinct."
+    },
+    {
+      "id": "MR-CODE",
+      "requirement": "Stable shareable room code, repeat matches and separate scores",
+      "status": "CURRENT_CHANGE_PENDING_CI",
+      "source": [
+        {
+          "path": "src/features/CloudPlay.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "47d581d436a0c441d35c2504b46a79dc546c13bd",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "src/features/MatchLobby.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "integration/arena-model-workerd.mjs",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Correct internal match ID shown by actual play UI before this checkpoint; new managed browser coverage. Adoption of unopened rooms and finishing an existing active legacy match are now exercised without modifying legacy history."
+    },
+    {
+      "id": "MR-READY",
+      "requirement": "Active authenticated readiness, host succession and session revocation",
+      "status": "CANDIDATE_CI_PASS",
+      "source": [
+        {
+          "path": "worker/arena-match-store.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/arena-match-round-tx.test.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [
+        47822472226,
+        47822472265
+      ],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Bounded controlled provider scenario is still required. Added explicit transactional lobby and active-match succession. Live verification remains distinct."
+    },
+    {
+      "id": "MR-ROUND",
+      "requirement": "Empty deadline pauses, explicit progression, stale-generation denial, atomic score",
+      "status": "CANDIDATE_CI_PASS",
+      "source": [
+        {
+          "path": "worker/arena-match-store.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/arena-match-policy.mjs",
+          "candidate_source_commit": "8b54ddf887d5ffa43f0e1ef683a85a685cc37c99",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/arena-match-round-tx.test.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "integration/arena-model-workerd.mjs",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [
+        47822472226,
+        47822472265
+      ],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Preserve the original D1 incident match and revalidate affected live path before promotion."
+    },
+    {
+      "id": "MR-RECONNECT",
+      "requirement": "Slow retry, exact tab reload, iframe/network recovery and same room",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "src/features/ArenaWorkspace.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "src/features/CloudPlay.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "47d581d436a0c441d35c2504b46a79dc546c13bd",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "src/services/room-resume.ts",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/v82-open-browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da8101b8548d80e6f540149f3bd34faaf404e7ed",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Managed history deep link can select unrelated stored lobby; exact routing after storage loss remains open."
+    },
+    {
+      "id": "MR-TRANSPORT",
+      "requirement": "Authoritative journal, WebSocket reconnect, no fallback scoring",
+      "status": "CANDIDATE_CI_PASS",
+      "source": [
+        {
+          "path": "worker/realtime.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da6e2c1d0dfc0c853168a69630c06094bebdf73e",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "integration/realtime-browser.mjs",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "58654b612fdd79a14eda6b318ed84c87328706a3",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "integration/arena-model-workerd.mjs",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [
+        47822472226,
+        47822472265
+      ],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "25/25 managed sockets in Workerd; live provider routing and cleanup still unverified."
+    },
+    {
+      "id": "MR-LIFE",
+      "requirement": "Idle cleanup, offline host, stable room retention and distinct rematches",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "worker/room-lifecycle.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "d210de4c12a42f7914b0d67dd52452b1c929b553",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/arena-match-store.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Audit managed lifetime membership cap, archived cleanup and >24h live behavior without deleting data."
+    },
+    {
+      "id": "MR-GATEWAY",
+      "requirement": "Release gateway, candidate schema, DO class and feature flag",
+      "status": "NOT_ACTIVE_IN_PRODUCTION",
+      "source": [
+        {
+          "path": "cloudflare.v82.config.ts",
+          "candidate_source_commit": "a440305aadc300d59abb6d9fa35b52a9ca67e59a",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "8af5e47401bfe9ee5e5665af31ce9b6e898bcc48",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/arena-model-gateway.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "deployment/arena-match-model.candidate.sql",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "No-provision build separate from live config. Existing provider lacks SA_ARENA_MODEL binding."
+    },
+    {
+      "id": "MR-ROLLBACK",
+      "requirement": "Additive schema and rollback rehearsal",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "deployment/arena-match-model.candidate.sql",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/arena-model-gateway.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/realtime.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da6e2c1d0dfc0c853168a69630c06094bebdf73e",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Emergency rollback is safe before managed writes only; after activation it cannot enforce managed lifecycle on legacy projection."
+    },
+    {
+      "id": "AUD-SYS",
+      "requirement": "Systemic reliability, identity, learning, examinations, preferences and API errors",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "docs/evolution/v82/SYSTEMIC_RELIABILITY_AUDIT.md",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/v8-personal.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "148b771968532b24bfc97b9db261aef7990d3908",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "worker/v8-activity.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "34420a7bc7aa0910ec3ea9509f6a4ca6c7a46bc8",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "src/features/CloudPlay.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "47d581d436a0c441d35c2504b46a79dc546c13bd",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Continue verified correction only. Full regression and provider check still pending."
+    },
+    {
+      "id": "AUD-I18N",
+      "requirement": "Complete Greek/English, corrected navigation/modes and empty states",
+      "status": "CURRENT_CHANGE_PENDING_CI",
+      "source": [
+        {
+          "path": "src/App.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f444d092f5c331d925a78094ed2179bcb71e40b3",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "src/features/PersonalWorkspace.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "1331ed24105fcc6629220653669cd0811f7c9b23",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "src/features/TeamHub.tsx",
+          "candidate_source_commit": "a52645a485ee4f6cbb9ba92267173da2e035500e",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "c50b75461d0254b2f8ca5a3f8a866686387f1042",
+          "same_bytes_in_active_source": true,
+          "pending_delta": true
+        },
+        {
+          "path": "tests/v82-open-browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da8101b8548d80e6f540149f3bd34faaf404e7ed",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Targeted gaps corrected; full visible/API localization still open."
+    },
+    {
+      "id": "AUD-ANALYTICS",
+      "requirement": "Athens day across missions/history, personal analytics and true history",
+      "status": "CURRENT_CHANGE_PENDING_CI",
+      "source": [
+        {
+          "path": "src/App.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f444d092f5c331d925a78094ed2179bcb71e40b3",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "src/services/station-clock.ts",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "src/features/ActivityHistory.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "885884bd5eb52ef09509d9943bbc5465f6fc29c0",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "src/features/PersonalWorkspace.tsx",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "1331ed24105fcc6629220653669cd0811f7c9b23",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Date/mode display fixed in the current delta; future full time-zone and managed history acceptance."
+    },
+    {
+      "id": "AUD-A11Y",
+      "requirement": "Keyboard, semantics, responsive/PWA, actual assistive usage",
+      "status": "PARTIAL_CURRENT",
+      "source": [
+        {
+          "path": "tests/browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "c3064a38e39ed3f5066c756805214efd23685713",
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/v82-open-browser.e2e.mjs",
+          "candidate_source_commit": "4308450cc35177fa976fbc961dd1cc6a068a14ac",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "da8101b8548d80e6f540149f3bd34faaf404e7ed",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        },
+        {
+          "path": "docs/evolution/v82/V823_RELEASE_ACCEPTANCE.md",
+          "candidate_source_commit": "cd171c9114f929a4d0b80c2d89411edf0938c404",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "5c525a4b58daf08ea8645f6562941ff2f02c578b",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Hosted baseline is not full manual assistive or native device acceptance."
+    },
+    {
+      "id": "ADM-01",
+      "requirement": "Independent Administration",
+      "status": "BLOCKED_CURRENT",
+      "source": [
+        {
+          "path": "admin/v8-domain.mjs",
+          "candidate_source_commit": "78767cdf2a505a2e078ee40c947262535d2f6765",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "015ff3fb46fe88e256c6ec6317a3fc58c314e159",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "tests/admin-v8-domain.test.mjs",
+          "candidate_source_commit": "55a40a8728c31b68b02f1573e0a76b1b33705a65",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "a07385fdbe5f26571822ce127a961d74c97c0f08",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/V822_RELEASE_ACCEPTANCE.md",
+          "candidate_source_commit": "0434588c69daede0f8a89aee99ef75e54d0cfa10",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "f5642c1e7c68a0a0bcc3b7dc52d7d90062d3241c",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Preserve synthetic 4/4; authorized independent owner authenticator, adapter and invocation receipt not available. Never use participant auth."
+    },
+    {
+      "id": "VAL-25",
+      "requirement": "Protected live 25-client, ten-minute, no scoring, no contamination",
+      "status": "BLOCKED_CURRENT",
+      "source": [
+        {
+          "path": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        },
+        {
+          "path": "integration/arena-model-workerd.mjs",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Isolated D1 is not currently authorized; no production loading or test bypass. Earlier temporary scope retired."
+    },
+    {
+      "id": "FIN-01",
+      "requirement": "R23 zero additional cost, quota, bounded workload and current admission",
+      "status": "BLOCKED_CURRENT",
+      "source": [
+        {
+          "path": "docs/execution/COST_CONSTRAINTS.json",
+          "candidate_source_commit": "3957dd6e4d6694319bf39eaa9b119dbea80988df",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "0ff35a2dd3c0df1f4b42dbc8af72370cf4f1e9e3",
+          "same_bytes_in_active_source": true,
+          "pending_delta": false
+        },
+        {
+          "path": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": null,
+          "same_bytes_in_active_source": false,
+          "pending_delta": false
+        }
+      ],
+      "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "Known project baseline is not current provider plan or isolation admission. No billing change."
+    },
+    {
+      "id": "INFRA-VERCEL",
+      "requirement": "All Vercel work permanently excluded",
+      "status": "CANCELLED_BY_OWNER",
+      "source": [
+        {
+          "path": "docs/execution/REQUIREMENTS_MATRIX.json",
+          "candidate_source_commit": "46695f9014f428118b5079829d976bb31145cb85",
+          "pushed_at_verified_checkpoint": true,
+          "active_source_blob": "0022cffa94c5af21f4d23667f86a8ec0c49ea9e0",
+          "same_bytes_in_active_source": false,
+          "pending_delta": true
+        }
+      ],
+      "candidate_incorporation": "Not applicable",
+      "integration_evidence": [],
+      "production_verification": "Not established for the permanent replacement",
+      "next": "No Vercel actions or related-app access."
+    }
+  ],
+  "supplemental_latest_owner_requirements": [
+    {
+      "id": "MR-SYNC-LATENCY",
+      "state": "SYNTHETIC_MEASUREMENT_PENDING_OR_CI_ONLY",
+      "source": "integration/arena-managed-browser.mjs",
+      "next": "Capture natural foreground propagation and validate provider latency only after admission."
+    },
+    {
+      "id": "MR-ADOPTION",
+      "state": "TRANSACTIONAL_PASS",
+      "source": "tests/arena-match-round-tx.test.mjs",
+      "next": "Verify browser and controlled provider adoption unchanged history."
+    },
+    {
+      "id": "MR-SUCCESSION",
+      "state": "TRANSACTIONAL_PASS_BOTH_STATES",
+      "source": "tests/arena-match-round-tx.test.mjs",
+      "next": "Verify session and host state in authorized controlled provider window."
+    },
+    {
+      "id": "DO-69",
+      "state": "CLASSIFIED_NOT_ROOT_CAUSE_CONFIRMED",
+      "source": "docs/evolution/v82/MANAGED_ISOLATION_AND_ROLLBACK.md",
+      "next": "Use authorized correlation; do not infer disconnects are harmless."
+    },
+    {
+      "id": "REL-ACTIVATION",
+      "state": "NOT_ACTIVE_IN_PRODUCTION",
+      "source": "cloudflare.arena-candidate.config.ts",
+      "next": "Validate all feature bindings in credential-free build; verify real flags/manifest/behavior only after admission."
+    }
+  ]
+}

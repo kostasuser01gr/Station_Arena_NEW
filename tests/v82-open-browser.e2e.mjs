@@ -188,7 +188,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    assert.equal(await p.locator('#player-name').count(),0);
    async function screens(locale,routes){
     assert.equal(await p.locator('html').getAttribute('lang'),locale);
-    const nav=p.getByRole('navigation',{name:'Primary'});
+    const nav=p.getByRole('navigation',{name:locale==='el'?'Κύρια πλοήγηση':'Primary navigation',exact:true});
     for(const label of routes){
      await nav.getByRole('button',{name:new RegExp('^'+label+'(?: |$)')}).click();
      const region=p.getByRole('region',{name:label,exact:true});

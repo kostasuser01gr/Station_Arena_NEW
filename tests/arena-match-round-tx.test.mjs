@@ -54,6 +54,26 @@ test('joins require adoption and valid session, converge at 25, and never expose
  assert.equal('attempts' in snapshot,false);
 });
 
+test('adoption releases a pristine legacy lobby but never replaces an active historical match',async t=>{
+ const fresh=fixture(),active=fixture();t.after(()=>{fresh.sql.close();active.sql.close();});
+ fresh.sql.prepare("UPDATE rooms SET status='lobby',round=0 WHERE id=?").run(code);
+ const freshLegacy=fresh.sql.prepare('SELECT * FROM rooms WHERE id=?').get(code);
+ await fresh.start();
+ assert.equal(fresh.sql.prepare('SELECT state FROM arena_matches WHERE id=?').get(code).state,'abandoned');
+ assert.deepEqual(fresh.sql.prepare('SELECT * FROM rooms WHERE id=?').get(code),freshLegacy);
+ active.sql.prepare("UPDATE rooms SET status='active',round=1,deadline=? WHERE id=?").run(NOW+1000,code);
+ const activeLegacy=active.sql.prepare('SELECT * FROM rooms WHERE id=?').get(code);
+ await adoptLegacyLobby(active.db,ctx('host'));await active.ready(NOW,1);
+ assert.equal((await lobbySnapshot(active.db,ctx('host'))).legacyBusy,1);
+ assert.equal((await startRematch(active.db,{...ctx('host'),revision:0,matchId,operationId:op(0)})).ok,false);
+ assert.deepEqual(active.sql.prepare('SELECT * FROM rooms WHERE id=?').get(code),activeLegacy);
+ active.sql.prepare("UPDATE rooms SET status='finished' WHERE id=?").run(code);
+ assert.equal((await lobbySnapshot(active.db,ctx('host'))).legacyBusy,0);
+ assert.equal((await startRematch(active.db,{...ctx('host'),revision:0,matchId,operationId:op(0)})).ok,true);
+ assert.equal(active.sql.prepare('SELECT state FROM arena_matches WHERE id=?').get(code).state,'finished');
+
+});
+
 test('sparse five-round incident cannot auto-finish; recover, finish explicitly, and retain legacy history',async t=>{
  const {db,sql,tr,ready,start}=fixture();t.after(()=>sql.close());
  const original=sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code);
@@ -153,6 +173,18 @@ test('foreground leases require currently valid sessions and stale readiness nev
  sql.prepare('DELETE FROM sessions WHERE id=?').run('guest-session');
  assert.equal((await lobbySnapshot(db,ctx('host',NOW))).readyCount,1);
  assert.equal(await recordLobbyPresence(db,ctx('guest',NOW+100)),false);
+});
+
+test('host succession in the lobby changes no historical room or match',async t=>{
+ const {db,sql}=fixture();t.after(()=>sql.close());
+ await adoptLegacyLobby(db,ctx('host'));
+ const legacy=sql.prepare('SELECT * FROM rooms WHERE id=?').get(code);
+ assert.ok(await recordLobbyPresence(db,ctx('guest',NOW+89999)));
+ assert.equal((await lobbySnapshot(db,ctx('guest',NOW+89999))).owner,0);
+ await Promise.all(['guest','guest'].map(a=>recordLobbyPresence(db,ctx(a,NOW+90000))));
+ assert.equal((await lobbySnapshot(db,ctx('guest',NOW+90000))).owner,1);
+ assert.equal(sql.prepare('SELECT revision FROM arena_lobbies WHERE code=?').get(code).revision,1);
+ assert.deepEqual(sql.prepare('SELECT * FROM rooms WHERE id=?').get(code),legacy);
 });
 
 test('host succession waits 90s and atomically chooses a verified enrolled member',async t=>{

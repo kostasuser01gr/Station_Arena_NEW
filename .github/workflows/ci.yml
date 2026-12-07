@@ -24,7 +24,7 @@ jobs:
   validate:
     if: github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - name: Checkout exact revision
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -86,5 +86,14 @@ jobs:
           npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/realtime-browser.mjs
+      - name: Managed match and bilingual presentation (isolated)
+        if: github.ref_name == 'fix/separate-room-match-round'
+        run: |
+          set -euo pipefail
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs"
+          export SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt"
+          node integration/arena-managed-browser.mjs
+          SA_PARTICIPANT_AUDIT=1 node tests/v82-open-browser.e2e.mjs
       - name: Record acceptance boundary
         run: echo "CI validation only. Production deployment is disabled pending separate content, account, isolation, browser and live Cloudflare acceptance."

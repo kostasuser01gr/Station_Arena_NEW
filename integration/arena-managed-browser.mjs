@@ -1,0 +1,155 @@
+// Actual React build + managed candidate gateway + isolated Workerd D1 and DO.
+// All deadline acceleration is inside the ephemeral database, not an app endpoint.
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {readFileSync,readdirSync,existsSync,statSync} from 'node:fs';
+import {resolve,extname,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
+import {migrationStatements} from './v7-migrations.mjs';
+
+const {Miniflare,convertV4MiniflareOptions,Response:MFResponse}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
+const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
+const files=['integration/arena-model-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).map(p=>'worker/'+p)];
+const root=resolve('dist');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
+assert.ok(existsSync(resolve(root,'index.html')),'Build the actual React app before running this suite');
+const button=(page,name)=>page.getByRole('button',{name,exact:true});
+const heading=(page,name)=>page.getByRole('heading',{name,exact:true});
+async function waitFor(get,label){
+ for(let attempt=0;attempt<80;attempt++){const result=await get();if(result)return result;await delay(100);}
+ assert.fail('Timed out waiting for '+label);
+}
+async function navigateArena(page,english){
+ const mobile=page.viewportSize().width<=760;
+ const nav=english?(mobile?'Mobile navigation':'Primary navigation'):(mobile?'Πλοήγηση κινητού':'Κύρια πλοήγηση');
+ await page.getByRole('navigation',{name:nav,exact:true}).getByRole('button',{name:english?/^Arena/:/^Αρένα/}).click();
+}
+async function register(page,origin,english,displayName){
+ await page.goto(origin);
+ await page.locator('#entry-language').selectOption(english?'en':'el');
+ await page.locator('#player-name').fill(displayName);
+ const logged=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/login'&&r.request().method()==='POST');
+ await button(page,english?'Create new profile':'Δημιουργία νέου προφίλ').click();
+ assert.equal((await logged).status(),200);
+ await page.locator('.app-shell').waitFor();
+}
+async function testBrowser(engineName,engine){
+ const mf=new Miniflare(convertV4MiniflareOptions({
+  host:'127.0.0.1',port:0,https:true,
+  modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),
+  compatibilityDate:'2026-07-30',bindings:{SA_ARENA_MODEL:'1'},
+  d1Databases:{DB:randomUUID()},d1Persist:false,
+  durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false,
+  serviceBindings:{ASSETS:async request=>{
+   const pathname=new URL(request.url).pathname;
+   let file=resolve(root,'.'+pathname);
+   if(file!==root&&!file.startsWith(root+sep))return new MFResponse(null,{status:404});
+   if(!existsSync(file)||!statSync(file).isFile())file=resolve(root,'index.html');
+   return new MFResponse(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]??'application/octet-stream'}});
+  }}
+ }));
+ let browser;
+ try{
+  const db=await mf.getD1Database('DB'),run=(sql,...args)=>db.prepare(sql).bind(...args).run();
+  const first=(sql,...args)=>db.prepare(sql).bind(...args).first();
+  const migrate=async path=>db.batch(migrationStatements(readFileSync(path,'utf8')).map(statement=>db.prepare(statement)));
+  for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())await migrate('migrations/'+name);
+  await migrate('deployment/arena-match-model.candidate.sql');
+  for(let i=0;i<6;i++)await run('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)','testq'+i,'synthetic',1,JSON.stringify({en:'Synthetic question',el:'Συνθετική ερώτηση'}),JSON.stringify([{id:'a',text:{en:'Option A',el:'Επιλογή Α'}},{id:'b',text:{en:'Option B',el:'Επιλογή Β'}}]),'a',JSON.stringify({en:'Synthetic',el:'Συνθετική'}),'SYNTHETIC',1);
+  browser=await engine.launch({headless:true,...(engineName==='chromium'&&process.env.SA_CHROMIUM_PATH?{executablePath:process.env.SA_CHROMIUM_PATH,args:['--no-sandbox']}:{})});
+  const owner=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}});
+  const guest=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:850}});
+  const host=await owner.newPage(),participant=await guest.newPage(),errors=[];
+  for(const page of [host,participant]){page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(String(error)));}
+  const origin=(await mf.ready).origin;
+  await register(host,origin,false,'Δοκιμή');
+  await register(participant,origin,true,'Synthetic');
+  // New server profiles default to Greek, independent of the entry-screen setting.
+  await participant.getByRole('button',{name:/^(Ρυθμίσεις προφίλ|Profile settings)$/}).click();
+  await participant.getByRole('combobox',{name:/^(Γλώσσα|Language)$/}).selectOption('en');
+  await heading(participant,'Personal preferences').waitFor();
+  await navigateArena(host,false);
+  await button(host,'Νέο δωμάτιο').click();
+  await host.locator('.room-code').waitFor();
+  const code=(await host.locator('.room-code').textContent()).trim();
+  assert.match(code,/^[a-f0-9]{24}$/);
+  await button(host,'Μόνιμο δωμάτιο').click();
+  await heading(host,'Δωμάτιο '+code).waitFor();
+  await navigateArena(participant,true);
+  await participant.getByLabel('Persistent room code',{exact:true}).fill(code);
+  await button(participant,'Open lobby').click();
+  await heading(participant,'Room '+code).waitFor();
+  await button(participant,'Join room').click();
+  await heading(participant,'Waiting for readiness').waitFor();
+  const membership='SELECT count(*) AS n FROM arena_lobby_presence WHERE lobby_code=?';
+  await waitFor(async()=>(await first(membership,code)).n===2,'two authenticated browser presence leases');
+  assert.equal(await button(host,'Έναρξη αγώνα').isDisabled(),true);
+  assert.equal(await button(participant,'Start match').count(),0);
+  await button(participant,'I’m ready').click();
+  await button(participant,'You are ready').waitFor();
+  await button(host,'Είμαι έτοιμος/η').click();
+  const admission=host.waitForResponse(r=>new URL(r.url()).pathname==='/api/v8/arena-lobbies/'+code+'/rematch'&&r.request().method()==='POST');
+  await button(host,'Έναρξη αγώνα').click();
+  const rematch=await admission;
+  assert.equal(rematch.status(),200,JSON.stringify(await rematch.json()));
+  const openStarted=performance.now();
+  await button(host,'Άνοιγμα γύρου').click();
+  await heading(host,'Γύρος 1').waitFor();
+  await host.getByRole('timer',{name:'Δευτερόλεπτα που απομένουν'}).waitFor();
+  const path='/api/v8/arena-lobbies/'+code;
+  const snapshot=async page=>page.evaluate(async url=>{
+   const res=await fetch(url,{cache:'no-store'});
+   if(!res.ok)throw Error('Lobby snapshot returned '+res.status);
+   return res.json();
+  },path);
+  const started=await snapshot(host);
+  assert.equal(started.code,code);assert.notEqual(started.matchId,code);
+  assert.equal(started.generation,1);
+  const forceRefresh=async page=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  // Measure ordinary foreground propagation. No refresh, navigation, focus or injected event.
+  await heading(participant,'Round 1').waitFor({timeout:38000});
+  const naturalLobbyPropagationMs=Math.round(performance.now()-openStarted);
+  await button(participant,'Open match').click();
+  await participant.getByText('Live synchronization',{exact:true}).waitFor();
+  assert.equal((await participant.locator('.room-code').textContent()).trim(),code,'Show the shareable lobby code, not the internal match ID');
+  await button(participant,'Back').click();
+  await heading(participant,'Room '+code).waitFor();
+  await guest.setOffline(true);
+  await participant.getByText('Offline. The same room will be restored when your network returns.',{exact:true}).waitFor();
+  // Expire only this in-memory fixture's first round, then apply the real authenticated
+  // deadline transition. DO races are safe: an already-applied transition also qualifies.
+  const expired=Date.now()-1;
+  await run('UPDATE rooms SET deadline=? WHERE id=?',expired,started.matchId);
+  await run('UPDATE arena_match_round_lifecycle SET deadline=? WHERE match_id=? AND round=1',expired,started.matchId);
+  const status=await host.evaluate(async({path,matchId,op})=>(await fetch(path+'/round',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'deadline',matchId,operationId:op,round:1,generation:1})})).status,
+   {path,matchId:started.matchId,op:randomUUID()});
+  assert.ok([200,409].includes(status),'Authenticated deadline transition returned '+status);
+  await forceRefresh(host);
+  await heading(host,'Ο γύρος είναι σε παύση').waitFor();
+  const before=await snapshot(host);
+  assert.equal(before.phase,'paused');assert.equal(before.round,1);
+  assert.equal(await button(host,'Συνέχιση ίδιου γύρου').isDisabled(),true);
+  await guest.setOffline(false);
+  await heading(participant,'Round paused').waitFor();
+  // Reload in the same browser context; no code entry, adopt or join may be required.
+  await participant.reload();
+  await participant.locator('.app-shell').waitFor();
+  await navigateArena(participant,true);
+  await heading(participant,'Room '+code).waitFor();
+  await heading(participant,'Round paused').waitFor();
+  await button(participant,'I’m ready').click();
+  await button(participant,'You are ready').waitFor();
+  await button(host,'Είμαι έτοιμος/η').click();
+  await button(host,'Συνέχιση ίδιου γύρου').click();
+  const resumed=await snapshot(host);
+  assert.equal(resumed.code,code);assert.equal(resumed.matchId,started.matchId);
+  assert.equal(resumed.phase,'open');assert.equal(resumed.round,1);assert.equal(resumed.generation,2);
+  assert.equal((await first('SELECT count(*) AS n FROM arena_matches WHERE lobby_code=? AND ordinal>1',code)).n,1);
+  assert.equal((await first('SELECT count(*) AS n FROM attempts WHERE room_id=?',started.matchId)).n,0);
+  assert.deepEqual(errors,[]);
+  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,readiness:true,emptyRoundPause:true,reconnect:true,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
+ }finally{if(browser)await browser.close();await mf.dispose();}
+}
+for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])
+ if(!process.env.SA_BROWSER_ENGINE||process.env.SA_BROWSER_ENGINE===name)await testBrowser(name,engine);

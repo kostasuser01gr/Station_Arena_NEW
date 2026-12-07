@@ -43,6 +43,11 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/realtime-production.mjs
+      - name: Fetch exact historical rollback baseline and rehearse additive schema
+        if: github.ref_name == 'fix/separate-room-match-round'
+        run: |
+          git fetch --no-tags --depth=1 origin 4538a10505de03dbdd7541fe577d45ba1d91e20d
+          node integration/arena-schema-rollback.mjs
       - name: Validate isolated permanent match lifecycle and 25-client coexistence
         if: github.ref_name == 'fix/separate-room-match-round'
         run: |

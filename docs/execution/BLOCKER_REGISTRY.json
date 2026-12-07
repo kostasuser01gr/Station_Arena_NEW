@@ -145,6 +145,16 @@
       "preview_urls": "Previously read disabled; do not broaden parent routing or public ingress.",
       "production": "Unchanged emergency deployment; no writes, resources, live tests, release freeze or main change.",
       "next": "Obtain current allowance evidence and scoped provider/Access authority; then independently verify exact hostname authentication and independent D1/DO readback before authorized synthetic tests."
+    },
+    "remote_runtime_admission": {
+      "status": "NO_GO_UNDER_CURRENT_SCOPE",
+      "reviewed_source": "14540b52d3c4d47b84a98de89f0a77d556337820",
+      "actual_remote_runtime": "DOCUMENTED",
+      "private_dev_proxy": "DOCUMENTED_TOKEN_TRANSPORT_ONLY",
+      "shared_quota_and_zero_additional_cost": "NOT_VERIFIED",
+      "independent_d1_do_and_same_state_rollback": "NOT_VERIFIED",
+      "authenticated_ws_25": "NOT_RUN",
+      "evidence": "docs/evolution/v82/OIDC_PREVIEW_ADMISSION.md#remote-runtime-admission-review-2026-12-07"
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

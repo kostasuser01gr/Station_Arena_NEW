@@ -1,3 +1,4 @@
+import {workerFixtureModules} from './workerd-fixture-modules.mjs';
 // Only synthetic names and local resources participate.
 import assert from 'node:assert/strict';
 import {createHash,randomUUID} from 'node:crypto';
@@ -7,8 +8,7 @@ import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {migrationStatements} from './v7-migrations.mjs';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/v82-runtime-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).sort().map(p=>'worker/'+p)];
-const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+const mf=new Miniflare(convertV4MiniflareOptions({...workerFixtureModules('integration/v82-runtime-fixture.mjs'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',clients=[];let failure=null;
 async function until(predicate,timeout=15000){const end=Date.now()+timeout;while(!predicate()){if(failure)throw failure;if(Date.now()>end)throw Error('Timed out waiting for all concurrent clients');await sleep(20)}if(failure)throw failure}
 async function call(path,body,cookie,status=200){const r=await mf.dispatchFetch(base+'/api/'+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json();assert.equal(r.status,status,path);return {data,cookie:r.headers.get('set-cookie')?.split(';')[0]}}

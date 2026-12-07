@@ -1320,13 +1320,42 @@
         "integration/v8-runtime.mjs",
         "integration/v8-resource-envelope.mjs"
       ],
-      "note": "Audited on temporary module-complete test copies. They assert the superseded invitation-based login and are not current candidate checks; the current name-only runtime correctly returned 401 for its unapproved invitation-only fixture. Their frozen release evidence and source were not rewritten; the current V8.2 and self-declared 25-client paths passed."
+      "note": "Historical invitation scenarios retain their assertions and exact original runtime policies. They now use shared discovery too. Both replayed successfully with the new loader on their exact historic source snapshots; this is not V8.2 admission or current software-profile policy.",
+      "local_replay": {
+        "integration/v8-runtime.mjs": {
+          "source": "30303f6aa28227f390028accdb3fbd0f58971e71",
+          "result": "PASS"
+        },
+        "integration/v8-resource-envelope.mjs": {
+          "source": "a5be12e01e13da1da83735eea9fa1bd8823b8e23",
+          "result": "PASS"
+        }
+      }
     },
     "local_affected_evidence": {
       "manifest": "180/180; only seven altered import inventories were rehashed",
       "legacy_transport_capacity": "25 sockets, five rounds, 125 unique answers; round sync p95 200 ms, answer sync p95 330 ms; synthetic only",
       "recovery": "Isolated direct localhost WebSocket diagnostic passed the full recovery subsequence; exact full harness under a normally bounded runtime and hosted execution are still required. The initial local 85-second timeout was shorter than the previously documented complete hosted run plus setup.",
       "other_fixture_checks": "PASS: V8 exact-contract, enrollment hardening, 19x25, self-declared 25, V8.1 first entry and current V8.2 open entry. Tests are synthetic and not current production admission."
+    },
+    "first_verified_repair_commit": "dbad830879bb7800742821bb2b29b3295cb06176",
+    "first_repair_hosted_runs": {
+      "runtime": 47859147313,
+      "browser": 47859147354,
+      "preflight": 47859147388
+    },
+    "first_repair_hosted_result": {
+      "runtime": "PASS",
+      "preflight": "PASS_NO_WRITES",
+      "managed": {
+        "clients": 25,
+        "samples": 125,
+        "push_p95_ms": 84,
+        "snapshot_p95_ms": 144,
+        "event_triggered_presence_writes": 0
+      },
+      "rollback": "PASS_SYNTHETIC: additive schema, previous writer fenced, durable managed state and scores preserved, same-round resume.",
+      "production": false
     }
   },
   "next_eligible_action": "Read hosted checks on the fixture-repair commit, then continue remaining systemic and branch semantic reconciliations. Keep emergency protection until authorized isolated provider rehearsal, current financial admission, managed activation and controlled 25-client acceptance all pass. Administration stays independent.",
@@ -1342,6 +1371,28 @@
         "8c984cce523ad8b666571fff74c4db8c616ce4d9"
       ]
     },
-    "note": "Station clock already matches the systemic branch exactly; managed and legacy reload are covered in candidate. Remaining semantic reconciliation open. No branch deletion, blind merge or force-push."
+    "note": "Station clock matches the systemic branch exactly; legacy reload and managed storage-loss restoration, withdrawn-exam recovery, and learner errors already have candidate implementations. The systemic branch legacy automatic deadline advancement is explicitly incompatible with emergency protection and is not merged. Remaining semantic reconciliation open. No branch deletion, blind merge or force-push."
+  },
+  "shared_worker_fixture_module_registry": {
+    "scope": "Nine affected integration scenarios; seven current synthetic and two frozen invitation-policy replays.",
+    "implementation": "integration/workerd-fixture-modules.mjs",
+    "regression": [
+      "tests/workerd-fixture-modules.test.mjs: entry order and discovery of new nested Worker module",
+      "tests/workerd-fixture-modules.test.mjs: all nine scenarios consume shared registration"
+    ],
+    "affected_harnesses": [
+      "integration/core-v8-19x25.mjs",
+      "integration/core-v8-enrollment-contract.mjs",
+      "integration/core-v8-enrollment-hardening.mjs",
+      "integration/core-v81-first-entry.mjs",
+      "integration/core-v82-open.mjs",
+      "integration/realtime-production.mjs",
+      "integration/v8-resource-envelope.mjs",
+      "integration/v8-runtime.mjs",
+      "integration/v8-self-declared-runtime.mjs"
+    ],
+    "design": "Fixture is the first module. Recursively register deterministic in-repository .mjs Worker sources; no copied dependency list, hidden nodes, symlinks, credentials or out-of-tree content.",
+    "hosted": "CI_READBACK_REQUIRED_FOR_CONTAINING_COMMIT",
+    "production_changed": false
   }
 }

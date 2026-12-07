@@ -1,15 +1,14 @@
+import {workerFixtureModules} from './workerd-fixture-modules.mjs';
 // Enrollment contract validation ONLY. Isolated ephemeral synthetic D1/Workerd.
 // No production binding, provider API, private roster input, transport or enrollment CLI.
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {readFileSync,readdirSync} from 'node:fs';
-import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {migrationStatements} from './v7-migrations.mjs';
 import {normalizeRoster,validateApprovedCoreRoster,provisionSelfDeclaredRegistry,provisionSyntheticSelfDeclaredRegistry} from '../worker/v8-registry.mjs';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/v8-runtime-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).sort().map(p=>'worker/'+p)];
-const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:Object.fromEntries(['DB','SAME','DIFFERENT','UNKNOWN','FAILURE'].map(k=>[k,randomUUID()])),d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+const mf=new Miniflare(convertV4MiniflareOptions({...workerFixtureModules('integration/v8-runtime-fixture.mjs'),compatibilityDate:'2026-07-30',d1Databases:Object.fromEntries(['DB','SAME','DIFFERENT','UNKNOWN','FAILURE'].map(k=>[k,randomUUID()])),d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 let db;
 const run=(sql,...args)=>db.prepare(sql).bind(...args).run();
 const all=async(sql,...args)=>(await db.prepare(sql).bind(...args).all()).results;

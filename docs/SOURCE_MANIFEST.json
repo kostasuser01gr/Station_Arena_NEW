@@ -22,14 +22,14 @@
   "public/favicon.png": "e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522",
   "scripts/prepare-participant.mjs": "2f809fcf4f31ed3919cf17eb1dcbf38daf3134a0dcfcd897c1045eb016cead2e",
   "scripts/prepare-private-seed.mjs": "8cc9c2308c5da94e77f72640d91d0e80e5abd5131997484c30b90c99b84dcfa6",
-  "src/App.tsx": "8c4755fe3ef4952a078b1217be96f35f78c5f97ebf595fe6d9d6ddc9ff6976ab",
+  "src/App.tsx": "6dc62ad8f7f2a3b49216535a0c95b3879130e12344bbcc55acb487818886a185",
   "src/app/AppContext.tsx": "e67f0555f9fca290948e66b7229023c15a77c136139fd11c288c5e6ba24512d7",
   "src/components/Ui.tsx": "fb5c71cebbd2902140d94be3e86eff344240b2beb585de877bae3ae387e617c2",
   "src/data/content.ts": "f64fe2c1af4247e2efdc6e3392cd3d1690f717c91c12807d6562fc752422fa20",
   "src/design-system/Icon.tsx": "d165ef94fa5ec2bf67c2919e8d2a4781a23f9b247b181a41a43d80049288085d",
   "src/domain/models.ts": "8f4752cf3ce8e79852bae0b07b446938544382df7dba6caf79850cad493dd0f8",
   "src/engines/learning.ts": "ccdbb0c3ebb6ed7304a23a6db15d477d84fae53c5b8c7ccbadd2396db721c054",
-  "src/features/CloudPlay.tsx": "bc3656034ab0e82d94aad87a7795344f369f11760a2518d15dd8a890f6fc1738",
+  "src/features/CloudPlay.tsx": "4baaa93f588fd7ebfbb300c6940f8abffb241873c6d50edb9c73c81efeecb510",
   "src/index.css": "4b487eb3a9779fbacf452ced7e82bfccaa2bf8e9e0045825d5caf896e137eb0f",
   "src/main.tsx": "3da33e8856831ad34635c3a989b46cd2fdbb254b8eab448c60ca3697f1a654ba",
   "src/services/api.ts": "bb8a86b146ae8c5f89a112b2f214752fb78c29e0f13fbed92eaa76500fd73f19",
@@ -99,7 +99,7 @@
   ".github/workflows/v8-candidate.yml": "0e21838126a9360627c60458ece1289b680024acdcc61c2a31c606d44e50f513",
   "migrations/0009_v8_personal.sql": "1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115",
   "worker/v8-personal.mjs": "6a9e3981ef164d0b0211b097fef10657ce33edc1fc99eba9d32973005fb925a7",
-  "src/features/PersonalWorkspace.tsx": "4df25f33df01d583da43e653c53cf34e915afaf225cebad4b77604f838a89c72",
+  "src/features/PersonalWorkspace.tsx": "0a8e15f7722a31bc894a916fd2132d868aced7237aebdbb0157b00950f110418",
   "tests/v8-personal.test.mjs": "329a57b323c1e2489e95ffe5658869cc640f31dcfcf69830ce54437188c2fa32",
   "migrations/0010_v8_team.sql": "e301f3b335115b8038fabf8119dbb03a600719fa6c6fa19865f26120c293a74e",
   "worker/v8-team.mjs": "f8ddd076b51c8c464eedcb0eaf9afb856b805fb0a30b5dbbe97dafa3875e9dbf",
@@ -139,5 +139,6 @@
   "tests/v82-open-browser.e2e.mjs": "3d472c9fe73ff4970aca6dfff7fbccabf8e52a219e7ebd9c5ae623932603620c",
   "docs/evolution/v82/MULTIPLAYER_RESILIENCE.md": "e428e19af5553174931b55c03ccdc2bfb426ab69f1aad404d52853a5a155c99d",
   "src/services/room-resume.ts": "c4cfe54852e420c0d1f9bc155e5c1b46a48b5588f0b35c737035b04acbb5474c",
-  "docs/evolution/v82/SYSTEMIC_RELIABILITY_AUDIT.md": "bcf7045e4b75613a2cae56c5dcd01ca9cd237f7c9a068535e8aa1efaf4cf9722"
+  "docs/evolution/v82/SYSTEMIC_RELIABILITY_AUDIT.md": "9bcaede464d91617f986fe273e1962c52cc6bb7e9115f74bf8e1b1ad25875da6",
+  "src/services/station-clock.ts": "22a5f37d6019fa76fd54408cd83bd33b65247e8a3df75a9d7dade9a28053b591"
 }

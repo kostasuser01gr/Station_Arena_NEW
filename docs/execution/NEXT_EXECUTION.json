@@ -516,9 +516,9 @@
       }
     },
     "pending": [
-      "Managed lobby browser lifecycle and WebKit/PWA acceptance",
-      "Full bilingual screen, identity, accessibility and application reliability audit",
-      "Financial admission, additive schema/rollback rehearsal and controlled isolated 25-client live acceptance"
+      "Any required manual assistive-device and final presentation checks on the actual accepted release; hosted test coverage is not a full production audit.",
+      "Current zero-cost financial admission and approved protected ingress; verified synthetic D1/DO identities; live 25-client Cloudflare acceptance and provider rollback/forward recovery.",
+      "Successor production content/history integrity readback, runtime parity and main synchronization."
     ],
     "latest_admission_checkpoint": {
       "record": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
@@ -619,7 +619,17 @@
     },
     "core_next_actions": [
       "NO-GO: verify current zero-cost provider admission and a supported, authorized exact-hostname ingress that protects before Worker invocation without payment details, then verify disjoint synthetic D1 and Preview-local Durable Object identities before any test writes. Preserve emergency protection; actual live 25-client acceptance and managed-aware rollback/forward recovery remain mandatory. No production freeze for traffic, deployment, or main synchronization until all Core gates pass."
-    ]
+    ],
+    "verified_participant_functional_evidence": {
+      "browser_run": 47881159944,
+      "workerd_run": 47881159927,
+      "completed": [
+        "Managed lobby lifecycle, reload/reconnect and stable room codes in Chromium/WebKit",
+        "Bilingual nine-route, eight-viewport presentation; public-only PWA lifecycle and optional recovery",
+        "Synthetic analytics and authorized personal history, integrity, exact-source schema and paired rollback rehearsal"
+      ],
+      "scope": "Hosted synthetic evidence only. No Cloudflare live admission, actual participant use, manual assistive-device acceptance, or production rollback inferred."
+    }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

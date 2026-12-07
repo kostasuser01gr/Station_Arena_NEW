@@ -613,7 +613,7 @@
     {
       "id": "MR-CODE",
       "requirement": "Stable shareable room code, repeat matches and separate scores",
-      "status": "CURRENT_CHANGE_PENDING_CI",
+      "status": "EXACT_CANDIDATE_CI_PASS_PRODUCTION_PENDING",
       "source": [
         {
           "path": "src/features/CloudPlay.tsx",
@@ -641,9 +641,11 @@
         }
       ],
       "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
-      "integration_evidence": [],
+      "integration_evidence": [
+        "GitHub Actions 47881159944 job 146845926508, synthetic only"
+      ],
       "production_verification": "Not established for the permanent replacement",
-      "next": "Correct internal match ID shown by actual play UI before this checkpoint; new managed browser coverage. Adoption of unopened rooms and finishing an existing active legacy match are now exercised without modifying legacy history."
+      "next": "Stable public room code and exact managed lobby recovery covered by Chromium/WebKit and Workerd; verify deployed candidate when admitted."
     },
     {
       "id": "MR-READY",
@@ -867,7 +869,7 @@
     {
       "id": "MR-ROLLBACK",
       "requirement": "Additive schema and rollback rehearsal",
-      "status": "PARTIAL_CURRENT",
+      "status": "SYNTHETIC_REHEARSAL_PASS_PROVIDER_PENDING",
       "source": [
         {
           "path": "deployment/arena-match-model.candidate.sql",
@@ -895,9 +897,11 @@
         }
       ],
       "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
-      "integration_evidence": [],
+      "integration_evidence": [
+        "GitHub Actions 47881159927 job 146845926073, synthetic only"
+      ],
       "production_verification": "Not established for the permanent replacement",
-      "next": "Emergency rollback is safe before managed writes only; after activation it cannot enforce managed lifecycle on legacy projection."
+      "next": "Keep the additive schema and paired managed-aware rollback evidence; provider same-state rollback and forward recovery are still required."
     },
     {
       "id": "AUD-SYS",
@@ -945,7 +949,7 @@
     {
       "id": "AUD-I18N",
       "requirement": "Complete Greek/English, corrected navigation/modes and empty states",
-      "status": "CURRENT_CHANGE_PENDING_CI",
+      "status": "EXACT_CANDIDATE_TARGETED_CI_PASS",
       "source": [
         {
           "path": "src/App.tsx",
@@ -981,14 +985,16 @@
         }
       ],
       "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
-      "integration_evidence": [],
+      "integration_evidence": [
+        "GitHub Actions 47881159944 job 146845926508, synthetic only"
+      ],
       "production_verification": "Not established for the permanent replacement",
-      "next": "Targeted gaps corrected; full visible/API localization still open."
+      "next": "Both languages across nine routes and managed lobby accepted in targeted CI; do not infer exhaustive API localization or live visual acceptance."
     },
     {
       "id": "AUD-ANALYTICS",
       "requirement": "Athens day across missions/history, personal analytics and true history",
-      "status": "CURRENT_CHANGE_PENDING_CI",
+      "status": "EXACT_CANDIDATE_TARGETED_CI_PASS",
       "source": [
         {
           "path": "src/App.tsx",
@@ -1024,9 +1030,11 @@
         }
       ],
       "candidate_incorporation": "See exact path references; pending deltas require the new branch CI.",
-      "integration_evidence": [],
+      "integration_evidence": [
+        "GitHub Actions 47881159944 job 146845926508, synthetic only"
+      ],
       "production_verification": "Not established for the permanent replacement",
-      "next": "Date/mode display fixed in the current delta; future full time-zone and managed history acceptance."
+      "next": "Response analytics passed both engines and private history regressions passed; no production participant activity inferred."
     },
     {
       "id": "AUD-A11Y",
@@ -1659,6 +1667,54 @@
     },
     "owner_decision_date": "2026-12-07",
     "admission": "NO_GO_PROVIDER_ADMISSION",
-    "next": "NO-GO: verify current zero-cost provider admission and a supported, authorized exact-hostname ingress that protects before Worker invocation without payment details, then verify disjoint synthetic D1 and Preview-local Durable Object identities before any test writes. Preserve emergency protection; actual live 25-client acceptance and managed-aware rollback/forward recovery remain mandatory. No production freeze for traffic, deployment, or main synchronization until all Core gates pass."
+    "next": "NO-GO: verify current zero-cost provider admission and a supported, authorized exact-hostname ingress that protects before Worker invocation without payment details, then verify disjoint synthetic D1 and Preview-local Durable Object identities before any test writes. Preserve emergency protection; actual live 25-client acceptance and managed-aware rollback/forward recovery remain mandatory. No production freeze for traffic, deployment, or main synchronization until all Core gates pass.",
+    "functional_evidence": {
+      "browser": {
+        "run": 47881159944,
+        "job": 146845926508,
+        "engines": [
+          "Chromium",
+          "WebKit"
+        ],
+        "locales": [
+          "el",
+          "en"
+        ],
+        "viewport_widths": [
+          320,
+          375,
+          390,
+          430,
+          768,
+          1024,
+          1440,
+          1920
+        ],
+        "routes_per_locale": 9,
+        "managed_same_lobby_round": true,
+        "optional_recovery": true,
+        "retained_session": true,
+        "public_only_pwa": true,
+        "response_analytics": true
+      },
+      "workerd": {
+        "run": 47881159927,
+        "job": 146845926073,
+        "synthetic_clients": 25,
+        "managed_and_preview_rollback_rehearsal": true,
+        "no_production": true
+      },
+      "completed": [
+        "Managed lobby lifecycle, reload/reconnect and stable room codes in Chromium/WebKit",
+        "Bilingual nine-route, eight-viewport presentation; public-only PWA lifecycle and optional recovery",
+        "Synthetic analytics and authorized personal history, integrity, exact-source schema and paired rollback rehearsal"
+      ],
+      "pending": [
+        "Any required manual assistive-device and final presentation checks on the actual accepted release; hosted test coverage is not a full production audit.",
+        "Current zero-cost financial admission and approved protected ingress; verified synthetic D1/DO identities; live 25-client Cloudflare acceptance and provider rollback/forward recovery.",
+        "Successor production content/history integrity readback, runtime parity and main synchronization."
+      ],
+      "scope": "Hosted synthetic evidence only. No Cloudflare live admission, actual participant use, manual assistive-device acceptance, or production rollback inferred."
+    }
   }
 }

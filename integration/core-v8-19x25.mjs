@@ -9,7 +9,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {migrationStatements} from './v7-migrations.mjs';
 import {provisionSyntheticSelfDeclaredRegistry as provisionSelfDeclaredRegistry,recognitionKeys} from '../worker/v8-registry.mjs';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/v8-runtime-fixture.mjs','worker/v8-realtime.mjs','worker/realtime.mjs','worker/index.mjs','worker/room-lifecycle.mjs','worker/lifetime-totals.mjs','worker/v8-api.mjs','worker/v8-registry.mjs','worker/v8-personal.mjs','worker/v8-team.mjs','worker/v8-legacy.mjs','worker/v8-activity.mjs'];
+const files=['integration/v8-runtime-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).sort().map(p=>'worker/'+p)];
 const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',clients=[];let failure=null;
 async function until(predicate,timeout=15000){const end=Date.now()+timeout;while(!predicate()){if(failure)throw failure;if(Date.now()>end)throw Error('Timed out waiting for all concurrent clients');await sleep(20)}if(failure)throw failure}

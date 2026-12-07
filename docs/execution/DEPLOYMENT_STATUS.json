@@ -59,7 +59,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Verify the exact new candidate in hosted synthetic CI. Keep NO-GO until managed fence and paired restoration, eligible isolated Cloudflare live 25-client test, runtime activation readback and current zero-cost scope are independently admitted.",
+    "next_eligible_action": "Read hosted checks on the fixture-repair commit, then continue remaining systemic and branch semantic reconciliations. Keep emergency protection until authorized isolated provider rehearsal, current financial admission, managed activation and controlled 25-client acceptance all pass. Administration stays independent.",
     "vercel": "CANCELLED_BY_OWNER",
     "provider_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
     "provider_deployment": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
@@ -87,9 +87,32 @@
         "MR-PAIRED-ROLLBACK",
         "MR-SYNC-LATENCY"
       ],
-      "candidate_hosted_status": "PENDING_EXACT_PUSH_AND_READBACK",
+      "candidate_hosted_status": "BASELINE_RECORDED; EXACT_REPAIR_HOSTED_PENDING",
       "production_changed": false,
       "production_evidence": "Current live emergency deployment 2cfffd2a-807e-4cc5-8662-8dbb6b9c008c at 100%; no activation."
+    },
+    "current_ci_reference": {
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+      "defect": "CI-WORKER-MODULE-GRAPH",
+      "parent": "91cece7cc25d6df979641c0b6d9c7e1f5eb53a3b",
+      "browser_and_preflight": "PASS_ON_PARENT",
+      "hosted_runtime": "FIXTURE_FAILED_ON_PARENT_REPAIR_AWAITS_HOSTED_READBACK"
+    },
+    "verified_production_readback": {
+      "deployment_id": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
+      "worker_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+      "source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+      "percentage": 100,
+      "bindings": [
+        "ASSETS",
+        "DB",
+        "ROOM_EVENTS"
+      ],
+      "managed_feature_active": false,
+      "station_arena_d1_inventory": [
+        "station-arena-new-db"
+      ],
+      "release_admission": "NO_GO"
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

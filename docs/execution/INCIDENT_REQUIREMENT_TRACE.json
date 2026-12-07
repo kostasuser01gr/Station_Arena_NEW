@@ -1358,7 +1358,7 @@
       "production": false
     }
   },
-  "next_eligible_action": "Continue with dated proof of the current plan and allowance, then independently authorize a named private Preview and distinct test D1. Verify both binding IDs and test access before any writes or provider load. Preserve the active emergency runtime; no deployment, freeze for traffic, or main synchronization until actual provider rollback and live acceptance pass. Independent Administration remains separate.",
+  "next_eligible_action": "Obtain fresh plan and account usage/allowance plus verified scoped permissions and hostname policy, including legitimate private Preview URL reachability without broadening production routing. Then prove actual distinct D1/DO readback before writes; keep emergency and main unchanged.",
   "branch_readback_91cece7": {
     "main": "9616097958dfbf2e1ea8f53f95fc43533531664d",
     "candidate": "91cece7cc25d6df979641c0b6d9c7e1f5eb53a3b",
@@ -1547,7 +1547,7 @@
       "pure_regression_tests": 3,
       "workerd_normal_rollback": "PASS_SYNTHETIC",
       "workerd_preview_loopback_rollback_forward_recovery": "PASS_SYNTHETIC",
-      "new_hosted": "PENDING_EXACT_CI",
+      "new_hosted": "PRIOR_ISOLATION_SOURCE_PASS; EXACT_PROVIDER_CONFIG_CI_PENDING",
       "provider_preview_created": false,
       "provider_namespace_verified": false,
       "pinned_cf_local_build": {
@@ -1555,8 +1555,41 @@
         "paired_rollback_bundle_sha256": "5fbd889ac28473e331570121fd0356d62285b42613ce14520d3937a45f624229",
         "result": "PASS_BUILD_ONLY_SENTINEL_NO_PROVIDER",
         "binding_shape": "Both emitted configs contain only the synthetic D1 sentinel, ASSETS, SA_ARENA_MODEL and a SQLite class export; no ROOM_EVENTS named binding, no routes."
+      },
+      "isolation_candidate_hosted": {
+        "source": "4f2faa598bc05e6e810888b4235ec009a666819a",
+        "browser_run": 47864659325,
+        "workerd_run": 47864659358,
+        "no_write_preflight_run": 47864659508,
+        "status": "PASS_SYNTHETIC_ALL_THREE",
+        "tests": 109,
+        "hashes": 187,
+        "browser_ms": {
+          "chromium": 148,
+          "webkit": 157
+        },
+        "managed_workerd_clients": 25,
+        "managed_workerd_p95_ms": {
+          "push": 86,
+          "snapshot": 127
+        },
+        "paired_preview_loopback_rollback": "PASS_SYNTHETIC"
       }
     },
-    "next": "Obtain current plan and allowance and verify exact Cloudflare permission and private access. Then create only the conditionally authorized resources, read back independent D1 and DO identities, and start synthetic Workerd/Cloudflare provider tests only if both are disjoint from production."
+    "next": "Obtain fresh plan and account usage/allowance plus verified scoped permissions and hostname policy, including legitimate private Preview URL reachability without broadening production routing. Then prove actual distinct D1/DO readback before writes; keep emergency and main unchanged.",
+    "exact_provider_configuration": {
+      "file": "cloudflare.arena-provider-preview.config.ts",
+      "scope": "Fixed target existing Worker station-arena-new and single Preview arena-validation; no provider calls made. Same Preview-local SQLite class for managed/rollback. Refuses production mode and shared/sentinel D1. Host guard denies immutable aliases and production.",
+      "private_access": "Exact stable Preview hostname Access policy needed, with WebSocket support. Worker-level Access explicitly incompatible. Verify both unauthorized and authorized HTTP/WS outcomes.",
+      "local_tests": 3,
+      "route_readback": {
+        "production_workers_dev_enabled": true,
+        "preview_urls_enabled": false,
+        "account_has_workers_dev_subdomain": true,
+        "configuration_changed": false
+      },
+      "pinned_cli": "cf 1.0.0-rc.1 Preview deploy subcommand available. Read-only help confirmed; no deploy invoked."
+    },
+    "current_admission_readback": "No newer same-account billing evidence was found. Read-only browser reached sign-in. No write permission or private hostname policy verified. No repeated denied billing calls or provisioning."
   }
 }

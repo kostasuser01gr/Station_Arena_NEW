@@ -580,7 +580,8 @@
       "status": "NO_GO_PROVIDER_PROVISIONING",
       "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json#preview_conditional_admission",
       "owner_scope_already_granted_conditionally": true,
-      "remaining": "Verify current plan and allowance, scoped provider permissions and private Preview access; then prove distinct provider binding identities."
+      "remaining": "Current Plan/Usage and scoped permission evidence, exact hostname Access policy that supports WebSockets, and readback of distinct D1/DO identities before any synthetic writes.",
+      "provider_config": "cloudflare.arena-provider-preview.config.ts"
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

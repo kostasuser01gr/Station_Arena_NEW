@@ -1,18 +1,21 @@
-# Station Arena — Cloud release candidate (NO_GO)
+# Station Arena Ω
 
-The Figma Make React/TypeScript source export is the frontend baseline. This isolated candidate adds a Cloudflare-compatible Worker API, SQLite/D1 schema, protected question loading, server sessions, solo practice, exams, 25-member rooms, scoreboards and local automated tests. No cloud resources were created. The required new Worker is `station-arena-new`, and its required fresh D1 is `station-arena-new-db`; see `docs/ISOLATION_CONTRACT.md`. No production deployment exists for this candidate.
+Station Arena is the station's bilingual educational quiz and multiplayer practice workspace.
 
-## Boundaries
+- [Production application](https://station-arena-new.kostasfoskolakis19.workers.dev/)
+- [Accepted V8.2 source](https://github.com/kostasuser01gr/Station_Arena_NEW/tree/v8.2)
+- [Production and rollback evidence](docs/evolution/v82/PRODUCTION_EVIDENCE.md) · [Live acceptance](docs/evolution/v82/LIVE_ACCEPTANCE.md)
 
-- `src/`: frontend. Browser receives authorized public question fields only; real answer data is not bundled.
-- `worker/index.mjs`: Fetch handler; requires D1 binding `DB`. Optional static asset binding `ASSETS` serves a separately verified frontend build.
-- `migrations/`: fresh isolated D1 schema, beginning with `0000_isolation.sql`; never apply to an unrelated database.
-- `tests/`: synthetic local test fixtures; no real user data.
-- `scripts/`: offline private seed preparation. Participant preparation is retired; users register by name only. Private seed outputs must not be committed.
-- `docs/`: release status, evidence, and configuration contract.
+V8.2 runs on the existing Cloudflare Worker with D1 and a SQLite Durable Object for room synchronization. The production capacity test used 25 independent isolated clients, not 25 human participants. First-name registration creates a new profile; a matching name never recovers an existing profile. Independent Administration is not a participant feature.
 
-`pnpm-lock.yaml` is retained from the Figma export. The frontend build and semantic typecheck require its dependencies. The container used to prepare this candidate had no npm cache or registry DNS connectivity; `npm run build` exited 127 (`vite: not found`). Node's built-in test runner works without installing packages. Run `node --test tests/*.test.mjs` in Node 22.16+ for the local backend tests. These tests are not Cloudflare runtime or browser tests.
+## Source and verification
 
-No approved private question bank is shipped in this source-only archive. Registration requires only a name and creates an isolated session; the name cannot recover a pre-existing profile. Separately delivered candidate questions are Greek-language drafts, disabled until operational approval. The manual UI is intentionally unavailable. This is not a production-ready release.
+- `src/`: React interface.
+- `worker/`: API and real-time runtime.
+- `public/`: public assets and offline fallback.
+- `tests/` and `integration/`: synthetic fixtures and verification.
+- `migrations/` and `deployment/`: retained schema and release inputs. Do not replay migrations against production or reuse another project's bindings.
 
-Before any remote resource creation or publishing: verify plan and account usage, confirm authorization to publish code, complete question review, build and test frontend, verify configuration in the actual Cloudflare tooling, stage with synthetic data, run real 25-client tests, validate access controls and resource consumption, then independently read back production. Do not enable billing or use existing unrelated resources.
+Use the pinned Node and pnpm versions in the repository workflows. Install with a frozen lockfile, then run `pnpm run typecheck` and `pnpm run build` for frontend changes. Choose tests for the behavior changed. See the production evidence for the frozen release procedure; a frontend build alone is not a deployment.
+
+Do not commit private question-bank inputs, answer keys, production secrets, or participant data. Earlier candidate decisions remain in Git and the versioned release records.

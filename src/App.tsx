@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppProvider, useApp } from "./app/AppContext";
-import { Button, DemoBadge, EmptyState, Progress } from "./components/Ui";
+import { Button, EmptyState, Progress } from "./components/Ui";
 import { Icon } from "./design-system/Icon";
 import { learningPaths, missions } from "./data/content";
 import type { RouteId } from "./domain/models";
@@ -60,7 +60,6 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
     <section className="entry-panel">
       <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
       <div className="entry-copy">
-        <DemoBadge locale={state.locale}/>
         <h1>{el?"Καλώς ήρθες στην αρένα γνώσης.":"Welcome to the knowledge arena."}</h1>
         <p>{el?"Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού.":"Practice, scenarios and measurable progress for daily station operations."}</p>
       </div>
@@ -141,7 +140,7 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
   const todayAttempts=state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString()).length;
   const accuracy = state.totals.attempts ? Math.round(correct / state.totals.attempts * 100) : null;
   return <main>
-    <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div><DemoBadge locale={state.locale}/></div>
+    <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div></div>
     <section className="hero-grid">
       <article className="continue-card">
         <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> 5–7 min</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>

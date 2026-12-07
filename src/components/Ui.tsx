@@ -12,7 +12,3 @@ export function Progress({ value, label, tone = "mint" }: { value: number; label
 export function EmptyState({ icon = "learn", title, body, action }: { icon?: string; title: string; body: string; action?: ReactNode }) {
   return <div className="empty-state"><span className="empty-icon"><Icon name={icon} size={24}/></span><h3>{title}</h3><p>{body}</p>{action}</div>;
 }
-
-export function DemoBadge({ locale }: { locale: "el" | "en" }) {
-  return <span className="demo-badge">{locale === "el" ? "ΥΠΟΨΗΦΙΑ ΕΚΔΟΣΗ" : "RELEASE CANDIDATE"}</span>;
-}

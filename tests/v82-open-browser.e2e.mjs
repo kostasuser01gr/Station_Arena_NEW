@@ -55,10 +55,32 @@ async function login(page,value,status){
  await page.getByRole('button',{name:'Δημιουργία νέου προφίλ',exact:true}).click();
  assert.equal((await pending).status(),status);
 }
+const presentationOnly=process.env.SA_PRESENTATION_ONLY==='1';
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
- const browser=await engine.launch({headless:true}),f=await fixture(),contexts=[];
+ if(process.env.SA_BROWSER_ENGINE&&process.env.SA_BROWSER_ENGINE!==name)continue;
+ const executablePath=name==='chromium'?process.env.SA_CHROMIUM_PATH:undefined;
+ const browser=await engine.launch({headless:true,...(executablePath?{executablePath}:{})}),f=await fixture(),contexts=[];
  try{
   const open=async()=>{const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'});contexts.push(context);const page=await context.newPage();page.setDefaultTimeout(20000);await page.goto(f.url);await page.locator('#player-name').waitFor();return {context,page}};
+  if(presentationOnly){
+   const {page}=await open();
+   const stale=/ΥΠΟΨΗΦΙΑ ΕΚΔΟΣΗ|RELEASE CANDIDATE|MULTIPLAYER CANDIDATE/i;
+   async function clean(label){
+    assert.doesNotMatch(await page.locator('main').innerText(),stale,label);
+    await responsive(page,name+' '+label);
+    await page.setViewportSize({width:1440,height:900});
+   }
+   await clean('entry');
+   await login(page,'Δοκιμή',200);
+   await page.locator('.app-shell').waitFor();
+   await clean('dashboard');
+   await page.getByRole('navigation',{name:'Primary'}).getByRole('button',{name:/^Αρένα/}).click();
+   await page.getByRole('heading',{name:'Station Arena',exact:true}).waitFor();
+   assert.equal(await page.locator('main .eyebrow').innerText(),'ΠΟΛΛΟΙ ΠΑΙΚΤΕΣ');
+   await clean('arena');
+   console.log(JSON.stringify({result:'PASS',scenario:'v82-presentation',browser:name,widths,production:false}));
+   continue;
+  }
   const a=await open(),b=await open();
   const p=a.page;
   assert.equal(await p.locator('.entry-form input').count(),1);

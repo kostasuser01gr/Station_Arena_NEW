@@ -1,0 +1,34 @@
+name: V8.2 presentation regression
+on:
+  push:
+    branches: [v82-presentation-audit]
+    paths:
+      - 'src/**'
+      - 'tests/v82-open-browser.e2e.mjs'
+      - '.github/workflows/v82-presentation-audit.yml'
+permissions:
+  contents: read
+jobs:
+  presentation:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 run typecheck
+          npx --yes pnpm@10.11.0 run build
+          if grep -R -F -e 'ΥΠΟΨΗΦΙΑ ΕΚΔΟΣΗ' -e 'RELEASE CANDIDATE' -e 'MULTIPLAYER CANDIDATE' dist --include='*.js' --include='*.html'; then exit 1; fi
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/sa82-ui" --no-audit --no-fund playwright@1.65.0
+          "$RUNNER_TEMP/sa82-ui/node_modules/.bin/playwright" install --with-deps chromium webkit
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa82.key" -out "$RUNNER_TEMP/sa82.crt" >/dev/null 2>&1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa82-ui/node_modules/playwright/index.mjs"
+          export SA_TEST_TLS_KEY="$RUNNER_TEMP/sa82.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa82.crt"
+          SA_PRESENTATION_ONLY=1 node tests/v82-open-browser.e2e.mjs

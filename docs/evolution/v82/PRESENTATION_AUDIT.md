@@ -15,3 +15,13 @@ Baseline: main `1199244a532cca1466f91c1b40f3ae809e52fa67`; accepted source `a440
 | Administration | The independent domain is preserved. No production owner adapter has been verified; the participant boundary remains unchanged. |
 
 Readback and deploy admission are separate from this candidate. This checkpoint does not close the full-spectrum successor audit.
+
+## V8.2.1 participant experience follow-up
+
+The prior focused presentation workflow passed in Chromium and WebKit (run [47757854470](https://github.com/kostasuser01gr/Station_Arena_NEW/actions/runs/47757854470)). It is not rerun as an independent acceptance gate.
+
+- The public first-entry form remains one first-name input. A language selector is available before login; once authenticated, the account's stored locale remains authoritative.
+- Optional recovery is collapsed initially, labeled in both languages and has its own explanatory text. The new-profile form no longer instructs a new participant to use recovery. Code issuance and revocation stay in personal settings. No session, identity, persistence, or recovery protocol changed.
+- The focused successor job checks the distinct entry and recovery flows, both locales, keyboard disclosure, all nine navigation targets, eight responsive widths, returning session recognition, and optional cross-device recovery using only synthetic data. Report actual run and engine results before release.
+- The Worker, database migrations, educational inputs, production bindings, and offline service worker are unchanged; retain their accepted baseline. A visual/navigational check is not independent proof of all education/multiplayer business behavior or physical-device accessibility.
+- Separate prerequisites: financial admission and exact release readback for any new deployment; active production binary and rollback protection; verification of real participant continuity without impersonation; and independent administrative owner invocation, not granted to ordinary participants.

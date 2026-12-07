@@ -56,12 +56,96 @@ async function login(page,value,status){
  assert.equal((await pending).status(),status);
 }
 const presentationOnly=process.env.SA_PRESENTATION_ONLY==='1';
+const participantAudit=process.env.SA_PARTICIPANT_AUDIT==='1';
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  if(process.env.SA_BROWSER_ENGINE&&process.env.SA_BROWSER_ENGINE!==name)continue;
  const executablePath=name==='chromium'?process.env.SA_CHROMIUM_PATH:undefined;
  const browser=await engine.launch({headless:true,...(executablePath?{executablePath}:{})}),f=await fixture(),contexts=[];
  try{
   const open=async()=>{const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'});contexts.push(context);const page=await context.newPage();page.setDefaultTimeout(20000);await page.goto(f.url);await page.locator('#player-name').waitFor();return {context,page}};
+  if(participantAudit){
+   const greek='Ανάκτηση υπάρχοντος προφίλ (προαιρετικό)',english='Recover an existing profile (optional)';
+   const primary='Δημιουργία νέου προφίλ';
+   const {page:p}=await open();
+   const panel=p.locator('details.recovery-panel');
+   const field=p.locator('#recovery-code');
+   async function entry(label){
+    assert.equal(await panel.locator('summary').innerText(),label);
+    assert.equal(await panel.evaluate(el=>el.open),false);
+    assert.equal(await field.isVisible(),false);
+    assert.equal(await p.locator('.entry-form input').count(),1);
+    assert.equal(await p.locator('.entry-form input[autocomplete=given-name]').count(),1);
+    assert.equal(await p.locator('#issued-recovery').count(),0);
+   }
+   await entry(greek);
+   assert.equal(await p.locator('html').getAttribute('lang'),'el');
+   await p.getByLabel('Γλώσσα',{exact:true}).selectOption('en');
+   await p.getByRole('button',{name:'Create new profile',exact:true}).waitFor();
+   await entry(english);
+   assert.equal(await p.locator('html').getAttribute('lang'),'en');
+   await panel.locator('summary').focus();
+   await p.keyboard.press('Enter');
+   assert.equal(await panel.evaluate(el=>el.open),true);
+   assert.equal(await field.isVisible(),true);
+   await p.getByText('Use this option only if you already have a profile and have lost access to it.',{exact:true}).waitFor();
+   await responsive(p,name+' English entry with optional recovery');
+   await p.setViewportSize({width:1440,height:900});
+   await panel.locator('summary').click();
+   await p.getByLabel('Language',{exact:true}).selectOption('el');
+   await p.getByRole('button',{name:primary,exact:true}).waitFor();
+   await entry(greek);
+   await panel.locator('summary').click();
+   await p.getByText('Χρησιμοποίησε αυτή την επιλογή μόνο αν έχεις ήδη προφίλ και έχεις χάσει την πρόσβαση σε αυτό.',{exact:true}).waitFor();
+   await responsive(p,name+' Greek entry with optional recovery');
+   await p.setViewportSize({width:1440,height:900});
+   await panel.locator('summary').click();
+   await login(p,'Δοκιμή',200);
+   await p.locator('.app-shell').waitFor();
+   const id=(await api(p,'me')).data.profile.id;
+   await p.reload();
+   await p.locator('.app-shell').waitFor();
+   assert.equal((await api(p,'me')).data.profile.id,id);
+   assert.equal(await p.locator('#player-name').count(),0);
+   async function screens(locale,routes){
+    assert.equal(await p.locator('html').getAttribute('lang'),locale);
+    const nav=p.getByRole('navigation',{name:'Primary'});
+    for(const label of routes){
+     await nav.getByRole('button',{name:new RegExp('^'+label+'(?: |$)')}).click();
+     const page=p.locator('.route-content[aria-label="'+label+'"] main');
+     await page.getByRole('heading').first().waitFor();
+     await responsive(p,name+' '+locale+' '+label);
+     await p.setViewportSize({width:1440,height:900});
+    }
+   }
+   await screens('el',['Αρχική','Προφίλ','Ομάδα','Μάθηση','Εξάσκηση','Αρένα','Εγχειρίδιο','Επιδόσεις']);
+   await p.getByRole('button',{name:'Ρυθμίσεις προφίλ',exact:true}).click();
+   await p.getByRole('heading',{name:'Ανάκτηση προόδου (προαιρετικό)',exact:true}).waitFor();
+   await responsive(p,name+' Greek settings');
+   await p.setViewportSize({width:1440,height:900});
+   const prefs=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/v8/preferences'&&r.request().method()==='POST');
+   await p.getByLabel('Γλώσσα',{exact:true}).selectOption('en');
+   assert.equal((await prefs).status(),200);
+   await p.getByRole('heading',{name:'Progress recovery (optional)',exact:true}).waitFor();
+   await responsive(p,name+' English settings');
+   await p.setViewportSize({width:1440,height:900});
+   await p.getByRole('button',{name:'Create / replace code',exact:true}).click();
+   const issued=p.locator('#issued-recovery');
+   await issued.waitFor();
+   const code=await issued.inputValue();
+   assert.match(code,/^[a-f0-9]{64}$/);
+   await screens('en',['Home','My profile','Team hub','Learn','Practice','Arena','Manual','Insights']);
+   const {page:second}=await open();
+   await second.getByLabel('Γλώσσα',{exact:true}).selectOption('en');
+   await second.locator('details.recovery-panel summary').click();
+   await second.locator('#recovery-code').fill(code);
+   await second.getByRole('button',{name:'Recover',exact:true}).click();
+   await second.locator('.app-shell').waitFor();
+   assert.equal((await api(second,'me')).data.profile.id,id);
+   assert.equal((await api(p,'me')).data.profile.id,id);
+   assert.equal(f.db.prepare('SELECT count(*) n FROM players').get().n,1);
+   console.log(JSON.stringify({result:'PASS',scenario:'v821-participant-audit',browser:name,widths,locales:['el','en'],routesPerLocale:9,optionalRecovery:true,retainedSession:true,production:false}));
+   continue;
+  }
   if(presentationOnly){
    const {page}=await open();
    const stale=/ΥΠΟΨΗΦΙΑ ΕΚΔΟΣΗ|RELEASE CANDIDATE|MULTIPLAYER CANDIDATE/i;
@@ -112,7 +196,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await returning.reload();await returning.locator('#player-name').waitFor();
   assert.equal((await api(returning,'me')).status,401);
   const replacement=await open();
-  await replacement.page.getByText('Ανάκτηση προόδου',{exact:true}).click();
+  await replacement.page.getByText('Ανάκτηση υπάρχοντος προφίλ (προαιρετικό)',{exact:true}).click();
   await replacement.page.locator('#recovery-code').fill(code.code);
   await replacement.page.getByRole('button',{name:'Ανάκτηση',exact:true}).click();
   await replacement.page.locator('.app-shell').waitFor();

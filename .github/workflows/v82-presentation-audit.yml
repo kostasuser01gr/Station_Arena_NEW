@@ -1,4 +1,4 @@
-name: V8.2 presentation regression
+name: V8.2.1 participant and screen audit
 on:
   push:
     branches: [v82-presentation-audit]
@@ -31,4 +31,4 @@ jobs:
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=127.0.0.1' -keyout "$RUNNER_TEMP/sa82.key" -out "$RUNNER_TEMP/sa82.crt" >/dev/null 2>&1
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa82-ui/node_modules/playwright/index.mjs"
           export SA_TEST_TLS_KEY="$RUNNER_TEMP/sa82.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa82.crt"
-          SA_PRESENTATION_ONLY=1 node tests/v82-open-browser.e2e.mjs
+          SA_PARTICIPANT_AUDIT=1 node tests/v82-open-browser.e2e.mjs

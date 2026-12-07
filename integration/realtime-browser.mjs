@@ -7,7 +7,7 @@ import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 const {Miniflare,convertV4MiniflareOptions,Response:MFResponse}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
-const files=['worker/realtime.mjs','worker/index.mjs','worker/lifetime-totals.mjs'],root=resolve('dist');
+const files=['worker/realtime.mjs','worker/index.mjs','worker/room-lifecycle.mjs','worker/lifetime-totals.mjs'],root=resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const mf=new Miniflare(convertV4MiniflareOptions({host:'127.0.0.1',port:0,https:true,modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false,serviceBindings:{ASSETS:async request=>{
  const pathname=new URL(request.url).pathname;

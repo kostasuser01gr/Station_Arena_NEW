@@ -12,7 +12,7 @@ export function applyDeltas(view:Room,events:RoomEvent[]):Room|null{
   if(!changed)changed=new Map(players.map(p=>[p.id,p]));
   if(e.kind==='answered'&&view.status==='active'&&e.playerId!==null&&changed.has(e.playerId)){
    const p=changed.get(e.playerId)!;if(!p.answered)changed.set(p.id,{...p,answered:1});
-  }else if(e.kind==='membership'&&view.status==='lobby'&&typeof e.playerId==='string'&&typeof e.playerName==='string'&&!changed.has(e.playerId)){
+  }else if(e.kind==='membership'&&(view.status==='lobby'||view.status==='active')&&typeof e.playerId==='string'&&typeof e.playerName==='string'&&!changed.has(e.playerId)){
    changed.set(e.playerId,{id:e.playerId,name:e.playerName,points:0,answered:0});membershipChanged=true;
   }else return null;
   revision=e.revision;

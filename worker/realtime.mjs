@@ -1,21 +1,23 @@
+import { ROOM_IDLE_MS, roomExpiresAt, liveRoomSql } from './room-lifecycle.mjs';
 // Production room transport. D1 owns all authoritative state and the event journal.
 // The DO holds only connection attachments and a bounded recovery/expiry alarm.
 import {DurableObject} from 'cloudflare:workers';
-import app,{auth,verifyDatabase,snapshot,body,cookie,hash,json,HttpError} from './index.mjs';
+import app,{auth,verifyDatabase,snapshot,advanceRoom,body,cookie,hash,json,HttpError} from './index.mjs';
 const roomPattern=/^\/api\/rooms\/([a-f0-9]{24})(?:\/(events|advance|answer))?$/;
+const HOST_AWAY_MS=90000, ROUND_REVIEW_MS=3500;
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id);
 const read=async(db,sql,...params)=>(await db.prepare(sql).bind(...params).all()).results;
 const first=(db,sql,...params)=>db.prepare(sql).bind(...params).first();
-const safeError=e=>e instanceof HttpError?json({error:e.message},e.status):json({error:'Synchronization temporarily unavailable'},503);
+const safeError=e=>e instanceof HttpError?json({error:e.message,...(e.code?{code:e.code}:{})},e.status):json({error:'Synchronization temporarily unavailable'},503);
 // Refuse unauthenticated/unknown room traffic before invoking a DO namespace.
 // The object independently revalidates the operation at its authoritative boundary.
 async function admitRoom(request,db,id,join=false){
  if(!cookie(request))return json({error:'Sign in required'},401);
  await verifyDatabase(db);
  const p=await auth(request,db);
- const r=await first(db,'SELECT r.status,r.created,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
+ const r=await first(db,'SELECT r.status,r.created,r.deadline,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
  if(!r||(!r.member&&(!join||!['lobby','active'].includes(r.status))))return json({error:'Room not found'},404);
- if(r.status!=='finished'&&r.created<Date.now()-3600000)return json({error:'Room expired'},410);
+ if(r.status!=='finished'&&roomExpiresAt(r)<Date.now())return json({error:'Room expired'},410);
  return null;
 }
 function withCapability(response){
@@ -24,7 +26,7 @@ function withCapability(response){
 }
 function close(ws,code=1011,reason='Reconnect'){try{ws.close(code,reason)}catch{}}
 export class StationArenaRoomEvents extends DurableObject {
- constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.inFlightMutations=0;this.mutationArm=null;this.dirty=false;this.publication=null;this.pendingUpgrades=new Map();this.upgradeArm=null}
+ constructor(ctx,env){super(ctx,env);this.ctx=ctx;this.env=env;this.tail=Promise.resolve();this.inFlightMutations=0;this.mutationArm=null;this.dirty=false;this.publication=null;this.pendingUpgrades=new Map();this.upgradeArm=null;this.lifecycleWake=Infinity}
  serial(work){const result=this.tail.then(work);this.tail=result.catch(()=>{});return result}
  sockets(){return this.ctx.getWebSockets().filter(ws=>ws.readyState===1)}
  // Do not serialize independent D1 membership and answer transactions behind remote broadcast reads.
@@ -79,10 +81,10 @@ export class StationArenaRoomEvents extends DurableObject {
    await this.upgradeArm;
    await verifyDatabase(this.env.DB);
    const p=await auth(request,this.env.DB);
-   const [view,room]=await Promise.all([snapshot(this.env.DB,id,p),first(this.env.DB,'SELECT created FROM rooms WHERE id=?',id)]);
-   if(!room||pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
+   const view=await snapshot(this.env.DB,id,p);
+   if(pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
    if(view.status==='finished')return json({error:'Match finished'},409);
-   const expires=room.created+3600000;
+   const expires=view.expiresAt;
    if(expires<=Date.now())return json({error:'Room expired'},410);
    const [client,server]=Object.values(new WebSocketPair());
    this.ctx.acceptWebSocket(server);attached=server;
@@ -136,14 +138,14 @@ export class StationArenaRoomEvents extends DurableObject {
   if(this.pendingUpgrades.size||(sockets.length&&(this.inFlightMutations||this.dirty))){await this.arm(Date.now()+5000);return}
   if(!sockets.length){if(await this.ctx.storage.getAlarm()!==null)await this.ctx.storage.deleteAlarm();return}
   const earliest=Math.min(...sockets.map(s=>{const a=s.deserializeAttachment();return a?Math.min(a.expires,a.roomExpires):Date.now()}));
-  const when=Math.max(Date.now()+1,earliest);
+  const when=Math.max(Date.now()+1,Math.min(earliest,this.lifecycleWake));
   if(await this.ctx.storage.getAlarm()!==when)await this.ctx.storage.setAlarm(when);
  }
  async flush(id){
   const db=this.env.DB;await verifyDatabase(db);
   const sockets=this.sockets(),now=Date.now();
   const candidates=sockets.map(ws=>({ws,a:ws.deserializeAttachment()})).filter(({ws,a})=>{
-   if(!a||a.room!==id||!Number.isSafeInteger(a.revision)||a.roomExpires<=now){close(ws,1008,'Session or room expired');return false}return true
+   if(!a||a.room!==id||!Number.isSafeInteger(a.revision)){close(ws,1008,'Session or room expired');return false}return true
   });
   if(!candidates.length)return;
   // Validate current D1 session and room membership once per bounded group, not once per event.
@@ -151,15 +153,17 @@ export class StationArenaRoomEvents extends DurableObject {
   const ids=[...new Set(candidates.map(x=>x.a.session))],allowed=new Map();
   for(let i=0;i<ids.length;i+=40){
    const part=ids.slice(i,i+40),marks=part.map(()=>'?').join(',');
-   const rows=await read(db,'SELECT s.id session,s.player_id player,s.expires FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1 JOIN members m ON m.player_id=s.player_id AND m.room_id=? WHERE s.expires>? AND s.id IN ('+marks+')',id,now,...part);
+   const rows=await read(db,'SELECT s.id session,s.player_id player,s.expires,r.created,r.deadline,r.host,r.status,r.round FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1 JOIN members m ON m.player_id=s.player_id AND m.room_id=? JOIN rooms r ON r.id=m.room_id WHERE s.expires>? AND s.id IN ('+marks+')',id,now,...part);
    for(const r of rows)allowed.set(r.session,r);
   }
   const live=candidates.filter(({ws,a})=>{
    const auth=allowed.get(a.session);
    if(!auth||auth.player!==a.player||auth.expires<=Date.now()){close(ws,1008,'Session ended');return false}
-   a.expires=auth.expires;return true
+   a.expires=auth.expires;a.roomExpires=roomExpiresAt(auth);if(a.roomExpires<=Date.now()){close(ws,1008,'Room expired');return false}return true
   });
+  this.lifecycleWake=Infinity;
   if(!live.length)return;
+  await this.coordinate(id,allowed.get(live[0].a.session),live);
   const min=Math.min(...live.map(x=>x.a.revision));
   // The journal is indexed by (room_id, revision). It contains no scores or answer keys.
   const rows=await read(db,'SELECT e.revision,e.operation,e.kind,e.player_id playerId,e.round,e.status,CASE WHEN e.kind=\'membership\' THEN p.name ELSE NULL END playerName FROM room_events e LEFT JOIN players p ON p.id=e.player_id WHERE e.room_id=? AND e.revision>? ORDER BY e.revision LIMIT 256',id,min);
@@ -176,6 +180,44 @@ export class StationArenaRoomEvents extends DurableObject {
    }catch{close(ws)}
   }
  }
+ // Only sockets whose session and membership were just rechecked may drive a room.
+ // The D1 journal is still the authoritative ordering, including host election.
+ async coordinate(id,room,live){
+  if(room.status==='finished')return;
+  const now=Date.now(),db=this.env.DB;
+  const effective=live.filter(({ws,a})=>ws.readyState===1&&a.expires>now);
+  if(!effective.length)return;
+  const online=new Set(effective.map(x=>x.a.player));
+  const away=await this.ctx.storage.get('host-away');
+  if(online.has(room.host)){
+   if(away)await this.ctx.storage.delete('host-away');
+  }else if(!away||away.host!==room.host){
+   await this.ctx.storage.put('host-away',{host:room.host,since:now});
+   this.lifecycleWake=Math.min(this.lifecycleWake,now+HOST_AWAY_MS);
+  }else if(now>=away.since+HOST_AWAY_MS){
+   const next=effective.slice().sort((a,b)=>a.a.player.localeCompare(b.a.player))[0].a;
+   if(!this.sockets().some(ws=>ws.deserializeAttachment()?.player===room.host)){
+    const operation='host:'+room.host+':'+next.player+':'+crypto.randomUUID();
+    await db.batch([
+     db.prepare(`UPDATE rooms SET host=? WHERE id=? AND host=? AND status<>'finished'
+       AND ${liveRoomSql()} AND EXISTS(SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1
+         JOIN members m ON m.player_id=s.player_id AND m.room_id=rooms.id
+         WHERE s.id=? AND s.player_id=? AND s.expires>?)`).bind(next.player,id,room.host,now-ROOM_IDLE_MS,next.session,next.player,now),
+     db.prepare(`INSERT INTO room_events(room_id,revision,operation,kind,player_id,round,status)
+       SELECT r.id,COALESCE((SELECT MAX(e.revision) FROM room_events e WHERE e.room_id=r.id),0)+1,?,'round',NULL,r.round,r.status
+       FROM rooms r WHERE r.id=? AND r.host=? AND r.status<>'finished' AND changes()=1 ON CONFLICT(room_id,operation) DO NOTHING`).bind(operation,id,next.player)
+    ]);
+    await this.ctx.storage.delete('host-away');
+   }
+  }else this.lifecycleWake=Math.min(this.lifecycleWake,away.since+HOST_AWAY_MS);
+  if(room.status!=='active')return;
+  const at=room.deadline+ROUND_REVIEW_MS;
+  if(now<at){this.lifecycleWake=Math.min(this.lifecycleWake,at);return}
+  try{
+   const next=await advanceRoom(db,id,{id:effective[0].a.player},room.round);
+   if(next.status==='active')this.lifecycleWake=Math.min(this.lifecycleWake,next.deadline+ROUND_REVIEW_MS);
+  }catch(e){if(!(e instanceof HttpError))throw e;if(e.message==='Stale round')this.lifecycleWake=Math.min(this.lifecycleWake,Date.now()+1000)}
+ }
  async alarm(){return this.serial(async()=>{
   const sockets=this.sockets();
   const ids=[...new Set(sockets.map(s=>s.deserializeAttachment()?.room).filter(validId))];
@@ -190,8 +232,24 @@ export class StationArenaRoomEvents extends DurableObject {
   await this.schedule();
  })}
  webSocketMessage(ws){close(ws,1008,'Read-only event stream')}
- webSocketClose(ws,code){close(ws,code===1006?1011:code,'Closed')}
- webSocketError(ws){close(ws)}
+ webSocketClose(ws,code){const id=ws.deserializeAttachment()?.room;close(ws,code===1006?1011:code,'Closed');if(validId(id))this.ctx.waitUntil(this.publish(id))}
+ webSocketError(ws){const id=ws.deserializeAttachment()?.room;close(ws);if(validId(id))this.ctx.waitUntil(this.publish(id))}
+}
+// Preserve V8.2's own logout response/cookie clearing while revoking open room sockets.
+export async function coordinatedLogout(request,env,perform){
+ const token=cookie(request);
+ if(!token||!env.ROOM_EVENTS||request.headers.get('Origin')!==new URL(request.url).origin)return perform();
+ const session=await hash(token);
+ let rooms=[];
+ try{
+  await verifyDatabase(env.DB);
+  rooms=await read(env.DB,`SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id
+    WHERE m.player_id=(SELECT player_id FROM sessions WHERE id=?) AND r.status<>'finished' AND ${liveRoomSql("r.")}`,
+    session,Date.now()-ROOM_IDLE_MS);
+ }catch{/* Logout must still invalidate the D1 session; each flush rechecks authorization. */}
+ const response=await perform();
+ if(response?.ok)await Promise.allSettled(rooms.map(r=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(r.id)).revoke(session)));
+ return response;
 }
 export default {async fetch(request,env){
  try{
@@ -214,7 +272,7 @@ export default {async fetch(request,env){
   if(path==='/api/logout'&&request.method==='POST'&&request.headers.get('Origin')===url.origin){
    if(!cookie(request))return json({error:'Sign in required'},401);
    await verifyDatabase(env.DB);const p=await auth(request,env.DB),session=await hash(cookie(request));
-   const rooms=await read(env.DB,"SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id AND m.player_id=? WHERE r.status<>'finished' AND r.created>=?",p.id,Date.now()-3600000);
+   const rooms=await read(env.DB,`SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id AND m.player_id=? WHERE r.status<>'finished' AND ${liveRoomSql("r.")}`,p.id,Date.now()-ROOM_IDLE_MS);
    const response=await app.fetch(request,env);
    if(response.ok)await Promise.allSettled(rooms.map(r=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(r.id)).revoke(session)));
    return response;

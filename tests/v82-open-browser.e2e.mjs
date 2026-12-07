@@ -63,6 +63,41 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
  const browser=await engine.launch({headless:true,...(executablePath?{executablePath}:{})}),f=await fixture(),contexts=[];
  try{
   const open=async()=>{const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'block'});contexts.push(context);const page=await context.newPage();page.setDefaultTimeout(20000);await page.goto(f.url);await page.locator('#player-name').waitFor();return {context,page}};
+  if(process.env.SA_MULTIPLAYER_INCIDENT==='1'){
+   const {page:host}=await open(),{page:guest}=await open();
+   await login(host,'Δοκιμή',200);await login(guest,'Ομάδα',200);
+   const post=(page,path,body)=>page.evaluate(async ({path,body})=>{
+    const out=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return {status:out.status,data:await out.json()};
+   },{path,body});
+   const made=await post(host,'rooms/create',{operationId:'76d855a7-0200-4747-b479-a8d17a410d48'});
+   assert.equal(made.status,200);const id=made.data.id;
+   assert.equal((await post(guest,'rooms/join',{id})).status,200);
+   assert.equal((await post(host,'rooms/'+id+'/advance',{round:0})).status,200);
+   f.db.prepare('UPDATE rooms SET deadline=? WHERE id=?').run(Date.now()-1000,id);
+   // Simulate transient WebSocket 1008 on a valid authenticated room view.
+   await guest.route('**/api/rooms/**',async route=>{
+    const response=await route.fetch();
+    if(response.ok()){
+     const data=await response.json();
+     if(data?.id&&Array.isArray(data.players)){
+      await route.fulfill({response,json:{...data,realtime:true}});return;
+     }
+    }
+    await route.fulfill({response});
+   });
+   await guest.routeWebSocket('**/api/rooms/**/events',ws=>ws.close({code:1008,reason:'Synthetic transient transport interruption'}));
+   await guest.getByRole('button',{name:'Αρένα'}).filter({visible:true}).click();
+   await guest.getByText('Ο χρόνος του γύρου έληξε. Το δωμάτιο παραμένει ανοιχτό.',{exact:true}).waitFor();
+   assert.ok(await guest.getByRole('button',{name:'Υποβολή',exact:true}).isDisabled());
+   await guest.getByText('Εφεδρικός συγχρονισμός',{exact:true}).waitFor();
+   await guest.getByRole('button',{name:'Επόμενος γύρος',exact:true}).click();
+   await guest.getByText('ΓΥΡΟΣ 2/5',{exact:true}).waitFor();
+   assert.equal(f.db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').get(id).n,0);
+   assert.equal(f.db.prepare('SELECT COUNT(*) n FROM members WHERE room_id=?').get(id).n,2);
+   console.log(JSON.stringify({result:'PASS',scenario:'expired-round-with-interrupted-websocket',browser:name,production:false}));
+   continue;
+  }
   if(participantAudit){
    const greek='Ανάκτηση υπάρχοντος προφίλ (προαιρετικό)',english='Recover an existing profile (optional)';
    const primary='Δημιουργία νέου προφίλ';

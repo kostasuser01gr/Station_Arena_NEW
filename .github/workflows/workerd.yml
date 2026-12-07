@@ -5,6 +5,7 @@ on:
     paths:
       - 'integration/workerd.mjs'
       - 'integration/resource-query-workerd.mjs'
+      - 'integration/team-cohort-resource-workerd.mjs'
       - 'integration/realtime-worker.mjs'
       - 'integration/realtime-compare.mjs'
       - 'integration/realtime-production.mjs'
@@ -62,3 +63,4 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/resource-query-workerd.mjs
+          node integration/team-cohort-resource-workerd.mjs

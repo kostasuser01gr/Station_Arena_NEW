@@ -161,3 +161,64 @@ per-window p95 of elapsed local binding calls had median/p95/max
 History and team tail binding metrics are emitted per window; mixed SQL median
 above prevents interpreting lower D1 read counts as universal latency gains.
 SQLite plan probes and fixture writes are outside all reported read counts.
+
+## Cohort summaries and the 25-client resource model
+
+The team item joined/completed totals now reuse the active registry row already
+looked up on the unique participant key. The item creator cohort, scope,
+participation status, directory, opt-in feed, totals and session checks remain
+authoritative and freshly read. No response format or cache changes. The
+isolated D1 test had 50 synthetic profiles (open/declared cohorts, separate
+provenance and suspended profiles), with 25 active callers per replay. Actual
+ordered responses matched and suspended access was rejected. Results for
+the same seeded database and same page per pair:
+
+| Seeded items / page | D1 rows before → after | Statements per side | Writes |
+| --- | ---: | ---: | ---: |
+| 60 / first | 133638 → 117546 | 200 | 0 |
+| 60 / cursor | 122703 → 108015 | 200 | 0 |
+| 240 / first | 155608 → 136708 | 200 | 0 |
+| 240 / cursor | 155671 → 136771 | 200 | 0 |
+
+About 12% fewer observed D1 rows on these team-page batches. The query plans
+removed two per-participant registry lookups while retaining the creator lookup.
+This is a heavy team-specific fixture, not a reduction measured in a full match.
+
+Sizing model (not provider quotes or per-user charges):
+
+- Short mixed authenticated lifecycle: 354 application HTTP/upgrade attempts
+  per run; after the room-query change five paired replays observed a median
+  24832 D1 reads and 776 writes. Selected DO entry count was 120. It includes
+  setup, actions, reconnect and score checks but not ten elapsed minutes.
+- Ten-minute foreground lobby steady state: at 30s with 25 participants,
+  budget approximately 500 scheduled lease attempts before jitter and
+  reconnect. One initial lobby socket per client and five distinct dirty
+  events fan out to at most 25 initial upgrades and 125 event-triggered
+  snapshot reads before coalescing, for roughly 650 in this subtotal. Do not
+  add that subtotal to 354; the buckets overlap. Additional match sockets,
+  registration, actions, recovery and general app traffic are separate.
+  Immediate reconnects, starts/timeouts and untrusted requests have no
+  deterministic account-wide cap from this client model. No more aggressive
+  heartbeat: the current 30s cadence preserves the 45s lease semantics.
+- Growth sensitivity: indexed room projections are driven by that room's
+  attempts, not unrelated personal history (see the 420-attempt-per-client
+  paired proof). Subsequent Team pages still incur fresh cohort computations;
+  the 60→240 item samples quantify this growth without marking it flat.
+  Private history cursors use existing index boundaries. Private aggregates,
+  participant identity and authorizations remain uncacheable across tabs.
+- Device/browser reuse: retain public static assets and the public-only offline
+  shell. Locale-only changes stay local and optional reads are bounded per tab.
+  No verified win from an identity-bearing cross-tab cache, private PWA cache,
+  new hot-path snapshot protocol, revoked access delay, or extra browser worker.
+  Do not disable Worker-first routing on protected Previews to save requests.
+  Cloudflare's native assets path and its separate Workers Cache facility have
+  different [metering](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/);
+  avoid a new cache layer to change that behavior.
+
+Before cloud release, prove free-account entitlement and current usage with
+reserve, protected ingress before Worker quota consumption, all alternative
+URLs closed, genuine binding isolation, live 25-client behavior, and
+same-state rollback/recovery. The model cannot admit a public or unverified
+Preview. Independent Administration stays separate; only an authorized owner
+authenticator and exact private adapter may close that gate. Stop speculative
+optimization until provider admission or a new measured regression.

@@ -475,5 +475,19 @@
     ],
     "providerWrites": 0,
     "additionalPaidServices": 0
+  },
+  "current_incident_reconciliation": {
+    "supersedes_historical_terminal_execution_rule_for_this_incident": true,
+    "checkpoint": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "next": [
+      "MR-02: wire and verify persistent lobby/match/round model",
+      "MR-03: implement readiness and explicit safe phase transitions",
+      "AUD-01: read hosted CI result and preserve original hash gate",
+      "AUD-02: reconcile accumulated issues and run affected evidence",
+      "VAL-25: blocked until supported isolated transport"
+    ],
+    "release_admission": "LOCKED",
+    "no_historical_data_changes": true,
+    "independent_administration": true
   }
 }

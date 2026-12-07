@@ -487,5 +487,137 @@
     "parent_checkpoint_commit": "19a0e0f4342ae8cf4b13bd478ad5d294a8778a4e",
     "recorded_date": "2026-12-05",
     "qualification": "Historical record metadata retained; current authority is separate. Historical evidence and individual revision fields are not rewritten."
+  },
+  "current_incident_reconciliation": {
+    "recorded_date": "2026-12-07",
+    "historical_requirements_above_preserved": true,
+    "release_admission": "LOCKED",
+    "requirements": [
+      {
+        "id": "MR-01",
+        "title": "Stop unintended deadline-based completion",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Prevent timeouts and empty rounds from advancing or finalizing a match.",
+        "priority": "critical",
+        "state": "VERIFIED",
+        "depends_on": [],
+        "acceptance_criteria": "Prevent timeouts and empty rounds from advancing or finalizing a match.",
+        "verification_evidence": [
+          "GitHub 4538a105; newly tested five alarm wakes held the same empty round; Cloudflare 2cfffd2a at 100%; incident counts unchanged."
+        ],
+        "next_eligible_action": "Maintain safety hold until separated lifecycle passes admission."
+      },
+      {
+        "id": "MR-02",
+        "title": "Separate room, match and round",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Keep the same room and code for rematches; preserve the result of each distinct match.",
+        "priority": "critical",
+        "state": "PARTIALLY_IMPLEMENTED",
+        "depends_on": [
+          "MR-01"
+        ],
+        "acceptance_criteria": "Keep the same room and code for rematches; preserve the result of each distinct match.",
+        "verification_evidence": [
+          "Candidate server transition policy and additive schema verified in four model tests; no production table changes."
+        ],
+        "next_eligible_action": "Integrate authenticated D1 transactions and public-room/internal-match mapping; browser rematch and reload regression; test concurrent/stale commands."
+      },
+      {
+        "id": "MR-03",
+        "title": "Readiness and empty-round handling",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Only start with real ready participants; pause or wait when participation is absent; display the authoritative clock.",
+        "priority": "critical",
+        "state": "PARTIALLY_IMPLEMENTED",
+        "depends_on": [
+          "MR-02"
+        ],
+        "acceptance_criteria": "Only start with real ready participants; pause or wait when participation is absent; display the authoritative clock.",
+        "verification_evidence": [
+          "Candidate policy blocks empty pause completion, validates readiness epoch and preserves round on resume."
+        ],
+        "next_eligible_action": "Implement runtime and UI bindings; require room/match generation proof on replays."
+      },
+      {
+        "id": "AUD-01",
+        "title": "Canonical source integrity",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Reconcile authorized file hashes without bypassing validation.",
+        "priority": "high",
+        "state": "IMPLEMENTED_UNVERIFIED",
+        "depends_on": [],
+        "acceptance_criteria": "Reconcile authorized file hashes without bypassing validation.",
+        "verification_evidence": [
+          "Main manifest update ad9b4ad; complete SHA-256 set verified locally."
+        ],
+        "next_eligible_action": "Verify the hosted canonical workflow on the exact new source; do not report the workflow passed before readback."
+      },
+      {
+        "id": "AUD-02",
+        "title": "Systemic corrections and coverage",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Diagnose conditions across routes, localization, preferences, recovery, metrics, and resource admission.",
+        "priority": "high",
+        "state": "PARTIALLY_IMPLEMENTED",
+        "depends_on": [
+          "MR-01"
+        ],
+        "acceptance_criteria": "Diagnose conditions across routes, localization, preferences, recovery, metrics, and resource admission.",
+        "verification_evidence": [
+          "fix/systemic-reliability-audit retains tested corrections and route audit; no candidate activation."
+        ],
+        "next_eligible_action": "Reconcile candidate with emergency containment, finish reported gaps, run affected browser/Workerd/CI suites."
+      },
+      {
+        "id": "VAL-25",
+        "title": "Controlled production concurrency",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "25 isolated authorized clients on the corrective release, no scores or production-history contamination; verify recovery and cleanup.",
+        "priority": "high",
+        "state": "BLOCKED",
+        "depends_on": [
+          "MR-02",
+          "MR-03"
+        ],
+        "acceptance_criteria": "25 isolated authorized clients on the corrective release, no scores or production-history contamination; verify recovery and cleanup.",
+        "verification_evidence": [
+          "Latest attempt failed in client HTTP transport before any WebSocket; temporary runtime retired, 9 test profiles suspended, zero sessions/open rooms/scores. Earlier live 25/25 was for an older release."
+        ],
+        "next_eligible_action": "Prove a reliable approved transport path, then one bounded authenticated non-scoring run; independent readback and retire temporary allowance."
+      },
+      {
+        "id": "REL-01",
+        "title": "Release admission and rollback",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Synchronize exact accepted release, preserve prior versions and authorize at zero additional expenditure.",
+        "priority": "high",
+        "state": "PENDING",
+        "depends_on": [
+          "AUD-01",
+          "AUD-02",
+          "VAL-25"
+        ],
+        "acceptance_criteria": "Synchronize exact accepted release, preserve prior versions and authorize at zero additional expenditure.",
+        "verification_evidence": [
+          "Emergency hold live, prior release retained. No unconditional terminal acceptance."
+        ],
+        "next_eligible_action": "No final rollout without exact evidence, resource headroom, rollback and canonical main readback."
+      },
+      {
+        "id": "ADM-01",
+        "title": "Independent administration and prior backlog",
+        "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
+        "owner_requirement": "Keep independent Administration and previous workstreams traceable; do not merge access boundaries.",
+        "priority": "high",
+        "state": "BLOCKED",
+        "depends_on": [],
+        "acceptance_criteria": "Keep independent Administration and previous workstreams traceable; do not merge access boundaries.",
+        "verification_evidence": [
+          "Existing records and historical verification retained, independent live invocation not verified."
+        ],
+        "next_eligible_action": "Resume authorized independent items after the production incident; no bypass or hidden scope cancellation."
+      }
+    ]
   }
 }

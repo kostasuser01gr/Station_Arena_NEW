@@ -33,5 +33,22 @@
   "active_release_evidence": "docs/execution/VALIDATION_REPORT.json#v6_final_live_acceptance_20261206",
   "production_ready": true,
   "project_done": true,
-  "terminal_acceptance_evidence": "docs/execution/VALIDATION_REPORT.json#terminal_production_acceptance_20261206"
+  "terminal_acceptance_evidence": "docs/execution/VALIDATION_REPORT.json#terminal_production_acceptance_20261206",
+  "current_incident_reconciliation": {
+    "scope": "emergency containment only",
+    "source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "deployment": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
+    "version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+    "traffic_percent": 100,
+    "rollback": "532737eb-067a-4d0c-8c85-617cb18d5613",
+    "historic_incident": {
+      "members": 6,
+      "answers": 2,
+      "empty_rounds": 3,
+      "status": "finished",
+      "unchanged": true
+    },
+    "terminal_acceptance": false,
+    "live_25_25": false
+  }
 }

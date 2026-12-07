@@ -1,5 +1,5 @@
 {
-  ".github/workflows/ci.yml": "53d5ac81cc1b70ceb84d4abd7074d67a4b909e9f24e72a61ee5dd69c7674847f",
+  ".github/workflows/ci.yml": "f5a18a9ca0be63570cca49488eb302dbf3ff197b2abad5a4f4ceb4cf1ca5f2de",
   ".github/workflows/deployment-preflight.yml": "4da958bc5cf5db58d4451af95e403b76449e4581a0e63222b364b8baeb9bad6e",
   ".github/workflows/v7-candidate.yml": "4722888445211a452eab351cef687414460f01e105a10dfe357e291db58ee42a",
   ".github/workflows/v7-integration.yml": "03b5be796668fa17aaebf62d1fd0fb61686f10ccc4a906fc7f0e55aba697e913",
@@ -12,7 +12,7 @@
   ".github/workflows/v8-integration.yml": "cb003e3d986bb237d1f02661966b93a49204c39c62f35bd2f3f52ef512b60692",
   ".github/workflows/v8-owner-correction-browser.yml": "ff12ea1fa85604e9b2a6c7a3e2d4cf4cfb3883cc234e99cd46cf8ae1a957cc0a",
   ".github/workflows/v8-release-preflight.yml": "46f0e131ffcaf30c164a9c4d983f7fe6f2e894b7cabcfe14c494fb6229afba7a",
-  ".github/workflows/workerd.yml": "01b286b7938726a2cec8877bc258023bef6c066e7a01aceef3a1af81f3d82cb6",
+  ".github/workflows/workerd.yml": "2c7b0c0d8628c68fc643c057d01200b1ebc4a7e5876f0827a180083ebcd552e8",
   ".gitignore": "bf1efbe7f640ca7c395753d42e355c6801edd855294d57c3c42b8c84a90fd4e2",
   "DESIGN_SYSTEM.md": "5ee2b1da19b0ad8a7b9d97eaa9fc0dd4f0a692f93bd5db9a48b9ddca2bb3d40c",
   "README.md": "962a04e992dbf04a67a607fca9631594651a7cc3a5b4137280c3b781a77ba9a2",

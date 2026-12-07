@@ -1,7 +1,7 @@
 name: Cloudflare runtime compatibility
 on:
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206]
+    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206, fix/separate-room-match-round]
     paths:
       - 'integration/workerd.mjs'
       - 'integration/realtime-worker.mjs'
@@ -43,3 +43,9 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/realtime-production.mjs
+      - name: Validate isolated permanent match lifecycle and 25-client coexistence
+        if: github.ref_name == 'fix/separate-room-match-round'
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          node integration/arena-model-workerd.mjs
+          node integration/core-v82-open.mjs

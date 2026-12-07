@@ -137,5 +137,9 @@
   "integration/core-v82-open.mjs": "394bb9cbbf66238ef8267cf92e7c21ab433189f64838023254dc42a5abb510f6",
   "integration/v82-runtime-fixture.mjs": "f6ce9780549f32eb2ba9f8904f6f35815b6f299ce45d96672d220ccc572e8603",
   "tests/v82-open-browser.e2e.mjs": "b554c3f783160a3fb2de1362579c589c97f901e3e35fff9135b2adb4e150fe2b",
-  "docs/evolution/v82/MULTIPLAYER_RESILIENCE.md": "e428e19af5553174931b55c03ccdc2bfb426ab69f1aad404d52853a5a155c99d"
+  "docs/evolution/v82/MULTIPLAYER_RESILIENCE.md": "e428e19af5553174931b55c03ccdc2bfb426ab69f1aad404d52853a5a155c99d",
+  "worker/arena-match-policy.mjs": "b4f7aa2f3b3c2a92bbf1ecbcfe43fe7b946df8ebf4cb8fa4c46662890a0747a5",
+  "worker/arena-match-store.mjs": "bb252f6747dd4b1d4420ed34cfa229646cbf80705dadc7ad7cbf5aa049c743bf",
+  "deployment/arena-match-model.candidate.sql": "f206eba0bb8b3e165472963df245e3772dd58e145bbbc971784640d475142d46",
+  "tests/arena-match-policy.test.mjs": "b490869fcd383acca7fec3197e69c0f6115761e34458a6265083fd73e2643693"
 }

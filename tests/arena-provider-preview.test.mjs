@@ -39,3 +39,8 @@ test('stable preview host guard denies production and immutable URL traffic befo
  assert.equal((await boundary.fetch(new Request('https://'+host+'/assets/test.js'),env,{})).status,200);
  assert.equal(calls,1);
 });
+test('OIDC provider build is a hard NO-GO without protection before Worker invocation',()=>{
+ for(const role of ['managed','rollback'])
+  assert.throws(()=>define({...inputs,SA_ARENA_PROVIDER_PREVIEW_ROLE:role,
+   SA_ARENA_PREVIEW_ACCESS:'github-actions-oidc'}),/pre-invocation protection of shared Workers quota/);
+});

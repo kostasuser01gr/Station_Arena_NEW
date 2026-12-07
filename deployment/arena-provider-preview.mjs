@@ -11,6 +11,8 @@ export function providerPreviewDefinition({isPreview,inputs,bindings,exports:wor
  if(!uuid.test(db??'')||!uuid.test(live??'')||db.toLowerCase()===live.toLowerCase()||
     db===sentinel||live===sentinel)
   throw new Error('Verified separate Preview and live D1 identities are required');
+ if(inputs.SA_ARENA_PREVIEW_ACCESS==='github-actions-oidc')
+  throw new Error('OIDC Preview blocked: pre-invocation protection of shared Workers quota is not verified');
  if(inputs.SA_ARENA_PREVIEW_ACCESS!=='hostname-access-websocket')
   throw new Error('An approved WebSocket-capable hostname Access policy is required');
  const role=inputs.SA_ARENA_PROVIDER_PREVIEW_ROLE;

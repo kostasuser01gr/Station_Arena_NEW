@@ -84,7 +84,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
       </form>
       <RecoveryEntry onSessionCreated={success}/>
     </section>
-    <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
+    <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>{el?'ΗΜΕΡΗΣΙΟΣ ΣΤΟΧΟΣ':'DAILY OBJECTIVE'}</span><strong>+120 XP</strong><small>{el?'Η γνώση χτίζεται βήμα βήμα':'Knowledge compounds'}</small></div></aside>
   </main>;
 }
 
@@ -123,7 +123,7 @@ function Shell() {
         mobileToggle.current?.focus();
       }
     }}>
-      <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
+      <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>{state.locale==='el'?'ΗΡΑΚΛΕΙΟ • ΕΛΛΑΔΑ':'HERAKLION • GR'}</small></div></div>
       <nav aria-label={state.locale==="el"?"Κύρια πλοήγηση":"Primary navigation"}>
         <span className="nav-label">{state.locale === "el" ? "ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ" : "WORKSPACE"}</span>
         {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i aria-hidden="true">{state.locale==="el"?"ΖΩΝΤΑΝΑ":"LIVE"}</i>}</button>)}
@@ -169,7 +169,7 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
     <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div></div>
     <section className="hero-grid">
       <article className="continue-card">
-        <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> 5–7 min</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>
+        <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> {state.locale==='el'?'5–7 λεπτά':'5–7 min'}</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>
         <div className="goal-ring" role="progressbar" aria-label={state.locale === "el" ? "Ημερήσιος στόχος εξάσκησης" : "Daily practice goal"} aria-valuemin={0} aria-valuemax={state.dailyGoal} aria-valuenow={Math.min(todayAttempts, state.dailyGoal)} style={{ "--progress": `${Math.min(100, todayAttempts / state.dailyGoal * 100)}%` } as React.CSSProperties}><div><strong>{Math.min(todayAttempts, state.dailyGoal)}/{state.dailyGoal}</strong><span>{state.locale === "el" ? "σήμερα" : "today"}</span></div></div>
       </article>
       <article className="level-card"><div className="level-top"><span>{state.locale === "el" ? "ΕΠΙΠΕΔΟ" : "LEVEL"}</span><strong>{level.level}</strong></div><h3>{state.locale === "el" ? "Εξερευνητής Γνώσης" : "Knowledge Explorer"}</h3><Progress value={level.progress} name={state.locale === "el" ? "Πρόοδος προς το επόμενο επίπεδο" : "Progress toward the next level"}/><div className="level-bottom"><span>{xp} XP</span><span>{level.next} XP</span></div></article>

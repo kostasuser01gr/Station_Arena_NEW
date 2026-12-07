@@ -39,24 +39,11 @@ const deadline=room?.deadline,serverNow=room?.serverNow;
 useEffect(()=>{setServerOffset(typeof serverNow==='number'?serverNow-Date.now():0)},[roomId,serverNow]);
 useEffect(()=>{setLocalNow(Date.now());if(room?.status!=='active')return;const timer=window.setInterval(()=>setLocalNow(Date.now()),500);return()=>window.clearInterval(timer)},[roomId,roundNumber,room?.status]);
 const roundClosed=room?.status==='active'&&typeof deadline==='number'&&localNow+serverOffset>=deadline;
-useEffect(()=>{
- const lobby=managed?.lobbyCode;if(!lobby||room?.status==='finished')return;
- let stopped=false,inFlight=false,next=0;
- const pulse=async()=>{
-  if(stopped||inFlight||document.hidden||!navigator.onLine||Date.now()<next)return;
-  inFlight=true;next=Date.now()+15000;
-  try{await api('v8/arena-lobbies/'+lobby+'/presence',{})}
-  catch(e){if(e instanceof ApiError&&e.retryAfterMs!==undefined)next=Math.max(next,Date.now()+e.retryAfterMs)}
-  finally{inFlight=false}
- };
- const timer=window.setInterval(pulse,15000);
- window.addEventListener('online',pulse);document.addEventListener('visibilitychange',pulse);
- void pulse();return()=>{stopped=true;clearInterval(timer);window.removeEventListener('online',pulse);document.removeEventListener('visibilitychange',pulse)};
-},[managed?.lobbyCode,room?.status==='finished']);
-
+// ArenaWorkspace keeps the authenticated lobby connection and presence lease alive during play.
 const remaining=typeof deadline==='number'?Math.max(0,Math.ceil((deadline-localNow-serverOffset)/1000)):0;
 function roomFailure(e:unknown){
  const msg=message(e);
+ if(e instanceof ApiError&&e.code==='MULTIPLAYER_READ_ONLY')return el?'Το δωμάτιο είναι προσωρινά μόνο για προβολή. Η πρόοδος και τα αποτελέσματά σου διατηρούνται.':'This room is temporarily read-only. Your progress and results are preserved.';
  if(msg==='Answer window closed')return el?'Ο χρόνος του γύρου έληξε. Το δωμάτιο παραμένει ανοιχτό.':'This round has ended. The room remains open.';
  if(msg==='Round still active')return el?'Ο γύρος συνεχίζεται. Δοκίμασε όταν λήξει ο χρόνος.':'The round is still active. Try again when time runs out.';
  if(msg==='Stale round'||msg==='Managed round is stale or closed')return el?'Ο γύρος έχει αλλάξει. Περίμενε να ενημερωθεί η οθόνη.':'The round has changed. Wait for the view to synchronize.';
@@ -90,7 +77,7 @@ useEffect(()=>{
      return;
     }
    }
-   setError(message(e));setPaused(true);
+   setError(roomFailure(e));setPaused(true);
   }finally{inFlight=false}
  };
  const timer=window.setInterval(tick,5000);
@@ -180,7 +167,7 @@ useEffect(()=>{
  if(navigator.onLine)connect();else stale();
  return()=>{stopped=true;generation++;cancelTimers();window.clearTimeout(freshness);socket?.close(1000,'Room view closed');window.removeEventListener('online',online);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',visible)};
 },[roomId,realtime,paused,room?.status==='finished',el]);
-useEffect(()=>{if(room?.status==='finished'&&seen.current!==room.round){seen.current=room.round;api<ProfileData>('me').then(data=>dispatch({type:'HYDRATE',data})).catch(e=>setError(message(e)))}},[room?.status,room?.round,dispatch]);
+useEffect(()=>{if(room?.status==='finished'&&seen.current!==room.round){seen.current=room.round;api<ProfileData>('me').then(data=>dispatch({type:'HYDRATE',data})).catch(e=>setError(roomFailure(e)))}},[room?.status,room?.round,dispatch]);
 async function action(path:string,b:object={}){if(busy)return;const epoch=++viewEpoch.current;setBusy(true);setError('');try{const creating=path==='rooms/create';const r=await api<Room>(path,creating?{operationId:creation.current??=crypto.randomUUID()}:b);if(epoch!==viewEpoch.current)return;if(creating)creation.current=null;if(roomId&&!creating)setRoom(old=>reconcileRoom(old,r));else setRoom(r);setPaused(false)}catch(e){if(epoch===viewEpoch.current)setError(path==='rooms/join'&&e instanceof ApiError&&e.status===404?(el?'Δεν είναι δυνατή η είσοδος. Έλεγξε τον κωδικό και αν υπάρχει διαθέσιμη θέση στο δωμάτιο.':'Unable to join. Check the code and whether the room has an available place.'):roomFailure(e))}finally{setBusy(false)}}
 useEffect(()=>{
  const profile=state.profile?.id;if(!profile)return;

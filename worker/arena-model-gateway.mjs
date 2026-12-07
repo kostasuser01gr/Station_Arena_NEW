@@ -2,6 +2,7 @@
 import {openGateway,StationArenaRoomEvents as LegacyRoomEvents} from './v82-realtime.mjs';
 import {arenaLobbyApi,guardManagedMatchMutation} from './arena-lobby-api.mjs';
 import {transitionMatchRound} from './arena-match-store.mjs';
+import {notifyManagedLobby} from './arena-lobby-events.mjs';
 export class StationArenaRoomEvents extends LegacyRoomEvents {
  async syncManagedRoom(id){return this.publish(id)}
  async coordinate(id,room,live){
@@ -19,11 +20,18 @@ export class StationArenaRoomEvents extends LegacyRoomEvents {
   const self=live.find(x=>x.ws.readyState===1&&x.a.expires>now);
   if(!self)return;
   // Deadline can enter pause/review only, and the same generation can be applied once.
-  await transitionMatchRound(this.env.DB,{...phase,actorId:self.a.player,sessionId:self.a.session,now,matchId:id,action:'deadline',operationId:crypto.randomUUID()});
+  try{
+   const result=await transitionMatchRound(this.env.DB,{...phase,actorId:self.a.player,sessionId:self.a.session,now,matchId:id,action:'deadline',operationId:crypto.randomUUID()});
+   if(result?.ok)notifyManagedLobby(this.env,phase.code,this.ctx);
+  }catch(e){
+   // During a planned write freeze, keep authenticated readers connected and do not retry
+   // the expired deadline in a tight loop. A re-opened runtime reconciles normally.
+   if(![e,e?.cause].some(x=>x?.message?.includes('SA_MULTIPLAYER_WRITE_FROZEN')))throw e;
+  }
  }
 }
 export function createArenaGateway(scope='production'){const standard=openGateway(scope);return {async fetch(r,env,ctx){
- const response=await arenaLobbyApi(r,env);
+ const response=await arenaLobbyApi(r,env,ctx);
  if(response){
   if(response.ok&&r.method==='POST'&&env.ROOM_EVENTS&&new URL(r.url).pathname.endsWith('/round')){
    const data=await response.clone().json().catch(()=>null);

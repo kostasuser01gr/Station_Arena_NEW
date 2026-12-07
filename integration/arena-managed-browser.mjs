@@ -61,6 +61,18 @@ async function testBrowser(engineName,engine){
   const owner=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900}});
   const guest=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:850}});
   const host=await owner.newPage(),participant=await guest.newPage(),errors=[];
+  let lobbyPushes=0,lobbyReads=0,lobbyPresenceWrites=0;
+  participant.on('websocket',socket=>{
+   if(!/\/arena-lobbies\/[0-9a-f]{24}\/events$/.test(socket.url()))return;
+   socket.on('framereceived',({payload})=>{
+    try{if(JSON.parse(String(payload)).kind==='lobby-dirty')lobbyPushes++;}catch{}
+   });
+  });
+  participant.on('request',req=>{
+   const path=new URL(req.url()).pathname;
+   if(req.method()==='GET'&&/\/arena-lobbies\/[0-9a-f]{24}$/.test(path))lobbyReads++;
+   if(req.method()==='POST'&&path.endsWith('/presence'))lobbyPresenceWrites++;
+  });
   for(const page of [host,participant]){page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(String(error)));}
   const origin=(await mf.ready).origin;
   await register(host,origin,false,'Δοκιμή');
@@ -83,7 +95,7 @@ async function testBrowser(engineName,engine){
   await button(participant,'Join room').click();
   await heading(participant,'Waiting for readiness').waitFor();
   const membership='SELECT count(*) AS n FROM arena_lobby_presence WHERE lobby_code=?';
-  await waitFor(async()=>(await first(membership,code)).n===2,'two authenticated browser presence leases');
+  await waitFor(async()=>(await first(membership,code)).n===2&&lobbyPushes>0,'browser presence leases and managed push connection');
   assert.equal(await button(host,'Έναρξη αγώνα').isDisabled(),true);
   assert.equal(await button(participant,'Start match').count(),0);
   await button(participant,'I’m ready').click();
@@ -93,6 +105,7 @@ async function testBrowser(engineName,engine){
   await button(host,'Έναρξη αγώνα').click();
   const rematch=await admission;
   assert.equal(rematch.status(),200,JSON.stringify(await rematch.json()));
+  const prePushes=lobbyPushes,preReads=lobbyReads,prePresence=lobbyPresenceWrites;
   const openStarted=performance.now();
   await button(host,'Άνοιγμα γύρου').click();
   await heading(host,'Γύρος 1').waitFor();
@@ -108,8 +121,13 @@ async function testBrowser(engineName,engine){
   assert.equal(started.generation,1);
   const forceRefresh=async page=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
   // Measure ordinary foreground propagation. No refresh, navigation, focus or injected event.
-  await heading(participant,'Round 1').waitFor({timeout:38000});
+  await heading(participant,'Round 1').waitFor({timeout:2000});
   const naturalLobbyPropagationMs=Math.round(performance.now()-openStarted);
+  assert.ok(naturalLobbyPropagationMs<=2000,'Natural lobby propagation must not wait for heartbeat');
+  assert.ok(lobbyPushes>prePushes&&lobbyReads>preReads,'Socket event drove an authenticated snapshot read');
+  const lobbyOpenReadRequests=lobbyReads-preReads;
+  assert.ok(lobbyOpenReadRequests<=3,'Ready, start and open invalidations are bounded and may coalesce');
+  assert.equal(lobbyPresenceWrites,prePresence,'Event delivery does not cause presence writes');
   await button(participant,'Open match').click();
   await participant.getByText('Live synchronization',{exact:true}).waitFor();
   assert.equal((await participant.locator('.room-code').textContent()).trim(),code,'Show the shareable lobby code, not the internal match ID');
@@ -147,8 +165,24 @@ async function testBrowser(engineName,engine){
   assert.equal(resumed.phase,'open');assert.equal(resumed.round,1);assert.equal(resumed.generation,2);
   assert.equal((await first('SELECT count(*) AS n FROM arena_matches WHERE lobby_code=? AND ordinal>1',code)).n,1);
   assert.equal((await first('SELECT count(*) AS n FROM attempts WHERE room_id=?',started.matchId)).n,0);
+  await participant.evaluate(()=>sessionStorage.clear());
+  await participant.reload();
+  await participant.locator('.app-shell').waitFor();
+  await navigateArena(participant,true);
+  await button(participant,'My active lobbies').click();
+  await button(participant,'Return to lobby '+code).click();
+  await heading(participant,'Room '+code).waitFor();
+  await participant.getByRole('navigation',{name:'Mobile navigation',exact:true}).getByRole('button',{name:'My profile',exact:true}).click();
+  const timeline=participant.getByRole('heading',{name:'Activity timeline',exact:true}).locator('..');
+  await timeline.getByRole('button',{name:'Resume',exact:true}).waitFor();
+  await participant.evaluate(async()=>{
+   const info=await (await fetch('/api/me',{cache:'no-store'})).json();
+   sessionStorage.setItem('station-arena-open:managed-lobby:'+info.profile.id,'f'.repeat(24));
+  });
+  await timeline.getByRole('button',{name:'Resume',exact:true}).click();
+  await heading(participant,'Room '+code).waitFor();
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,readiness:true,emptyRoundPause:true,reconnect:true,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
+  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,lobbyOpenReadRequests,eventTriggeredPresenceWrites:0,restoreAfterStorageLoss:true,exactHistoryNavigation:true,readiness:true,emptyRoundPause:true,reconnect:true,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
  }finally{if(browser)await browser.close();await mf.dispose();}
 }
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])

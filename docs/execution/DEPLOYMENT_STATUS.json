@@ -40,7 +40,7 @@
     "deployment": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
     "version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
     "traffic_percent": 100,
-    "rollback": "532737eb-067a-4d0c-8c85-617cb18d5613",
+    "rollback": "Paired managed read-only recovery and transactional D1 fence are candidate artifacts only; no provider rehearsal or production admission. The current emergency cannot read managed post-activation state safely.",
     "historic_incident": {
       "members": 6,
       "answers": 2,
@@ -59,14 +59,38 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Validate new managed browser and provider-free release build; do not activate or migrate until rollback containment, authorized isolated Cloudflare acceptance and zero additional cost are verified.",
+    "next_eligible_action": "Verify the exact new candidate in hosted synthetic CI. Keep NO-GO until managed fence and paired restoration, eligible isolated Cloudflare live 25-client test, runtime activation readback and current zero-cost scope are independently admitted.",
     "vercel": "CANCELLED_BY_OWNER",
     "provider_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
     "provider_deployment": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
     "traffic_percentage": 100,
     "managed_candidate_live": false,
     "database_migrated": false,
-    "production_load_executed": false
+    "production_load_executed": false,
+    "latest_verified_baseline": {
+      "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
+      "browser_ci": 47849196936,
+      "runtime_ci": 47849196681,
+      "preflight_ci": 47849196572,
+      "natural_browser_sync_ms": {
+        "chromium": 30007,
+        "webkit": 30030
+      },
+      "production": false
+    },
+    "final_reliability_ledger": {
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+      "defects": [
+        "API-200-INVALID-JSON",
+        "API-401-NULL-JSON",
+        "MR-EXACT-RECOVERY",
+        "MR-PAIRED-ROLLBACK",
+        "MR-SYNC-LATENCY"
+      ],
+      "candidate_hosted_status": "PENDING_EXACT_PUSH_AND_READBACK",
+      "production_changed": false,
+      "production_evidence": "Current live emergency deployment 2cfffd2a-807e-4cc5-8662-8dbb6b9c008c at 100%; no activation."
+    }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

@@ -22,7 +22,7 @@ function fixture(){
  sql.prepare("INSERT INTO members VALUES(?,'host'),(?,'guest')").run(code,code);
  sql.prepare("INSERT INTO attempts VALUES('legacy-answer','host','q1',?,1,'x',1,120,?)").run(code,NOW-86300000);
  const wrap=(query,parameters=[])=>({bind:(...args)=>wrap(query,args),first:()=>sql.prepare(query).get(...parameters)??null,
-  run:()=>({meta:{changes:Number(sql.prepare(query).run(...parameters).changes)}})});
+  run:()=>/^\s*SELECT\b/i.test(query)?{meta:{changes:0},results:sql.prepare(query).all(...parameters)}:{meta:{changes:Number(sql.prepare(query).run(...parameters).changes)}}});
  const db={prepare:wrap,batch:async stmts=>{sql.exec('BEGIN');try{const out=stmts.map(stmt=>stmt.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}};
  const tr=(action,round,generation,n,now,actor='host',questionId)=>transitionMatchRound(db,{...ctx(actor,now),matchId,round,generation,action,questionId,operationId:op(n)});
  const ready=async(now,epoch)=>{
@@ -173,6 +173,23 @@ test('foreground leases require currently valid sessions and stale readiness nev
  sql.prepare('DELETE FROM sessions WHERE id=?').run('guest-session');
  assert.equal((await lobbySnapshot(db,ctx('host',NOW))).readyCount,1);
  assert.equal(await recordLobbyPresence(db,ctx('guest',NOW+100)),false);
+});
+
+test('foreground leases signal only readiness restoration and actual host succession',async t=>{
+ const {db,sql}=fixture();t.after(()=>sql.close());
+ await adoptLegacyLobby(db,ctx('host'));
+ async function presence(actor,time,sessionId=actor+'-session'){
+  return recordLobbyPresence(db,{...ctx(actor,NOW+time),sessionId,details:true});
+ }
+ assert.deepEqual(await presence('guest',0),{member:true,changed:false});
+ assert.ok(await markLobbyReady(db,{...ctx('guest'),epoch:1}));
+ assert.deepEqual(await presence('guest',30000),{member:true,changed:false});
+ assert.deepEqual(await presence('guest',75000),{member:true,changed:true});
+ assert.deepEqual(await presence('guest',89999),{member:true,changed:false});
+ assert.deepEqual(await presence('guest',90000),{member:true,changed:true});
+ assert.deepEqual(await presence('guest',90001),{member:true,changed:false});
+ assert.deepEqual(await presence('guest',90002,'invalid'),{member:false,changed:false});
+ assert.equal((await lobbySnapshot(db,ctx('guest',NOW+90002))).owner,1);
 });
 
 test('host succession in the lobby changes no historical room or match',async t=>{

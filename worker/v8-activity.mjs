@@ -20,7 +20,16 @@ async function start(db,p,b){
  prior=await read();if(!prior||prior.target!==b.target)fail(409,'An individual challenge is already active or the operation changed');
  return json({id:prior.id,state:challengeState(prior,t),replayed:false});
 }
-async function archive(db,p,url){
+const lobbyCode=/^[a-f0-9]{24}$/;
+async function recoverArena(db,p,url){
+ const cursor=url.searchParams.get('cursor')??'';
+ if(cursor&&!lobbyCode.test(cursor))fail(400,'Invalid cursor');
+ const rows=await all(db,`SELECT l.code FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code
+  WHERE m.player_id=? AND m.lobby_code>? AND l.state='open' ORDER BY m.lobby_code LIMIT 11`,p.id,cursor);
+ const lobbies=rows.slice(0,10);
+ return json({lobbies,nextCursor:rows.length>10?lobbies.at(-1).code:null});
+}
+async function archive(db,p,url,managed){
  const t=Date.now(),raw=url.searchParams.get('limit')??'25',cursor=url.searchParams.get('cursor');
  if(!/^\d{1,2}$/.test(raw)||Number(raw)<1||Number(raw)>50)fail(400,'Invalid page size');
  let where='',args=[p.id,p.id,t,t,t,t,t-ROOM_IDLE_MS,t];
@@ -36,15 +45,28 @@ async function archive(db,p,url){
  "SELECT 'team:'||i.id||':'||c.player_id,CASE WHEN i.kind='challenge' THEN 'collective_challenge' ELSE 'collaboration' END,c.joined_at,i.closed_at,CASE WHEN c.completed_at IS NOT NULL THEN 'completed' WHEN i.state='closed' THEN 'interrupted' ELSE 'active' END,CASE WHEN c.completed_at IS NOT NULL THEN 1 ELSE 0 END,1,i.title,CASE WHEN c.player_id=(SELECT id FROM current) AND c.completed_at IS NULL AND i.state='open' AND EXISTS(SELECT 1 FROM v8_participant_registry r JOIN participant_provenance v ON v.player_id=r.player_id WHERE r.player_id=c.player_id AND r.state='active' AND v.classification=i.audience) THEN 1 ELSE 0 END FROM v8_team_participation c JOIN v8_team_items i ON i.id=c.item_id WHERE c.player_id IN(SELECT id FROM owned) UNION ALL "+
  "SELECT 'individual:'||c.id,'individual_challenge',c.created_at,c.expires_at,CASE WHEN "+progress+">=c.target THEN 'completed' WHEN c.expires_at<(SELECT challengeTime FROM clock) THEN 'expired' ELSE 'active' END,"+progress+",c.target,NULL,CASE WHEN c.player_id=(SELECT id FROM current) AND c.expires_at>=(SELECT observed FROM clock) AND "+progress+"<c.target THEN 1 ELSE 0 END FROM v8_individual_challenges c WHERE c.player_id IN(SELECT id FROM owned)) SELECT * FROM archive"+where+" ORDER BY createdAt DESC,key DESC LIMIT ?";
  const limit=Number(raw),rows=await all(db,sql,...args,limit+1),items=rows.slice(0,limit),last=items.at(-1);
- return json({items:items.map(x=>({...x,resumable:!!x.resumable})),nextCursor:rows.length>limit?JSON.stringify([last.createdAt,last.key]):null,observedAt:t});
+ // The permanent lobby is a navigation target, not a rewrite of a match or result.
+ const matchIds=managed?items.filter(x=>x.kind==='multiplayer').map(x=>x.key.split(':')[1]).filter(x=>lobbyCode.test(x)):[];
+ const links=matchIds.length?await all(db,`SELECT a.id,a.lobby_code AS code,a.ordinal,a.state AS matchState,l.state AS lobbyState
+  FROM arena_matches a JOIN arena_lobbies l ON l.code=a.lobby_code
+  LEFT JOIN arena_lobby_members lm ON lm.lobby_code=a.lobby_code AND lm.player_id=?
+  WHERE a.id IN (${matchIds.map(()=>'?').join(',')}) AND lm.player_id IS NOT NULL`,p.id,...matchIds):[];
+ const byMatch=new Map(links.map(x=>[x.id,x]));
+ return json({items:items.map(x=>{
+  const link=x.kind==='multiplayer'?byMatch.get(x.key.split(':')[1]):null;
+  const managedMatch=link?.ordinal>1,open=link?.lobbyState==='open';
+  return {...x,...(managedMatch?{state:link.matchState==='playing'?'active':link.matchState==='finished'?'completed':'interrupted',expiresAt:null}:{}),
+   resumable:managedMatch?open&&link.matchState==='playing':!!x.resumable,...(open?{lobbyCode:link.code}:{})};
+ }),nextCursor:rows.length>limit?JSON.stringify([last.createdAt,last.key]):null,observedAt:t});
 }
 export async function v8Activity(request,env){
  const url=new URL(request.url),path=url.pathname;
- if(!['/api/v8/activity-history','/api/v8/individual-challenge/start'].includes(path))return null;
+ const recovery=path==='/api/v8/arena-recovery',managed=env.SA_ARENA_MODEL==='1';
+ if(recovery?!managed:!['/api/v8/activity-history','/api/v8/individual-challenge/start'].includes(path))return null;
  try{
   if(request.method!==(path.endsWith('/start')?'POST':'GET'))fail(405,'Method not allowed');
   if(request.method==='POST'&&request.headers.get('Origin')!==url.origin)fail(403,'Origin rejected');
   if(!cookie(request))fail(401,'Sign in required');const db=env.DB;await verifyDatabase(db);const p=await auth(request,db);
-  return path.endsWith('/start')?await start(db,p,await body(request)):await archive(db,p,url);
+  return recovery?await recoverArena(db,p,url):path.endsWith('/start')?await start(db,p,await body(request)):await archive(db,p,url,managed);
  }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}
 }

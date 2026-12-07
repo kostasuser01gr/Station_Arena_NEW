@@ -30,8 +30,12 @@ try{
  await call(root,undefined,null,401);
  await call(root+'/adopt',{},outsider.cookie,404);
  await call(root,undefined,outsider.cookie,404);
+ const lobbyEvents=credentials=>mf.dispatchFetch(base+'/api/'+root+'/events',{headers:{Origin:base,Upgrade:'websocket',...credentials}});
+ assert.equal((await lobbyEvents({})).status,401);
+ assert.equal((await lobbyEvents({Cookie:outsider.cookie,Origin:'http://other.synthetic'})).status,403);
  const a=(await call(root+'/adopt',{},owner.cookie)).data;
  assert.equal(a.code,code);assert.equal(a.memberCount,2);assert.equal(a.matchId,null);
+ assert.equal((await lobbyEvents({Cookie:outsider.cookie})).status,404);
  const cohort=[owner,guest,outsider];
  for(let batch=0;batch<6;batch++){
   const size=Math.min(4,22-batch*4);
@@ -46,6 +50,35 @@ try{
  await Promise.all(cohort.map(x=>call(root+'/ready',{epoch:a.readyEpoch},x.cookie)));
  const m=(await call(root+'/rematch',op,owner.cookie)).data;
  assert.notEqual(m.matchId,code);
+ let lobbySocketError;
+ async function connectLobby(who){
+  const res=await lobbyEvents({Cookie:who.cookie});assert.equal(res.status,101);
+  const socket=res.webSocket,entry={socket,frames:0,stamp:null};sockets.push(entry);
+  socket.addEventListener('message',e=>{
+   try{
+    assert.deepEqual(JSON.parse(e.data),{version:1,kind:'lobby-dirty',code});
+    entry.frames++;entry.stamp=performance.now();
+   }catch(error){lobbySocketError=error;}
+  });
+  socket.accept();return entry;
+ }
+ const lobbyClients=await Promise.all(cohort.map(connectLobby));
+ await waitFor(()=>lobbySocketError||lobbyClients.every(x=>x.frames>0));if(lobbySocketError)throw lobbySocketError;
+ const latency=[],applicationLatency=[];
+ let snapshotRequests=0;
+ async function observeTransition(work,expected){
+  // Wait out any currently queued prior invalidation; round changes remain synthetic and explicit.
+  await new Promise(resolve=>setTimeout(resolve,150));
+  const before=lobbyClients.map(x=>x.frames),startTime=performance.now();
+  const result=await work();
+  await waitFor(()=>lobbySocketError||lobbyClients.every((x,i)=>x.frames>before[i]));if(lobbySocketError)throw lobbySocketError;
+  latency.push(...lobbyClients.map(x=>x.stamp-startTime));
+  await Promise.all(cohort.map(async x=>{
+   snapshotRequests++;const snap=(await call(root,undefined,x.cookie)).data;
+   assert.equal(snap.phase,expected);applicationLatency.push(performance.now()-startTime);
+  }));
+  return result;
+ }
  assert.equal((await call(root+'/rematch',op,owner.cookie)).data.matchId,m.matchId);
  const prefix='rooms/'+m.matchId;
  await call(prefix+'/advance',{round:0},owner.cookie,409);
@@ -69,7 +102,7 @@ try{
  }
  const online=await Promise.all(cohort.map(connect));
  await waitFor(()=>socketFailure||online.every(x=>x.ready&&!x.closed));if(socketFailure)throw socketFailure;
- const opened=(await advance('open',0,0)).data;
+ const opened=(await observeTransition(()=>advance('open',0,0),'open')).data;
  assert.equal(opened.round,1);assert.equal(opened.generation,1);
  const latest=(await db.prepare('SELECT MAX(revision) n FROM room_events WHERE room_id=?').bind(m.matchId).first()).n;
  assert.ok(latest>=1);
@@ -82,24 +115,40 @@ try{
  await call(prefix+'/answer',{round:1,generation:1,option:'a'},guest.cookie);
  await run('UPDATE rooms SET deadline=? WHERE id=?',Date.now()-1000,m.matchId);
  await run('UPDATE arena_match_round_lifecycle SET deadline=? WHERE match_id=? AND round=1',Date.now()-1000,m.matchId);
- const reviewed=(await advance('deadline',1,1,guest.cookie)).data;
+ const reviewed=(await observeTransition(()=>advance('deadline',1,1,guest.cookie),'review')).data;
  assert.equal(reviewed.phase,'review');
- const next=(await advance('next',1,1)).data;
+ const next=(await observeTransition(()=>advance('next',1,1),'open')).data;
  assert.equal(next.round,2);
  await run('UPDATE rooms SET deadline=? WHERE id=?',Date.now()-1000,m.matchId);
  await run('UPDATE arena_match_round_lifecycle SET deadline=? WHERE match_id=? AND round=2',Date.now()-1000,m.matchId);
- const paused=(await advance('deadline',2,1,guest.cookie)).data;
+ const paused=(await observeTransition(()=>advance('deadline',2,1,guest.cookie),'paused')).data;
  assert.equal(paused.phase,'paused');
  await advance('next',2,1,owner.cookie,randomUUID(),409);
  await call(root+'/presence',{},owner.cookie);await call(root+'/presence',{},guest.cookie);
  await call(root+'/ready',{epoch:paused.readyEpoch},owner.cookie);
  await call(root+'/ready',{epoch:paused.readyEpoch},guest.cookie);
- const again=(await advance('resume',2,1)).data;
+ const presenceCounts=await db.prepare('SELECT COUNT(*) n,MAX(seen_at) latest FROM arena_lobby_presence WHERE lobby_code=?').bind(code).first();
+ lobbyClients[24].socket.close();lobbyClients[24]=await connectLobby(cohort[24]);
+ await waitFor(()=>lobbySocketError||lobbyClients[24].frames>0);if(lobbySocketError)throw lobbySocketError;
+ const again=(await observeTransition(()=>advance('resume',2,1),'open')).data;
+ assert.deepEqual(await db.prepare('SELECT COUNT(*) n,MAX(seen_at) latest FROM arena_lobby_presence WHERE lobby_code=?').bind(code).first(),presenceCounts,'Observers did not write leases');
+ const p95=x=>Math.round(x.sort((a,b)=>a-b)[Math.ceil(x.length*.95)-1]);
+ const lobbyPushP95Ms=p95(latency),lobbyReadP95Ms=p95(applicationLatency);
+ assert.ok(lobbyReadP95Ms<=2000,`25-client p95 exceeded 2s: ${lobbyReadP95Ms}ms`);
+ assert.equal(snapshotRequests,125);
  assert.equal(again.round,2);assert.equal(again.generation,2);
  await call(prefix+'/answer',{round:2,generation:1,option:'a'},guest.cookie,409);
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(m.matchId).first()).n,1);
  assert.deepEqual((await db.prepare("SELECT * FROM attempts WHERE id='original-score'").all()).results,old);
  assert.equal((await db.prepare('SELECT status FROM rooms WHERE id=?').bind(code).first()).status,'finished');
  assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
- console.log(JSON.stringify({result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedReconnect:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
+ // A participant watching the lobby alone still reconciles an overdue empty round.
+ for(const client of online)client.socket.close();
+ await waitFor(()=>online.every(x=>x.closed||x.socket.readyState>=2));
+ await run('UPDATE rooms SET deadline=? WHERE id=?',Date.now()-1000,m.matchId);
+ await run('UPDATE arena_match_round_lifecycle SET deadline=? WHERE match_id=? AND round=2',Date.now()-1000,m.matchId);
+ const lobbyOnly=(await call(root+'/presence',{},guest.cookie)).data;
+ assert.equal(lobbyOnly.phase,'paused');assert.equal(lobbyOnly.generation,2);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(m.matchId).first()).n,1);
+ console.log(JSON.stringify({result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedLobbyClients:25,lobbyPushP95Ms,lobbyReadP95Ms,lobbySnapshotRequests:snapshotRequests,lobbyEventSamples:latency.length,eventTriggeredPresenceWrites:0,managedReconnect:true,lobbyOnlyExpiryRecovery:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
 }finally{for(const entry of sockets){if(entry.socket.readyState===1)entry.socket.close();}await mf.dispose()}

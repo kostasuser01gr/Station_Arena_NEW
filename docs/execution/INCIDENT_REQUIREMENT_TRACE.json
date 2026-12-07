@@ -9,8 +9,8 @@
   ],
   "decision": "NO_GO_PERMANENT_CANDIDATE",
   "historical_V6": "Existing top-level 25 checks are historical, not current admission. Source blob equality is not live verification.",
-  "worktrees": "One recoverable project worktree at the exact candidate was clean before this delta. Prior ephemeral volume did not survive; its unpushed contents cannot be independently re-enumerated. Other projects were not opened.",
-  "current_delta": "See branch commit and subsequent CI; original passing test evidence applies only to the baseline.",
+  "worktrees": "Enumerated the accessible Station Arena clone: initially clean at 1245e308. All seven remote heads reread. Prior transient worktrees are not available. Other projects were not opened.",
+  "current_delta": "Final reliability continuation: use exact branch commit plus new CI. Baseline acceptance cannot establish candidate or production acceptance.",
   "branches": [
     {
       "branch": "origin",
@@ -1175,9 +1175,9 @@
   "supplemental_latest_owner_requirements": [
     {
       "id": "MR-SYNC-LATENCY",
-      "state": "SYNTHETIC_MEASUREMENT_PENDING_OR_CI_ONLY",
+      "state": "EVENT_DRIVEN_IMPLEMENTED_HOSTED_AND_PROVIDER_METRICS_PENDING",
       "source": "integration/arena-managed-browser.mjs",
-      "next": "Capture natural foreground propagation and validate provider latency only after admission."
+      "next": "Check 25-client event and snapshot p95, reconnect, request and write amplification in isolated CI, then actual authorized provider capacity and cost. No faster polling or claimed provider result."
     },
     {
       "id": "MR-ADOPTION",
@@ -1202,6 +1202,63 @@
       "state": "NOT_ACTIVE_IN_PRODUCTION",
       "source": "cloudflare.arena-candidate.config.ts",
       "next": "Validate all feature bindings in credential-free build; verify real flags/manifest/behavior only after admission."
+    },
+    {
+      "id": "API-200-INVALID-JSON",
+      "state": "BASELINE_REPRODUCED_TARGETED_TEST_PASS",
+      "source": "src/services/api.ts",
+      "test": "tests/api-response.test.mjs",
+      "next": "Reject malformed or non-object successes and explicit error envelopes without confirming a mutation. Hosted exact candidate still required."
+    },
+    {
+      "id": "API-401-NULL-JSON",
+      "state": "BASELINE_REPRODUCED_TARGETED_TEST_PASS",
+      "source": "src/services/api.ts",
+      "test": "tests/api-response.test.mjs",
+      "next": "Preserve original HTTP status and Retry-After with typed ApiError even for null or unusable error bodies."
+    },
+    {
+      "id": "MR-EXACT-RECOVERY",
+      "state": "TARGETED_TRANSACTION_PASS_HOSTED_BROWSER_PENDING",
+      "source": "src/features/ArenaWorkspace.tsx; src/features/ActivityHistory.tsx; worker/v8-activity.mjs",
+      "test": "tests/v8-activity.test.mjs; integration/arena-managed-browser.mjs",
+      "next": "Authenticated members select exact open lobby after tab storage loss; immutable historical match IDs map to stable lobby codes. Verify the browser and controlled provider paths."
+    },
+    {
+      "id": "MR-PAIRED-ROLLBACK",
+      "state": "CANDIDATE_IMPLEMENTED_NOT_ADMITTED",
+      "source": "worker/arena-rollback-gateway.mjs; deployment/arena-managed-write-fence.candidate.sql",
+      "test": "integration/arena-managed-rollback-workerd.mjs",
+      "next": "Verify paused authority, exact scores, in-flight write fence, no-copy recovery, matched immutable assets/bindings, authorization and isolated provider rehearsal before managed activation. Never route obsolete emergency Worker after managed writes."
     }
-  ]
+  ],
+  "latest_verified_baseline": {
+    "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
+    "browser_ci": 47849196936,
+    "runtime_ci": 47849196681,
+    "preflight_ci": 47849196572,
+    "natural_browser_sync_ms": {
+      "chromium": 30007,
+      "webkit": 30030
+    },
+    "production": false
+  },
+  "local_candidate_evidence": {
+    "unit_tests_passed": 104,
+    "semantic_types": "PASS",
+    "app_build": "PASS",
+    "managed_workerd": {
+      "result": "PASS",
+      "clients": 25,
+      "samples": 125,
+      "push_p95_ms": 108,
+      "snapshot_p95_ms": 175,
+      "snapshot_reads": 125,
+      "event_triggered_presence_writes": 0,
+      "lobby_only_expiry_recovery": true
+    },
+    "managed_rollback_workerd": "PASS: paired persisted isolated runtime swap, stale write-fence rejection, history and scores preserved",
+    "browser": "Hosted pending. Shell Chromium wrapper lacks its executable; no owner-device install or browser pass claimed.",
+    "production": false
+  }
 }

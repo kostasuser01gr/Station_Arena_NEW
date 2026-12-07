@@ -84,8 +84,8 @@ const presenceFor=(lobby,player)=>`EXISTS(SELECT 1 FROM arena_lobby_presence pr 
  WHERE pr.lobby_code=${lobby} AND pr.player_id=${player} AND pr.seen_at>? AND pr.seen_at<=? AND s.expires>?)`;
 
 // A MUTATING, authenticated foreground request. Do not call from passive socket state or serve from cache.
-export async function recordLobbyPresence(db,{code,actorId,sessionId,now}){
- if(!validSessionInput(code,actorId,sessionId,now))return false;
+export async function recordLobbyPresence(db,{code,actorId,sessionId,now,details=false}){
+ if(!validSessionInput(code,actorId,sessionId,now))return details?{member:false,changed:false}:false;
  const actorMember=`EXISTS(SELECT 1 FROM arena_lobby_members m WHERE m.lobby_code=? AND m.player_id=? AND ${sessionFor('m.player_id')})`;
  const eligible=`SELECT m.player_id FROM arena_lobby_members m WHERE m.lobby_code=?
   AND ${presenceFor('m.lobby_code','m.player_id')}
@@ -94,7 +94,10 @@ export async function recordLobbyPresence(db,{code,actorId,sessionId,now}){
     WHERE am.lobby_code=m.lobby_code AND am.ordinal>1 AND am.state='playing'))
   ORDER BY m.player_id LIMIT 1`;
  const eligibleArgs=[code,now-presenceMs,now,now];
- await db.batch([
+ const updates=await db.batch([
+  ...(details?[q(db,`SELECT EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=? AND lm.player_id=?
+   AND lm.ready_at BETWEEN ? AND ? AND lm.ready_epoch=(SELECT ready_epoch FROM arena_lobbies WHERE code=lm.lobby_code)
+   AND NOT ${presenceFor('lm.lobby_code','lm.player_id')}) AS reactivating`,code,actorId,now-readinessMs,now,now-presenceMs,now,now)]:[]),
   q(db,`INSERT INTO arena_lobby_presence(lobby_code,player_id,session_id,seen_at)
    SELECT l.code,?,?,? FROM arena_lobbies l WHERE l.code=? AND l.state='open' AND ${actorMember}
    ON CONFLICT(lobby_code,session_id) DO UPDATE SET seen_at=excluded.seen_at WHERE seen_at<excluded.seen_at`,
@@ -112,8 +115,9 @@ export async function recordLobbyPresence(db,{code,actorId,sessionId,now}){
    FROM arena_lobbies l JOIN arena_matches am ON am.lobby_code=l.code JOIN rooms r ON r.id=am.id
    WHERE l.code=? AND am.ordinal>1 AND am.state='playing' AND changes()=1`,code)
  ]);
- return !!await one(db,`SELECT 1 FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open'
+ const member=!!await one(db,`SELECT 1 FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open'
   WHERE m.lobby_code=? AND m.player_id=? AND ${sessionFor('m.player_id')}`,code,actorId,sessionId,now);
+ return details?{member,changed:!!(updates[3]?.meta?.changes||updates[0]?.results?.[0]?.reactivating)}:member;
 }
 function validSessionInput(code,actorId,sessionId,now){
  return codePattern.test(code)&&typeof actorId==='string'&&actorId.length>0&&typeof sessionId==='string'&&sessionId.length>0&&Number.isSafeInteger(now)&&now>0;

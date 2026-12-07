@@ -87,7 +87,15 @@ export async function v8Personal(request,env){
   if(path==='/api/practice/new')return await startPractice(db,p,await body(request));
   if(path==='/api/v8/practice/resume'){await enforcePracticeIsolation(db,p);return json({practice:practiceDto(await pendingPractice(db,p,Date.now()))})}
   const t=Date.now();
-  const [practice,exam,room]=await Promise.all([pendingPractice(db,p,t),first(db,`SELECT e.id,e.expires FROM exams e WHERE e.player_id=? AND e.status='active' AND e.expires>=? AND ${viableExamSql('e')} ORDER BY e.created DESC,e.id DESC LIMIT 1`,p.id,t),first(db,"SELECT r.id,r.status,r.deadline FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND MAX(r.created,r.deadline)>? ORDER BY r.created DESC,r.id DESC LIMIT 1",p.id,t-ROOM_IDLE_MS)]);
+  const managed=env.SA_ARENA_MODEL==='1';
+  const [practice,exam,room]=await Promise.all([pendingPractice(db,p,t),first(db,`SELECT e.id,e.expires FROM exams e WHERE e.player_id=? AND e.status='active' AND e.expires>=? AND ${viableExamSql('e')} ORDER BY e.created DESC,e.id DESC LIMIT 1`,p.id,t),
+   first(db,managed?`SELECT r.id,r.status,r.deadline,l.code AS lobbyCode
+    FROM rooms r JOIN members m ON r.id=m.room_id
+    LEFT JOIN arena_matches a ON a.id=r.id
+    LEFT JOIN arena_lobbies l ON l.code=a.lobby_code AND l.state='open' AND EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=l.code AND lm.player_id=m.player_id)
+    WHERE m.player_id=? AND ((a.ordinal>1 AND a.state='playing' AND l.code IS NOT NULL) OR
+      ((a.ordinal IS NULL OR a.ordinal=1 AND a.state='playing') AND r.status<>'finished' AND MAX(r.created,r.deadline)>?))
+    ORDER BY r.created DESC,r.id DESC LIMIT 1`:"SELECT r.id,r.status,r.deadline FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND MAX(r.created,r.deadline)>? ORDER BY r.created DESC,r.id DESC LIMIT 1",p.id,t-ROOM_IDLE_MS)]);
   return json({practice:exam?null:practiceDto(practice),exam,room,observedAt:t});
  }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}
 }

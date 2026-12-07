@@ -53,4 +53,5 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/arena-model-workerd.mjs
+          node integration/arena-managed-rollback-workerd.mjs
           node integration/core-v82-open.mjs

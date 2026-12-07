@@ -65,3 +65,46 @@ test('individual challenge is idempotent and only completed practice counts; exp
  assert.equal((await call('me',undefined,a.cookie)).data.totals.attempts,1);
  }finally{sqlite.close()}
 });
+test('authenticated managed recovery returns only the member’s open lobbies and one exact target for a historical match',async()=>{
+ const {sqlite,env,ids,call}=await setup();
+ try{
+  sqlite.exec(readFileSync('deployment/arena-match-model.candidate.sql','utf8'));env.SA_ARENA_MODEL='1';
+  const a=await call('login',{name:'Demo One'}),b=await call('login',{name:'Demo Two'}),c=await call('login',{name:'Other'});
+  assert.equal(a.status,200);assert.equal(c.status,200);
+  const own='a'.repeat(24),other='b'.repeat(24),closed='c'.repeat(24),finished='d'.repeat(24),active='e'.repeat(24);
+  const created=Date.now()-3*86400000;
+  for(const [code,owner,state] of [[own,ids[0],'open'],[other,ids[1],'open'],[closed,ids[0],'archived']]){
+   sqlite.prepare('INSERT INTO arena_lobbies(code,owner_id,state) VALUES(?,?,?)').run(code,owner,state);
+   sqlite.prepare('INSERT INTO arena_lobby_members(lobby_code,player_id) VALUES(?,?)').run(code,owner);
+  }
+  for(const [id,status,ordinal,state] of [[finished,'finished',2,'finished'],[active,'active',3,'playing']]){
+   sqlite.prepare('INSERT INTO rooms(id,host,status,created) VALUES(?,?,?,?)').run(id,ids[0],status,created);
+   sqlite.prepare('INSERT INTO members(room_id,player_id) VALUES(?,?)').run(id,ids[0]);
+   sqlite.prepare('INSERT INTO arena_matches(id,lobby_code,ordinal,state,target_rounds) VALUES(?,?,?,?,?)').run(id,own,ordinal,state,5);
+  }
+  const before=sqlite.prepare('SELECT * FROM rooms ORDER BY id').all();
+  assert.equal((await call('v8/arena-recovery')).status,401);
+  assert.deepEqual((await call('v8/arena-recovery',undefined,a.cookie)).data,{lobbies:[{code:own}],nextCursor:null});
+  assert.deepEqual((await call('v8/arena-recovery',undefined,b.cookie)).data,{lobbies:[{code:other}],nextCursor:null});
+  assert.deepEqual((await call('v8/arena-recovery',undefined,c.cookie)).data,{lobbies:[],nextCursor:null});
+  assert.equal((await call('v8/arena-recovery?cursor=invalid',undefined,a.cookie)).status,400);
+  const {data:history}=await call('v8/activity-history',undefined,a.cookie);
+  const saved=history.items.find(x=>x.key.startsWith(`room:${finished}:`)),current=history.items.find(x=>x.key.startsWith(`room:${active}:`));
+  assert.equal(saved.lobbyCode,own);assert.equal(saved.state,'completed');assert.equal(saved.resumable,false);
+  assert.equal(current.lobbyCode,own);assert.equal(current.state,'active');assert.equal(current.expiresAt,null);assert.equal(current.resumable,true);
+  assert.deepEqual((await call('v8/activity-history',undefined,b.cookie)).data.items,[]);
+  const {data:resume}=await call('v8/activities',undefined,a.cookie);
+  assert.equal(resume.room.id,active);assert.equal(resume.room.lobbyCode,own);
+  assert.equal((await call('v8/activities',undefined,b.cookie)).data.room,null);
+  for(let i=0;i<11;i++){const code=i.toString(16).padStart(24,'0');
+   sqlite.prepare('INSERT INTO arena_lobbies(code,owner_id) VALUES(?,?)').run(code,ids[0]);
+   sqlite.prepare('INSERT INTO arena_lobby_members(lobby_code,player_id) VALUES(?,?)').run(code,ids[0]);
+  }
+  const list=(await call('v8/arena-recovery',undefined,a.cookie)).data;
+  assert.equal(list.lobbies.length,10);assert.ok(list.nextCursor);
+  const next=(await call('v8/arena-recovery?cursor='+list.nextCursor,undefined,a.cookie)).data;
+  assert.equal(next.nextCursor,null);assert.equal(next.lobbies.length,2);
+  assert.equal(new Set([...list.lobbies,...next.lobbies].map(x=>x.code)).size,12);
+  assert.deepEqual(sqlite.prepare('SELECT * FROM rooms ORDER BY id').all(),before);
+ }finally{sqlite.close()}
+});

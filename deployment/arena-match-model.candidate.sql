@@ -16,6 +16,8 @@ CREATE TABLE arena_lobby_members (
   ready_at INTEGER CHECK(ready_at>=0),
   PRIMARY KEY(lobby_code,player_id)
 );
+-- Supports the authenticated recovery list without scanning other participants’ memberships.
+CREATE INDEX arena_lobby_members_by_player ON arena_lobby_members(player_id,lobby_code);
 -- A short authenticated foreground lease, separate from long-lived sessions.
 CREATE TABLE arena_lobby_presence (
   lobby_code TEXT NOT NULL,

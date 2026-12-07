@@ -2756,7 +2756,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Read exact hosted results for the browser test correction without repeating unchanged proofs. Keep production locked until authorized isolated bindings, provider rollback/forward verification, 25-client live acceptance and current zero-cost scope are independently verified. Independent Administration still needs a separately authenticated owner enrollment and one scoped positive operation.",
+    "next_eligible_action": "Continue with dated proof of the current plan and allowance, then independently authorize a named private Preview and distinct test D1. Verify both binding IDs and test access before any writes or provider load. Preserve the active emergency runtime; no deployment, freeze for traffic, or main synchronization until actual provider rollback and live acceptance pass. Independent Administration remains separate.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -2784,9 +2784,11 @@
     },
     "current_ci_reference": {
       "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
-      "source": "59ed7bb5895300cfd3d75744d73562ac07271e32",
-      "runtime_and_preflight": "PASS",
-      "browser": "MANAGED_WEBKIT_DIAGNOSTIC; TARGETED_CORRECTION_ADMISSION_PENDING"
+      "source": "3ac51a5341c0789d3535d89f9028881c4ccf0013",
+      "workerd": 47861557484,
+      "preflight": 47861557466,
+      "browser": 47861557507,
+      "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
     "current_cloudflare_admission": "NO_GO: no verified isolated testing resources; cost unverified"
   }

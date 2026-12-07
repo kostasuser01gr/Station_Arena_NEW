@@ -1358,7 +1358,7 @@
       "production": false
     }
   },
-  "next_eligible_action": "Read exact hosted results for the browser test correction without repeating unchanged proofs. Keep production locked until authorized isolated bindings, provider rollback/forward verification, 25-client live acceptance and current zero-cost scope are independently verified. Independent Administration still needs a separately authenticated owner enrollment and one scoped positive operation.",
+  "next_eligible_action": "Continue with dated proof of the current plan and allowance, then independently authorize a named private Preview and distinct test D1. Verify both binding IDs and test access before any writes or provider load. Preserve the active emergency runtime; no deployment, freeze for traffic, or main synchronization until actual provider rollback and live acceptance pass. Independent Administration remains separate.",
   "branch_readback_91cece7": {
     "main": "9616097958dfbf2e1ea8f53f95fc43533531664d",
     "candidate": "91cece7cc25d6df979641c0b6d9c7e1f5eb53a3b",
@@ -1475,5 +1475,66 @@
     "state": "NOT_ADMITTED",
     "synthetic": "47679067958 job 146175598487 4/4 retained",
     "blocker": "No independently enrolled owner credential and approved exact application invocation. Provider account access and participant authentication cannot confer owner authority. Current Core changes do not expose administration."
+  },
+  "latest_hosted_acceptance_exact_source": {
+    "source": "3ac51a5341c0789d3535d89f9028881c4ccf0013",
+    "runtime": {
+      "run": 47861557484,
+      "result": "PASS_SYNTHETIC",
+      "clients": 25,
+      "samples": 125,
+      "push_p95_ms": 87,
+      "snapshot_p95_ms": 148,
+      "event_triggered_presence_writes": 0,
+      "paired_post_write_rollback_and_forward_recovery": "PASS_SYNTHETIC"
+    },
+    "preflight": {
+      "run": 47861557466,
+      "result": "PASS_NO_WRITES",
+      "release_transfer": "SKIPPED_NOT_FROZEN"
+    },
+    "browser": {
+      "run": 47861557507,
+      "result": "PASS_SYNTHETIC",
+      "manifest_hashes": 182,
+      "backend_tests": 106,
+      "managed_foreground_ms": {
+        "chromium": 158,
+        "webkit": 276
+      },
+      "same_room_current_round_recovered": true,
+      "matched_offline_transport_diagnostics": {
+        "chromium": 0,
+        "webkit": 0
+      },
+      "pwa": "PASS_BOTH",
+      "locales": [
+        "el",
+        "en"
+      ],
+      "screen_routes_per_locale": 9,
+      "viewport_count": 8
+    },
+    "provider_live_capacity": "NOT_RUN",
+    "production_admitted": false
+  },
+  "latest_provider_schema_readback": {
+    "mode": "SCHEMA_METADATA_ONLY",
+    "fields": [
+      "name",
+      "type"
+    ],
+    "returned_tables": [
+      "attempts",
+      "room_events",
+      "rooms",
+      "sessions"
+    ],
+    "managed_arena_schema_present": false,
+    "rows_read": 96,
+    "rows_written": 0,
+    "changes": 0,
+    "live_preview_count": 0,
+    "qualification": "No participant records selected. This is not a full historical-data audit or account cost evidence."
   }
 }

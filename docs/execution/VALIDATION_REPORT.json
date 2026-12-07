@@ -5283,6 +5283,15 @@
       "Full bilingual screen, identity, accessibility and application reliability audit",
       "Financial admission, additive schema/rollback rehearsal and controlled isolated 25-client live acceptance",
       "Independent Administration authorization and invocation; separate from Core"
-    ]
+    ],
+    "latest_admission_checkpoint": {
+      "record": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+      "previous_hosted_browser_chromium_webkit": "PASS 47821334929 step 11",
+      "previous_hosted_workerd": "PASS 47821334897",
+      "extended_managed_sockets": "25/25 in simulated Workerd/D1; not live",
+      "controlled_cloudflare": "BLOCKED_NO_AUTHORIZED_ISOLATED_STATE",
+      "financial_admission": "BASELINE_MEASURED_CANDIDATE_NOT_ADMITTED",
+      "production_changed": false
+    }
   }
 }

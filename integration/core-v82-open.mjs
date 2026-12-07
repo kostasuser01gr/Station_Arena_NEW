@@ -7,7 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {migrationStatements} from './v7-migrations.mjs';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/v82-runtime-fixture.mjs','worker/v82-realtime.mjs','worker/v82-open.mjs','worker/realtime.mjs','worker/index.mjs','worker/lifetime-totals.mjs','worker/v8-api.mjs','worker/v8-registry.mjs','worker/v8-personal.mjs','worker/v8-team.mjs','worker/v8-legacy.mjs','worker/v8-activity.mjs'];
+const files=['integration/v82-runtime-fixture.mjs','worker/v82-realtime.mjs','worker/v82-open.mjs','worker/realtime.mjs','worker/index.mjs','worker/room-lifecycle.mjs','worker/lifetime-totals.mjs','worker/v8-api.mjs','worker/v8-registry.mjs','worker/v8-personal.mjs','worker/v8-team.mjs','worker/v8-legacy.mjs','worker/v8-activity.mjs'];
 const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',clients=[];let failure=null;
 async function until(predicate,timeout=15000){const end=Date.now()+timeout;while(!predicate()){if(failure)throw failure;if(Date.now()>end)throw Error('Timed out waiting for all concurrent clients');await sleep(20)}if(failure)throw failure}
@@ -77,6 +77,58 @@ try{
  await call('rooms/'+fresh.id,undefined,logins[1].cookie,404);
  await call('rooms/join',{id:oldRoom},firstLogin.cookie,404);
 
+ // A room older than the old one-hour cap is still open; expiry uses recent round activity.
+ const now=Date.now();
+ await run('UPDATE rooms SET created=?,deadline=? WHERE id=?',now-25*3600000,now+30000,fresh.id);
+ const within=(await call('rooms/'+fresh.id,undefined,legacyCookie)).data;
+ assert.equal(within.round,1);
+ assert.ok(within.expiresAt>now);
+ await call('rooms/'+fresh.id+'/advance',{round:1},legacyCookie,403);
+ await run('UPDATE rooms SET deadline=? WHERE id=?',now-1000,fresh.id);
+ await call('rooms/'+fresh.id+'/answer',{round:1,option:'a'},legacyCookie,409);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM attempts WHERE room_id=?',fresh.id),0);
+ // The absent host need not return before the member can continue after deadline.
+ const next=(await call('rooms/'+fresh.id+'/advance',{round:1},legacyCookie)).data;
+ assert.equal(next.round,2);assert.equal(next.host,false);
+ await call('rooms/'+fresh.id+'/advance',{round:1},legacyCookie,409);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM room_rounds WHERE room_id=? AND round=2',fresh.id),1);
+ assert.equal((await call('rooms/join',{id:fresh.id},legacyCookie)).data.round,2);
+ // A truly expired room stays inaccessible and is not modified by a retry.
+ await run('UPDATE rooms SET deadline=? WHERE id=?',now-25*3600000,fresh.id);
+ await call('rooms/join',{id:fresh.id},legacyCookie,410);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM members WHERE room_id=?',fresh.id),2);
+
+ // Drive the real DO alarm with isolated state to cover automatic round advance and host election.
+ const life=(await call('rooms/create',{operationId:randomUUID()},host.cookie)).data.id;
+ const guest=logins[1];
+ await call('rooms/join',{id:life},guest.cookie);
+ await call('rooms/'+life+'/advance',{round:0},host.cookie);
+ const connectLife=async (who)=>{
+  const upgrade=await mf.dispatchFetch(base+'/api/rooms/'+life+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:who.cookie}});
+  assert.equal(upgrade.status,101);const socket=upgrade.webSocket;
+  const connected=new Promise(resolve=>socket.addEventListener('message',e=>resolve(JSON.parse(e.data)),{once:true}));
+  socket.accept();const frame=await connected;assert.equal(frame.kind,'snapshot');assert.equal(frame.room,life);
+  return socket;
+ };
+ const hostSocket=await connectLife(host),guestSocket=await connectLife(guest);
+ const control=async action=>(await mf.dispatchFetch(base+'/__v82_lifecycle/'+life+'/'+action)).json();
+ hostSocket.close();guestSocket.close();
+ await run('UPDATE rooms SET deadline=? WHERE id=?',Date.now()-5000,life);
+ await control('alarm');
+ assert.equal((await call('rooms/'+life,undefined,guest.cookie)).data.round,1);
+ const returning=await connectLife(guest);
+ await control('alarm');
+ const an=await call('rooms/'+life,undefined,guest.cookie);
+ assert.equal(an.data.round,2);assert.equal(an.data.host,false);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM room_rounds WHERE room_id=? AND round=2',life),1);
+ assert.equal(await control('grace'),true);
+ await Promise.all([control('alarm'),control('alarm')]);
+ assert.equal((await call('rooms/'+life,undefined,guest.cookie)).data.host,true);
+ assert.equal((await call('rooms/'+life,undefined,host.cookie)).data.host,false);
+ assert.equal(await scalar("SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation LIKE 'host:%'",life),1);
+ assert.equal(await scalar('SELECT COUNT(*) n FROM attempts WHERE room_id=?',life),0);
+ returning.close();
+
  await Promise.all(logins.slice(1).map(x=>call('rooms/join',{id:room},x.cookie)));
  assert.equal(await scalar('SELECT COUNT(*) n FROM members WHERE room_id=?',room),25);
  await Promise.all(logins.map(async x=>{const r=await mf.dispatchFetch(base+'/api/rooms/'+room+'/events',{headers:{Origin:base,Upgrade:'websocket',Cookie:x.cookie}});assert.equal(r.status,101);const socket=r.webSocket;assert.ok(socket);const c={socket,cookie:x.cookie,ready:false,closed:false,revision:0};clients.push(c);socket.addEventListener('close',()=>{c.closed=true});socket.addEventListener('message',e=>{try{const f=JSON.parse(e.data);assert.equal(f.room,room);if(f.kind==='snapshot'){assert.equal(f.snapshot.players.length,25);c.ready=true;c.revision=Math.max(c.revision,f.revision)}else{assert.equal(f.kind,'events');for(const event of f.events){assert.equal(Object.hasOwn(event,'answer'),false);assert.equal(Object.hasOwn(event,'points'),false);c.revision=Math.max(c.revision,event.revision)}}}catch(e){failure=e}});socket.accept()}));
@@ -126,5 +178,5 @@ try{
  assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
  assert.deepEqual(await db.prepare("SELECT * FROM players WHERE id='historic-id'").first(),oldPlayer);
  assert.deepEqual((await db.prepare('SELECT * FROM questions ORDER BY id').all()).results,oldBank.results);
- console.log(JSON.stringify({result:'PASS',scenario:'v82-open-25-clients',registrations:25,duplicateProfiles:0,duplicateScores:0,simultaneousSockets:25,converged:true,historicalIsolation:true,optionalRecovery:true,renewal:true,synthetic:true,production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'v82-open-25-clients',registrations:25,duplicateProfiles:0,duplicateScores:0,simultaneousSockets:25,converged:true,expiredRoundRecovery:true,absentHostProgression:true,rollingLifetime:true,allOfflineContinuity:true,automaticRoundOnce:true,hostElectionOnce:true,historicalIsolation:true,optionalRecovery:true,renewal:true,synthetic:true,production:false}));
 }finally{for(const c of clients){try{c.socket.close(1000,'Test complete')}catch{}}await mf.dispose()}

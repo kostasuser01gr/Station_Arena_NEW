@@ -25,7 +25,22 @@ function reconcileRoom(old:Room|null,r:Room):Room|null{
  }
  return r;
 }
-export function CloudArena(){const {state,dispatch}=useApp(),el=state.locale==='el';const [room,setRoom]=useState<Room|null>(null),[code,setCode]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[paused,setPaused]=useState(false);const seen=useRef(0),creation=useRef<string|null>(null);const roomId=room?.id,roundNumber=room?.round,realtime=room?.realtime===true;const [sync,setSync]=useState<'connecting'|'live'|'recovering'|'offline'>('connecting');const syncBlocked=realtime&&room?.status!=='finished'&&sync!=='live';
+export function CloudArena(){const {state,dispatch}=useApp(),el=state.locale==='el';const [room,setRoom]=useState<Room|null>(null),[code,setCode]=useState(''),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[paused,setPaused]=useState(false);const seen=useRef(0),creation=useRef<string|null>(null),viewEpoch=useRef(0);const roomId=room?.id,roundNumber=room?.round,realtime=room?.realtime===true;const [sync,setSync]=useState<'connecting'|'live'|'fallback'|'recovering'|'offline'>('connecting');const syncBlocked=realtime&&room?.status!=='finished'&&sync!=='live'&&sync!=='fallback';
+const [localNow,setLocalNow]=useState(Date.now),[serverOffset,setServerOffset]=useState(0);
+const deadline=room?.deadline,serverNow=room?.serverNow;
+useEffect(()=>{setServerOffset(typeof serverNow==='number'?serverNow-Date.now():0)},[roomId,serverNow]);
+useEffect(()=>{setLocalNow(Date.now());if(room?.status!=='active')return;const timer=window.setInterval(()=>setLocalNow(Date.now()),500);return()=>window.clearInterval(timer)},[roomId,roundNumber,room?.status]);
+const roundClosed=room?.status==='active'&&typeof deadline==='number'&&localNow+serverOffset>=deadline;
+const remaining=typeof deadline==='number'?Math.max(0,Math.ceil((deadline-localNow-serverOffset)/1000)):0;
+function roomFailure(e:unknown){
+ const msg=message(e);
+ if(msg==='Answer window closed')return el?'Ο χρόνος του γύρου έληξε. Το δωμάτιο παραμένει ανοιχτό.':'This round has ended. The room remains open.';
+ if(msg==='Round still active')return el?'Ο γύρος συνεχίζεται. Δοκίμασε όταν λήξει ο χρόνος.':'The round is still active. Try again when time runs out.';
+ if(msg==='Stale round')return el?'Ο γύρος έχει αλλάξει. Περίμενε να ενημερωθεί η οθόνη.':'The round has changed. Wait for the view to synchronize.';
+ if(e instanceof ApiError&&e.status===410)return el?'Το δωμάτιο έχει λήξει. Η πρόοδός σου παραμένει στο προφίλ σου.':'This room has expired. Your progress remains in your profile.';
+ if(e instanceof ApiError&&e.status===401)return el?'Η συνεδρία δεν αναγνωρίστηκε. Δοκίμασε να ανοίξεις ξανά την εφαρμογή χωρίς να δημιουργήσεις άλλο προφίλ.':'Your session could not be recognized. Reopen the app without creating another profile.';
+ return msg;
+}
 useEffect(()=>{setSelected([])},[roomId,roundNumber]);
 useEffect(()=>{
  if(!roomId||paused||room?.status==='finished'||realtime)return;
@@ -57,45 +72,49 @@ useEffect(()=>{
 },[roomId,paused,room?.status,el,realtime]);
 useEffect(()=>{
  if(!roomId||!realtime||paused||room?.status==='finished')return;
- let stopped=false,socket:WebSocket|null=null,timer:number|undefined,handshake:number|undefined,failures=0,generation=0,stream:Room|null=null;
+ let stopped=false,socket:WebSocket|null=null,timer:number|undefined,handshake:number|undefined,failures=0,generation=0,stream:Room|null=null,freshness:number|undefined,freshUntil=0,hiddenSince=0;
  const id=roomId;
  const cancelTimers=()=>{window.clearTimeout(timer);window.clearTimeout(handshake)};
- const stale=()=>{if(!stopped)setSync(navigator.onLine?'recovering':'offline')};
+ const stale=()=>{if(!stopped)setSync(!navigator.onLine?'offline':freshUntil>Date.now()?'fallback':'recovering')};
  const terminal=(msg:string)=>{if(stopped)return;setError(msg);setPaused(true);setSync('offline')};
  const apply=(r:Room)=>{
   if(r.id!==id||!Number.isSafeInteger(r.revision)||r.realtime!==true)throw Error('Invalid room snapshot');
   if(stream&&r.revision<stream.revision)throw Error('Stale room snapshot');
   stream=r;setRoom(old=>reconcileRoom(old,r));
  };
- async function refresh(){
+ async function refresh(epoch=generation){
   const r=await api<Room>(`rooms/${id}`);
-  if(!stopped)apply(r);
-  return r;
+  if(stopped||epoch!==generation)return null;
+  apply(r);return r;
  }
  function retry(delay?:number){
   if(stopped)return;
   stale();cancelTimers();
   if(!navigator.onLine||document.hidden)return;
   // Reconnect only on failure, never use continuous polling while healthy.
-  const backoff=Math.min(30000,1000*2**Math.min(failures++,5))+Math.floor(Math.random()*500);
+  if(failures>=8){terminal(el?'Ο συγχρονισμός δεν επανήλθε αυτόματα. Δοκίμασε Συνέχιση συγχρονισμού.':'Synchronization could not resume automatically. Try Resume sync.');return}
+  const backoff=Math.min(30000,8000*2**Math.min(failures++,2))+Math.floor(Math.random()*4000);
   timer=window.setTimeout(async()=>{
+   if(stopped||document.hidden||!navigator.onLine)return;
+   const epoch=generation;
    try{
-    const r=await refresh();if(stopped||r.status==='finished')return;connect();
+    const r=await refresh(epoch);if(!r||r.status==='finished'||document.hidden||!navigator.onLine)return;
+    freshUntil=Date.now()+14000;window.clearTimeout(freshness);freshness=window.setTimeout(stale,14010);connect(true);
    }catch(e){
-    if(stopped)return;
-    if(e instanceof ApiError&&[401,403,404,410].includes(e.status)){terminal(message(e));return}
+    if(stopped||epoch!==generation)return;
+    if(e instanceof ApiError&&[401,403,404,410].includes(e.status)){terminal(roomFailure(e));return}
     if(e instanceof ApiError&&e.retryAfterMs!==undefined&&e.retryAfterMs>60000){terminal(message(e));return}
     retry(e instanceof ApiError?e.retryAfterMs:undefined)
    }
   },Math.max(backoff,delay??0));
  }
- function connect(){
+ function connect(recovered=false){
   if(stopped||!navigator.onLine)return;
   cancelTimers();const epoch=++generation;stream=null;
   const url=new URL(`/api/rooms/${id}/events`,location.origin);url.protocol=url.protocol==='https:'?'wss:':'ws:';
-  const ws=new WebSocket(url);socket=ws;setSync('connecting');
+  const ws=new WebSocket(url);socket=ws;setSync(recovered?'fallback':'connecting');
   let chain=Promise.resolve();
-  handshake=window.setTimeout(()=>ws.close(),15000);
+  handshake=window.setTimeout(()=>ws.close(),10000);
   ws.onmessage=e=>{
    chain=chain.then(async()=>{
     if(stopped||epoch!==generation||socket!==ws)return;
@@ -103,14 +122,14 @@ useEffect(()=>{
     if(frame.version!==1||frame.room!==id)throw Error('Invalid event stream');
     if(frame.kind==='snapshot'){
      if(stream||frame.revision!==frame.snapshot?.revision)throw Error('Invalid initial revision');
-     apply(frame.snapshot);window.clearTimeout(handshake);failures=0;setSync('live');setError('');return;
+     apply(frame.snapshot);window.clearTimeout(handshake);window.clearTimeout(freshness);freshUntil=0;failures=0;setSync('live');setError('');return;
     }
     if(frame.kind!=='events'||!stream||!Array.isArray(frame.events)||!frame.events.length)throw Error('Invalid event frame');
     const next=applyDeltas(stream,frame.events);
     if(next){apply(next);return}
     // A round transition or gap requires exactly one authoritative snapshot.
-    setSync('recovering');const r=await refresh();
-    if(stopped||epoch!==generation||socket!==ws)return;
+    setSync('recovering');const r=await refresh(epoch);
+    if(!r||stopped||epoch!==generation||socket!==ws)return;
     const maxRevision=Math.max(...frame.events.map((event:RoomEvent)=>event.revision));
     if(!Number.isSafeInteger(maxRevision)||r.revision<maxRevision)throw Error('Snapshot behind event stream');
     setSync('live');setError('');
@@ -119,26 +138,26 @@ useEffect(()=>{
   ws.onerror=()=>{if(!stopped&&epoch===generation)stale()};
   ws.onclose=e=>{
    if(stopped||epoch!==generation)return;
-   socket=null;cancelTimers();
-   if(e.code===1008){terminal(el?'Η συνεδρία ή το δωμάτιο έληξε.':'Session or room ended.');return}
-   retry();
+   socket=null;generation++;cancelTimers();
+   // A transport close is not evidence that the authenticated room ended.
+   retry(e.code===1008?1000:undefined);
   };
  }
  const online=()=>{if(!socket&&!stopped){cancelTimers();retry(0)}};
- const offline=()=>{stale();cancelTimers();socket?.close()};
- const visible=()=>{if(!document.hidden&&!socket&&!stopped)online()};
+ const offline=()=>{freshUntil=0;stale();cancelTimers();if(socket){socket.close();}else generation++};
+ const visible=()=>{if(document.hidden){hiddenSince=Date.now();return}if(stopped)return;const slept=hiddenSince&&Date.now()-hiddenSince>20000;hiddenSince=0;if(slept&&socket){freshUntil=0;stale();socket.close();return}if(!socket)online()};
  setSync('connecting');
  window.addEventListener('online',online);window.addEventListener('offline',offline);document.addEventListener('visibilitychange',visible);
  if(navigator.onLine)connect();else stale();
- return()=>{stopped=true;generation++;cancelTimers();socket?.close(1000,'Room view closed');window.removeEventListener('online',online);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',visible)};
+ return()=>{stopped=true;generation++;cancelTimers();window.clearTimeout(freshness);socket?.close(1000,'Room view closed');window.removeEventListener('online',online);window.removeEventListener('offline',offline);document.removeEventListener('visibilitychange',visible)};
 },[roomId,realtime,paused,room?.status==='finished',el]);
 useEffect(()=>{if(room?.status==='finished'&&seen.current!==room.round){seen.current=room.round;api<ProfileData>('me').then(data=>dispatch({type:'HYDRATE',data})).catch(e=>setError(message(e)))}},[room?.status,room?.round,dispatch]);
-async function action(path:string,b:object={}){if(busy)return;setBusy(true);setError('');try{const creating=path==='rooms/create';const r=await api<Room>(path,creating?{operationId:creation.current??=crypto.randomUUID()}:b);if(creating)creation.current=null;if(roomId&&!creating)setRoom(old=>reconcileRoom(old,r));else setRoom(r);setPaused(false)}catch(e){setError(path==='rooms/join'&&e instanceof ApiError&&e.status===404?(el?'Δεν είναι δυνατή η είσοδος. Έλεγξε τον κωδικό και αν υπάρχει διαθέσιμη θέση στο δωμάτιο.':'Unable to join. Check the code and whether the room has an available place.'):message(e))}finally{setBusy(false)}}
-useEffect(()=>{let active=true;api<ResumeState>('resume').then(r=>r.roomId?api<Room>('rooms/'+r.roomId):null).then(r=>{if(active&&r){setRoom(old=>old??r);setPaused(false)}}).catch(()=>{});return()=>{active=false}},[state.profile?.id]);
-async function resumeRoom(){if(busy)return;setBusy(true);setError('');try{const resume=await api<ResumeState>('resume');if(!resume.roomId)throw new Error(el?'Δεν υπάρχει ενεργό δωμάτιο':'No active room');setRoom(await api<Room>(`rooms/${resume.roomId}`));setPaused(false)}catch(e){setError(message(e))}finally{setBusy(false)}}
+async function action(path:string,b:object={}){if(busy)return;const epoch=++viewEpoch.current;setBusy(true);setError('');try{const creating=path==='rooms/create';const r=await api<Room>(path,creating?{operationId:creation.current??=crypto.randomUUID()}:b);if(epoch!==viewEpoch.current)return;if(creating)creation.current=null;if(roomId&&!creating)setRoom(old=>reconcileRoom(old,r));else setRoom(r);setPaused(false)}catch(e){if(epoch===viewEpoch.current)setError(path==='rooms/join'&&e instanceof ApiError&&e.status===404?(el?'Δεν είναι δυνατή η είσοδος. Έλεγξε τον κωδικό και αν υπάρχει διαθέσιμη θέση στο δωμάτιο.':'Unable to join. Check the code and whether the room has an available place.'):roomFailure(e))}finally{setBusy(false)}}
+useEffect(()=>{let active=true;const epoch=viewEpoch.current;api<ResumeState>('resume').then(r=>r.roomId?api<Room>('rooms/'+r.roomId):null).then(r=>{if(active&&r&&epoch===viewEpoch.current){setRoom(old=>old??r);setPaused(false)}}).catch(()=>{});return()=>{active=false}},[state.profile?.id]);
+async function resumeRoom(){if(busy)return;const epoch=++viewEpoch.current;setBusy(true);setError('');try{const resume=await api<ResumeState>('resume');if(!resume.roomId)throw new Error(el?'Δεν υπάρχει ενεργό δωμάτιο':'No active room');const r=await api<Room>(`rooms/${resume.roomId}`);if(epoch===viewEpoch.current){setRoom(r);setPaused(false)}}catch(e){if(epoch===viewEpoch.current)setError(roomFailure(e))}finally{setBusy(false)}}
 async function answer(){
- if(!room?.question||busy||syncBlocked||!state.profile||!canSubmit(room.question,selected))return;
- const id=room.id,round=room.round,playerId=state.profile.id;
+ if(!room?.question||room.status!=='active'||Date.now()+serverOffset>=room.deadline||busy||syncBlocked||!state.profile||!canSubmit(room.question,selected))return;
+ const id=room.id,round=room.round,playerId=state.profile.id,epoch=viewEpoch.current;
  setBusy(true);setError('');
  try{
   const ack=await api<{accepted:boolean}>(`rooms/${id}/answer`,{round,option:payload(room.question,selected)});
@@ -148,10 +167,10 @@ async function answer(){
   setRoom(old=>old&&old.id===id&&old.round===round&&old.status==='active'
    ?{...old,players:old.players.map(p=>p.id===playerId?{...p,answered:1}:p)}
    :old);
- }catch(e){setError(message(e))}finally{setBusy(false)}
+ }catch(e){if(epoch===viewEpoch.current)setError(roomFailure(e))}finally{setBusy(false)}
 }
 const me=room?.players.find(p=>p.id===state.profile?.id);
-return <main><div className="page-heading"><div><p className="eyebrow">{el?'ΠΟΛΛΟΙ ΠΑΙΚΤΕΣ':'MULTIPLAYER'}</p><h1>Station Arena</h1><p>{el?'Ιδιωτικά δωμάτια έως 25 συμμετέχοντες':'Private rooms for up to 25 participants'}</p></div></div>{error&&<p className="field-error" role="alert">{error}</p>}{room&&realtime&&room.status!=='finished'&&<p role="status" aria-live="polite">{sync==='live'?(el?'Ζωντανός συγχρονισμός':'Live synchronization'):(el?'Ανάκτηση συγχρονισμού — η κατάσταση ενδέχεται να μην είναι ενημερωμένη.':'Recovering synchronization — displayed state may be stale.')}</p>}{!room?<section className="lobby-card"><Button disabled={busy} onClick={()=>action('rooms/create')}>{el?'Νέο δωμάτιο':'Create room'}</Button><Button variant="secondary" disabled={busy} onClick={resumeRoom}>{el?'Συνέχιση ενεργού δωματίου':'Resume active room'}</Button><label htmlFor="room-code">{el?'Κωδικός δωματίου':'Room code'}</label><input id="room-code" value={code} maxLength={24} onChange={e=>setCode(e.target.value.trim().toLowerCase())}/><Button disabled={busy||code.length!==24} onClick={()=>action('rooms/join',{id:code})}>{el?'Συμμετοχή / επανασύνδεση':'Join / reconnect'}</Button></section>:<div className="arena-layout"><section>{room.status==='active'&&room.question?<section className="question-card"><p className="eyebrow">{el?'ΓΥΡΟΣ':'ROUND'} {room.round}/5</p><h1>{room.question.prompt[state.locale]}</h1><Answers question={room.question} selected={selected} setSelected={setSelected} disabled={busy||syncBlocked||!!me?.answered}/><Button disabled={busy||syncBlocked||!canSubmit(room.question,selected)||!!me?.answered} onClick={answer}>{me?.answered?(el?'Καταχωρήθηκε':'Submitted'):(el?'Υποβολή':'Submit')}</Button></section>:<EmptyState title={room.status==='finished'?(el?'Ο αγώνας ολοκληρώθηκε':'Match finished'):(el?'Αναμονή συμμετεχόντων':'Waiting for players')} body={`${room.players.length}/25`}/>}</section><aside className="lobby-card"><span className="room-code" style={{overflowWrap:'anywhere'}}>{room.id}</span><Button variant="secondary" onClick={()=>navigator.clipboard.writeText(room.id).catch(e=>setError(message(e)))}>{el?'Αντιγραφή κωδικού':'Copy code'}</Button><div className="player-list">{room.players.map(p=><div key={p.id}><span className="avatar">{p.name.slice(0,1)}</span><p><strong>{p.name}</strong><small>{p.points} XP {p.answered?'✓':''}</small></p></div>)}</div>{room.host&&room.status!=='finished'&&<Button disabled={busy||syncBlocked} onClick={()=>action(`rooms/${room.id}/advance`,{round:room.round})}>{room.status==='lobby'?(el?'Έναρξη':'Start'):(el?'Επόμενος γύρος':'Next round')}</Button>}{paused&&<Button onClick={()=>setPaused(false)}>{el?'Συνέχιση συγχρονισμού':'Resume sync'}</Button>}<Button variant="secondary" disabled={busy} onClick={()=>action('rooms/create')}>{el?'Νέο δωμάτιο':'Create room'}</Button><Button variant="ghost" onClick={()=>{setRoom(null);setCode('');setPaused(false);seen.current=0}}>{el?'Επιστροφή':'Back'}</Button></aside></div>}</main>}
+return <main><div className="page-heading"><div><p className="eyebrow">{el?'ΠΟΛΛΟΙ ΠΑΙΚΤΕΣ':'MULTIPLAYER'}</p><h1>Station Arena</h1><p>{el?'Ιδιωτικά δωμάτια έως 25 συμμετέχοντες':'Private rooms for up to 25 participants'}</p></div></div>{error&&<p className="field-error" role="alert">{error}</p>}{room&&realtime&&room.status!=='finished'&&<p role="status" aria-live="polite">{sync==='live'?(el?'Ζωντανός συγχρονισμός':'Live synchronization'):sync==='fallback'?(el?'Εφεδρικός συγχρονισμός':'Fallback synchronization'):(el?'Ανάκτηση συγχρονισμού — η κατάσταση ενδέχεται να μην είναι ενημερωμένη.':'Recovering synchronization — displayed state may be stale.')}</p>}{!room?<section className="lobby-card"><Button disabled={busy} onClick={()=>action('rooms/create')}>{el?'Νέο δωμάτιο':'Create room'}</Button><Button variant="secondary" disabled={busy} onClick={resumeRoom}>{el?'Συνέχιση ενεργού δωματίου':'Resume active room'}</Button><label htmlFor="room-code">{el?'Κωδικός δωματίου':'Room code'}</label><input id="room-code" value={code} maxLength={24} onChange={e=>setCode(e.target.value.trim().toLowerCase())}/><Button disabled={busy||code.length!==24} onClick={()=>action('rooms/join',{id:code})}>{el?'Συμμετοχή / επανασύνδεση':'Join / reconnect'}</Button></section>:<div className="arena-layout"><section>{room.status==='active'&&room.question?<section className="question-card"><p className="eyebrow">{el?'ΓΥΡΟΣ':'ROUND'} {room.round}/5</p><h1>{room.question.prompt[state.locale]}</h1>{roundClosed?<p role="status">{el?'Ο χρόνος του γύρου έληξε. Το δωμάτιο παραμένει ανοιχτό.':'This round has ended. The room remains open.'}</p>:<p role="timer" aria-label={el?'Χρόνος που απομένει':'Time remaining'}>{el?`Χρόνος: ${remaining} δευτ.`:`Time: ${remaining}s`}</p>}<Answers question={room.question} selected={selected} setSelected={setSelected} disabled={busy||syncBlocked||roundClosed||!!me?.answered}/><Button disabled={busy||syncBlocked||roundClosed||!canSubmit(room.question,selected)||!!me?.answered} onClick={answer}>{me?.answered?(el?'Καταχωρήθηκε':'Submitted'):(el?'Υποβολή':'Submit')}</Button></section>:<EmptyState title={room.status==='finished'?(el?'Ο αγώνας ολοκληρώθηκε':'Match finished'):(el?'Αναμονή συμμετεχόντων':'Waiting for players')} body={`${room.players.length}/25`}/>}</section><aside className="lobby-card"><span className="room-code" style={{overflowWrap:'anywhere'}}>{room.id}</span><Button variant="secondary" onClick={()=>navigator.clipboard.writeText(room.id).catch(e=>setError(message(e)))}>{el?'Αντιγραφή κωδικού':'Copy code'}</Button><div className="player-list">{room.players.map(p=><div key={p.id}><span className="avatar">{p.name.slice(0,1)}</span><p><strong>{p.name}</strong><small>{p.points} XP {p.answered?'✓':''}</small></p></div>)}</div>{room.status!=='finished'&&(room.host||roundClosed)&&<Button disabled={busy||syncBlocked||(room.status==='active'&&!roundClosed&&!room.players.every(p=>p.answered))} onClick={()=>action(`rooms/${room.id}/advance`,{round:room.round})}>{room.status==='lobby'?(el?'Έναρξη':'Start'):(el?'Επόμενος γύρος':'Next round')}</Button>}{paused&&<Button onClick={()=>setPaused(false)}>{el?'Συνέχιση συγχρονισμού':'Resume sync'}</Button>}<Button variant="secondary" disabled={busy} onClick={()=>action('rooms/create')}>{el?'Νέο δωμάτιο':'Create room'}</Button><Button variant="ghost" onClick={()=>{viewEpoch.current++;setRoom(null);setCode('');setError('');setPaused(false);seen.current=0}}>{el?'Επιστροφή':'Back'}</Button></aside></div>}</main>}
 
 function ExamSession(){const {state,dispatch}=useApp(),el=state.locale==='el';const [exam,setExam]=useState<Exam|null>(null),[selected,setSelected]=useState<string[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
 useEffect(()=>{let active=true;api<ResumeState>('resume').then(r=>r.examId?api<Exam>('exams/'+r.examId):null).then(e=>{if(active&&e)setExam(e)}).catch(e=>{if(active)setError(message(e))});return()=>{active=false}},[state.profile?.id]);

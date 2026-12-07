@@ -10,7 +10,7 @@ const packagePath=process.env.SA_MINIFLARE_MODULE;
 assert.ok(packagePath,'Set SA_MINIFLARE_MODULE to the isolated runner package entry');
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(packagePath).href);
 assert.equal(typeof convertV4MiniflareOptions,'function');
-const mf=new Miniflare(convertV4MiniflareOptions({modules:['worker/index.mjs','worker/lifetime-totals.mjs'].map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false}));
+const mf=new Miniflare(convertV4MiniflareOptions({modules:['worker/index.mjs','worker/room-lifecycle.mjs','worker/lifetime-totals.mjs'].map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false}));
 const base='http://station-arena.test';
 let requests=0;
 async function call(path,body,cookie){

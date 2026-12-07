@@ -60,12 +60,12 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
     <section className="entry-panel">
       <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
       <div className="entry-copy">
-        <label className="entry-language">{el?"Γλώσσα":"Language"}
-          <select value={state.locale} onChange={event=>dispatch({type:"SET_LOCALE",locale:event.currentTarget.value==="en"?"en":"el"})}>
+        <div className="entry-language"><label htmlFor="entry-language">{el?"Γλώσσα":"Language"}</label>
+          <select id="entry-language" value={state.locale} onChange={event=>dispatch({type:"SET_LOCALE",locale:event.currentTarget.value==="en"?"en":"el"})}>
             <option lang="el" value="el">Ελληνικά</option>
             <option lang="en" value="en">English</option>
           </select>
-        </label>
+        </div>
         <h1>{el?"Καλώς ήρθες στην αρένα γνώσης.":"Welcome to the knowledge arena."}</h1>
         <p>{el?"Εξάσκηση, σενάρια και μετρήσιμη πρόοδος για την καθημερινή λειτουργία του σταθμού.":"Practice, scenarios and measurable progress for daily station operations."}</p>
       </div>

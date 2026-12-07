@@ -98,9 +98,45 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
    await p.getByText('Χρησιμοποίησε αυτή την επιλογή μόνο αν έχεις ήδη προφίλ και έχεις χάσει την πρόσβαση σε αυτό.',{exact:true}).waitFor();
    await responsive(p,name+' Greek entry with optional recovery');
    await p.setViewportSize({width:1440,height:900});
+   await field.fill('0'.repeat(64));
+   await p.getByRole('button',{name:'Ανάκτηση',exact:true}).click();
+   await p.locator('#recovery-error[role="alert"]').waitFor();
+   assert.equal(await field.getAttribute('aria-invalid'),'true');
+   assert.match(await field.getAttribute('aria-describedby'),/recovery-error/);
    await panel.locator('summary').click();
+   await login(p,'12345',400);
+   await p.locator('#player-name-error[role="alert"]').waitFor();
+   assert.equal(await p.locator('#player-name').getAttribute('aria-invalid'),'true');
+   assert.equal(await p.locator('#player-name').getAttribute('aria-describedby'),'player-name-error');
    await login(p,'Δοκιμή',200);
    await p.locator('.app-shell').waitFor();
+   const trigger=p.locator('.command-trigger');
+   await trigger.focus();
+   await p.keyboard.press('Enter');
+   const dialog=p.getByRole('dialog',{name:'Αναζήτηση εντολών'});
+   await dialog.waitFor();
+   assert.equal(await dialog.getAttribute('aria-modal'),'true');
+   await p.waitForFunction(()=>document.activeElement?.matches('.palette-input input'));
+   await p.keyboard.press('Shift+Tab');
+   assert.equal(await dialog.evaluate(el=>el.contains(document.activeElement)),true);
+   await p.keyboard.press('Tab');
+   assert.equal(await dialog.locator('input').evaluate(el=>el===document.activeElement),true);
+   await p.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   await p.waitForFunction(()=>document.activeElement?.matches('.command-trigger'));
+   await p.setViewportSize({width:320,height:900});
+   const menu=p.getByRole('button',{name:'Μενού',exact:true});
+   const navigation=p.getByRole('navigation',{name:'Primary',exact:true});
+   await navigation.waitFor({state:'hidden'});
+   await menu.focus();
+   await p.keyboard.press('Enter');
+   await navigation.waitFor();
+   await p.waitForFunction(()=>document.activeElement?.matches('#workspace-sidebar nav button'));
+   await p.keyboard.press('Escape');
+   await navigation.waitFor({state:'hidden'});
+   assert.equal(await menu.evaluate(el=>el===document.activeElement),true);
+   assert.ok((await menu.boundingBox()).width>=24&&(await menu.boundingBox()).height>=24);
+   await p.setViewportSize({width:1440,height:900});
    const id=(await api(p,'me')).data.profile.id;
    await p.reload();
    await p.locator('.app-shell').waitFor();
@@ -111,8 +147,18 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const nav=p.getByRole('navigation',{name:'Primary'});
     for(const label of routes){
      await nav.getByRole('button',{name:new RegExp('^'+label+'(?: |$)')}).click();
-     const page=p.locator('.route-content[aria-label="'+label+'"] main');
-     await page.getByRole('heading').first().waitFor();
+     const region=p.getByRole('region',{name:label,exact:true});
+     await region.getByRole('heading').first().waitFor();
+     for(const progress of await region.getByRole('progressbar').all()){
+      const semantics=await progress.evaluate(el=>({
+       name:el.getAttribute('aria-label'),
+       min:Number(el.getAttribute('aria-valuemin')),
+       max:Number(el.getAttribute('aria-valuemax')),
+       now:Number(el.getAttribute('aria-valuenow')),
+      }));
+      assert.ok(semantics.name?.trim());
+      assert.ok(Number.isFinite(semantics.now)&&semantics.min<=semantics.now&&semantics.now<=semantics.max);
+     }
      await responsive(p,name+' '+locale+' '+label);
      await p.setViewportSize({width:1440,height:900});
     }

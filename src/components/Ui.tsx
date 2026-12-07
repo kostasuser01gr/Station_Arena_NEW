@@ -5,8 +5,9 @@ export function Button({ children, variant = "primary", icon, className = "", ..
   return <button className={`button button-${variant} ${className}`} {...props}>{icon && <Icon name={icon} size={18}/>}<span>{children}</span></button>;
 }
 
-export function Progress({ value, label, tone = "mint" }: { value: number; label?: string; tone?: "mint" | "amber" | "blue" }) {
-  return <div className="progress-wrap" aria-label={label} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><div className="progress-track"><span className={`progress-fill ${tone}`} style={{ width: `${Math.min(100, Math.max(0, value))}%` }}/></div>{label && <span className="progress-label">{label}</span>}</div>;
+export function Progress({ value, name, label, valueText, tone = "mint" }: { value: number; name: string; label?: string; valueText?: string; tone?: "mint" | "amber" | "blue" }) {
+  const percent = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+  return <div className="progress-wrap" aria-label={name} role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-valuetext={valueText}><div className="progress-track"><span className={`progress-fill ${tone}`} style={{ width: `${percent}%` }}/></div>{label && <span className="progress-label">{label}</span>}</div>;
 }
 
 export function EmptyState({ icon = "learn", title, body, action }: { icon?: string; title: string; body: string; action?: ReactNode }) {

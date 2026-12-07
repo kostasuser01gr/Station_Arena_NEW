@@ -1,13 +1,13 @@
 import {useState} from "react";
 import {useApp} from "../app/AppContext";
 import {Button} from "../components/Ui";
-import {api} from "../services/api";
+import {ApiError,api} from "../services/api";
 
 export function RecoveryEntry({onSessionCreated}:{onSessionCreated:()=>void}){
  const {state}=useApp(),el=state.locale==="el";
- const [code,setCode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState("");
- async function exchange(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError("");try{await api("recovery/exchange",{code:code.trim()});setCode("");onSessionCreated()}catch{setError(el?"Η ανάκτηση απέτυχε. Έλεγξε τον κωδικό ή δοκίμασε αργότερα.":"Recovery failed. Check the code or try again later.")}finally{setBusy(false)}}
- return <details className="recovery-panel"><summary>{el?"Ανάκτηση υπάρχοντος προφίλ (προαιρετικό)":"Recover an existing profile (optional)"}</summary><p id="recovery-context">{el?"Χρησιμοποίησε αυτή την επιλογή μόνο αν έχεις ήδη προφίλ και έχεις χάσει την πρόσβαση σε αυτό.":"Use this option only if you already have a profile and have lost access to it."}</p><form onSubmit={exchange}><label htmlFor="recovery-code">{el?"Μυστικός κωδικός ανάκτησης":"Secret recovery code"}</label><input id="recovery-code" aria-describedby="recovery-context" type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={64} value={code} onChange={e=>setCode(e.target.value)}/><Button type="submit" disabled={busy||! /^[a-f0-9]{64}$/.test(code.trim())}>{el?"Ανάκτηση":"Recover"}</Button>{error&&<p role="alert">{error}</p>}</form></details>
+ const [code,setCode]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[invalidCode,setInvalidCode]=useState(false);
+ async function exchange(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setError("");setInvalidCode(false);try{await api("recovery/exchange",{code:code.trim()});setCode("");onSessionCreated()}catch(e){setInvalidCode(e instanceof ApiError && (e.status===400 || e.status===401 || e.status===403));setError(el?"Η ανάκτηση απέτυχε. Έλεγξε τον κωδικό ή δοκίμασε αργότερα.":"Recovery failed. Check the code or try again later.")}finally{setBusy(false)}}
+ return <details className="recovery-panel"><summary>{el?"Ανάκτηση υπάρχοντος προφίλ (προαιρετικό)":"Recover an existing profile (optional)"}</summary><p id="recovery-context">{el?"Χρησιμοποίησε αυτή την επιλογή μόνο αν έχεις ήδη προφίλ και έχεις χάσει την πρόσβαση σε αυτό.":"Use this option only if you already have a profile and have lost access to it."}</p><form onSubmit={exchange}><label htmlFor="recovery-code">{el?"Μυστικός κωδικός ανάκτησης":"Secret recovery code"}</label><input id="recovery-code" aria-invalid={invalidCode || undefined} aria-describedby={error ? "recovery-context recovery-error" : "recovery-context"} type="password" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={64} value={code} onChange={e=>{setCode(e.target.value);setError("");setInvalidCode(false)}}/><Button type="submit" disabled={busy||! /^[a-f0-9]{64}$/.test(code.trim())}>{el?"Ανάκτηση":"Recover"}</Button>{error&&<p id="recovery-error" role="alert">{error}</p>}</form></details>
 }
 
 export function RecoverySettings(){

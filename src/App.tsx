@@ -7,6 +7,7 @@ import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
 import { CloudPractice, CloudArena } from "./features/CloudPlay";
 import { api, ApiError, type ProfileData } from "./services/api";
+import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
 import {RecoveryEntry,RecoverySettings} from "./features/Recovery";
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
@@ -59,7 +60,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   };
   return <main className="entry">
     <section className="entry-panel">
-      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
+      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>{el?"ΜΑΘΗΣΗ • ΠΑΙΧΝΙΔΙ • ΠΡΟΟΔΟΣ":"LEARN • COMPETE • GROW"}</small></div></div>
       <div className="entry-copy">
         <div className="entry-language"><label htmlFor="entry-language">{el?"Γλώσσα":"Language"}</label>
           <select id="entry-language" value={state.locale} onChange={event=>dispatch({type:"SET_LOCALE",locale:event.currentTarget.value==="en"?"en":"el"})}>
@@ -110,7 +111,8 @@ function Shell() {
   }, [mobileMenu]);
   const previousRoute=useRef(state.route);
   useEffect(()=>{if(previousRoute.current!==state.route){previousRoute.current=state.route;contentRef.current?.focus()}},[state.route]);
-  const go = (route: RouteId, category?: string, review?: boolean) => { if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
+  useEffect(()=>{if(state.profile?.id&&lastRoomViewed(state.profile.id))dispatch({type:"SET_ROUTE",route:"arena"})},[state.profile?.id,dispatch]);
+  const go = (route: RouteId, category?: string, review?: boolean) => { if(state.profile?.id){if(route!=="arena")rememberRoomViewed(state.profile.id,null);else if(category&&/^[a-f0-9]{24}$/.test(category))rememberRoomViewed(state.profile.id,category)}if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
   return <div className="app-shell">
     <aside id="workspace-sidebar" ref={sidebarRef} className={`sidebar ${mobileMenu ? "mobile-open" : ""}`} onKeyDown={(event) => {
       if (event.key === "Escape" && mobileMenu) {
@@ -120,7 +122,7 @@ function Shell() {
       }
     }}>
       <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
-      <nav aria-label="Primary">
+      <nav aria-label={state.locale==="el"?"Κύρια πλοήγηση":"Primary navigation"}>
         <span className="nav-label">{state.locale === "el" ? "ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ" : "WORKSPACE"}</span>
         {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i>LIVE</i>}</button>)}
       </nav>
@@ -146,7 +148,7 @@ function Shell() {
         {state.route === "settings" && <Settings/>}
       </div>
     </div>
-    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
+    <nav className="bottom-nav" aria-label={state.locale==="el"?"Πλοήγηση κινητού":"Mobile navigation"}>{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
     {palette && <CommandPalette close={() => setPalette(false)} go={go}/>}
   </div>;
 }
@@ -284,9 +286,9 @@ function Application() {
     api<ProfileData>("me").then(async data=>{
       if(!active)return;
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
-      const preferences=await api<Preferences>("v8/preferences");
-      if(!active)return;
-      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
+      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});setPhase("ready");
+      // A settings outage must not turn a verified authenticated session into a sign-out.
+      void api<Preferences>("v8/preferences").then(preferences=>{if(active)dispatch({type:"SET_PREFERENCES",preferences})}).catch(()=>{});
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}
@@ -300,7 +302,7 @@ function Application() {
     const refresh=()=>{
       if(!active||!navigator.onLine||document.visibilityState!=="visible"||Date.now()-last<30000)return;
       last=Date.now();
-      void api<Preferences>("v8/preferences").then(p=>{if(active)dispatch({type:"SET_PREFERENCES",preferences:p})}).catch(e=>{if(active&&e instanceof ApiError&&e.status===401){dispatch({type:"SET_PROFILE",profile:null})}});
+      void api<Preferences>("v8/preferences").then(p=>{if(active)dispatch({type:"SET_PREFERENCES",preferences:p})}).catch(()=>{});
     };
     window.addEventListener("focus",refresh);window.addEventListener("online",refresh);document.addEventListener("visibilitychange",refresh);
     return()=>{active=false;window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);document.removeEventListener("visibilitychange",refresh)};

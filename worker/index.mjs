@@ -97,11 +97,13 @@ async function snapshot(db,id,p){
  WHERE r.id=? GROUP BY p.id ORDER BY points DESC,p.id`,p.id,id);
  if(!rows.length)fail(404,'Room not found');const r=rows[0];
  const serverNow=now(),expiresAt=roomExpiresAt(r);
- if(r.status!=='finished'&&expiresAt<serverNow)fail(410,'Room expired');
+ if(r.status!=='finished'&&expiresAt<=serverNow)fail(410,'Room expired');
  const question=r.question_id?publicQuestion({id:r.question_id,category:r.category,difficulty:r.difficulty,prompt:r.prompt,options:r.options},`${id}:${r.round}:${p.id}`):null;
  return {id,status:r.status,round:r.round,revision:r.revision,deadline:r.deadline,serverNow,expiresAt,host:r.host===p.id,players:rows.map(x=>({id:x.player_id,name:x.name,points:x.points,answered:x.answered})),question};
 }
-async function activeExam(db,p){return first(db,"SELECT id FROM exams WHERE player_id=? AND status='active' AND expires>=? ORDER BY created DESC,id LIMIT 1",p.id,now());}
+export const viableExamSql=(alias)=>`NOT EXISTS (SELECT 1 FROM exam_items ei JOIN questions eq ON eq.id=ei.question_id WHERE ei.exam_id=${alias}.id AND eq.enabled<>1
+  AND NOT EXISTS (SELECT 1 FROM exam_answers ea WHERE ea.exam_id=ei.exam_id AND ea.position=ei.position))`;
+async function activeExam(db,p){return first(db,`SELECT e.id FROM exams e WHERE e.player_id=? AND e.status='active' AND e.expires>=? AND ${viableExamSql('e')} ORDER BY e.created DESC,e.id DESC LIMIT 1`,p.id,now());}
 // Both authenticated HTTP progression and the room coordinator use the same D1 guards.
 async function advanceRoom(db,id,p,expectedRound){
  const room=await snapshot(db,id,p),t=now();
@@ -114,10 +116,11 @@ async function advanceRoom(db,id,p,expectedRound){
   // Concurrent admissions and advance retries are each checked inside the D1 write.
   const canAdvance=`id=? AND round=? AND status<>'finished' AND ${liveRoomSql()}
     AND EXISTS (SELECT 1 FROM members m WHERE m.room_id=rooms.id AND m.player_id=?)
+    AND (? IS NULL OR EXISTS (SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1 WHERE s.id=? AND s.player_id=? AND s.expires>?))
     AND ((status='active' AND deadline<=?) OR (host=? AND (status='lobby' OR NOT EXISTS
       (SELECT 1 FROM members m WHERE m.room_id=rooms.id AND NOT EXISTS
         (SELECT 1 FROM attempts a WHERE a.room_id=m.room_id AND a.player_id=m.player_id AND a.round=rooms.round)))))`;
-  const guard=[id,room.round,t-ROOM_IDLE_MS,p.id,t,p.id];
+  const session=p.automationSession??null,guard=[id,room.round,t-ROOM_IDLE_MS,p.id,session,session,p.id,t,t,p.id];
   if(room.round>=5){await db.batch([query(db,`UPDATE rooms SET status='finished' WHERE ${canAdvance} AND status='active'`,...guard),roundEvent(db,id,5,'finished')]);}
   else{
    const q=await first(db,`SELECT q.* FROM questions q WHERE q.enabled=1 AND NOT EXISTS (SELECT 1 FROM room_rounds a WHERE a.room_id=? AND a.question_id=q.id) AND q.id<>COALESCE(?, '') ORDER BY RANDOM() LIMIT 1`,id,room.question?.id??null);
@@ -271,7 +274,7 @@ LEFT JOIN exam_items i ON i.exam_id=e.id AND i.question_id=a.question_id AND a.i
 LEFT JOIN exam_answers ea ON ea.exam_id=e.id AND ea.position=i.position
 LEFT JOIN exam_answers prev ON prev.exam_id=e.id AND prev.position=i.position-1
 ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id,q.category,EXISTS(SELECT 1 FROM attempts a WHERE a.player_id=? AND a.question_id=q.id AND a.correct=1 AND (a.room_id IS NULL OR EXISTS (SELECT 1 FROM rooms r WHERE r.id=a.room_id AND r.status='finished'))) mastered FROM questions q WHERE q.enabled=1 ORDER BY q.category,q.id`,p.id);const categoryCounts=new Map();for(const q of enabled)categoryCounts.set(q.category,(categoryCounts.get(q.category)||0)+1);const counts=Array.from(categoryCounts,([category,n])=>({category,n}));const mastered=enabled.filter(q=>q.mastered).map(({id,category})=>({id,category}));return json({profile:publicPlayer(p),attempts:rows.reverse().map(a=>({...a,correct:!!a.correct,completedAt:new Date(a.created).toISOString()})),counts,mastered,totals},200,continuationHeaders);}
- if(path==='/api/resume'&&r.method==='GET'){const t=now();const e=await first(db,"SELECT id FROM exams WHERE player_id=? AND status='active' AND expires>=? ORDER BY created DESC LIMIT 1",p.id,t);const room=await first(db,`SELECT r.id FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND ${liveRoomSql("r.")} ORDER BY r.created DESC LIMIT 1`,p.id,t-ROOM_IDLE_MS);return json({examId:e?.id??null,roomId:room?.id??null});}
+ if(path==='/api/resume'&&r.method==='GET'){const t=now();const e=await activeExam(db,p);const room=await first(db,`SELECT r.id FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND ${liveRoomSql("r.")} ORDER BY r.created DESC LIMIT 1`,p.id,t-ROOM_IDLE_MS);return json({examId:e?.id??null,roomId:room?.id??null});}
  if(path==='/api/logout'&&r.method==='POST'){await run(db,'DELETE FROM sessions WHERE id=?',await hash(cookie(r)));return json({ok:true},200,{'Set-Cookie':sessionCookie('',0)});}
  if(path==='/api/practice/new'&&r.method==='POST'){await enforcePracticeIsolation(db,p);const b=await body(r),category=b.category?text(b.category,40):null;if((b.review!==undefined&&typeof b.review!=='boolean')||(b.spaced!==undefined&&typeof b.spaced!=='boolean')||(b.review&&b.spaced))fail(400,'Invalid review mode');const q=b.review?await pickMistake(db,p,category):b.spaced?await pickSpaced(db,p,category,now()):await pick(db,p,category);if(!q)fail(404,b.review?'No mistakes to review':'No approved questions');const id=crypto.randomUUID(),t=now();await run(db,'INSERT INTO practice VALUES(?,?,?,?,?)',id,p.id,q.id,t,t+900000);return json({id,question:publicQuestion(q,id)});}
  if(path==='/api/practice/answer'&&r.method==='POST'){await enforcePracticeIsolation(db,p);const b=await body(r),id=text(b.id,64),opt=b.option;const a=await first(db,'SELECT * FROM practice WHERE id=? AND player_id=?',id,p.id);if(!a)fail(404,'Attempt not found');const q=await first(db,'SELECT * FROM questions WHERE id=? AND enabled=1',a.question_id);if(!q)fail(409,'Question withdrawn');const result=await answer(db,q,p,id,opt,null,null,a.started,a.expires);await enforcePracticeIsolation(db,p);return json(result);}
@@ -279,7 +282,8 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
   const existing=await activeExam(db,p);if(existing)return json(await examSnapshot(db,existing.id,p));
   const q=await all(db,'SELECT id FROM questions WHERE enabled=1 ORDER BY RANDOM() LIMIT 5');if(q.length!==5)fail(409,'Insufficient approved questions');
   const id=crypto.randomUUID(),t=now();
-  await db.batch([query(db,"INSERT INTO exams SELECT ?,?,?,?,'active' WHERE NOT EXISTS (SELECT 1 FROM exams WHERE player_id=? AND status='active' AND expires>=?)",id,p.id,t,t+1800000,p.id,t),...q.map((x,i)=>query(db,'INSERT INTO exam_items SELECT id,?,? FROM exams WHERE id=?',i+1,x.id,id))]);
+  await db.batch([query(db,`UPDATE exams AS e SET expires=? WHERE e.player_id=? AND e.status='active' AND e.expires>=? AND NOT (${viableExamSql('e')})`,t-1,p.id,t),
+   query(db,"INSERT INTO exams SELECT ?,?,?,?,'active' WHERE NOT EXISTS (SELECT 1 FROM exams WHERE player_id=? AND status='active' AND expires>=?)",id,p.id,t,t+1800000,p.id,t),...q.map((x,i)=>query(db,'INSERT INTO exam_items SELECT id,?,? FROM exams WHERE id=?',i+1,x.id,id))]);
   const winner=await activeExam(db,p);if(!winner)fail(409,'Exam state requires recovery');return json(await examSnapshot(db,winner.id,p));
  }
  const exam=path.match(/^\/api\/exams\/([a-f0-9-]{36})(?:\/(answer))?$/);if(exam){const [,id,act]=exam;const state=await examSnapshot(db,id,p);if(!act&&r.method==='GET')return json(state);if(act==='answer'&&r.method==='POST'){const b=await body(r);if(state.status==='finished')return json(state);if(!Number.isInteger(b.position)||b.position<1||b.position>5)fail(400,'Invalid position');if(b.position<state.position)return json(state);if(b.position!==state.position)fail(409,'Stale position');const q=await first(db,'SELECT q.* FROM exam_items i JOIN questions q ON q.id=i.question_id WHERE i.exam_id=? AND i.position=? AND q.enabled=1',id,b.position);if(!q)fail(409,'Question withdrawn');const {option,correct}=gradeQuestion(q,b.option);const t=now();await db.batch([query(db,`INSERT OR IGNORE INTO exam_answers(exam_id,position,option_id,correct,points,created) SELECT e.id,?,?,?,?,? FROM exams e WHERE e.id=? AND e.player_id=? AND e.status='active' AND e.expires>=? AND (SELECT COUNT(*) FROM exam_answers WHERE exam_id=e.id)=?`,b.position,option,Number(correct),correct?80+40*q.difficulty:0,t,id,p.id,t,b.position-1),query(db,`UPDATE exams SET status='finished' WHERE id=? AND player_id=? AND status='active' AND (SELECT COUNT(*) FROM exam_answers WHERE exam_id=?)=5`,id,p.id,id),query(db,`INSERT OR IGNORE INTO attempts(id,player_id,question_id,answer,correct,points,created) SELECT 'exam:'||e.id||':'||i.position,e.player_id,i.question_id,a.option_id,a.correct,a.points,a.created FROM exams e JOIN exam_items i ON i.exam_id=e.id JOIN exam_answers a ON a.exam_id=i.exam_id AND a.position=i.position WHERE e.id=? AND e.player_id=? AND e.status='finished'`,id,p.id)]);return json(await examSnapshot(db,id,p));}}
@@ -297,7 +301,7 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
   const winner=await first(db,`SELECT id FROM rooms WHERE host=? AND status<>'finished' AND ${liveRoomSql()} ORDER BY created DESC,id LIMIT 1`,p.id,t-ROOM_IDLE_MS);
   if(!winner)fail(409,'Room state requires recovery');return json(await snapshot(db,winner.id,p));
  }
- if(path==='/api/rooms/join'&&r.method==='POST'){const b=await body(r),id=text(b.id,24);await db.batch([query(db,`INSERT OR IGNORE INTO members(room_id,player_id) SELECT id,? FROM rooms WHERE id=? AND status IN('lobby','active') AND ${liveRoomSql()} AND (SELECT COUNT(*) FROM members WHERE room_id=?)<25`,p.id,id,now()-ROOM_IDLE_MS,id),memberEvent(db,id,p.id)]);return json(await snapshot(db,id,p));}
+ if(path==='/api/rooms/join'&&r.method==='POST'){const b=await body(r),id=text(b.id,24);await db.batch([query(db,`INSERT OR IGNORE INTO members(room_id,player_id) SELECT id,? FROM rooms WHERE id=? AND status IN('lobby','active') AND ${liveRoomSql()} AND (SELECT COUNT(*) FROM members WHERE room_id=?)<25`,p.id,id,now()-ROOM_IDLE_MS,id),query(db,`UPDATE rooms SET deadline=? WHERE id=? AND status='lobby' AND ${liveRoomSql()} AND deadline<=? AND EXISTS (SELECT 1 FROM members m WHERE m.room_id=rooms.id AND m.player_id=?)`,now(),id,now()-ROOM_IDLE_MS,now()-60000,p.id),memberEvent(db,id,p.id)]);return json(await snapshot(db,id,p));}
  const match=path.match(/^\/api\/rooms\/([a-f0-9]{24})(?:\/(advance|answer))?$/);
  if(match){const [,id,action]=match;
  // Submissions require only the requesting member and current question, not all room
@@ -306,7 +310,7 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
   const b=await body(r);
   const room=await first(db,`SELECT r.status,r.round,r.deadline,r.created,r.question_id FROM rooms r JOIN members m ON m.room_id=r.id AND m.player_id=? WHERE r.id=?`,p.id,id);
   if(!room)fail(404,'Room not found');
-  if(room.status!=='finished'&&roomExpiresAt(room)<now())fail(410,'Room expired');
+  if(room.status!=='finished'&&roomExpiresAt(room)<=now())fail(410,'Room expired');
   if(room.status!=='active'||b.round!==room.round||!room.question_id)fail(409,'Stale round');
   const q=await first(db,'SELECT * FROM questions WHERE id=? AND enabled=1',room.question_id);
   if(!q)fail(409,'Question withdrawn');

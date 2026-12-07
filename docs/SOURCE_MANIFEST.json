@@ -62,7 +62,7 @@
   "integration/realtime-browser.mjs": "b3a69e88772fe7e32718c2d169a4ccbde0c3ec198d57d3f09bec3218cd613fba",
   "integration/realtime-production-fixture.mjs": "517d7ae7c643404af78924b114ab52ac253ae6409a7f6a06413ea0b8d3aecd01",
   "integration/realtime-production.mjs": "752cfc3917b96f0077413d43a506ce48fe928cad855a0b151447f413842ea880",
-  "worker/realtime.mjs": "e627cd7d70b4713760060b925cd0c46b4828854ef0030040f5f41512f83ef53e",
+  "worker/realtime.mjs": "e3b04314a1d7a6178851e87ddcf05cccd8b330717fed3fe09fc97bdd2385a89b",
   ".github/workflows/v7-candidate.yml": "4722888445211a452eab351cef687414460f01e105a10dfe357e291db58ee42a",
   ".github/workflows/v7-integration.yml": "03b5be796668fa17aaebf62d1fd0fb61686f10ccc4a906fc7f0e55aba697e913",
   "integration/v7-migrations.mjs": "98e84678f660283a0b7ac7fef6c82a6649474dbe66edc856d0701964b6159035",
@@ -134,7 +134,7 @@
   ".github/workflows/v8-core-enrollment-contract.yml": "59374c1c7edcc9396c497210efbbc94a8f6abed87eaffd2d5d8ebd5da4ef8f18",
   ".github/workflows/v8-admin-domain.yml": "8823307786e99e40d45810f5f759cdd04d3ce9ce7222c3be5d11d89650c10420",
   "worker/room-lifecycle.mjs": "b29198caa3f5cf0c30e7d0da73991104c1cb5d467dad101394ef8a54701d63af",
-  "integration/core-v82-open.mjs": "83f10e512611e11e69e11340f92f66917f46ea45db0a3dd51b73b00bea913734",
+  "integration/core-v82-open.mjs": "394bb9cbbf66238ef8267cf92e7c21ab433189f64838023254dc42a5abb510f6",
   "integration/v82-runtime-fixture.mjs": "f6ce9780549f32eb2ba9f8904f6f35815b6f299ce45d96672d220ccc572e8603",
   "tests/v82-open-browser.e2e.mjs": "b554c3f783160a3fb2de1362579c589c97f901e3e35fff9135b2adb4e150fe2b",
   "docs/evolution/v82/MULTIPLAYER_RESILIENCE.md": "e428e19af5553174931b55c03ccdc2bfb426ab69f1aad404d52853a5a155c99d"

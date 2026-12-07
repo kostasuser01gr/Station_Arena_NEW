@@ -117,8 +117,12 @@ try{
  await control('alarm');
  assert.equal((await call('rooms/'+life,undefined,guest.cookie)).data.round,1);
  const returning=await connectLife(guest);
- await control('alarm');
- const an=await call('rooms/'+life,undefined,guest.cookie);
+ // Regression: repeated clock/alarm wakes cannot advance an unanswered round or finish a match.
+ for(let i=0;i<5;i++)await control('alarm');
+ const pausedGame=await call('rooms/'+life,undefined,guest.cookie);
+ assert.equal(pausedGame.data.round,1);assert.equal(pausedGame.data.status,'active');
+ assert.equal(await scalar('SELECT COUNT(*) n FROM attempts WHERE room_id=?',life),0);
+ const an=await call('rooms/'+life+'/advance',{round:1},guest.cookie);
  assert.equal(an.data.round,2);assert.equal(an.data.host,false);
  assert.equal(await scalar('SELECT COUNT(*) n FROM room_rounds WHERE room_id=? AND round=2',life),1);
  assert.equal(await control('grace'),true);
@@ -178,5 +182,5 @@ try{
  assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
  assert.deepEqual(await db.prepare("SELECT * FROM players WHERE id='historic-id'").first(),oldPlayer);
  assert.deepEqual((await db.prepare('SELECT * FROM questions ORDER BY id').all()).results,oldBank.results);
- console.log(JSON.stringify({result:'PASS',scenario:'v82-open-25-clients',registrations:25,duplicateProfiles:0,duplicateScores:0,simultaneousSockets:25,converged:true,expiredRoundRecovery:true,absentHostProgression:true,rollingLifetime:true,allOfflineContinuity:true,automaticRoundOnce:true,hostElectionOnce:true,historicalIsolation:true,optionalRecovery:true,renewal:true,synthetic:true,production:false}));
+ console.log(JSON.stringify({result:'PASS',scenario:'v82-open-25-clients',registrations:25,duplicateProfiles:0,duplicateScores:0,simultaneousSockets:25,converged:true,expiredRoundRecovery:true,absentHostProgression:true,rollingLifetime:true,allOfflineContinuity:true,emptyRoundAlarmHold:true,hostElectionOnce:true,historicalIsolation:true,optionalRecovery:true,renewal:true,synthetic:true,production:false}));
 }finally{for(const c of clients){try{c.socket.close(1000,'Test complete')}catch{}}await mf.dispose()}

@@ -2,9 +2,9 @@ import { ROOM_IDLE_MS, roomExpiresAt, liveRoomSql } from './room-lifecycle.mjs';
 // Production room transport. D1 owns all authoritative state and the event journal.
 // The DO holds only connection attachments and a bounded recovery/expiry alarm.
 import {DurableObject} from 'cloudflare:workers';
-import app,{auth,verifyDatabase,snapshot,advanceRoom,body,cookie,hash,json,HttpError} from './index.mjs';
+import app,{auth,verifyDatabase,snapshot,body,cookie,hash,json,HttpError} from './index.mjs';
 const roomPattern=/^\/api\/rooms\/([a-f0-9]{24})(?:\/(events|advance|answer))?$/;
-const HOST_AWAY_MS=90000, ROUND_REVIEW_MS=3500;
+const HOST_AWAY_MS=90000;
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{24}$/.test(id);
 const read=async(db,sql,...params)=>(await db.prepare(sql).bind(...params).all()).results;
 const first=(db,sql,...params)=>db.prepare(sql).bind(...params).first();
@@ -210,13 +210,7 @@ export class StationArenaRoomEvents extends DurableObject {
     await this.ctx.storage.delete('host-away');
    }
   }else this.lifecycleWake=Math.min(this.lifecycleWake,away.since+HOST_AWAY_MS);
-  if(room.status!=='active')return;
-  const at=room.deadline+ROUND_REVIEW_MS;
-  if(now<at){this.lifecycleWake=Math.min(this.lifecycleWake,at);return}
-  try{
-   const next=await advanceRoom(db,id,{id:effective[0].a.player},room.round);
-   if(next.status==='active')this.lifecycleWake=Math.min(this.lifecycleWake,next.deadline+ROUND_REVIEW_MS);
-  }catch(e){if(!(e instanceof HttpError))throw e;if(e.message==='Stale round')this.lifecycleWake=Math.min(this.lifecycleWake,Date.now()+1000)}
+  // A deadline ends submissions only. Never advance or finish a match from an alarm.
  }
  async alarm(){return this.serial(async()=>{
   const sockets=this.sockets();

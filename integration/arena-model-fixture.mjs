@@ -1,9 +1,11 @@
 import {createArenaGateway,StationArenaRoomEvents as RuntimeRoomEvents} from '../worker/arena-model-gateway.mjs';
 const gateway=createArenaGateway('synthetic');
-const newStats=()=>({statements:0,read:0,written:0,incomplete:0});
+const newStats=()=>({statements:0,read:0,written:0,incomplete:0,sqlMs:0,sqlSamples:0});
 function measured(db,s){
  function capture(r){
   s.statements++;
+  const sqlMs=r?.meta?.timings?.sql_duration_ms;
+  if(Number.isFinite(sqlMs)){s.sqlMs+=sqlMs;s.sqlSamples++;}
   if(Number.isFinite(r?.meta?.rows_read)&&Number.isFinite(r?.meta?.rows_written)){
    s.read+=r.meta.rows_read;s.written+=r.meta.rows_written;
   }else s.incomplete++;

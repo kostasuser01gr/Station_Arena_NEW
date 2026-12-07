@@ -93,3 +93,71 @@ Mandatory protected provider 25-client validation remains open.
 
 References: [SQLite row-value cursor comparisons](https://www.sqlite.org/rowvalue.html#scrolling_window_queries),
 [Cloudflare D1 result metadata](https://developers.cloudflare.com/d1/worker-api/return-object/).
+
+## Five paired runs: synthetic resource evidence
+
+Baseline application `e710ea21dacb794afdf14eafbefb99870587a35f`; query candidate
+`ef4481738392d01583f59dd50dc3377c7971fbdc`. Both sides of the mixed replay used the
+same updated **test-only** fixture/runner, same schema, deterministic fixture
+contents and operation sequence, 25 users and the same match gates. The runtime
+generates its own session IDs and clocks. Each replay opened a fresh non-persistent
+D1 and two observed DOs, with side order alternating across five pairs. Timing and
+read counts can vary with async/alarm interleaving. The forecast for a ten-minute
+real provider run is not derived from this shortened replay.
+
+| Mixed replay, per-run median / p95 / max | Baseline | Query candidate |
+| --- | ---: | ---: |
+| Observed total D1 rows read | 25224 / 25569 / 25569 | 24832 / 25212 / 25212 |
+| Observed total D1 rows written | 776 / 776 / 776 | 776 / 776 / 776 |
+| D1 statements | 1812 / 1812 / 1812 | 1812 / 1816 / 1816 |
+| Gateway HTTP requests and upgrade attempts | 354 / 354 / 354 | 354 / 354 / 354 |
+| Instrumented DO fetch and selected RPC entries | 120 / 120 / 120 | 120 / 120 / 120 |
+| Internal match publish / lobby flush counts | 62 / 7 (all) | 62 / 7 (all) |
+| Sum of D1 SQL execution ms | 137 / 212 / 212 | 149 / 152 / 152 |
+| Storage growth via D1 size_after, bytes | 0 / 0 / 0 | 0 / 0 / 0 |
+| Runner host user+system CPU seconds | 3.802 / 4.622 / 4.622 | 3.343 / 3.851 / 3.851 |
+| Lobby notification p95 (ms) | 90 / 96 / 96 | 91 / 98 / 98 |
+| Lobby snapshot p95 (ms) | 172 / 244 / 244 | 163 / 222 / 222 |
+
+P95 uses nearest rank; with five samples it equals the observed maximum. The
+five paired read counts were 25224→24832, 25569→24960, 25172→25212,
+25204→24741, 25224→24670. One regressed; the median fell by 392 (about 1.6%).
+SQL time median increased despite a lower maximum. Treat the mixed effect as
+modest and noisy, not evidence of lower total provider costs or CPU.
+
+D1 timing above is the sum of local SQL durations, not request wall time. Host
+CPU includes the runner, Workerd, SQLite, setup and test instrumentation; it is
+not per-request Worker CPU. Selected DO method counts are not billable invocation
+counts, active GB-seconds, SQLite row counters or DO storage sizes. Neither side
+adds indexes; identical writes and D1 bytes bound observed write/storage growth
+for this fixture, not provider disk/cache effects. Do not assign zero to the
+unmeasured billing metrics. Read [D1 result metadata](https://developers.cloudflare.com/d1/worker-api/return-object/)
+and [Worker CPU profiling](https://developers.cloudflare.com/workers/observability/dev-tools/cpu-usage/).
+
+Reproduction: materialize each pinned app source into a separate disposable directory,
+use the same versions of `integration/arena-model-{fixture,workerd}.mjs` from this
+commit on both sides, use the same pinned Miniflare (as in Workerd CI), run five
+pairs with alternating order and save `1-before.json` through `5-after.json`. Use
+Bash `TIMEFORMAT='%U %S'` with `time` to capture host CPU in equivalent `.cpu` files.
+Then run `node integration/resource-mixed-summary.mjs <results-directory>`.
+No provider credentials or connections are needed.
+
+Keep authentication rechecks, meaningful presence leases and fresh opt-in team
+reads. A further correlated team-lookup rewrite is not adopted on plan evidence
+alone: test the full permission/aggregate path with measured D1 impact first.
+No cache, index or materialized aggregate was added in this measurement pass.
+
+The separate **data-heavy query proof** repeats the same three cursor positions
+five times on a single read-only seeded database with 25 clients; no fixture
+writes occur between sides. Each pair repeats 225 logical app operations as
+900 SQL statements per side; the function-level harness does not issue gateway
+requests or invoke DOs. Total reads were 864696→40374 in **each** pair, with
+zero D1 writes and D1 bytes fixed at 3592192. Full ordered results matched.
+
+For the room snapshot path, the per-window worst D1 SQL execution times across
+15 windows had median/p95/max **3/9/9 → 1/2/2 ms** in this environment. The
+per-window p95 of elapsed local binding calls had median/p95/max
+**202.8/287.1/287.1 → 144.4/229.7/229.7 ms** (queueing and harness included).
+History and team tail binding metrics are emitted per window; mixed SQL median
+above prevents interpreting lower D1 read counts as universal latency gains.
+SQLite plan probes and fixture writes are outside all reported read counts.

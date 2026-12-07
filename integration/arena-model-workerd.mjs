@@ -8,7 +8,7 @@ const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.e
 const files=['integration/arena-model-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).map(p=>'worker/'+p)];
 const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',bindings:{SA_ARENA_MODEL:'1',SA_MEASURE_MANAGED:'1'},d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',sockets=[];
-const meter={get:0,post:0,upgrade:0,bodyBytes:0,wsPayloadBytes:0,d1:{statements:0,read:0,written:0,incomplete:0}};
+const meter={get:0,post:0,upgrade:0,bodyBytes:0,wsPayloadBytes:0,d1:{statements:0,read:0,written:0,incomplete:0,sqlMs:0,sqlSamples:0}};
 function count(r,kind){meter[kind]++;const stats=JSON.parse(r.headers.get('x-test-gateway-db'));assert.ok(stats);
  for(const key of Object.keys(meter.d1))meter.d1[key]+=stats[key];}
 const doProbe=(kind,id)=>mf.dispatchFetch(base+'/__synthetic-measure/'+kind+'/'+id).then(r=>r.json());
@@ -24,6 +24,8 @@ try{
  for(const path of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())await db.batch(migrationStatements(readFileSync('migrations/'+path,'utf8')).map(s=>db.prepare(s)));
  await db.batch(migrationStatements(readFileSync('deployment/arena-match-model.candidate.sql','utf8')).map(s=>db.prepare(s)));
  for(let i=0;i<8;i++)await run('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)','q'+i,'synthetic',1,JSON.stringify({en:'Synthetic',el:'Synthetic'}),JSON.stringify([{id:'a',text:{en:'A',el:'A'}},{id:'b',text:{en:'B',el:'B'}}]),'a',JSON.stringify({en:'Synthetic',el:'Synthetic'}),'SYNTHETIC',1);
+ const sizeBytes=async()=>{const size=(await db.prepare('SELECT 1').all()).meta?.size_after;return Number.isFinite(size)?size:null;};
+ const startBytes=await sizeBytes();
  const register=async name=>(await call('login',{name},(await call('register/prepare',{})).cookie));
  const owner=await register('Κώστας'),guest=await register('Νίκος'),outsider=await register('Μάνος');
  const p=owner.data.profile.id,g=guest.data.profile.id,code='a'.repeat(24);
@@ -164,5 +166,6 @@ try{
  assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(m.matchId).first()).n,1);
  const lobbyDo=await doProbe('lobby',code),matchDo=await doProbe('match',m.matchId);
  assert.equal(meter.d1.incomplete+lobbyDo.d1.incomplete+matchDo.d1.incomplete,0,'D1 measurement metadata incomplete');
- console.log(JSON.stringify({meter,lobbyDo,matchDo,replayInvalidations,result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedLobbyClients:25,lobbyPushP95Ms,lobbyReadP95Ms,lobbySnapshotRequests:snapshotRequests,lobbyEventSamples:latency.length,eventTriggeredPresenceWrites:0,managedReconnect:true,lobbyOnlyExpiryRecovery:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
+ const endBytes=await sizeBytes();
+ console.log(JSON.stringify({meter,lobbyDo,matchDo,storageBytes:{start:startBytes,end:endBytes},replayInvalidations,result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedLobbyClients:25,lobbyPushP95Ms,lobbyReadP95Ms,lobbySnapshotRequests:snapshotRequests,lobbyEventSamples:latency.length,eventTriggeredPresenceWrites:0,managedReconnect:true,lobbyOnlyExpiryRecovery:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
 }finally{for(const entry of sockets){if(entry.socket.readyState===1)entry.socket.close();}await mf.dispose()}

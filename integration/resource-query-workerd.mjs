@@ -26,8 +26,14 @@ const variants={
  history:[s=>s.replace(' AND (a.created,a.id)<(?,?)',' AND (a.created<? OR (a.created=? AND a.id<?))'),a=>[a[0],a[1],...a.slice(1)]],
  team:[s=>s.replace(' AND (i.created_at,i.id)<(?,?)',' AND (i.created_at<? OR (i.created_at=? AND i.id<?))'),a=>[a[0],a[1],...a.slice(1)]],
 };
+function distribution(values){
+ const sorted=[...values].sort((a,b)=>a-b),n=sorted.length;
+ if(!n)return null;
+ return {samples:n,median:(sorted[Math.floor((n-1)/2)]+sorted[Math.floor(n/2)])/2,
+  p95:sorted[Math.ceil(n*0.95)-1],worst:sorted.at(-1)};
+}
 function metered(db,kind,before){
- const stats={read:0,written:0,calls:0};
+ const stats={read:0,written:0,calls:0,sqlMs:[],executeMs:[]};
  return {stats,db:{prepare(sql){
   const [rewrite,args]=variants[kind];
   const target=sql.includes(kind==='snapshot'?'WITH score AS MATERIALIZED':kind==='history'?'(a.created,a.id)':'(i.created_at,i.id)');
@@ -37,7 +43,10 @@ function metered(db,kind,before){
    if(target&&!plan[kind+'-'+side]){
     plan[kind+'-'+side]=(await db.prepare('EXPLAIN QUERY PLAN '+statement).bind(...bindings).all()).results.map(x=>x.detail);
    }
+   const started=performance.now();
    const r=await db.prepare(statement).bind(...bindings).all();
+   stats.executeMs.push(performance.now()-started);
+   if(Number.isFinite(r?.meta?.timings?.sql_duration_ms))stats.sqlMs.push(r.meta.timings.sql_duration_ms);
    assert.ok(Number.isFinite(r.meta.rows_read)&&Number.isFinite(r.meta.rows_written));
    stats.read+=r.meta.rows_read;stats.written+=r.meta.rows_written;stats.calls++;
    return r;
@@ -79,18 +88,36 @@ try{
   assert.equal(r.status,200);return r.json();
  }
  const runs=[];
- for(const n of [20,130,300]){
-  for(const kind of ['snapshot','history','team']){
-   const a=metered(db,kind,true),b=metered(db,kind,false);
-   const get=target=>Promise.all(users.map(u=>lookup(kind,{DB:target.db},u,n)));
-   const aFirst=(n!==130);
-   const x=aFirst?await get(a):await get(b),y=aFirst?await get(b):await get(a);
-   assert.deepEqual(x.map(view),y.map(view));
-   assert.equal(a.stats.calls,b.stats.calls);assert.equal(a.stats.written+b.stats.written,0);
-   assert.ok(b.stats.read<a.stats.read,JSON.stringify({kind,n,before:a.stats,after:b.stats}));
-   runs.push({kind,cursor:n,before:a.stats,after:b.stats});
+ const sum=values=>values.reduce((a,b)=>a+b,0);
+ const total=(list,property)=>sum(list.map(x=>x[property]));
+ const compact=s=>({read:s.read,written:s.written,calls:s.calls,
+   sql:distribution(s.sqlMs),bindingElapsed:distribution(s.executeMs)});
+ const storage=async()=>{
+  const size=(await db.prepare('SELECT 1').all()).meta?.size_after;
+  return Number.isFinite(size)?size:null;
+ };
+ const beforeBytes=await storage();
+ for(let pair=0;pair<5;pair++){
+  for(const n of [20,130,300]){
+   for(const kind of ['snapshot','history','team']){
+    const a=metered(db,kind,true),b=metered(db,kind,false);
+    const get=target=>Promise.all(users.map(u=>lookup(kind,{DB:target.db},u,n)));
+    const aFirst=(pair%2===0);
+    const x=aFirst?await get(a):await get(b),y=aFirst?await get(b):await get(a);
+    assert.deepEqual(x.map(view),y.map(view));
+    assert.equal(a.stats.calls,b.stats.calls);assert.equal(a.stats.written+b.stats.written,0);
+    assert.ok(b.stats.read<a.stats.read,JSON.stringify({kind,n,before:a.stats.read,after:b.stats.read}));
+    runs.push({pair,kind,cursor:n,before:compact(a.stats),after:compact(b.stats)});
+   }
   }
  }
+ const afterBytes=await storage();
+ assert.equal(afterBytes,beforeBytes);
+ const summarize=side=>{
+  const pairs=[0,1,2,3,4].map(pair=>runs.filter(r=>r.pair===pair).map(r=>r[side]));
+  return Object.fromEntries(['read','written','calls'].map(k=>[k,distribution(pairs.map(xs=>total(xs,k)))]));
+ };
+ const paired={before:summarize('before'),after:summarize('after')};
  for(const before of [true,false]){
   const m=metered(db,'snapshot',before);await assert.rejects(snapshot(m.db,room,{id:'outsider'}),e=>e.status===404);
   assert.equal((await snapshot(m.db,room,users[0])).players.find(x=>x.id===users[N-1].id).points,0);
@@ -98,5 +125,5 @@ try{
  await q("UPDATE rooms SET status='finished' WHERE id=?",room).run();
  const compare=async flag=>snapshot(metered(db,'snapshot',flag).db,room,users[0]);
  assert.deepEqual(view(await compare(true)),view(await compare(false)));
- console.log(JSON.stringify({result:'PASS',clients:users.length,production:false,runs,plan}));
+ console.log(JSON.stringify({result:'PASS',clients:users.length,pairCount:5,production:false,paired,storageBytes:{before:beforeBytes,after:afterBytes},runs,plan}));
 }finally{await mf.dispose();}

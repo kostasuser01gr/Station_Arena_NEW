@@ -7,6 +7,7 @@ import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
 import { CloudPractice, CloudArena } from "./features/CloudPlay";
 import { api, ApiError, type ProfileData } from "./services/api";
+import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
 import {RecoveryEntry,RecoverySettings} from "./features/Recovery";
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
@@ -110,7 +111,8 @@ function Shell() {
   }, [mobileMenu]);
   const previousRoute=useRef(state.route);
   useEffect(()=>{if(previousRoute.current!==state.route){previousRoute.current=state.route;contentRef.current?.focus()}},[state.route]);
-  const go = (route: RouteId, category?: string, review?: boolean) => { if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
+  useEffect(()=>{if(state.profile?.id&&lastRoomViewed(state.profile.id))dispatch({type:"SET_ROUTE",route:"arena"})},[state.profile?.id,dispatch]);
+  const go = (route: RouteId, category?: string, review?: boolean) => { if(route!=="arena"&&state.profile?.id)rememberRoomViewed(state.profile.id,null);if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
   return <div className="app-shell">
     <aside id="workspace-sidebar" ref={sidebarRef} className={`sidebar ${mobileMenu ? "mobile-open" : ""}`} onKeyDown={(event) => {
       if (event.key === "Escape" && mobileMenu) {

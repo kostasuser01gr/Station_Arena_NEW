@@ -9,3 +9,21 @@
 - R23 release delta uses the previously approved project-attributable methodology: identical backend endpoints and configuration, no recurring or billable service added, and only bounded verification. This is not a new account-wide billing determination.
 - Independent Administration remains separate. Current participant authorization remains unchanged; no production owner invocation was tested or granted.
 - Repository synchronization is not terminal operational acceptance. The V8.2.1 source tag and branch cleanup require separate verified Git ref readback; existing historical refs must be preserved.
+
+## Closeout review — 2026-12-07 UTC
+
+| Gate | Result | Scope |
+| --- | --- | --- |
+| Frozen source, production version and routing | PASS | Source `5b953e4fd0ee44fa8317a4e2408999f8d5606e8e`; deployment `fccb9b5e-ca44-4b97-9f4f-8f8806322359`, 100% on `59e774f8-280d-4c1a-b610-14cf4c5e7490`. No new deployment for this review. |
+| Participant UI, accessibility and continuity | PASS, synthetic scope | Both languages, nine destinations and eight widths in Chromium and WebKit. Keyboard disclosure, named language controls, existing-session recognition, recovery in a different browser. Not a complete assistive-technology or physical-device audit. |
+| Real existing participant continuity | NOT OBSERVED | No unexpired sessions explicitly classified as real at the follow-up readback. No sign-in as a participant, fabricated activity, or new production scores. |
+| Educational behavior and multiplayer | PRIOR EVIDENCE RETAINED | Worker executable and bindings match exactly; no education or real-time runtime changes. The accepted 25-client run is V8.2 evidence carried forward, not a new V8.2.1 live test. |
+| Data integrity and security | PASS, scoped | Prior post-release aggregate: 196 live questions, 621 answer choices, 12 categories, 571 attempts and zero FK violations. Anonymous profile access denied; no production writes for this review. The inactive isolated-test secret name remained a configuration hygiene item, not an active binding. Independent owner invocation is not available in participant flows. |
+| PWA update and performance | PASS, scoped | Exact live assets, unchanged service worker, offline shell and manifest. Simulation of that service worker fetched the new version on navigation, retained only the public offline shell, and did not intercept private API or mutations. Existing installed physical-device refresh not observed. No general production latency benchmark needed for this asset-only correction; none claimed. |
+| Infrastructure, rollback and R23 | PASS, scoped | Same infrastructure and runtime, previous V8.2 and V7 rollback verified, no new services or migrations, and no new test workload. No account-wide billing guarantee. |
+| Independent Administration | OPEN, separate | Prior synthetic evidence retained. No authorized independent live owner invocation or administration deployment performed. |
+| Git implementation and historical tags | PASS | Before this documentation addition, main and the working branch pointed at `d6efee8a8a6531182f0ecd62e8ca3a59dac2e770`. The branch has no unique commits. Six historical tags matched their recorded targets. |
+| Temporary branch eligibility | PASS, subject to the new tag | No open PRs, no active runs, no branch protection, no Cloudflare Builds triggers for the Worker. Only completed branch-specific validation runs were observed. Recheck the branch tip immediately before deletion. |
+| New tag and final ref inventory | AWAITING AUTHENTICATED REF WRITE | `v8.2.1` was absent at review and must target exact source `5b953e4fd0ee44fa8317a4e2408999f8d5606e8e` rather than the documentation tip. Preserve all prior tags and retain the working branch until the new tag is verified. |
+
+**State:** deployed and technically verified; archival closure and genuinely observed participant continuity remain open.

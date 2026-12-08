@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {access} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {createServer} from 'node:http';
+import {setTimeout as delay} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {installBrowserBudgetRoutes,makeBrowserBudget} from './browser-budget.mjs';
 
@@ -62,7 +63,10 @@ test('real Chromium: phase-specific HTTP and physical WebSockets share one budge
   const [a,b]=x.pages;
   const outcomes=await Promise.all([x.fetchPage(a,'a'),x.connect(b,'b'),x.fetchPage(b,'c'),x.connect(a,'d')]);
   assert.deepEqual(outcomes,[true,'opened',true,'opened']);
-  assert.deepEqual(x.cdpStatuses.sort(),[101,101]);
+  // Browser-open callbacks and CDP events arrive on independent channels.
+  const deadline=performance.now()+4000;
+  while(x.cdpStatuses.length<2&&performance.now()<deadline)await delay(20);
+  assert.deepEqual([...x.cdpStatuses].sort(),[101,101]);
   assert.equal(x.receipts.filter(r=>r.kind==='ws').length,2);
   budget.advance('verification');
   assert.deepEqual(await Promise.all([x.fetchPage(a,'tail-a'),x.fetchPage(b,'tail-b')]),[true,true]);

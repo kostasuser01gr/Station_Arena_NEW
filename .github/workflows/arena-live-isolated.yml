@@ -2,12 +2,36 @@ name: Arena live isolated browser handoff
 on:
   push:
     branches: ['candidate/constitutional-v2-20261208']
-    paths: ['.arena-live/start.json']
+    paths: ['.arena-live/start.json', '.github/workflows/arena-live-isolated.yml']
 permissions:
   contents: read
 jobs:
-  isolated:
+  registration:
     if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      armed: ${{ steps.guard.outputs.armed }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Register workflow identity without starting a browser
+        id: guard
+        run: |
+          set -euo pipefail
+          if test ! -f .arena-live/start.json; then
+            echo "armed=false" >> "$GITHUB_OUTPUT"
+            echo "REGISTRATION_ONLY: no live pin and no staging contact"
+            exit 0
+          fi
+          test "$(git diff --name-only HEAD^ HEAD)" = '.arena-live/start.json'
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD)" = '.arena-live/start.json'
+          echo "armed=true" >> "$GITHUB_OUTPUT"
+  isolated:
+    needs: registration
+    if: needs.registration.outputs.armed == 'true' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 29
     steps:

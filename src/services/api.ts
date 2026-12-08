@@ -30,7 +30,7 @@ function retryAfter(value:string|null):number|undefined{
  const delay=/^\d+$/.test(raw)?Number(raw)*1000:Date.parse(raw)-Date.now();
  return Number.isFinite(delay)?Math.max(0,delay):undefined;
 }
-export async function api<T>(path:string,body?:object):Promise<T>{
+async function request<T>(path:string,body?:object):Promise<T>{
  const r=await fetch('/api/'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(15000),headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
  const retry=retryAfter(r.headers.get('Retry-After'));
  let data:unknown;
@@ -51,6 +51,32 @@ export async function api<T>(path:string,body?:object):Promise<T>{
  if(!objectEnvelope(data)||Object.prototype.hasOwnProperty.call(data,'error'))
   throw new ApiError(r.status,'Invalid server response',retry,'invalid-response');
  return data as T;
+}
+// Share only concurrent, identical dashboard reads on this tab. Never retain
+// authenticated responses after settlement or coalesce writes / realtime reads.
+const coalescibleReads=new Set(['me','resume','v8/preferences']);
+const pendingReads=new Map<string,Promise<unknown>>();
+let activeMutations=0;
+if(typeof window!=='undefined'){
+ window.addEventListener('storage',()=>pendingReads.clear());
+ window.addEventListener('pagehide',()=>pendingReads.clear());
+}
+export async function api<T>(path:string,body?:object):Promise<T>{
+ if(body!==undefined){
+  activeMutations++;pendingReads.clear();
+  try{return await request<T>(path,body)}
+  finally{activeMutations--;pendingReads.clear()}
+ }
+ if(activeMutations||!coalescibleReads.has(path))return request<T>(path);
+ let pending=pendingReads.get(path);
+ if(!pending){
+  const read=request<unknown>(path);
+  pendingReads.set(path,read);pending=read;
+  const clear=()=>{if(pendingReads.get(path)===read)pendingReads.delete(path)};
+  void read.then(clear,clear);
+ }
+ // Independent callers must not mutate each other's snapshots.
+ return structuredClone(await pending) as T;
 }
 export type Exam={id:string;status:'active'|'finished';total:number;answered:number;position?:number;question:PublicQuestion|null;correct?:number;points?:number;expires?:number};
 

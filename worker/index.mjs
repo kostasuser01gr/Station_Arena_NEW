@@ -245,7 +245,17 @@ export default {async fetch(r,env){try{
  if(!cookie(r))fail(401,'Sign in required');
  await verifyDatabase(db);
  const p=await auth(r,db);
- if(r.method==='POST'&&path!=='/api/logout'){const day=new Date().toISOString().slice(0,10);const q=await run(db,`INSERT INTO daily_budget VALUES(?,?,1) ON CONFLICT(player_id,day) DO UPDATE SET mutations=mutations+1 WHERE mutations<250`,p.id,day);if(!q.meta.changes)fail(429,'Daily activity limit reached');}
+ // Limit abusive bursts, not a participant's total daily learning or play.
+ // One bounded row per participant; no reset task and no daily lockout.
+ if(r.method==='POST'&&path!=='/api/logout'){
+  const t=now(),windowMs=60000,burst=120;
+  const q=await run(db,`INSERT INTO authenticated_activity_burst(player_id,window_start,mutations) VALUES(?,?,1)
+   ON CONFLICT(player_id) DO UPDATE SET
+   window_start=CASE WHEN window_start<=?-? THEN excluded.window_start ELSE window_start END,
+   mutations=CASE WHEN window_start<=?-? THEN 1 ELSE mutations+1 END
+   WHERE window_start<=?-? OR mutations<?`,p.id,t,t,windowMs,t,windowMs,t,windowMs,burst);
+  if(!q.meta.changes)return json({error:'Temporarily busy; retry shortly',code:'ACTIVITY_BURST_PRESSURE'},429,{'Retry-After':'60'});
+ }
 
  if(path==='/api/recovery/issue'&&r.method==='POST'){
   const b=await body(r);if(Object.keys(b).length)fail(400,'Invalid input');

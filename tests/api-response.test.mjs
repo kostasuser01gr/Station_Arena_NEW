@@ -92,3 +92,35 @@ test('network failures are not mistaken for HTTP authentication or mutation ackn
  t.mock.method(globalThis,'fetch',async()=>{throw failure});
  await assert.rejects(api('logout',{}),error=>error===failure);
 });
+
+test('concurrent dashboard reads share only the in-flight request and return independent values',async t=>{
+ let finish;
+ const fetch=t.mock.method(globalThis,'fetch',()=>new Promise(resolve=>{finish=resolve}));
+ const a=api('me'),b=api('me');
+ assert.equal(fetch.mock.callCount(),1);
+ finish(json({profile:{displayName:'Synthetic'}}));
+ const [one,two]=await Promise.all([a,b]);
+ one.profile.displayName='Changed locally';
+ assert.equal(two.profile.displayName,'Synthetic');
+ const fresh=api('me');assert.equal(fetch.mock.callCount(),2);
+ finish(json({profile:{displayName:'Fresh'}}));
+ assert.equal((await fresh).profile.displayName,'Fresh');
+});
+test('mutations invalidate in-flight reads and are never coalesced; live reads remain independent',async t=>{
+ const pending=[];
+ const fetch=t.mock.method(globalThis,'fetch',()=>new Promise(resolve=>pending.push(resolve)));
+ const old=api('me'),write=api('logout',{}),fresh=api('me'),write2=api('logout',{});
+ const room1=api('rooms/example'),room2=api('rooms/example');
+ assert.equal(fetch.mock.callCount(),6);
+ pending.forEach((resolve,i)=>resolve(json({i})));
+ assert.deepEqual((await Promise.all([old,write,fresh,write2,room1,room2])).map(x=>x.i),[0,1,2,3,4,5]);
+});
+test('coalesced read errors clear the entry for a later explicit retry',async t=>{
+ let finish;
+ const fetch=t.mock.method(globalThis,'fetch',()=>new Promise(resolve=>{finish=resolve}));
+ const a=api('resume'),b=api('resume');
+ const settled=Promise.allSettled([a,b]);finish(json({error:'Busy'},{status:503}));
+ assert.ok((await settled).every(x=>x.status==='rejected'&&x.reason instanceof ApiError&&x.reason.status===503));
+ const next=api('resume');assert.equal(fetch.mock.callCount(),2);finish(json({roomId:null}));
+ assert.deepEqual(await next,{roomId:null});
+});

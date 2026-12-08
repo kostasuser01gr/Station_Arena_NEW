@@ -296,11 +296,11 @@
     },
     {
       "id": "INV-RESOURCE",
-      "preconditions": "Equivalent workload with bounded caps",
+      "preconditions": "Equivalent workload with bounded test and provider admission caps; normal authenticated activity is not subject to an arbitrary daily action ceiling",
       "valid_states": "Normal synthetic, retry, lagged ingress",
-      "permitted_transitions": "Avoid redundant SQL and reuse existing device computation",
-      "prohibited_transitions": "Unbounded retries, new recurring traffic or budget change",
-      "postconditions": "Bounded reads/writes; no billing inference from synthetic counts",
+      "permitted_transitions": "Avoid redundant SQL and concurrent duplicate reads, reuse existing device computation, and defer abusive mutation bursts with a temporary per-participant guard",
+      "prohibited_transitions": "Unbounded retries, unnecessary recurring traffic, daily lockout of normal authenticated activity, or weakening provider admission and abuse controls",
+      "postconditions": "Bounded reads/writes; no daily activity lockout; no shared private-response cache; no billing inference from synthetic counts",
       "failure": "Resource-sensitive failure remains recoverable",
       "recovery": "Backoff or read stable state",
       "liveness": "Viable resources permit continuation",
@@ -308,7 +308,7 @@
         "RESOURCES",
         "MANAGED-25"
       ],
-      "limitations": "Production bill and latency not established by this fixture."
+      "limitations": "Synthetic resource comparisons are bounded workloads, not a guarantee of unlimited free capacity or production availability. Registration and recovery abuse controls remain independent."
     },
     {
       "id": "INV-RELEASE",

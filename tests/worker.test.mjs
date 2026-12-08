@@ -26,7 +26,36 @@ test('25 authenticated concurrent clients: room cap, five rounds, duplicate subm
  const final=eq(await call(`rooms/${room.id}/advance`,{round:5},cookies[0]),200);assert.equal(final.status,'finished');assert.equal(final.question,null);assert.equal(final.players.find(p=>p.id==='p0').points,600);assert.equal(final.players.find(p=>p.id==='p1').points,0);assert.equal(eq(await call('me',undefined,cookies[0]),200).attempts.length,5);eq(await call(`rooms/${room.id}/advance`,{round:5},cookies[0]),409);t.diagnostic(JSON.stringify({environment:'in-process worker handler + SQLite D1 adapter',clients:25,rounds:5,uniqueAnswers:125,duplicateSubmissions:125,requests:requests(),elapsedMs:Math.round(performance.now()-start)}));});
 test('deadline and stale round reject late submissions',async()=>{const {sqlite,call,login}=await setup();const c=await login(0);const r=eq(await call('rooms/create',{},c),200);eq(await call(`rooms/${r.id}/advance`,{round:0},c),200);sqlite.prepare('UPDATE rooms SET deadline=0 WHERE id=?').run(r.id);eq(await call(`rooms/${r.id}/answer`,{round:1,option:'a'},c),409);eq(await call(`rooms/${r.id}/advance`,{round:1},c),200);});
 test('exam: five items, no answer keys before completion, atomic result publication and replay protection',async()=>{const {sqlite,call,login}=await setup();const c=await login(0),d=await login(1);let exam=eq(await call('exams/start',{},c),200);const id=exam.id;eq(await call(`exams/${id}`,undefined,d),404);eq(await call(`exams/${id}/answer`,{position:2,option:'a'},c),409);const seen=new Set();for(let i=1;i<=5;i++){assert.equal(exam.position,i);noKeys(exam.question);assert.ok(!seen.has(exam.question.id));seen.add(exam.question.id);exam=eq(await call(`exams/${id}/answer`,{position:i,option:'a'},c),200);if(i<5){assert.equal(exam.status,'active');assert.equal(Object.hasOwn(exam,'points'),false);assert.equal(eq(await call('me',undefined,c),200).attempts.length,0);const retry=eq(await call(`exams/${id}/answer`,{position:i,option:'b'},c),200);assert.equal(retry.position,i+1);}}assert.equal(exam.status,'finished');assert.equal(exam.points,600);assert.equal(exam.correct,5);eq(await call(`exams/${id}/answer`,{position:5,option:'b'},c),200);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM attempts').get().n,5);});
-test('quota limit fails closed and expired rooms are rejected',async()=>{const {sqlite,call,login}=await setup();const c=await login(0);const r=eq(await call('rooms/create',{},c),200);sqlite.prepare('UPDATE rooms SET created=0 WHERE id=?').run(r.id);eq(await call(`rooms/${r.id}`,undefined,c),410);sqlite.prepare('UPDATE daily_budget SET mutations=250 WHERE player_id=?').run('p0');eq(await call('practice/new',{},c),429);});
+test('normal learning has no daily mutation ceiling; burst pressure and expiry stay fail closed',async()=>{
+ const {sqlite,call,login}=await setup();
+ try{
+  const c=await login(0),other=await login(1);
+  const r=eq(await call('rooms/create',{},c),200);
+  sqlite.prepare('UPDATE rooms SET created=0 WHERE id=?').run(r.id);
+  eq(await call(`rooms/${r.id}`,undefined,c),410);
+  const day=new Date().toISOString().slice(0,10);
+  sqlite.prepare('INSERT INTO daily_budget VALUES(?,?,?)').run('p0',day,250);
+  for(let window=0;window<3;window++){
+   sqlite.prepare('UPDATE authenticated_activity_burst SET window_start=0 WHERE player_id=?').run('p0');
+   for(let i=0;i<45;i++){
+    const p=eq(await call('practice/new',{},c),200);
+    eq(await call('practice/answer',{id:p.id,option:'b'},c),200);
+   }
+  }
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM attempts WHERE player_id=?').get('p0').n,135);
+  assert.equal(sqlite.prepare('SELECT mutations FROM daily_budget WHERE player_id=? AND day=?').get('p0',day).mutations,250);
+  sqlite.prepare('UPDATE authenticated_activity_burst SET window_start=?,mutations=119 WHERE player_id=?').run(Date.now(),'p0');
+  const results=await Promise.all([call('practice/new',{},c),call('practice/new',{},c)]);
+  assert.deepEqual(results.map(x=>x.status).sort(),[200,429]);
+  const denied=results.find(x=>x.status===429);
+  assert.equal(denied.body.code,'ACTIVITY_BURST_PRESSURE');
+  assert.equal(denied.headers.get('retry-after'),'60');
+  eq(await call('practice/new',{},other),200);
+  sqlite.prepare('UPDATE authenticated_activity_burst SET window_start=0 WHERE player_id=?').run('p0');
+  eq(await call('practice/new',{},c),200);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM authenticated_activity_burst WHERE player_id=?').get('p0').n,1);
+ }finally{sqlite.close()}
+});
 test('bounded UTF-8 request body and strict media type',async()=>{const {call,login,env}=await setup();const c=await login(0);eq(await call('practice/new',{category:'a'.repeat(5000)},c),413);eq(await call('practice/new',{category:'α'.repeat(3000)},c),413);eq(await call('practice/new',{},c,{'Content-Type':'application/jsonx'}),415);const r=await worker.fetch(new Request(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':'9999999'},body:'{}'}),env);assert.equal(r.status,413);let pulls=0;const chunks=new ReadableStream({pull(controller){pulls++;controller.enqueue(new Uint8Array(1024));if(pulls>=100)controller.close()}});const streamed=await worker.fetch(new Request(origin+'/api/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:chunks,duplex:'half'}),env);assert.equal(streamed.status,413);assert.ok(pulls<100);});
 test('lifetime totals are not truncated by recent history; unfinished multiplayer XP excluded',async()=>{const {sqlite,call,login}=await setup();const c=await login(0);const insert=sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)');for(let i=0;i<501;i++)insert.run('history-'+i,'p0','q0','a',1,120,i+1);const profile=eq(await call('me',undefined,c),200);assert.equal(profile.attempts.length,500);assert.deepEqual(profile.totals,{attempts:501,correct:501,xp:60120});const room=eq(await call('rooms/create',{},c),200);eq(await call(`rooms/${room.id}/advance`,{round:0},c),200);eq(await call(`rooms/${room.id}/answer`,{round:1,option:'a'},c),200);assert.deepEqual(eq(await call('me',undefined,c),200).totals,profile.totals);});
 test('resume only returns owned live sessions; expired lobby cannot gain members',async()=>{const {sqlite,call,login}=await setup();const a=await login(0),b=await login(1);const room=eq(await call('rooms/create',{},a),200);const exam=eq(await call('exams/start',{},a),200);assert.deepEqual(eq(await call('resume',undefined,a),200),{roomId:room.id,examId:exam.id});assert.deepEqual(eq(await call('resume',undefined,b),200),{roomId:null,examId:null});const view=eq(await call(`exams/${exam.id}`,undefined,a),200);assert.deepEqual(view.question.options,exam.question.options);sqlite.prepare('UPDATE rooms SET created=0 WHERE id=?').run(room.id);sqlite.prepare('UPDATE exams SET expires=0 WHERE id=?').run(exam.id);eq(await call('rooms/join',{id:room.id},b),404);assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM members WHERE room_id=?').get(room.id).n,1);assert.deepEqual(eq(await call('resume',undefined,a),200),{roomId:null,examId:null});});

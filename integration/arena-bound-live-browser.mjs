@@ -48,7 +48,7 @@ async function enroll(i){
   const pageResponse=await p.goto(origin,{waitUntil:'domcontentloaded'});
   assert.equal(new URL(pageResponse.url()).origin,origin);
   await p.locator('#entry-language').selectOption('el');
-  await p.locator('#player-name').fill('Synthetic Arena Probe '+String.fromCharCode(65+i));
+  await p.locator('#player-name').fill('Synthetic Arena Verify '+String.fromCharCode(65+i));
   const pending=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/login'&&r.request().method()==='POST');
   await button(p,'Δημιουργία νέου προφίλ').click();
   const response=await pending;assert.equal(response.status(),200,'synthetic registration failed: '+response.status());
@@ -94,8 +94,12 @@ try {
   await waitFor(()=>Array.from(peer.open).some(s=>!previous.includes(s)),'same browser reconnect',25000);
   peer.expectedDisconnect=false;assert.equal(await me(peer.p),peer.id);assert.equal((await snap(peer.p,code)).code,code);
   await waves(0,25,async i=>{const p=people[i].p;await button(p,'Είμαι έτοιμος/η').click();await button(p,'Έχεις δηλώσει ετοιμότητα').waitFor();});
+  const admission=hp.waitForResponse(r=>new URL(r.url()).pathname==='/api/v8/arena-lobbies/'+code+'/rematch'&&r.request().method()==='POST');
   await button(hp,'Έναρξη αγώνα').click();
-  const active=await snap(hp,code);assert(active.matchId&&active.matchId!==code);
+  const rematch=await admission; assert.equal(rematch.status(),200,'managed match rematch status');
+  const canonical=(await rematch.json()).matchId; assert(canonical&&canonical!==code,'managed rematch identity');
+  let active;
+  await waitFor(async()=>{ active=await snap(hp,code); return active.matchId===canonical; },'managed snapshot caught up after rematch');
   await button(hp,'Άνοιγμα γύρου').waitFor();
   const started=performance.now();const previousPush=people.map(x=>x.pushes);
   const propagated=people.map(async x=>{await heading(x.p,'Γύρος 1').waitFor({timeout:7500});return Math.round(performance.now()-started);});
@@ -114,6 +118,6 @@ try {
   await waves(0,25,async i=>{const g=people[i];assert.equal(await me(g.p),g.id);const s=await snap(g.p,code);assert.equal(s.code,code);assert.equal(s.matchId,active.matchId);});
   checkBudget();
   console.log(JSON.stringify({status:'BROWSER_ACCEPTANCE_PASS',totalContexts:people.length,minimumConcurrent:min,sustainedMs:Date.now()-sustain,p95Ms:propagation[Math.ceil(propagation.length*.95)-1],browserRequests:testRequests,reconnect:true,parallelGate:'Cloudflare rollback, provider database and cleanup remain separate'}));
-} catch(e) {driverExit=1;console.error(String(e.message).split('\n')[0]);}
+} catch(e) {driverExit=1;console.error(String(e.message).split('\n')[0],String(e.stack??'').match(/arena-bound-live-browser\.mjs:[0-9]+:[0-9]+/)?.[0]??'');}
 finally {await Promise.allSettled(ctxs.map(c=>c.close()));await browser.close();}
 process.exitCode=driverExit;

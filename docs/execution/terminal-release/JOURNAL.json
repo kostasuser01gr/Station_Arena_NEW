@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "source": "f9599edaf6744d18ba28ab3767c7fdde03a4e2cd",
+  "behaviorDigest": "8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed",
+  "state": "CANDIDATE_VERIFIED",
+  "transitions": [
+    {
+      "state": "CANDIDATE_VERIFIED",
+      "provider": "github_actions",
+      "evidenceScope": "exact hosted evidence",
+      "source": "f9599edaf6744d18ba28ab3767c7fdde03a4e2cd",
+      "behaviorDigest": "8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed",
+      "previous": null,
+      "observedAt": "2026-12-08T07:48:00Z",
+      "measurement": {
+        "namedChecks": 17,
+        "hostedExactSource": true,
+        "constitutionPassed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+name: Constitutional release governance (no provider writes)
+on:
+  push:
+    branches: [main, 'candidate/**']
+    paths: ['docs/execution/terminal-release/**', '.github/workflows/constitutional-release-governance.yml']
+  pull_request:
+    branches: [main, 'candidate/**']
+    paths: ['docs/execution/terminal-release/**', '.github/workflows/constitutional-release-governance.yml']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prove release state transitions fail closed
+        run: node --test docs/execution/terminal-release/policy.test.mjs
+      - name: Verify candidate journal source against independently read GitHub evidence
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node --input-type=module -e 'import {verifyRepositoryRelease} from "./docs/execution/terminal-release/policy.mjs"; console.log(JSON.stringify(await verifyRepositoryRelease({cwd:process.cwd(),hosted:true})))'
+      - name: Verify frozen source compatibility of proposed governance changes
+        if: github.event_name == 'pull_request'
+        run: node --input-type=module -e 'import {verifyRepositoryRelease} from "./docs/execution/terminal-release/policy.mjs"; console.log(JSON.stringify(await verifyRepositoryRelease({cwd:process.cwd(),hosted:false})))'

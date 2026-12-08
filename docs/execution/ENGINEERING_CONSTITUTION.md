@@ -11,3 +11,10 @@
 **Approved boundaries.** The V2 candidate uses human-approved self-declared participant names, not proof of real-world identity. Twenty-five retained lobby memberships are not 25 renewable active places. The qualified past isolated staging pass is not the successor’s provider acceptance. Administration, Vercel, new resources, live participant tests, payment/billing changes, main merge and deployment are excluded by current scope. Native assistive technology and actual participant behavior are separately unverified. These policies cannot be changed by code alone.
 
 **Closure and exceptions.** Document evidence and limitations in the existing ledger, gate tables and this constitution’s linked records. A successful synthetic candidate is not release admission; stage on the existing supported Cloudflare lifecycle only under separate authority, keeping production D1/DO identities and a compatible paired rollback. No repeat of initial DO migration. Open a previously closed class only on failed invariant, changed dependency, missing material evidence or contradiction. The proof of completion is bounded and source-specific, not a progress percentage.
+
+### Controlled promotion
+
+[The executable release transition policy](terminal-release/README.md) governs
+provider acceptance, production admission and the final seal. The candidate
+receipt alone is not production admission. The repository automation validates
+the policy without holding deployment credentials or changing host permissions.

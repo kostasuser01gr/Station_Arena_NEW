@@ -24,7 +24,7 @@ jobs:
                   return None
           client=urllib.request.build_opener(NeverRedirect)
           def fetch(path, method='GET'):
-              req=urllib.request.Request(origin+path,method=method,headers={'Accept-Encoding':'identity','Accept':'*/*'})
+              req=urllib.request.Request(origin+path,method=method,headers={'Accept-Encoding':'identity','Accept':'*/*','User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'})
               try:
                   with client.open(req,timeout=8) as r:
                       return r.status,r.read(),r.headers
@@ -32,7 +32,7 @@ jobs:
                   return e.code,e.read(),e.headers
           for p,h in assets:
               code,body,headers=fetch(p)
-              assert code==200 and hashlib.sha256(body).hexdigest()==h, f'Asset mismatch: {p} ({code})'
+              assert code==200 and hashlib.sha256(body).hexdigest()==h, f'Asset mismatch: {p} ({code}); server={headers.get("Server")}, cf-ray={bool(headers.get("CF-Ray"))}, cf-mitigated={headers.get("cf-mitigated")}, denied-type={headers.get("Content-Type")}'
               if p=='/':
                   assert headers.get('Content-Security-Policy') and headers.get('X-Content-Type-Options')=='nosniff', 'Missing production security headers'
               print('Verified',p)

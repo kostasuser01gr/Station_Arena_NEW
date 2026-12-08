@@ -26,7 +26,8 @@ test('unknown outcome survives restart and blocks release, new mutation and new 
  const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op());await a.reserve({...op(),state:'INTENT'});
  const restarted=x.create();assert.equal((await restarted.pending({transaction:tx.id})).length,1);
  await assert.rejects(restarted.releaseExecutor(),/unresolved/);await assert.rejects(x.create('c').claimExecutor(),/already held/);
- await restarted.reserveCall(op('stageDatabase','d'));await assert.rejects(restarted.reserve({...op('stageDatabase','d'),state:'INTENT'}),/unresolved/);
+ await assert.rejects(restarted.reserveMutation({...op('stageDatabase','d'),state:'INTENT'}),/unresolved/);
+ assert.equal((await restarted.evidence()).calls.stageDatabase,0);
  await restarted.finish({...op(),state:'RECONCILED',outcome:'NOT_APPLIED'});await restarted.releaseExecutor();
 });
 test('read-only reservations cannot be replenished by a restart',async()=>{

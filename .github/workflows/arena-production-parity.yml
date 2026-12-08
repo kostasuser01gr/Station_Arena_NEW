@@ -1,0 +1,45 @@
+name: Arena production parity
+on:
+  push:
+    branches: [fix/separate-room-match-round]
+    paths: ['.github/workflows/arena-production-parity.yml']
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    if: github.repository == 'kostasuser01gr/Station_Arena_NEW' && github.actor == 'kostasuser01gr' && github.event.head_commit.message == 'Verify the admitted Arena production release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check production release parity without signing in or writing records
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, urllib.error, urllib.request
+          origin='https://station-arena-new.kostasfoskolakis19.workers.dev'
+          assets=[["/assets/index-80OsFrUz.css","638c2925f42335e2ac2764511c8405a0ceb41f3065a9b1733f74eb552adc9d2e"],["/assets/index-BOAhS2o_.js","1005e6635d4c72225b5eff5f1433738f3cfa3a6f899183032c119407e2e5ffb6"],["/favicon.png","e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522"],["/","c8e29d68b9ab9ef1c851b670dd9d419a946f2c256c66ca6a92887f93dea5e7d1"],["/manifest.webmanifest","f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675"],["/offline.html","079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9"],["/pwa-icon-192.png","271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742"],["/pwa-icon-512.png","2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf"],["/sa-offline-sw.js","b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f"]]
+          class NeverRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          client=urllib.request.build_opener(NeverRedirect)
+          def fetch(path, method='GET'):
+              req=urllib.request.Request(origin+path,method=method,headers={'Accept-Encoding':'identity','Accept':'*/*'})
+              try:
+                  with client.open(req,timeout=8) as r:
+                      return r.status,r.read(),r.headers
+              except urllib.error.HTTPError as e:
+                  return e.code,e.read(),e.headers
+          for p,h in assets:
+              code,body,headers=fetch(p)
+              assert code==200 and hashlib.sha256(body).hexdigest()==h, f'Asset mismatch: {p} ({code})'
+              if p=='/':
+                  assert headers.get('Content-Security-Policy') and headers.get('X-Content-Type-Options')=='nosniff', 'Missing production security headers'
+              print('Verified',p)
+          code,body,_=fetch('/api/health')
+          health=json.loads(body)
+          assert code==200 and health.get('status')=='ok' and health.get('application')=='station-arena-new', 'Incorrect health response'
+          code,_,_=fetch('/api/me')
+          assert code==401, 'Anonymous profile request was not rejected'
+          print('PRODUCTION_PARITY_PASS: nine exact frozen assets, security headers, live health and anonymous profile denial; no writes')
+          PY

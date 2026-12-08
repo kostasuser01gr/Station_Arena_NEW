@@ -64,3 +64,23 @@ test('provider composition requires bound control before the provider preflight'
  const ops=composeStagingOperators({port:raw,packages:pkg});
  await assert.rejects(ops.verifyPreflight(tx),/bounded provider operation control required/);assert.equal(touched,0);
 });
+
+test('different mutation identities cannot race while the first journal read awaits',async()=>{
+ let releaseRead,first=true,touches=0;
+ const x=fixture({record:()=>touches++});
+ const pending=x.journal.pending;x.journal.pending=async (...args)=>{if(first){first=false;await new Promise(r=>{releaseRead=r})}return pending(...args)};
+ const started=x.port.stageWorker(tx);
+ await new Promise(r=>setImmediate(r));
+ await assert.rejects(x.port.stageDatabase(tx),/concurrent mutation/);
+ releaseRead();await started;assert.equal(touches,1);assert.equal(x.entries.size,1);
+});
+test('late unit accounting is denied after timeout or return',async()=>{
+ let context;const x=fixture({overrides:{observe:async(t,c)=>{context=c;return {ok:true}}}});
+ await x.port.observe(tx);assert.throws(()=>context.account('d1Operations'),/context closed/);
+});
+test('changed immutable resource scope or budget cannot reach an adapter',async()=>{
+ let touches=0;const x=fixture({record:()=>touches++});
+ await assert.rejects(x.port.observe({...tx,production:{workerId:'other'}}),/scope changed/);
+ await assert.rejects(x.port.observe({...tx,budget:{...tx.budget,d1RowsRead:100}}),/scope changed/);
+ assert.equal(touches,0);
+});

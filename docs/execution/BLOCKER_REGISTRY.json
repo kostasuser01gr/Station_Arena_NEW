@@ -77,7 +77,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence.",
+    "next_eligible_action": "Keep the synthetic hostname closed. Supported exact-ID teardown is documented, but interruption-safe cleanup was not independently established by the read-only one-shot probe. Do not start provider writes without verified recovery or explicit owner acceptance of the bounded residual interruption risk; preserve all cleanup and release gates.",
     "vercel": "CANCELLED_BY_OWNER",
     "current_open_blockers": [
       "POST_ACTIVATION_ROLLBACK_COMPATIBILITY",
@@ -194,7 +194,7 @@
       "hostname_rule": "One conditional temporary public workers.dev hostname, no custom routes, preview/version/deployment aliases, new authentication or production exception. Default off, enable only after isolation checks; disable and verify on every outcome.",
       "staging_configuration": "Dedicated staging Worker with managed and rollback packages, same separately assigned D1 UUID and same staging-local SQLite StationArenaRoomEvents namespace. Bind DB, ASSETS, ROOM_EVENTS and managed mode to the actual verified staging environment. Compare provider IDs with production before initialization; disallow credentials, real records, unresolved IDs and generated rehearsal config.",
       "acceptance": "Real browser WSS smoke then 25 independent sessions for 10 minutes, no scoring, reconnect/recovery and recorded quota usage. Same-state managed-aware rollback/forward, disable hostname, verify cleanup and historical integrity. Keep emergency production and draft PR unchanged until all release gates pass.",
-      "next": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence.",
+      "next": "Keep the synthetic hostname closed. Supported exact-ID teardown is documented, but interruption-safe cleanup was not independently established by the read-only one-shot probe. Do not start provider writes without verified recovery or explicit owner acceptance of the bounded residual interruption risk; preserve all cleanup and release gates.",
       "static_assets_authorization": "Official Workers API: Workers script write for the upload session, then the short-lived upload JWT only for file uploads within the provider session; use the completion token for version upload. A deployed asset path is not yet demonstrated.",
       "alternative_path": "Cloudflare returned 404/12040 (no Workers Builds configuration) for the active Arena Worker; GitHub deployment-preflight uses no provider credentials and performs no writes. No reliance on undocumented or unverified deployment integration.",
       "latest_usage_sample_utc": "2026-12-08T05:45:47Z",
@@ -212,6 +212,56 @@
         "independent_paths": "A one-shot DOT task is a candidate fallback only; cleanup mutations and reliable delivery at a hard deadline have not been independently proven. GitHub preflight has no provider credentials; the older live workflow targets production and is not authorized for this run. Cloudflare temporary claim deployment uses a separate account and temporary credentials, outside scope.",
         "required": "Persist pre-allocation run identity and exact resource identities, verify exclusivity and kill path before publish, independently disable ingress on deadline, compare exact bindings and IDs before deletion, confirm public URL is off and isolated Worker/D1/DO are retired without changing production. Do not retry ambiguous creates blindly or delete by name/prefix only.",
         "browser_acceptance": "Exact managed browser suite uses loopback; old live browser entry is hard-wired to production. Use a staging-scoped 25-context runner, not the old workflow or a loopback pass."
+      },
+      "cleanup_transaction": {
+        "transaction_id": "SA-STAGING-20261208-0550-2E0B58A",
+        "state": "ALLOCATION_NOT_STARTED",
+        "owner": "DOT",
+        "exclusive_lock": "Before allocation, record one owner and run at the current repository head; before enabling, persist the exact account, Worker UUID and its slug mapping, synthetic D1 UUID, staging-local Durable Object namespace ID, archive/hash, live baseline and deadline in the existing private canonical recovery record. Publish only the sanitized state and journal locator in GitHub.",
+        "allocation_intent": {
+          "worker": 1,
+          "d1": 1,
+          "staging_local_do_namespace": 1,
+          "temporary_workers_dev_hostnames": 1,
+          "version_or_preview_aliases": 0
+        },
+        "provider_resource_ids": {
+          "worker": null,
+          "d1": null,
+          "durable_object_namespace": null
+        },
+        "hostname": null,
+        "isolation": {
+          "production_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+          "traffic_percentage": 100,
+          "staging_binding_identity": "NOT_CREATED_OR_VERIFIED"
+        },
+        "validation_deadline_utc": null,
+        "proposed_public_window_minutes": 20,
+        "required_sustained_browser_concurrency_minutes": 10,
+        "cleanup_state": "NOT_APPLICABLE_NO_RESOURCES",
+        "recovery_read_only_rehearsal": {
+          "scheduled_utc": "2026-12-08T05:52:51Z",
+          "observed_utc": "2026-12-08T05:53:48Z",
+          "recorded_start_by_observation": false,
+          "provider_mutation_verified": false,
+          "actual_probe_start_utc": "2026-12-08T05:54:14.023Z",
+          "start_delay_seconds": 83,
+          "canonical_recovery_read": true,
+          "pr_draft": true,
+          "cloudflare_read": true,
+          "production_enabled": true,
+          "worker_write_grant_recorded": true,
+          "d1_write_grant_recorded": true
+        },
+        "recovery": [
+          "Use only the exact transaction ownership proof and stored provider IDs; recover an ambiguous allocation through authenticated creation readback and matching creation evidence, otherwise stop. Never delete on name or prefix alone.",
+          "Fence any further provisioning or hostname enabling. Verify the Worker UUID-to-slug mapping, production exclusions, bindings and no outside references. Disable only that Worker hostname and all staging aliases; read back disabled flags and verify public ingress no longer serves the app.",
+          "Delete the isolated Worker by immutable Worker ID without force, only after confirming the associated namespace is staging-local, disjoint and not shared. Independently verify Worker and that namespace are absent. Treat a permission or transport error as unknown, not as absence.",
+          "Reverify unique synthetic D1 identity and disjointness, then delete only that database UUID. Verify D1 absence and unchanged production version, routing and bindings. Checkpoint each result; skip stages already verified complete."
+        ],
+        "terminal_cleanup_result": "NOT_APPLICABLE_NO_RESOURCES",
+        "decision_required": "Whether to accept a best-effort one-shot DOT backup in addition to immediate active cleanup and manual recovery instructions, acknowledging that after interruption the public synthetic hostname might remain enabled beyond the deadline until authorized recovery succeeds. No waiver of exact identity checks, independent verification, cleanup, or release gates."
       }
     },
     "verified_participant_functional_evidence": {

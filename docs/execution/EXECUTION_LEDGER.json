@@ -2756,7 +2756,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence.",
+    "next_eligible_action": "Keep the synthetic hostname closed. Supported exact-ID teardown is documented, but interruption-safe cleanup was not independently established by the read-only one-shot probe. Do not start provider writes without verified recovery or explicit owner acceptance of the bounded residual interruption risk; preserve all cleanup and release gates.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -2794,7 +2794,8 @@
     "core_provider_execution": {
       "status": "NO_GO_PROVIDER_WRITES",
       "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission",
-      "next": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence."
+      "next": "Keep the synthetic hostname closed. Supported exact-ID teardown is documented, but interruption-safe cleanup was not independently established by the read-only one-shot probe. Do not start provider writes without verified recovery or explicit owner acceptance of the bounded residual interruption risk; preserve all cleanup and release gates.",
+      "cleanup_transaction_record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission.cleanup_transaction"
     }
   }
 }

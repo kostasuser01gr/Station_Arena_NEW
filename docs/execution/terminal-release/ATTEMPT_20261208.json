@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "scope": "constitutional_successor_only",
+  "frozenSource": "f9599edaf6744d18ba28ab3767c7fdde03a4e2cd",
+  "behavioralDigest": "8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed",
+  "governanceCommit": "98b1b8f9eb60a0ba1f516b3763ec622c9646dbae",
+  "hosted": {
+    "application": 48012912848,
+    "workerd": 48012912877,
+    "preflight": 48012912926,
+    "ledger": 48012913007,
+    "exactNamedChecksPassed": 17,
+    "baselineTests": 146,
+    "invariants": 19,
+    "registeredRegressionAssets": 8,
+    "governanceRun": 48015134048,
+    "governanceJob": 147302241926,
+    "governanceCasesPassed": 20,
+    "metadataJob": 48015133861
+  },
+  "artifactSha256": {
+    "managed": "3e7a2e0da6c7bf788936d7327900e917449ff0198d06b2417c7ca8ba73dd376f",
+    "pairedRollback": "c6e836d5872e8e3732a6fddf3a9c0389ce6f36fc5518414336b5a463ad1e4487"
+  },
+  "isolatedCloudflare": {
+    "approvedTransactions": 1,
+    "executedTransactions": 1,
+    "providerModuleDigestMatches": true,
+    "initialLifecycle": "One-time SQLite creation with migrations; isolated Worker, D1 and DO",
+    "initialConcurrentBrowserSessions": 25,
+    "firstWssVerified": true,
+    "foregroundP95ThresholdMetBeforeSustain": true,
+    "exactP95": "NOT_RETAINED",
+    "targetMs": 600000,
+    "outcome": "FAIL_EARLY_WEBSOCKET_DISCONNECT",
+    "failureTimeUtc": "2026-12-08T08:10:54.528Z",
+    "rootCause": "UNDETERMINED",
+    "isolatedScoringRows": 0,
+    "cleanup": "VERIFIED_BY_PROVIDER_ABSENCE_AND_PUBLIC_404"
+  },
+  "production": {
+    "priorVersion": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+    "priorDeployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+    "unchanged": true,
+    "trafficPercent": 100,
+    "scopedHistoricalFingerprintsEqual": true,
+    "productionRecordWrites": 0,
+    "mainUnchanged": "6db3e7cea77a959cdfd597d8cc4489cd7178fb83"
+  },
+  "decision": "NO_GO",
+  "furthestPhase": "PROVIDER_ACCEPTANCE_PENDING",
+  "notWaived": [
+    "post-sustain browser refresh and persistence",
+    "successor-specific live regression set after sustain",
+    "same-state successor rollback and forward",
+    "new production deploy, smoke and parity",
+    "main sync"
+  ],
+  "continuation": "The one authorized staging transaction was consumed and retired. Before a separately authorized attempt, validate a direct GitHub-hosted runner with per-socket close and timing telemetry; keep absolute zero cost, isolation and 25/600s gates. Do not retry production automatically."
+}

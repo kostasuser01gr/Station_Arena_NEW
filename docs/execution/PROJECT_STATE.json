@@ -563,5 +563,14 @@
     "ref": "candidate/constitutional-v2-20261208",
     "release_admission": "NO_GO",
     "historical_records_are_not_current_admission": true
+  },
+  "constitutional_successor_transition": {
+    "record": "docs/execution/terminal-release/ATTEMPT_20261208.json",
+    "retains_candidate_as_historical": true,
+    "current_live_acceptance": "FAILED_TEN_MINUTE_CONCURRENCY",
+    "release_admission": "NO_GO",
+    "production_unchanged": true,
+    "main_unchanged": true,
+    "retired_staging": true
   }
 }

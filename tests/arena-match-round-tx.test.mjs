@@ -285,3 +285,64 @@ test('managed transition submits one journal statement and writes one exact oper
  assert.equal(planned,1);
  assert.equal(sql.prepare("SELECT count(*) n FROM room_events WHERE room_id=? AND operation=?").get(matchId,'arena-round:'+op(1)).n,1);
 });
+
+test('cutoff rematch rejects outsiders and coalesces competing owner operations without historical mutation',async t=>{
+ const {db,sql,ready}=fixture();t.after(()=>sql.close());
+ const cutoff=NOW-86400000;
+ sql.prepare("UPDATE rooms SET status='active',round=1,deadline=? WHERE id=?").run(cutoff,code);
+ const oldRoom=sql.prepare('SELECT * FROM rooms WHERE id=?').get(code);
+ const oldAttempts=sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code);
+ assert.equal(await adoptLegacyLobby(db,ctx('p0',NOW-1)),null);
+ assert.ok(await adoptLegacyLobby(db,ctx('host',NOW-1)));
+ await ready(NOW-1,1);
+ const first={...ctx('host'),revision:0,matchId,operationId:op(80)};
+ const second={...first,matchId:'c'.repeat(24),operationId:op(81)};
+ assert.deepEqual(await startRematch(db,{...first,...ctx('p0')}),{ok:false,code:'NOT_READY_OR_STALE'});
+ assert.deepEqual(await startRematch(db,{...first,...ctx('guest')}),{ok:false,code:'NOT_READY_OR_STALE'});
+ assert.deepEqual(await startRematch(db,{...first,...ctx('host',NOW-1)}),{ok:false,code:'NOT_READY_OR_STALE'});
+ assert.equal(sql.prepare('SELECT state FROM arena_matches WHERE id=?').get(code).state,'playing');
+ const attempted=await Promise.all([startRematch(db,first),startRematch(db,second)]);
+ assert.equal(attempted.filter(result=>result.ok).length,1);
+ const winner=attempted[0].ok?first:second;
+ assert.deepEqual(await startRematch(db,winner),{ok:true,roomCode:code,matchId:winner.matchId});
+ assert.deepEqual(await startRematch(db,{...winner,matchId:'d'.repeat(24)}),{ok:false,code:'OPERATION_CONFLICT'});
+ assert.equal(sql.prepare("SELECT count(*) n FROM arena_matches WHERE lobby_code=? AND state='playing'").get(code).n,1);
+ assert.equal(sql.prepare('SELECT count(*) n FROM arena_match_operations WHERE lobby_code=?').get(code).n,1);
+ assert.equal(sql.prepare('SELECT count(*) n FROM rooms').get().n,2);
+ assert.deepEqual(sql.prepare('SELECT * FROM rooms WHERE id=?').get(code),oldRoom);
+ assert.deepEqual(sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code),oldAttempts);
+});
+
+test('journal write failure atomically rolls back question replacement and receipt; same op retries exactly once',async t=>{
+ const {sql,tr,ready,start}=fixture();t.after(()=>sql.close());
+ await start();
+ const initial=await tr('open',0,0,90,NOW+1,'host','q1');
+ assert.equal(initial.phase,'open');
+ sql.prepare("UPDATE questions SET enabled=0 WHERE id='q1'").run();
+ assert.equal((await tr('deadline',1,1,91,initial.deadline,'guest')).phase,'paused');
+ const now=initial.deadline+1;
+ await ready(now,3);
+ assert.deepEqual(await tr('resume',1,1,92,now,'guest','q2'),{ok:false,code:'TRANSITION_REFUSED'});
+ const before=sql.prepare('SELECT * FROM rooms WHERE id=?').get(matchId);
+ const oldRound=sql.prepare('SELECT * FROM arena_match_round_lifecycle WHERE match_id=?').get(matchId);
+ const oldJournal=sql.prepare('SELECT * FROM room_events WHERE room_id=? ORDER BY revision').all(matchId);
+ sql.exec("CREATE TRIGGER reject_test_journal BEFORE INSERT ON room_events BEGIN SELECT raise(ABORT,'test journal rollback'); END");
+ await assert.rejects(tr('resume',1,1,92,now,'host','q2'),/test journal rollback/);
+ assert.deepEqual(sql.prepare('SELECT * FROM rooms WHERE id=?').get(matchId),before);
+ assert.deepEqual(sql.prepare('SELECT * FROM arena_match_round_lifecycle WHERE match_id=?').get(matchId),oldRound);
+ assert.equal(sql.prepare('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1').get(matchId).question_id,'q1');
+ assert.deepEqual(sql.prepare('SELECT * FROM room_events WHERE room_id=? ORDER BY revision').all(matchId),oldJournal);
+ assert.equal(sql.prepare("SELECT count(*) n FROM arena_match_round_operations WHERE operation_id=?").get(op(92)).n,0);
+ sql.exec('DROP TRIGGER reject_test_journal');
+ const requests=await Promise.all(Array.from({length:8},()=>tr('resume',1,1,92,now,'host','q2')));
+ assert.ok(requests.every(result=>result.ok&&result.round===1&&result.generation===2));
+ assert.deepEqual(sql.prepare('SELECT next_generation,applied FROM arena_match_round_operations WHERE operation_id=?').get(op(92)),
+  Object.assign(Object.create(null),{next_generation:2,applied:1}));
+ assert.equal(sql.prepare('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1').get(matchId).question_id,'q2');
+ const journal=sql.prepare('SELECT operation,revision FROM room_events WHERE room_id=? ORDER BY revision').all(matchId);
+ assert.equal(journal.length,oldJournal.length+1);
+ assert.equal(journal.at(-1).operation,'arena-round:'+op(92));
+ assert.equal(journal.at(-1).revision,oldJournal.at(-1).revision+1);
+ assert.equal(sql.prepare('SELECT count(*) n FROM attempts WHERE room_id=?').get(matchId).n,0);
+ assert.equal(sql.prepare('PRAGMA foreign_key_check').all().length,0);
+});

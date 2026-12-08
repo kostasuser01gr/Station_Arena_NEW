@@ -1,7 +1,7 @@
 name: Execution ledger integrity
 on:
   push:
-    branches: [main]
+    branches: [main, 'candidate/**']
     paths:
       - 'docs/execution/**'
       - '.github/workflows/execution-ledger.yml'
@@ -9,11 +9,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: station-arena-execution-ledger
+  group: station-arena-execution-ledger-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/candidate/'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:

@@ -1,0 +1,292 @@
+{
+  "schema_version": 2,
+  "repository": "kostasuser01gr/Station_Arena_NEW",
+  "constraints": {
+    "maximum_additional_eur": 0,
+    "paid_services": false,
+    "main_merge": false,
+    "production_mutation": false,
+    "cloudflare_provisioning": false
+  },
+  "requirements": [
+    {
+      "id": "REQ-IDENTITY",
+      "invariants": [
+        "INV-IDENTITY"
+      ]
+    },
+    {
+      "id": "REQ-SESSION",
+      "invariants": [
+        "INV-SESSION"
+      ]
+    },
+    {
+      "id": "REQ-RECOVERY",
+      "invariants": [
+        "INV-RECOVERY"
+      ]
+    },
+    {
+      "id": "REQ-PRACTICE",
+      "invariants": [
+        "INV-PRACTICE"
+      ]
+    },
+    {
+      "id": "REQ-EXAM",
+      "invariants": [
+        "INV-EXAM"
+      ]
+    },
+    {
+      "id": "REQ-LEARNING",
+      "invariants": [
+        "INV-LEARNING"
+      ]
+    },
+    {
+      "id": "REQ-SCORING",
+      "invariants": [
+        "INV-SCORING"
+      ]
+    },
+    {
+      "id": "REQ-HISTORY",
+      "invariants": [
+        "INV-HISTORY"
+      ]
+    },
+    {
+      "id": "REQ-WORKSPACE",
+      "invariants": [
+        "INV-WORKSPACE"
+      ]
+    },
+    {
+      "id": "REQ-LOBBY",
+      "invariants": [
+        "INV-LOBBY"
+      ]
+    },
+    {
+      "id": "REQ-PRESENCE",
+      "invariants": [
+        "INV-PRESENCE"
+      ]
+    },
+    {
+      "id": "REQ-MATCH",
+      "invariants": [
+        "INV-MATCH"
+      ]
+    },
+    {
+      "id": "REQ-TRANSPORT",
+      "invariants": [
+        "INV-TRANSPORT"
+      ]
+    },
+    {
+      "id": "REQ-DATA",
+      "invariants": [
+        "INV-DATA"
+      ]
+    },
+    {
+      "id": "REQ-PWA",
+      "invariants": [
+        "INV-PWA"
+      ]
+    },
+    {
+      "id": "REQ-SECURITY",
+      "invariants": [
+        "INV-SECURITY"
+      ]
+    },
+    {
+      "id": "REQ-A11Y",
+      "invariants": [
+        "INV-A11Y"
+      ]
+    },
+    {
+      "id": "REQ-RESOURCE",
+      "invariants": [
+        "INV-RESOURCE"
+      ]
+    },
+    {
+      "id": "REQ-RELEASE",
+      "invariants": [
+        "INV-RELEASE"
+      ]
+    }
+  ],
+  "mandatory_checks": [
+    {
+      "id": "POLICY",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Verify constitutional invariants and negative controls",
+      "test_path": "tests/engineering-constitution.test.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "MANIFEST",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Require authoritative source and verify hashes",
+      "test_path": "docs/SOURCE_MANIFEST.json",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "UNIT",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Backend regression tests",
+      "test_path": "tests/arena-match-round-tx.test.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "TYPE",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Semantic typecheck",
+      "test_path": "tsconfig.json",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "BUILD",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Production build",
+      "test_path": "vite.config.ts",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "BROWSER",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Browser integration on synthetic data",
+      "test_path": "tests/browser.e2e.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "SETTINGS",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Settings forced-colors accessibility (Chromium, isolated)",
+      "test_path": "tests/settings-forced-colors.e2e.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "RT-BROWSER",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Realtime browser integration (Chromium and WebKit, isolated)",
+      "test_path": "integration/realtime-browser.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "MANAGED-BROWSER",
+      "workflow": ".github/workflows/ci.yml",
+      "job": "validate",
+      "step": "Managed match and bilingual presentation (isolated)",
+      "test_path": "integration/arena-managed-browser.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "WORKERD",
+      "workflow": ".github/workflows/workerd.yml",
+      "job": "verify",
+      "step": "Test real workerd simulator and D1 binding on synthetic fixtures",
+      "test_path": "integration/workerd.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "EVENTS",
+      "workflow": ".github/workflows/workerd.yml",
+      "job": "verify",
+      "step": "Verify realtime event transport and failure recovery (isolated Workerd)",
+      "test_path": "integration/realtime-worker.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "MIGRATION",
+      "workflow": ".github/workflows/workerd.yml",
+      "job": "verify",
+      "step": "Fetch exact historical rollback baseline and rehearse additive schema",
+      "test_path": "integration/arena-schema-rollback.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "MANAGED-25",
+      "workflow": ".github/workflows/workerd.yml",
+      "job": "verify",
+      "step": "Validate isolated permanent match lifecycle and 25-client coexistence",
+      "test_path": "integration/arena-model-workerd.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "ROLLBACK",
+      "workflow": ".github/workflows/workerd.yml",
+      "job": "verify",
+      "step": "Rehearse managed rollback and forward recovery (isolated Workerd)",
+      "test_path": "integration/arena-managed-rollback-workerd.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "RESOURCES",
+      "workflow": ".github/workflows/workerd.yml",
+      "job": "verify",
+      "step": "Compare exact D1 query plans and row counts with 25 isolated clients",
+      "test_path": "integration/resource-query-workerd.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "PREFLIGHT",
+      "workflow": ".github/workflows/deployment-preflight.yml",
+      "job": "dry-run",
+      "step": "Validate exact release configuration without Cloudflare credentials or provisioning",
+      "test_path": "cloudflare.arena-candidate.config.ts",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    },
+    {
+      "id": "PAIR",
+      "workflow": ".github/workflows/deployment-preflight.yml",
+      "job": "dry-run",
+      "step": "Validate paired managed rollback artifact (no credentials or provisioning)",
+      "test_path": "worker/arena-rollback-gateway.mjs",
+      "environment": "github_hosted_synthetic",
+      "event": "push"
+    }
+  ],
+  "required_regressions": [
+    "REG-LEGACY-EXPIRY",
+    "REG-WITHDRAWN-ROUND",
+    "REG-ROUND-JOURNAL",
+    "REG-LOBBY-BOUNDARY",
+    "REG-FORCED-COLORS",
+    "REG-MANAGED-ROLLBACK",
+    "REG-API-MALFORMED",
+    "REG-EXACT-LOBBY-RECOVERY"
+  ]
+}

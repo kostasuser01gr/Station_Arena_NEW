@@ -1,0 +1,41 @@
+{
+  "scope": "isolated_candidate",
+  "ref": "candidate/constitutional-v2-20261208",
+  "behavioral_source_digest": "8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed",
+  "frozen_patch_sha256": "c319d1562dd1c673f54ac221e371845fd2d1611a97a6bb9a1a44a135071e3dde",
+  "release": {
+    "status": "NO_GO",
+    "production_authorized": false,
+    "main_merge_authorized": false
+  },
+  "dimensions": {
+    "implementation": "PREPARED",
+    "test_execution": "PENDING",
+    "test_adequacy": "QUALIFIED_BOUNDED",
+    "source_compatibility": "BEHAVIORAL_DIGEST_MATCHED",
+    "provider_verification": "NOT_EXECUTED",
+    "production_verification": "NOT_AUTHORIZED",
+    "authorization": "CANDIDATE_ONLY",
+    "residual_risk": "DISCLOSED",
+    "release_admission": "NO_GO"
+  },
+  "outstanding": [
+    {
+      "id": "PRODUCTION_AUTHORIZATION",
+      "status": "NOT_AUTHORIZED"
+    },
+    {
+      "id": "SUCCESSOR_PROVIDER_ACCEPTANCE",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "REAL_RETURNING_PARTICIPANT",
+      "status": "NOT_OBSERVED"
+    },
+    {
+      "id": "NATIVE_ASSISTIVE_TECHNOLOGY",
+      "status": "NOT_AUTOMATABLE"
+    }
+  ],
+  "hosted_evidence": []
+}

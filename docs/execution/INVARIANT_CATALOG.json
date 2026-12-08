@@ -1,0 +1,334 @@
+{
+  "schema_version": 2,
+  "invariants": [
+    {
+      "id": "INV-IDENTITY",
+      "preconditions": "Valid name or existing verified session",
+      "valid_states": "Distinct permanent profile, recognized Greek/Latin alias where eligible",
+      "permitted_transitions": "Create first open profile or recover an existing authorized identity",
+      "prohibited_transitions": "Merging by display name or impersonating a real participant in tests",
+      "postconditions": "Stable immutable ID and no duplicate on retry",
+      "failure": "Reject unknown/replayed unauthorized metadata; no cross-profile data",
+      "recovery": "Existing verified session or recovery credential; no display-name guessing",
+      "liveness": "Eligible participant can start independently",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "WORKERD"
+      ],
+      "limitations": "Self-declared name is not proof of a person."
+    },
+    {
+      "id": "INV-SESSION",
+      "preconditions": "Valid server-issued session and active profile",
+      "valid_states": "Active, invalid, expired, logged out",
+      "permitted_transitions": "Recognize and renew only the same active profile",
+      "prohibited_transitions": "Expired or other-profile session grants access",
+      "postconditions": "Session scope persists with no identity replacement",
+      "failure": "Fail closed on stale credentials",
+      "recovery": "Return through existing valid session or recovery",
+      "liveness": "Transient failures do not force a new identity",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "WORKERD"
+      ],
+      "limitations": "No real returning participant observed for successor."
+    },
+    {
+      "id": "INV-RECOVERY",
+      "preconditions": "Valid existing participant credential",
+      "valid_states": "No recovery, requested, consumed or invalid",
+      "permitted_transitions": "Authorized optional recovery with scoped revocation",
+      "prohibited_transitions": "Sending a credential in an evidence artifact or creating a duplicate",
+      "postconditions": "Correct history and identity preserved",
+      "failure": "Reject invalid credential without private data",
+      "recovery": "Retry via verified profile with existing flow",
+      "liveness": "Cross-device continuity conditional on secret or valid session",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "MANAGED-BROWSER"
+      ],
+      "limitations": "No production recovery exercised."
+    },
+    {
+      "id": "INV-PRACTICE",
+      "preconditions": "Valid profile and selectable question",
+      "valid_states": "Idle, active, answered, unavailable",
+      "permitted_transitions": "Start only an eligible question and score eligible answer once",
+      "prohibited_transitions": "Grading newly disabled question or rewriting a committed attempt",
+      "postconditions": "Result stable under duplicate operations",
+      "failure": "Typed withdrawal or safe conflict with no new score",
+      "recovery": "Choose a different eligible question; keep older record",
+      "liveness": "Nonempty eligible bank allows progress",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "WORKERD"
+      ],
+      "limitations": "No claim that all policy-specific paths are interchangeable."
+    },
+    {
+      "id": "INV-EXAM",
+      "preconditions": "Valid profile and sufficient eligible unique items",
+      "valid_states": "Pending, active, terminal, unavailable",
+      "permitted_transitions": "Start complete eligible set and progress with immutable accepted answers",
+      "prohibited_transitions": "Persisting partial exam or changing already-accepted result",
+      "postconditions": "Existing score/history remains stable",
+      "failure": "Safe typed withdrawal/controlled restart when policy permits",
+      "recovery": "Use the approved restart or expiry path, not historical reset",
+      "liveness": "Eligible items and valid session allow continuation",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "WORKERD"
+      ],
+      "limitations": "No broadened exam restart policy by default."
+    },
+    {
+      "id": "INV-LEARNING",
+      "preconditions": "Valid identity and eligible category/question",
+      "valid_states": "Available, empty, complete",
+      "permitted_transitions": "Plan and select from active curriculum, render empty safely",
+      "prohibited_transitions": "Deliver disabled answers or expose private bank",
+      "postconditions": "Preserve progress and independent locale",
+      "failure": "No crash or unauthorized fallback",
+      "recovery": "Return to safe list when bank exhausted",
+      "liveness": "An eligible bank allows continuation",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "WORKERD"
+      ],
+      "limitations": "Educational approval is externally governed."
+    },
+    {
+      "id": "INV-SCORING",
+      "preconditions": "Authorized answer, current task/round and eligible question",
+      "valid_states": "Unscored, committed, already answered, rejected",
+      "permitted_transitions": "Atomic grade once and replay exact receipt",
+      "prohibited_transitions": "Duplicate score or mutation after stale/expired generation",
+      "postconditions": "Immutable attempts and stable XP aggregation",
+      "failure": "No score on incomplete or stale operation",
+      "recovery": "Read committed receipt or choose allowed next action",
+      "liveness": "A valid accepted submission can progress",
+      "verification": [
+        "UNIT",
+        "WORKERD",
+        "MANAGED-25",
+        "ROLLBACK"
+      ],
+      "limitations": "No live scoring run authorized."
+    },
+    {
+      "id": "INV-HISTORY",
+      "preconditions": "Viewer owns or is authorized to see scoped data",
+      "valid_states": "Empty, populated, legacy uncached",
+      "permitted_transitions": "Read canonical attempts and use authoritative fallback",
+      "prohibited_transitions": "Regrade historical scores or leak a cohort",
+      "postconditions": "History survives rematch and rollback",
+      "failure": "A partial widget failure does not hide unrelated profile data",
+      "recovery": "Retry scoped reads without editing history",
+      "liveness": "Populated valid data remains retrievable",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "ROLLBACK"
+      ],
+      "limitations": "No personal provider data exposed."
+    },
+    {
+      "id": "INV-WORKSPACE",
+      "preconditions": "Valid session and cohort/membership",
+      "valid_states": "Member, outsider, optional widgets unavailable",
+      "permitted_transitions": "Read authorized shared workspace only",
+      "prohibited_transitions": "Outsider gains team or personal information",
+      "postconditions": "Distinct team state without personal leakage",
+      "failure": "Deny nonmembers, isolate optional failures",
+      "recovery": "Reconnect/reload same workspace",
+      "liveness": "Scope holds through restart",
+      "verification": [
+        "UNIT",
+        "BROWSER",
+        "WORKERD"
+      ],
+      "limitations": "Audit does not certify external admin."
+    },
+    {
+      "id": "INV-LOBBY",
+      "preconditions": "Authorized member or eligible newcomer",
+      "valid_states": "Persistent lobby, 25 retained memberships, member return",
+      "permitted_transitions": "Register under cap or rejoin by same identity",
+      "prohibited_transitions": "Evict inactive member or infer slot from none-ready",
+      "postconditions": "Stable room and code; count retained memberships separately",
+      "failure": "Reject newcomer at cap without disclosure",
+      "recovery": "Existing validated member may return, including after presence expiry",
+      "liveness": "Returning member not blocked by cap",
+      "verification": [
+        "UNIT",
+        "MANAGED-25",
+        "MANAGED-BROWSER"
+      ],
+      "limitations": "Recyclable active seats require separate policy."
+    },
+    {
+      "id": "INV-PRESENCE",
+      "preconditions": "Authorized member and live lease",
+      "valid_states": "Absent, active, ready, stale, departed",
+      "permitted_transitions": "Lease and readiness accrue only to current live backing session",
+      "prohibited_transitions": "Stale readiness grants authority or vetoes succession",
+      "postconditions": "Readiness and active participation remain distinct",
+      "failure": "Ignore stale clocks/events safely",
+      "recovery": "Reconnect with authoritative snapshot or validated succession",
+      "liveness": "A live eligible owner can proceed",
+      "verification": [
+        "UNIT",
+        "EVENTS",
+        "MANAGED-25"
+      ],
+      "limitations": "Actual employee/device transition not tested."
+    },
+    {
+      "id": "INV-MATCH",
+      "preconditions": "Authorized room and current revision/generation",
+      "valid_states": "Legacy active or expired, managed open, paused, review",
+      "permitted_transitions": "Expiry retires wrapper only; one rematch; replace withdrawn empty question safely",
+      "prohibited_transitions": "Two active matches, deadline-only advance, destructive rewrite",
+      "postconditions": "Same room code; only accepted transitions leave one event",
+      "failure": "No replacement safely pauses; inactive legacy wrapper does not block eligible rematch",
+      "recovery": "Resume exact unanswered round or explicit progress in review",
+      "liveness": "Legitimately eligible rematch progresses after cutoff",
+      "verification": [
+        "UNIT",
+        "MANAGED-25",
+        "MANAGED-BROWSER"
+      ],
+      "limitations": "No active production rooms changed."
+    },
+    {
+      "id": "INV-TRANSPORT",
+      "preconditions": "Accepted channel/session and authoritative revision",
+      "valid_states": "Online, offline, reconnected, obsolete generation",
+      "permitted_transitions": "Order/dedup notifications; recover exact room after interruption",
+      "prohibited_transitions": "Older response replaces newer session, or offline write silently repeats",
+      "postconditions": "One journal event per operation; data stays authoritative",
+      "failure": "Malformed frames and transient offline transport separated from JS errors",
+      "recovery": "Reload storage loss without switching lobby",
+      "liveness": "Eventually reconnect under viable network",
+      "verification": [
+        "EVENTS",
+        "RT-BROWSER",
+        "MANAGED-25",
+        "MANAGED-BROWSER"
+      ],
+      "limitations": "Synthetic timings are not provider latency."
+    },
+    {
+      "id": "INV-DATA",
+      "preconditions": "Consistent ownership and schema",
+      "valid_states": "Populated, empty, legacy, managed",
+      "permitted_transitions": "Atomic writes with constraints; additive migration and safe rollback",
+      "prohibited_transitions": "Partial transaction, duplicate result or historical regrade",
+      "postconditions": "FK/history/fence integrity preserved",
+      "failure": "Reject orphan, rollback denied transactions",
+      "recovery": "Recover with paired runtime and preserved durable state",
+      "liveness": "A valid release can recover after managed writes",
+      "verification": [
+        "MIGRATION",
+        "ROLLBACK",
+        "PAIR",
+        "WORKERD"
+      ],
+      "limitations": "No provider-specific rollback of successor."
+    },
+    {
+      "id": "INV-PWA",
+      "preconditions": "First load or retained app shell",
+      "valid_states": "Online, offline, stale assets, updated assets",
+      "permitted_transitions": "Fail safely, reconnect, preserve non-sensitive continuity",
+      "prohibited_transitions": "Display private data in shared cache or fabricate success",
+      "postconditions": "Correct locale and session scope after refresh",
+      "failure": "Offline read or transport failure explicit",
+      "recovery": "Reconnect service worker/shell without losing authoritative identity",
+      "liveness": "Valid network enables update and reload",
+      "verification": [
+        "BROWSER",
+        "MANAGED-BROWSER",
+        "BUILD"
+      ],
+      "limitations": "Native device/screen-reader certification not claimed."
+    },
+    {
+      "id": "INV-SECURITY",
+      "preconditions": "Same-origin validated request and scoped actor",
+      "valid_states": "Trusted, expired, outsider, denied",
+      "permitted_transitions": "Read/write only server-authorized participant state",
+      "prohibited_transitions": "Testing actual participants or disclosing private evidence",
+      "postconditions": "State remains confidential and server-authoritative",
+      "failure": "Stable errors and no unauthorized mutation",
+      "recovery": "Clean authorized retry only",
+      "liveness": "Normal valid member flow remains available",
+      "verification": [
+        "UNIT",
+        "WORKERD",
+        "RT-BROWSER",
+        "PREFLIGHT"
+      ],
+      "limitations": "Not a formal security audit."
+    },
+    {
+      "id": "INV-A11Y",
+      "preconditions": "Supported UI is rendered in a tested configuration",
+      "valid_states": "Greek/English, mobile/desktop, color modes, keyboard",
+      "permitted_transitions": "Render readable names/text/focus and non-blocking status",
+      "prohibited_transitions": "Declare all WCAG/AT from partial automated coverage",
+      "postconditions": "Reported actual computed contrast and valid keyboard focus",
+      "failure": "Record incomplete and untested states separately",
+      "recovery": "Reopen route or normal keyboard navigation",
+      "liveness": "Keyboard actions remain usable without pointer",
+      "verification": [
+        "SETTINGS",
+        "BROWSER",
+        "MANAGED-BROWSER"
+      ],
+      "limitations": "Forced-colors automated Chromium sample; native AT required separately."
+    },
+    {
+      "id": "INV-RESOURCE",
+      "preconditions": "Equivalent workload with bounded caps",
+      "valid_states": "Normal synthetic, retry, lagged ingress",
+      "permitted_transitions": "Avoid redundant SQL and reuse existing device computation",
+      "prohibited_transitions": "Unbounded retries, new recurring traffic or budget change",
+      "postconditions": "Bounded reads/writes; no billing inference from synthetic counts",
+      "failure": "Resource-sensitive failure remains recoverable",
+      "recovery": "Backoff or read stable state",
+      "liveness": "Viable resources permit continuation",
+      "verification": [
+        "RESOURCES",
+        "MANAGED-25"
+      ],
+      "limitations": "Production bill and latency not established by this fixture."
+    },
+    {
+      "id": "INV-RELEASE",
+      "preconditions": "Authorized provider release and verified source identity",
+      "valid_states": "Candidate, synthetically verified, separately admitted",
+      "permitted_transitions": "Only scoped evidence may advance a gate",
+      "prohibited_transitions": "Main merge or deployment under candidate-only authorization",
+      "postconditions": "Immutable candidate, no provider mutation, outstanding risks explicit",
+      "failure": "Missing/stale/skipped evidence blocks claim",
+      "recovery": "Rerun named checks on relevant source; controlled release later",
+      "liveness": "Valid source can complete hosted qualification, not auto-release",
+      "verification": [
+        "POLICY",
+        "MANIFEST",
+        "TYPE",
+        "BUILD",
+        "PREFLIGHT",
+        "PAIR"
+      ],
+      "limitations": "Provider and owner activation gates remain open."
+    }
+  ]
+}

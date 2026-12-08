@@ -1,20 +1,63 @@
 name: Cloudflare runtime compatibility
 on:
+  # The same bounded inputs queue all three mandatory evidence jobs.
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206, fix/separate-room-match-round]
+    branches: [main, 'candidate/**']
     paths:
-      - 'integration/workerd.mjs'
-      - 'integration/resource-query-workerd.mjs'
-      - 'integration/team-cohort-resource-workerd.mjs'
-      - 'integration/realtime-worker.mjs'
-      - 'integration/realtime-compare.mjs'
-      - 'integration/realtime-production.mjs'
-      - 'integration/realtime-production-fixture.mjs'
-      - 'docs/SOURCE_MANIFEST.json'
-      - 'scripts/private-content-import.mjs'
+      - '.github/workflows/ci.yml'
       - '.github/workflows/workerd.yml'
+      - '.github/workflows/deployment-preflight.yml'
+      - '.github/workflows/execution-ledger.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'cloudflare*.config.ts'
+      - 'src/**'
+      - 'public/**'
       - 'worker/**'
       - 'migrations/**'
+      - 'deployment/**'
+      - 'integration/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'docs/DEPLOYMENT_CONTRACT.md'
+      - 'docs/execution/constitution*'
+      - 'docs/execution/CONSTITUTION_POLICY.json'
+      - 'docs/execution/INVARIANT_CATALOG.json'
+      - 'docs/execution/REGRESSION_CATALOG.json'
+      - 'docs/execution/verify.mjs'
+  pull_request:
+    branches: [main, 'candidate/**']
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/workerd.yml'
+      - '.github/workflows/deployment-preflight.yml'
+      - '.github/workflows/execution-ledger.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'cloudflare*.config.ts'
+      - 'src/**'
+      - 'public/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'deployment/**'
+      - 'integration/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'docs/DEPLOYMENT_CONTRACT.md'
+      - 'docs/execution/constitution*'
+      - 'docs/execution/CONSTITUTION_POLICY.json'
+      - 'docs/execution/INVARIANT_CATALOG.json'
+      - 'docs/execution/REGRESSION_CATALOG.json'
+      - 'docs/execution/verify.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,7 +66,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.event.repository.private == false
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/heads/candidate/'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -41,25 +87,25 @@ jobs:
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/workerd.mjs
-      - name: Validate actual production event transport and failure recovery (synthetic only)
+      - name: Verify realtime event transport and failure recovery (isolated Workerd)
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/realtime-production.mjs
       - name: Fetch exact historical rollback baseline and rehearse additive schema
-        if: github.ref_name == 'fix/separate-room-match-round'
         run: |
           git fetch --no-tags --depth=1 origin 4538a10505de03dbdd7541fe577d45ba1d91e20d
           node integration/arena-schema-rollback.mjs
       - name: Validate isolated permanent match lifecycle and 25-client coexistence
-        if: github.ref_name == 'fix/separate-room-match-round'
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/arena-model-workerd.mjs
+          node integration/core-v82-open.mjs
+      - name: Rehearse managed rollback and forward recovery (isolated Workerd)
+        run: |
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/arena-managed-rollback-workerd.mjs
           SA_ARENA_TEST_PREVIEW_LOOPBACK=1 node integration/arena-managed-rollback-workerd.mjs
-          node integration/core-v82-open.mjs
       - name: Compare exact D1 query plans and row counts with 25 isolated clients
-        if: github.ref_name == 'fix/separate-room-match-round'
         run: |
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           node integration/resource-query-workerd.mjs

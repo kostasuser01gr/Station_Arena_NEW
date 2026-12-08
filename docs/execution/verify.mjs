@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {verifyConstitution} from './constitution.mjs';
 const names=["PROJECT_STATE","REQUIREMENTS_MATRIX","EXECUTION_LEDGER","ACCEPTANCE_GATES","DEPENDENCY_GRAPH","BLOCKER_REGISTRY","VALIDATION_REPORT","DEPLOYMENT_STATUS","COST_CONSTRAINTS","NEXT_EXECUTION"];
 const r=Object.fromEntries(names.map(n=>[n,JSON.parse(readFileSync(new URL(n+'.json',import.meta.url),'utf8'))]));
 const tasks=r.REQUIREMENTS_MATRIX.requirements;
@@ -17,4 +18,5 @@ assert.deepEqual(r.BLOCKER_REGISTRY.blockers.map(b=>b.id).sort(),tasks.filter(t=
 assert.deepEqual(r.NEXT_EXECUTION.next_eligible_tasks.slice().sort(),tasks.filter(t=>t.state==='PENDING'&&t.depends_on.every(d=>map.get(d).state==='VERIFIED')).map(t=>t.id).sort());
 assert.equal(r.COST_CONSTRAINTS.maximum_additional_eur,0);assert.equal(r.COST_CONSTRAINTS.allow_billing_activation,false);assert.equal(r.COST_CONSTRAINTS.allow_paid_runners,false);assert.equal(r.COST_CONSTRAINTS.allow_paid_overages,false);
 if(r.PROJECT_STATE.production_ready||r.PROJECT_STATE.verdict==='PRODUCTION_GO'){assert.ok(tasks.every(t=>t.state==='VERIFIED'));assert.equal(r.DEPLOYMENT_STATUS.state,'DEPLOYED_AND_VERIFIED');assert.ok(r.DEPLOYMENT_STATUS.url);assert.ok(r.DEPLOYMENT_STATUS.live_concurrency>=25);assert.equal(r.COST_CONSTRAINTS.independent_subscription_verified,true);assert.equal(r.COST_CONSTRAINTS.account_usage_verified,true)}
-console.log(JSON.stringify({result:'PASS',records:names.length,requirements:tasks.length,counts}));
+const constitution=await verifyConstitution({hosted:process.argv.includes('--verify-hosted')});
+console.log(JSON.stringify({result:'PASS',records:names.length,requirements:tasks.length,historicalScope:'legacy ledger consistency only',counts,constitution}));

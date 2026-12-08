@@ -1,0 +1,93 @@
+{
+  "schema_version": 2,
+  "regressions": [
+    {
+      "id": "REG-LEGACY-EXPIRY",
+      "invariant": "INV-MATCH",
+      "check": "UNIT",
+      "test_path": "tests/arena-match-round-tx.test.mjs",
+      "root_cause": "Split expiry authority",
+      "negative_control": "Legacy wrapper still playing at cutoff",
+      "positive_assertion": "Exact cutoff permits one competing rematch, keeps history",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "Real-time provider not exercised"
+    },
+    {
+      "id": "REG-WITHDRAWN-ROUND",
+      "invariant": "INV-MATCH",
+      "check": "UNIT",
+      "test_path": "tests/arena-match-round-tx.test.mjs",
+      "root_cause": "Question eligibility vs resume",
+      "negative_control": "Removed empty question reopened on baseline",
+      "positive_assertion": "Atomic same-round replacement and safe pause without replacement",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "Native provider not exercised"
+    },
+    {
+      "id": "REG-ROUND-JOURNAL",
+      "invariant": "INV-TRANSPORT",
+      "check": "UNIT",
+      "test_path": "tests/arena-match-round-tx.test.mjs",
+      "root_cause": "Duplicate side-effect statement",
+      "negative_control": "Two journal attempts observed on baseline",
+      "positive_assertion": "One accepted event and receipt under retry, rollback on injected failure",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "No billing inference"
+    },
+    {
+      "id": "REG-LOBBY-BOUNDARY",
+      "invariant": "INV-LOBBY",
+      "check": "UNIT",
+      "test_path": "tests/arena-lobby-capacity-evidence.test.mjs",
+      "root_cause": "Membership confused with readiness",
+      "negative_control": "25 retained, 0 current leases, newcomer refused",
+      "positive_assertion": "Existing identity reuses membership and score scope",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "No product evacuation policy change"
+    },
+    {
+      "id": "REG-FORCED-COLORS",
+      "invariant": "INV-A11Y",
+      "check": "SETTINGS",
+      "test_path": "tests/settings-forced-colors.e2e.mjs",
+      "root_cause": "Scanner-vs-rendered-color ambiguity",
+      "negative_control": "Earlier scanner flag preserved as qualified evidence",
+      "positive_assertion": "Compute actual keyboard indicators and text contrast in forced themes",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "Targeted settings, not WCAG AT"
+    },
+    {
+      "id": "REG-MANAGED-ROLLBACK",
+      "invariant": "INV-DATA",
+      "check": "ROLLBACK",
+      "test_path": "integration/arena-managed-rollback-workerd.mjs",
+      "root_cause": "Legacy writer after managed writes",
+      "negative_control": "Fenced writes rejected",
+      "positive_assertion": "Managed progress retained and history unchanged in paired rollback",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "Isolated Workerd only"
+    },
+    {
+      "id": "REG-API-MALFORMED",
+      "invariant": "INV-SECURITY",
+      "check": "UNIT",
+      "test_path": "tests/api-response.test.mjs",
+      "root_cause": "Malformed response handling",
+      "negative_control": "Invalid JSON/null HTTP payload not success",
+      "positive_assertion": "Typed failure without JS misclassification",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "No live production probing"
+    },
+    {
+      "id": "REG-EXACT-LOBBY-RECOVERY",
+      "invariant": "INV-PWA",
+      "check": "MANAGED-BROWSER",
+      "test_path": "integration/arena-managed-browser.mjs",
+      "root_cause": "Stale/fallback lobby selection",
+      "negative_control": "Reload with competing identities must not pick unrelated code",
+      "positive_assertion": "Exact lobby and generation recovered after storage loss",
+      "environment": "isolated fixtures / hosted CI",
+      "limitation": "Synthetic browser only"
+    }
+  ]
+}

@@ -2861,5 +2861,11 @@
       "real_returning_participant": "NOT_OBSERVED",
       "native_AT": "NOT_PERFORMED"
     }
+  },
+  "constitutional_candidate": {
+    "record": "docs/execution/CONSTITUTION_CANDIDATE.json",
+    "ref": "candidate/constitutional-v2-20261208",
+    "release_admission": "NO_GO",
+    "historical_records_are_not_current_admission": true
   }
 }

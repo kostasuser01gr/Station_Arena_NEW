@@ -1,19 +1,63 @@
 name: Station Arena validation
 on:
+  # The same bounded inputs queue all three mandatory evidence jobs.
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206, fix/separate-room-match-round]
+    branches: [main, 'candidate/**']
     paths:
       - '.github/workflows/ci.yml'
+      - '.github/workflows/workerd.yml'
+      - '.github/workflows/deployment-preflight.yml'
+      - '.github/workflows/execution-ledger.yml'
       - 'package.json'
       - 'pnpm-lock.yaml'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'cloudflare*.config.ts'
       - 'src/**'
+      - 'public/**'
       - 'worker/**'
       - 'migrations/**'
+      - 'deployment/**'
+      - 'integration/**'
       - 'tests/**'
       - 'scripts/**'
       - 'docs/SOURCE_MANIFEST.json'
+      - 'docs/DEPLOYMENT_CONTRACT.md'
+      - 'docs/execution/constitution*'
+      - 'docs/execution/CONSTITUTION_POLICY.json'
+      - 'docs/execution/INVARIANT_CATALOG.json'
+      - 'docs/execution/REGRESSION_CATALOG.json'
+      - 'docs/execution/verify.mjs'
+  pull_request:
+    branches: [main, 'candidate/**']
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/workerd.yml'
+      - '.github/workflows/deployment-preflight.yml'
+      - '.github/workflows/execution-ledger.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'index.html'
       - 'vite.config.ts'
       - 'tsconfig.json'
+      - 'cloudflare*.config.ts'
+      - 'src/**'
+      - 'public/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'deployment/**'
+      - 'integration/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'docs/DEPLOYMENT_CONTRACT.md'
+      - 'docs/execution/constitution*'
+      - 'docs/execution/CONSTITUTION_POLICY.json'
+      - 'docs/execution/INVARIANT_CATALOG.json'
+      - 'docs/execution/REGRESSION_CATALOG.json'
+      - 'docs/execution/verify.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +66,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   validate:
-    if: github.event.repository.private == false
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/heads/candidate/'))
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
@@ -59,8 +106,21 @@ jobs:
           }
           console.log('Verified source files:', Object.keys(manifest).length);
           JS
+      - name: Verify constitutional invariants and negative controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          node docs/execution/verify.mjs
+          node --test tests/engineering-constitution.test.mjs
       - name: Backend regression tests
-        run: node --test tests/*.test.mjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          suites=()
+          for f in tests/*.test.mjs; do
+            [[ "$f" == tests/engineering-constitution.test.mjs ]] || suites+=("$f")
+          done
+          node --test "${suites[@]}"
       - name: Reproducible dependency installation
         run: npx --yes pnpm@10.11.0 install --frozen-lockfile
       - name: Dependency audit
@@ -80,14 +140,16 @@ jobs:
           "$RUNNER_TEMP/sa-browser/node_modules/.bin/playwright" install --with-deps chromium webkit
           openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/sa-test.key" -out "$RUNNER_TEMP/sa-test.crt"
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" SA_TEST_TLS_KEY="$RUNNER_TEMP/sa-test.key" SA_TEST_TLS_CERT="$RUNNER_TEMP/sa-test.crt" node tests/browser.e2e.mjs
-      - name: Validate actual production realtime browser integration
+      - name: Settings forced-colors accessibility (Chromium, isolated)
+        run: |
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node tests/settings-forced-colors.e2e.mjs
+      - name: Realtime browser integration (Chromium and WebKit, isolated)
         run: |
           npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
           npm audit --prefix "$RUNNER_TEMP/sa-workerd" --audit-level high
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.mjs" node integration/realtime-browser.mjs
       - name: Managed match and bilingual presentation (isolated)
-        if: github.ref_name == 'fix/separate-room-match-round'
         run: |
           set -euo pipefail
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"

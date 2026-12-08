@@ -1,22 +1,63 @@
 name: Cloudflare deployment preflight (no writes)
 on:
+  # The same bounded inputs queue all three mandatory evidence jobs.
   push:
-    branches: [main, realtime-convergence-20261206, live-timeout-repair-20261206, live-join-repair-20261206, live-ack-upgrade-repair-20261206, fix/separate-room-match-round]
+    branches: [main, 'candidate/**']
     paths:
-      - 'cloudflare.config.ts'
-      - 'cloudflare.arena-candidate.config.ts'
-      - 'deployment/arena-match-model.candidate.sql'
-      - 'deployment/arena-managed-write-fence.candidate.sql'
-      - 'worker/**'
-      - 'migrations/**'
-      - 'deployment/vite.config.ts'
-      - 'deployment/package.json'
-      - 'deployment/pnpm-lock.yaml'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/workerd.yml'
+      - '.github/workflows/deployment-preflight.yml'
+      - '.github/workflows/execution-ledger.yml'
       - 'package.json'
       - 'pnpm-lock.yaml'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'cloudflare*.config.ts'
+      - 'src/**'
+      - 'public/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'deployment/**'
+      - 'integration/**'
+      - 'tests/**'
+      - 'scripts/**'
       - 'docs/SOURCE_MANIFEST.json'
       - 'docs/DEPLOYMENT_CONTRACT.md'
+      - 'docs/execution/constitution*'
+      - 'docs/execution/CONSTITUTION_POLICY.json'
+      - 'docs/execution/INVARIANT_CATALOG.json'
+      - 'docs/execution/REGRESSION_CATALOG.json'
+      - 'docs/execution/verify.mjs'
+  pull_request:
+    branches: [main, 'candidate/**']
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/workerd.yml'
       - '.github/workflows/deployment-preflight.yml'
+      - '.github/workflows/execution-ledger.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'index.html'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'cloudflare*.config.ts'
+      - 'src/**'
+      - 'public/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'deployment/**'
+      - 'integration/**'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'docs/SOURCE_MANIFEST.json'
+      - 'docs/DEPLOYMENT_CONTRACT.md'
+      - 'docs/execution/constitution*'
+      - 'docs/execution/CONSTITUTION_POLICY.json'
+      - 'docs/execution/INVARIANT_CATALOG.json'
+      - 'docs/execution/REGRESSION_CATALOG.json'
+      - 'docs/execution/verify.mjs'
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +66,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   dry-run:
-    if: github.event.repository.private == false
+    if: >-
+      github.event.repository.private == false &&
+      (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/heads/candidate/'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -86,12 +130,10 @@ jobs:
           cp deployment/vite.config.ts vite.config.ts
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID
           export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
-          if [[ "$GITHUB_REF_NAME" == fix/separate-room-match-round ]]; then
-            node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("docs/SOURCE_MANIFEST.json"));for(const p of ["cloudflare.arena-candidate.config.ts","deployment/arena-match-model.candidate.sql","deployment/arena-managed-write-fence.candidate.sql","worker/arena-rollback-gateway.mjs"]) if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==m[p]) throw Error("Managed release input drift: "+p)'
-            unset CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
-            export SA_ARENA_NO_PROVISION=1
-            cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
-          fi
+          node --input-type=module -e 'import fs from "node:fs";import crypto from "node:crypto";const m=JSON.parse(fs.readFileSync("docs/SOURCE_MANIFEST.json"));for(const p of ["cloudflare.arena-candidate.config.ts","deployment/arena-match-model.candidate.sql","deployment/arena-managed-write-fence.candidate.sql","worker/arena-rollback-gateway.mjs"]) if(crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex")!==m[p]) throw Error("Managed release input drift: "+p)'
+          unset CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
           npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
           test -s .cloudflare/output/v1/config.json
           # Record the exact synthetic build output and migration bytes without publishing secrets.
@@ -118,7 +160,6 @@ jobs:
           echo "Dry run only. Synthetic UUID; no actual resource or provider release verified."
 
       - name: Validate paired managed rollback artifact (no credentials or provisioning)
-        if: github.ref_name == 'fix/separate-room-match-round'
         shell: bash
         run: |
           set -euo pipefail
@@ -136,28 +177,3 @@ jobs:
           grep -q 'MULTIPLAYER_READ_ONLY' "$bundle"
           sha256sum "$bundle" "$config" deployment/arena-managed-write-fence.candidate.sql
           echo "Paired read-only artifact; no provider write and no production rollback approval."
-
-      - name: Transfer exact repaired public release bytes (credential-free)
-        if: github.ref_name == 'live-timeout-repair-20261206' || github.ref_name == 'live-join-repair-20261206' || github.ref_name == 'live-ack-upgrade-repair-20261206'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/sa-cf-build"
-          node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          import crypto from 'node:crypto';
-          import zlib from 'node:zlib';
-          const root='.cloudflare/output/v1/workers/default';
-          const files=['bundle/index.js','assets/_headers','assets/index.html','assets/favicon.png',...fs.readdirSync(root+'/assets/assets').sort().map(p=>'assets/assets/'+p)];
-          const expected={'assets/_headers':'aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954','assets/index.html':'5e23375f96584b9b65461f51e1e58a5e055db9d81fe18c258764973e7d0aa9cc','assets/favicon.png':'e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522','assets/assets/index-BHghRQSf.js':'bc5d5395ed255baa97c56834b7f38d20c5d52adcdedfff186ea39304bc6369a9','assets/assets/index-CjNkHAHO.css':'22c2b660f0b2c12fff77b5cb7fa11610f818aa8def081b499d213882cf3ef9ea'};
-          if(files.length!==6)throw Error('Release output drift');
-          const payload={source:process.env.GITHUB_SHA,files:files.map(path=>{
-            if(path!=='bundle/index.js'&&!expected[path])throw Error('Unexpected public release file');
-            const b=fs.readFileSync(root+'/'+path),sha=crypto.createHash('sha256').update(b).digest('hex');
-            if(path!=='bundle/index.js'&&sha!==expected[path])throw Error('Unapproved frontend drift '+path);
-            return {path,sha,size:b.length,gzip:zlib.gzipSync(b,{level:9}).toString('base64')};
-          })};
-          const data=Buffer.from(JSON.stringify(payload)).toString('base64'),chunks=data.match(/.{1,4096}/g);
-          console.log('SA_RELEASE_COUNT '+chunks.length+' '+crypto.createHash('sha256').update(data).digest('hex'));
-          chunks.forEach((c,i)=>console.log('SA_RELEASE_CHUNK '+i+' '+c));
-          JS

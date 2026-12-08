@@ -7,15 +7,15 @@ import {v8Api} from '../worker/v8-api.mjs';
 import {v8Personal} from '../worker/v8-personal.mjs';
 import app,{hash} from '../worker/index.mjs';
 const origin='https://station-arena.test';
-function adapter(sqlite){
- function statement(sql,args=[]){return {bind:(...p)=>statement(sql,p),first:async()=>sqlite.prepare(sql).get(...args)??null,all:async()=>({results:sqlite.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}),execute:()=>sqlite.prepare(sql).run(...args)}}
- return {prepare:sql=>statement(sql),batch:async stmts=>{sqlite.exec('BEGIN');try{const result=stmts.map(s=>s.execute());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}};
+function adapter(sqlite,before=()=>{}){
+ function statement(sql,args=[]){return {sql,args,bind:(...p)=>statement(sql,p),first:async()=>sqlite.prepare(sql).get(...args)??null,all:async()=>({results:sqlite.prepare(sql).all(...args)}),run:async()=>{before([{sql,args}]);return {meta:{changes:Number(sqlite.prepare(sql).run(...args).changes)}}},execute:()=>sqlite.prepare(sql).run(...args)}}
+ return {prepare:sql=>statement(sql),batch:async stmts=>{before(stmts);sqlite.exec('BEGIN');try{const result=stmts.map(s=>s.execute());sqlite.exec('COMMIT');return result}catch(e){sqlite.exec('ROLLBACK');throw e}}};
 }
 const fixture=(id,name,aliases=[])=>({registryId:id,displayName:name,aliases,role:'member',classification:'test',evidenceRef:'synthetic-fixture-only'});
-async function setup(){
+async function setup(before=()=>{}){
  const sqlite=new DatabaseSync(':memory:');sqlite.exec('PRAGMA foreign_keys=ON;');
  for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())sqlite.exec(readFileSync('migrations/'+name,'utf8'));
- const env={DB:adapter(sqlite)};
+ const env={DB:adapter(sqlite,stmts=>before(sqlite,stmts))};
  for(let i=0;i<7;i++)sqlite.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'synthetic',1,JSON.stringify({el:'Synthetic',en:'Synthetic'}),JSON.stringify([{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}]),'a',JSON.stringify({el:'Synthetic',en:'Synthetic'}),'SYNTHETIC',1);
  const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];
  const roster=await provisionSelfDeclaredRegistry(env.DB,[fixture(ids[0],'Δοκιμή',['Demo One']),fixture(ids[1],'Demo',['Demo Two']),fixture(ids[2],'Other')]);
@@ -74,5 +74,48 @@ test('keyset history is complete, stable with equal timestamps, private, and exc
  assert.equal((await call('v8/history',undefined,b.cookie)).data.items.length,1);
  assert.equal((await call('v8/history?limit=99',undefined,a.cookie)).status,400);
  assert.equal((await call('v8/history?cursor=invalid',undefined,a.cookie)).status,400);
+ }finally{sqlite.close()}
+});
+
+test('withdrawal between selection and write cannot create practice receipts, attempts or incomplete exams',async()=>{
+ let arm=null, withdrawn=null;
+ const {sqlite,call}=await setup((db,stmts)=>{
+  const s=stmts.find(st=>arm==='practice-start'?st.sql.startsWith('INSERT INTO practice('):
+   arm==='practice-answer'?st.sql.includes('INSERT OR IGNORE INTO attempts')&&st.sql.includes('FROM practice'):
+   arm==='exam-start'?st.sql.startsWith('INSERT INTO exam_items'):
+   arm==='exam-answer'?st.sql.startsWith('INSERT OR IGNORE INTO exam_answers'):false);
+  if(!s)return;
+  withdrawn=arm==='practice-start'||arm==='practice-answer'?s.args[2]:arm==='exam-start'?s.args[1]:
+   db.prepare('SELECT question_id FROM exam_items WHERE exam_id=? AND position=?').get(s.args[5],s.args[0]).question_id;
+  arm=null;
+  assert.equal(db.prepare('UPDATE questions SET enabled=0 WHERE id=? AND enabled=1').run(withdrawn).changes,1);
+ });
+ const count=t=>sqlite.prepare('SELECT COUNT(*) n FROM '+t).get().n;
+ try{
+  const {cookie}=await call('login',{name:'Demo One'});
+  const request={operationId:crypto.randomUUID()};
+  arm='practice-start';
+  const refused=await call('practice/new',request,cookie);
+  assert.equal(refused.status,409);
+  assert.equal(count('practice'),0);assert.equal(count('v8_practice_operations'),0);
+  assert.equal(refused.data.code,'QUESTION_WITHDRAWN');
+  const resumed=await call('practice/new',request,cookie);
+  assert.equal(resumed.status,200);
+  arm='practice-answer';
+  const score=await call('practice/answer',{id:resumed.data.id,option:'a'},cookie);
+  assert.equal(score.status,409);assert.equal(score.data.code,'QUESTION_WITHDRAWN');
+  assert.equal(count('attempts'),0);
+  arm='exam-start';
+  const refusedExam=await call('exams/start',{},cookie);
+  assert.equal(refusedExam.status,409);assert.equal(count('exams'),0);assert.equal(count('exam_items'),0);
+  sqlite.prepare('UPDATE questions SET enabled=1 WHERE id=?').run(withdrawn);
+  const started=await call('exams/start',{},cookie);
+  assert.equal(started.status,200);
+  const id=started.data.id;
+  arm='exam-answer';
+  const refusedAnswer=await call('exams/'+id+'/answer',{position:1,option:'a'},cookie);
+  assert.equal(refusedAnswer.status,409);assert.equal(refusedAnswer.data.code,'QUESTION_WITHDRAWN');
+  assert.equal(count('exam_answers'),0);assert.equal(count('attempts'),0);
+  assert.equal(count('exam_items'),5);
  }finally{sqlite.close()}
 });

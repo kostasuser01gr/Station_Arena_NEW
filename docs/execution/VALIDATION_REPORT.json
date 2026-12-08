@@ -5300,8 +5300,8 @@
     ],
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
-    "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "The documented 100406 failure matches the previous version-only attempt to bind the not-yet-provisioned ROOM_EVENTS namespace. The exact full PUT staging sequence and offline renderer are ready; do not allocate until a separate single transaction is approved.",
+    "admission": "PRODUCTION_SMOKE_PASS_MAIN_SYNC_PENDING",
+    "next_eligible_action": "Synchronize main through PR #5 and independently verify resulting Git tree and active Cloudflare version.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -5483,6 +5483,12 @@
       },
       "authorization": "SEPARATE_OWNER_APPROVAL_REQUIRED",
       "provider_validation": "NOT_RUN"
+    },
+    "core_provider_release_20261208": {
+      "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+      "live_isolated_browser_run": 48001840800,
+      "production_edge_run": 48004314817,
+      "main_synchronization": "Pending verification via PR #5; final provider state is in linked record."
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

@@ -425,8 +425,8 @@
     ],
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
-    "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
+    "admission": "PRODUCTION_SMOKE_PASS_MAIN_SYNC_PENDING",
+    "next_eligible_action": "Synchronize main through PR #5 and independently verify resulting Git tree and active Cloudflare version.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -494,6 +494,12 @@
       "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
       "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
       "next": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction."
+    },
+    "core_provider_release_20261208": {
+      "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+      "live_isolated_browser_run": 48001840800,
+      "production_edge_run": 48004314817,
+      "main_synchronization": "Pending verification via PR #5; final provider state is in linked record."
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

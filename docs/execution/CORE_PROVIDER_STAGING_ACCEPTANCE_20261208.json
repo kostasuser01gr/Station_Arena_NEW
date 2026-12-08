@@ -33,11 +33,28 @@
     "production_unchanged": true
   },
   "production": {
-    "deployment": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
-    "version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+    "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+    "deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+    "version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+    "rollback_version": "0badb92d-af35-4019-bc93-a8bccc6a865e",
     "traffic_percentage": 100,
-    "permanent_activation": "PENDING",
-    "main_synchronization": "PENDING"
+    "additive_d1_statements": 47,
+    "write_fence": {
+      "frozen": 0,
+      "epoch": 0
+    },
+    "prior_scope_history_fingerprints_unchanged": true,
+    "foreign_key_violations": 0,
+    "enabled_questions": 196,
+    "edge": {
+      "run": 48004314817,
+      "exact_assets": 9,
+      "security_headers_verified": true,
+      "health": 200,
+      "anonymous_profile": 401,
+      "production_records_written_by_smoke": 0
+    },
+    "limitation": "25-client validation occurred on the exact frozen application in actual isolated Cloudflare staging, not with real participant accounts on production. Historical comparison is scoped to the unchanged audited rows. No live Billing Read; project-scoped Free allowance evidence and current operational headroom were used; no plan or payment changes."
   },
-  "next": "Prepare and verify the paired inactive production versions, preserve current bindings and history, then gate activation on same-state rollback readiness, additive schema verification and current operational headroom. PR #5 remains draft pending release admission."
+  "next": "Synchronize main through PR #5 and independently verify resulting Git tree and active Cloudflare version."
 }

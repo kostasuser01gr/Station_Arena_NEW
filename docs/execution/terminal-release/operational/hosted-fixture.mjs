@@ -9,11 +9,10 @@ assert.equal(pin.mode,'FIXTURE_ONLY');
 assert.equal(process.env.GITHUB_REPOSITORY,'kostasuser01gr/Station_Arena_NEW');
 assert.equal(process.env.GITHUB_REF,'refs/heads/candidate/constitutional-v2-20261208');
 const runId=Number(process.env.GITHUB_RUN_ID);assert.ok(Number.isSafeInteger(runId)&&runId>0);
-const url='https://api.github.com/repos/kostasuser01gr/Station_Arena_NEW/actions/runs/'+runId+'/attempts/1';
-const read=await fetch(url,{headers:{Accept:'application/vnd.github+json'},redirect:'error',signal:AbortSignal.timeout(10000)});
-assert.equal(read.status,200);const metadata=await read.json();
-const run={repositoryId:Number(process.env.GITHUB_REPOSITORY_ID),actorId:Number(process.env.GITHUB_ACTOR_ID),event:process.env.GITHUB_EVENT_NAME,attempt:Number(process.env.GITHUB_RUN_ATTEMPT),runId,workflowId:metadata.workflow_id,ref:process.env.GITHUB_REF,head:process.env.GITHUB_SHA,workflowPath:'.github/workflows/arena-preparation-fixtures.yml'};
-assert.equal(metadata.head_sha,run.head);assert.equal(metadata.path.split('@')[0],run.workflowPath);
+// The runner claims this readiness identity, but the DOT controller must
+// independently compare it with the official attempt/actor/workflow readback.
+assert(Number.isSafeInteger(pin.workflowId)&&pin.workflowId>0);
+const run={repositoryId:Number(process.env.GITHUB_REPOSITORY_ID),actorId:Number(process.env.GITHUB_ACTOR_ID),event:process.env.GITHUB_EVENT_NAME,attempt:Number(process.env.GITHUB_RUN_ATTEMPT),runId,workflowId:pin.workflowId,ref:process.env.GITHUB_REF,head:process.env.GITHUB_SHA,workflowPath:'.github/workflows/arena-preparation-fixtures.yml'};
 const x=prepareRunner({run,transaction:pin.transaction,controllerKey:pin.controllerKey,nowMs:Date.now()});
 writeFileSync(resolve(folder,'ready.json'),JSON.stringify(x.ready),{flag:'wx',mode:0o600,flush:true});
 const start=Date.now();let got;

@@ -30,6 +30,7 @@ jobs:
             if test -s "$RUNNER_TEMP/arena-two-phase/ready.json"; then exit 0; fi
             sleep 1
           done
+          node -e "const fs=require('fs');const l=fs.readFileSync(process.env.RUNNER_TEMP+'/arena-two-phase/diagnostic.log','utf8');const h=l.match(/(AssertionError|SyntaxError|ReferenceError|TypeError|Error): ([a-zA-Z0-9 _.-]{1,100})/);console.log(h?h[1]+': '+h[2]:'Fixture process did not emit categorized readiness evidence')"
           echo "Fixture readiness was not established"
           exit 1
       - name: Publish only ephemeral public readiness

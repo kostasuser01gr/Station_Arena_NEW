@@ -426,7 +426,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence.",
+    "next_eligible_action": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -460,7 +460,7 @@
       "browser": 47861557507,
       "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
-    "current_cloudflare_admission": "NO_GO_INTERRUPTION_SAFE_STAGING_CLEANUP_UNVERIFIED",
+    "current_cloudflare_admission": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
     "core_administration_scope": {
       "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
       "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
@@ -491,9 +491,9 @@
       "scope": "Hosted synthetic evidence only. No Cloudflare live admission, actual participant use, manual assistive-device acceptance, or production rollback inferred."
     },
     "core_provider_execution": {
-      "status": "NO_GO_PROVIDER_WRITES",
-      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission",
-      "next": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence."
+      "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
+      "next": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction."
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

@@ -539,7 +539,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "DOT owns the one isolated synthetic staging transaction. Before any Cloudflare mutation verify active operational quota, safe artifact transfer, independent browser harness and exact resource identities where available. Do not admit production before verified staging acceptance, rollback/forward and cleanup.",
+    "next_eligible_action": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -573,7 +573,7 @@
       "browser": 47861557507,
       "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
-    "current_cloudflare_admission": "ONE_OWNER_AUTHORIZED_STAGING_TRANSACTION_PREPARING",
+    "current_cloudflare_admission": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
     "preview_conditional_admission": {
       "status": "NO_GO_PROVIDER_PROVISIONING",
       "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json#preview_conditional_admission",
@@ -618,8 +618,7 @@
       "evidence_scope": "HOSTED_SYNTHETIC_AND_NO_WRITE_PREFLIGHT_ONLY"
     },
     "core_next_actions": [
-      "DOT owns the one isolated synthetic staging transaction. Before any Cloudflare mutation verify active operational quota, safe artifact transfer, independent browser harness and exact resource identities where available. Do not admit production before verified staging acceptance, rollback/forward and cleanup.",
-      "Configure and verify disjoint synthetic resources; validate exact artifact and real browser transport, same-state rollback/forward, and cleanup before production admission."
+      "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction."
     ],
     "verified_participant_functional_evidence": {
       "browser_run": 47881159944,
@@ -640,10 +639,10 @@
       "record": "docs/execution/VALIDATION_REPORT.json#current_incident_reconciliation.verified_core_artifacts"
     },
     "core_provider_execution": {
-      "status": "ONE_OWNER_AUTHORIZED_STAGING_TRANSACTION_PREPARING",
-      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission",
+      "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
       "temporary_hostname_exception": "One conditional temporary public workers.dev hostname, no custom routes, preview/version/deployment aliases, new authentication or production exception. Default off, enable only after isolation checks; disable and verify on every outcome.",
-      "next": "DOT owns the one isolated synthetic staging transaction. Before any Cloudflare mutation verify active operational quota, safe artifact transfer, independent browser harness and exact resource identities where available. Do not admit production before verified staging acceptance, rollback/forward and cleanup.",
+      "next": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
       "cleanup_transaction_record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission.cleanup_transaction"
     }
   },

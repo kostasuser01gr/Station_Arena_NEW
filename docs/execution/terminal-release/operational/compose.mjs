@@ -1,8 +1,9 @@
 import {bindHostedBrowserReceipt,collectScopedTelemetry} from './observations.mjs';
 import {cleanupExact} from './exact-cleanup.mjs';
-import {switchVerifiedStaging,readProductionParity} from './provider-readback.mjs';
+import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets} from './provider-readback.mjs';
 import {executeStagingLifecycle,regressionNames,release} from './lifecycle.mjs';
-import {serializeV2StagingUpload} from './staging-upload.mjs';
+import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
+import {createPrivatePackageReader} from './package-reader.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
 const hex=/^[a-f0-9]{64}$/;
@@ -12,7 +13,12 @@ const caps=['verifyPreflight','stageWorker','stageDatabase','observe','readStagi
  'releaseFence','graphql','readDeploymentIntervals','readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker',
  'deleteExactD1','readProductionBaseline'];
 
-export function composeStagingOperators({port,packages,clock=Date.now}){
+export function createReviewedPackageReader(readArchive){
+ return createPrivatePackageReader({readArchive,release,workerPins:frozenV2,servedAssets:frozenV2ServedAssets});
+}
+
+export function composeStagingOperators({port,packages,readArchive,clock=Date.now}){
+ if(packages==null&&typeof readArchive==='function')packages=createReviewedPackageReader(readArchive);
  check(caps.every(name=>typeof port?.[name]==='function')&&typeof packages?.read==='function','transaction ports are not operationally connected');
  const ctx=t=>({...target(t),versionId:t.phase==='ROLLBACK_VERIFIED'?t.rollbackVersion:t.managedVersion});
  const packageFor=async role=>{
@@ -90,8 +96,8 @@ export function composeStagingOperators({port,packages,clock=Date.now}){
  };
 }
 
-export function executeBoundStaging({registry,port,packages,clock},id){
- return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,clock}),clock},id);
+export function executeBoundStaging({registry,port,packages,readArchive,clock},id){
+ return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock}),clock},id);
 }
 
 // Read-only companion, explicitly downstream from a separately admitted release.

@@ -74,3 +74,9 @@ test('actual archive bytes travel through the same operational first/rollback/fo
  assert.equal(current.doId,t.doId);assert.equal(current.migrations,1);
  assert.deepEqual(events,['assets managed','deploy managed','fence','assets rollback','deploy rollback','rollback probe','assets managed','deploy managed','forward probe','release fence']);
 });
+
+test('reviewed composition binds the actual release reader before any provider operation',async()=>{
+ const {createReviewedPackageReader}=await import('./compose.mjs');
+ const r=createReviewedPackageReader(async request=>{assert.equal(request.role,'managed');assert.equal(request.name,'Station-Arena-managed-bdb4f03e.zip');return Buffer.alloc(request.bytes)});
+ await assert.rejects(r.read('managed'),/SHA/);
+});

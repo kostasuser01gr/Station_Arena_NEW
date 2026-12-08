@@ -1,9 +1,9 @@
+import {workerFixtureModules} from './workerd-fixture-modules.mjs';
 // Core release shape: 19 synthetic identities, 37 unique keys, 25 independent
 // simultaneous sessions/sockets. No production resource or private input.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFileSync,readdirSync} from 'node:fs';
-import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {migrationStatements} from './v7-migrations.mjs';
@@ -12,8 +12,7 @@ import {readEligibility} from '../worker/v81-eligibility.mjs';
 const {raw,rows:roster,config}=await syntheticEligibility();
 const keys=roster.map(x=>x.keys);
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/v81-runtime-fixture.mjs','worker/v81-realtime.mjs','worker/v81-api.mjs','worker/v81-entry.mjs','worker/v81-eligibility.mjs','worker/v8-realtime.mjs','worker/realtime.mjs','worker/index.mjs','worker/room-lifecycle.mjs','worker/lifetime-totals.mjs','worker/v8-api.mjs','worker/v8-registry.mjs','worker/v8-personal.mjs','worker/v8-team.mjs','worker/v8-legacy.mjs','worker/v8-activity.mjs'];
-const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,bindings:{SA_V81_ELIGIBILITY:raw},durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+const mf=new Miniflare(convertV4MiniflareOptions({...workerFixtureModules('integration/v81-runtime-fixture.mjs'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,bindings:{SA_V81_ELIGIBILITY:raw},durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',clients=[];let failure=null;
 async function until(predicate,timeout=15000){const end=Date.now()+timeout;while(!predicate()){if(failure)throw failure;if(Date.now()>end)throw Error('Timed out waiting for all concurrent clients');await sleep(20)}if(failure)throw failure}
 async function call(path,body,cookie,status=200){const r=await mf.dispatchFetch(base+'/api/'+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{Origin:base,'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{})},body:body===undefined?undefined:JSON.stringify(body)});const data=await r.json();assert.equal(r.status,status,path);return {data,cookie:r.headers.get('set-cookie')?.split(';')[0]}}

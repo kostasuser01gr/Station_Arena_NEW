@@ -1,3 +1,4 @@
+import {workerFixtureModules} from './workerd-fixture-modules.mjs';
 import {migrationStatements} from './v7-migrations.mjs';
 // Actual production transport, using workerd and isolated synthetic D1 fixtures.
 import assert from 'node:assert/strict';
@@ -8,8 +9,7 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as sleep} from 'node:timers/promises';
 const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
-const files=['integration/v8-runtime-fixture.mjs','worker/v8-realtime.mjs','worker/realtime.mjs','worker/index.mjs','worker/room-lifecycle.mjs','worker/lifetime-totals.mjs','worker/v8-api.mjs','worker/v8-registry.mjs','worker/v8-personal.mjs','worker/v8-team.mjs','worker/v8-legacy.mjs','worker/v8-activity.mjs'];
-const mf=new Miniflare(convertV4MiniflareOptions({modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
+const mf=new Miniflare(convertV4MiniflareOptions({...workerFixtureModules('integration/v8-runtime-fixture.mjs'),compatibilityDate:'2026-07-30',d1Databases:{DB:randomUUID()},d1Persist:false,durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false}));
 const base='http://station-arena.test',clients=[],stats={http:0,gets:0,posts:0,upgrades:0,frames:0,events:0,statements:0,read:0,written:0,metaComplete:true},N=25;
 let measure=false,roomId,failure=null;
 async function until(test,timeout=15000){const end=Date.now()+timeout;while(!test()){if(failure)throw failure;if(Date.now()>end)throw Error('Timed out waiting for authoritative state');await sleep(20)}}

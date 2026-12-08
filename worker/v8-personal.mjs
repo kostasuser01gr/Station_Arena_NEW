@@ -1,5 +1,6 @@
+import { ROOM_IDLE_MS } from './room-lifecycle.mjs';
 // Authoritative private workspace routes; never return raw answers or credentials.
-import {verifyDatabase,auth,body,cookie,hash,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation} from './index.mjs';
+import {verifyDatabase,auth,body,cookie,hash,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation,viableExamSql} from './index.mjs';
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 const first=(db,sql,...args)=>q(db,sql,...args).first();
 const all=async(db,sql,...args)=>(await q(db,sql,...args).all()).results;
@@ -40,7 +41,7 @@ async function history(db,p,url){
   if(cursor.length>240)fail(400,'Invalid history cursor');
   let c;try{c=JSON.parse(cursor)}catch{fail(400,'Invalid history cursor')}
   if(!Array.isArray(c)||c.length!==2||!Number.isSafeInteger(c[0])||c[0]<0||typeof c[1]!=='string'||c[1].length>160)fail(400,'Invalid history cursor');
-  where=' AND (a.created<? OR (a.created=? AND a.id<?))';args.push(c[0],c[0],c[1]);
+  where=' AND (a.created,a.id)<(?,?)';args.push(c[0],c[1]);
  }
  const rows=await all(db,"SELECT a.id,a.created,a.question_id questionId,q.category categoryId,a.correct,a.points,CASE WHEN a.room_id IS NOT NULL THEN 'multiplayer' WHEN a.id LIKE 'exam:%' THEN 'exam' ELSE 'practice' END mode FROM attempts a JOIN questions q ON q.id=a.question_id WHERE a.player_id=? AND "+completed+where+" ORDER BY a.created DESC,a.id DESC LIMIT ?",...args,limit+1);
  const items=rows.slice(0,limit),last=items.at(-1);
@@ -86,7 +87,15 @@ export async function v8Personal(request,env){
   if(path==='/api/practice/new')return await startPractice(db,p,await body(request));
   if(path==='/api/v8/practice/resume'){await enforcePracticeIsolation(db,p);return json({practice:practiceDto(await pendingPractice(db,p,Date.now()))})}
   const t=Date.now();
-  const [practice,exam,room]=await Promise.all([pendingPractice(db,p,t),first(db,"SELECT id,expires FROM exams WHERE player_id=? AND status='active' AND expires>=? ORDER BY created DESC,id DESC LIMIT 1",p.id,t),first(db,"SELECT r.id,r.status,r.deadline FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND r.created>=? ORDER BY r.created DESC,r.id DESC LIMIT 1",p.id,t-3600000)]);
+  const managed=env.SA_ARENA_MODEL==='1';
+  const [practice,exam,room]=await Promise.all([pendingPractice(db,p,t),first(db,`SELECT e.id,e.expires FROM exams e WHERE e.player_id=? AND e.status='active' AND e.expires>=? AND ${viableExamSql('e')} ORDER BY e.created DESC,e.id DESC LIMIT 1`,p.id,t),
+   first(db,managed?`SELECT r.id,r.status,r.deadline,l.code AS lobbyCode
+    FROM rooms r JOIN members m ON r.id=m.room_id
+    LEFT JOIN arena_matches a ON a.id=r.id
+    LEFT JOIN arena_lobbies l ON l.code=a.lobby_code AND l.state='open' AND EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=l.code AND lm.player_id=m.player_id)
+    WHERE m.player_id=? AND ((a.ordinal>1 AND a.state='playing' AND l.code IS NOT NULL) OR
+      ((a.ordinal IS NULL OR a.ordinal=1 AND a.state='playing') AND r.status<>'finished' AND MAX(r.created,r.deadline)>?))
+    ORDER BY r.created DESC,r.id DESC LIMIT 1`:"SELECT r.id,r.status,r.deadline FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND MAX(r.created,r.deadline)>? ORDER BY r.created DESC,r.id DESC LIMIT 1",p.id,t-ROOM_IDLE_MS)]);
   return json({practice:exam?null:practiceDto(practice),exam,room,observedAt:t});
  }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}
 }

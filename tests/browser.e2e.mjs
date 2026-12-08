@@ -7,6 +7,12 @@ import {Readable} from 'node:stream';
 import {resolve,extname,sep} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import worker from '../worker/index.mjs';
+import {openRegistrationApi,OPEN_MARKER} from '../worker/v82-open.mjs';
+import {v8Api} from '../worker/v8-api.mjs';
+import {v8Personal} from '../worker/v8-personal.mjs';
+import {v8Team} from '../worker/v8-team.mjs';
+import {v8Legacy} from '../worker/v8-legacy.mjs';
+import {v8Activity} from '../worker/v8-activity.mjs';
 
 const {chromium,webkit}=await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href);
 const root=resolve('dist');
@@ -20,8 +26,8 @@ async function fixture(){
   const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreign_keys=ON');
   for(const name of readdirSync('migrations').filter(x=>x.endsWith('.sql')).sort())db.exec(readFileSync('migrations/'+name,'utf8'));
   for(let i=0;i<8;i++){const t={el:'Synthetic question '+i,en:'Synthetic question '+i};const opts=[{id:'a',text:{el:'A',en:'A'}},{id:'b',text:{el:'B',en:'B'}}];db.prepare('INSERT INTO questions VALUES(?,?,?,?,?,?,?,?,?)').run('q'+i,'reservations',1,JSON.stringify(t),JSON.stringify(opts),'a',JSON.stringify({el:'Synthetic explanation',en:'Synthetic explanation'}),'SYNTHETIC',1);}
-  const env={DB:adapter(db),ASSETS:{async fetch(req){let pathname=decodeURIComponent(new URL(req.url).pathname);/* Authenticated fault-injection fixture deliberately has no service worker. Actual SW lifecycle is tested separately on trustworthy loopback. */if(pathname==='/sa-offline-sw.js')return new Response('Not found',{status:404});let file=resolve(root,'.'+pathname);if(file!==root&&!file.startsWith(root+sep))return new Response('Forbidden',{status:403});try{if(!statSync(file).isFile())file=resolve(root,'index.html')}catch{if(extname(file))return new Response('Not found',{status:404});file=resolve(root,'index.html')}return new Response(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]||'application/octet-stream'}})}}};
-  const server=createServer(tls,async(req,res)=>{try{const r=new Request('https://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})});const result=await worker.fetch(r,env);res.writeHead(result.status,Object.fromEntries(result.headers));res.end(Buffer.from(await result.arrayBuffer()));}catch(e){res.writeHead(500);res.end('Test server failure');console.error(e)}});
+  const env={DB:adapter(db),SA_OPEN_SESSION_MARKER:OPEN_MARKER,ASSETS:{async fetch(req){let pathname=decodeURIComponent(new URL(req.url).pathname);/* Authenticated fault-injection fixture deliberately has no service worker. Actual SW lifecycle is tested separately on trustworthy loopback. */if(pathname==='/sa-offline-sw.js')return new Response('Not found',{status:404});let file=resolve(root,'.'+pathname);if(file!==root&&!file.startsWith(root+sep))return new Response('Forbidden',{status:403});try{if(!statSync(file).isFile())file=resolve(root,'index.html')}catch{if(extname(file))return new Response('Not found',{status:404});file=resolve(root,'index.html')}return new Response(readFileSync(file),{headers:{'Content-Type':mime[extname(file)]||'application/octet-stream'}})}}};
+  const server=createServer(tls,async(req,res)=>{try{const r=new Request('https://'+req.headers.host+req.url,{method:req.method,headers:req.headers,...(req.method==='POST'?{body:Readable.toWeb(req),duplex:'half'}:{})});const result=(await openRegistrationApi(r,env,'synthetic'))??(await v8Api(r,env,OPEN_MARKER))??(await v8Personal(r,env))??(await v8Team(r,env,OPEN_MARKER))??(await v8Legacy(r,env))??(await v8Activity(r,env))??await worker.fetch(r,env);const headers=Object.fromEntries(result.headers);if(result.headers.has('set-cookie'))headers['set-cookie']=result.headers.getSetCookie();res.writeHead(result.status,headers);res.end(Buffer.from(await result.arrayBuffer()));}catch(e){res.writeHead(500);res.end('Test server failure');console.error(e)}});
   await new Promise((ok,no)=>{server.once('error',no);server.listen(0,'127.0.0.1',ok)});
   return {db,server,url:'https://127.0.0.1:'+server.address().port};
 }
@@ -95,14 +101,15 @@ async function noOverflow(page,label){
   assert.ok(v.scroll<=v.width+1,label+' horizontal overflow '+JSON.stringify(v));
 }
 async function responsive(page,label){for(const width of widths){await page.setViewportSize({width,height:900});await noOverflow(page,label+' '+width)}}
-async function login(page,url,i){await page.goto(url);const input=page.locator('#player-name');await input.waitFor();assert.equal(await input.getAttribute('type'),'text');assert.equal(await input.isDisabled(),false);assert.equal(await page.locator('.entry-form input').count(),1);assert.equal(await page.locator('label[for="player-name"]').textContent(),'Όνομα');assert.equal(await input.getAttribute('autocomplete'),'given-name');const firstName=i===0?'Synthetic':'Δοκιμή';await input.fill(firstName);const request=page.waitForRequest(r=>r.url().endsWith('/api/login')&&r.method()==='POST');await page.getByRole('button',{name:'Είσοδος στην πλατφόρμα',exact:true}).click();assert.deepEqual((await request).postDataJSON(),{name:firstName});await page.locator('.app-shell').waitFor({timeout:15000});assert.equal(await page.evaluate(()=>location.hash),'');const session=(await page.context().cookies()).find(c=>c.name==='__Host-sa_new_session');assert.ok(session?.httpOnly&&session.secure);assert.equal(await page.evaluate(secret=>JSON.stringify({...localStorage,...sessionStorage}).includes(secret),session.value),false);}
-async function nav(page,name){const width=page.viewportSize().width;const n=width<=760?'Mobile navigation':'Primary';await page.getByRole('navigation',{name:n,exact:true}).getByRole('button',{name,exact:name!=='Αρένα'}).click()}
+async function login(page,url,i){await page.goto(url);const input=page.locator('#player-name');await input.waitFor();assert.equal(await input.getAttribute('type'),'text');assert.equal(await input.isDisabled(),false);assert.equal(await page.locator('.entry-form input').count(),1);assert.equal(await page.locator('label[for="player-name"]').textContent(),'Μικρό όνομα για νέο προφίλ');assert.equal(await page.locator('details.recovery-panel').evaluate(d=>d.open),false);assert.equal(await input.getAttribute('autocomplete'),'given-name');const firstName=i===0?'Synthetic':'Δοκιμή';await input.fill(firstName);const prep=page.waitForRequest(r=>r.url().endsWith('/api/register/prepare')&&r.method()==='POST');const request=page.waitForRequest(r=>r.url().endsWith('/api/login')&&r.method()==='POST');await page.getByRole('button',{name:'Δημιουργία νέου προφίλ',exact:true}).click();assert.deepEqual((await prep).postDataJSON(),{resume:false});assert.deepEqual((await request).postDataJSON(),{name:firstName});await page.locator('.app-shell').waitFor({timeout:15000});assert.equal(await page.evaluate(()=>location.hash),'');const session=(await page.context().cookies()).find(c=>c.name==='__Host-sa_new_session');assert.ok(session?.httpOnly&&session.secure);assert.equal(await page.evaluate(secret=>JSON.stringify({...localStorage,...sessionStorage}).includes(secret),session.value),false);}
+async function nav(page,name){const width=page.viewportSize().width;const n=width<=760?'Πλοήγηση κινητού':'Κύρια πλοήγηση';await page.getByRole('navigation',{name:n,exact:true}).getByRole('button',{name,exact:name!=='Αρένα'}).click()}
 async function chooseA(page){const target=page.locator('.answers button').filter({has:page.locator('p').filter({hasText:/^A$/})});await target.focus();await target.press('Space');assert.equal(await target.getAttribute('aria-pressed'),'true');assert.equal(await page.locator('.answers button[aria-pressed="true"]').count(),1);assert.equal(await page.locator('.answers button.selected').count(),1);assert.equal(await target.evaluate(el=>el.classList.contains('selected')),true)}
 async function button(page,name){await page.getByRole('button',{name,exact:true}).click()}
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
+  if(process.env.SA_BROWSER_ENGINE && process.env.SA_BROWSER_ENGINE!==name)continue;
   const {db,server,url}=await fixture();let browser;
   try{
-    browser=await engine.launch({headless:true});
+    browser=await engine.launch({headless:true,...(name==='chromium' && process.env.SA_CHROMIUM_PATH ? {executablePath:process.env.SA_CHROMIUM_PATH,args:['--no-sandbox']} : {})});
     const desktop=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1440,height:900},reducedMotion:'reduce'});
     const mobile=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});
     for(const ctx of [desktop,mobile])await ctx.route('**/*',r=>new URL(r.request().url()).origin===url?r.continue():r.abort());
@@ -167,7 +174,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     }finally{
       for(const page of [p,q]){page.off('request',countSubmit);await page.evaluate(()=>Reflect.deleteProperty(document,'hidden'))}
     }
-    await q.reload();await q.locator('.app-shell').waitFor();await nav(q,'Αρένα');await button(q,'Συνέχιση ενεργού δωματίου');await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor();await noOverflow(q,name+' mobile room');
+    await q.reload();await q.locator('.app-shell').waitFor();await nav(q,'Αρένα');await q.locator('.room-code').waitFor();assert.equal((await q.locator('.room-code').innerText()).trim(),code);await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor();assert.equal(db.prepare('SELECT COUNT(*) n FROM rooms').get().n,1);await noOverflow(q,name+' mobile room');
     // Exercise an actual HTTP 429 on an idempotent room read; keep server scores and
     // participant identity untouched. The bounded backoff must not cause POST retries.
     const pressurePath='**/api/rooms/'+code;
@@ -229,7 +236,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const separate=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:'reduce'});
     try{const clone=await separate.newPage();await login(clone,url,1);const profile=await clone.evaluate(async()=>await (await fetch('/api/me')).json());assert.equal(profile.profile.displayName,'Δοκιμή');assert.deepEqual(profile.totals,{attempts:0,correct:0,xp:0});const original=await q.evaluate(async()=>await (await fetch('/api/me')).json());assert.notEqual(profile.profile.id,original.profile.id);assert.equal(original.totals.xp,720);console.log(JSON.stringify({browser:name,sameNameIsolation:'PASS'}));}finally{await separate.close()}
     // Delay a real advance response until the host has left the view.
-    await nav(p,'Αρένα');await button(p,'Συνέχιση ενεργού δωματίου');await p.locator('.room-code').waitFor();
+    await nav(p,'Αρένα');await p.locator('.room-code').waitFor();assert.equal((await p.locator('.room-code').innerText()).trim(),code);
     let release,observed,rejectObserved;
     const held=new Promise((resolve,reject)=>{observed=resolve;rejectObserved=reject});
     const gate=new Promise(resolve=>{release=resolve});
@@ -247,12 +254,12 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       assert.equal(await p.locator('.room-code').count(),0);
       assert.equal(db.prepare('SELECT round FROM rooms WHERE id=?').get(code).round,2);
       await button(p,'Συνέχιση ενεργού δωματίου');
-      await p.locator('.question-card .eyebrow').filter({hasText:'ROUND 2/5'}).waitFor();
+      await p.locator('.question-card .eyebrow').filter({hasText:'ΓΥΡΟΣ 2/5'}).waitFor();
       console.log(JSON.stringify({browser:name,lateResponseAfterBack:'PASS',explicitResumeAfterBack:'PASS'}));
     }finally{release();await p.unroute(pattern,intercept)}
     // Real browser offline emulation, after the earlier successful rejoin.
     // The host advances while the mobile participant has no network connection.
-    await q.locator('.question-card .eyebrow').filter({hasText:'ROUND 2/5'}).waitFor();
+    await q.locator('.question-card .eyebrow').filter({hasText:'ΓΥΡΟΣ 2/5'}).waitFor();
     await Promise.all([chooseA(p),chooseA(q)]);
     await Promise.all([button(p,'Υποβολή'),button(q,'Υποβολή')]);
     await Promise.all([p.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor(),q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).waitFor()]);
@@ -265,11 +272,11 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
       await offlineFailed;
       await q.getByRole('button',{name:'Συνέχιση συγχρονισμού',exact:true}).waitFor({timeout:20000});
       await button(p,'Επόμενος γύρος');
-      await p.locator('.question-card .eyebrow').filter({hasText:'ROUND 3/5'}).waitFor();
-      assert.match(await q.locator('.question-card .eyebrow').innerText(),/ROUND 2\/5/);
+      await p.locator('.question-card .eyebrow').filter({hasText:'ΓΥΡΟΣ 3/5'}).waitFor();
+      assert.match(await q.locator('.question-card .eyebrow').innerText(),/ΓΥΡΟΣ 2\/5/);
     }finally{await mobile.setOffline(false)}
     await button(q,'Συνέχιση συγχρονισμού');
-    await q.locator('.question-card .eyebrow').filter({hasText:'ROUND 3/5'}).waitFor({timeout:20000});
+    await q.locator('.question-card .eyebrow').filter({hasText:'ΓΥΡΟΣ 3/5'}).waitFor({timeout:20000});
     assert.equal(await q.locator('.field-error').count(),0);
     assert.equal(await q.locator('.answers button[aria-pressed="true"]').count(),0);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND player_id=?').get(code,mobileIdentity).n,beforeOffline);

@@ -513,15 +513,15 @@
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
         "owner_requirement": "Keep the same room and code for rematches; preserve the result of each distinct match.",
         "priority": "critical",
-        "state": "PARTIALLY_IMPLEMENTED",
+        "state": "VERIFIED_SYNTHETIC_AT_BASELINE",
         "depends_on": [
           "MR-01"
         ],
         "acceptance_criteria": "Keep the same room and code for rematches; preserve the result of each distinct match.",
         "verification_evidence": [
-          "Candidate server transition policy and additive schema verified in four model tests; no production table changes."
+          "Hosted Workerd 47822472265 and browser 47822472226 at exact baseline; no production activation."
         ],
-        "next_eligible_action": "Integrate authenticated D1 transactions and public-room/internal-match mapping; browser rematch and reload regression; test concurrent/stale commands."
+        "next_eligible_action": "Validate browser additions and clear production admission blockers."
       },
       {
         "id": "MR-03",
@@ -529,15 +529,15 @@
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
         "owner_requirement": "Only start with real ready participants; pause or wait when participation is absent; display the authoritative clock.",
         "priority": "critical",
-        "state": "PARTIALLY_IMPLEMENTED",
+        "state": "VERIFIED_SYNTHETIC_AT_BASELINE",
         "depends_on": [
           "MR-02"
         ],
         "acceptance_criteria": "Only start with real ready participants; pause or wait when participation is absent; display the authoritative clock.",
         "verification_evidence": [
-          "Candidate policy blocks empty pause completion, validates readiness epoch and preserves round on resume."
+          "Hosted Workerd 47822472265 and browser 47822472226 at exact baseline; no production activation."
         ],
-        "next_eligible_action": "Implement runtime and UI bindings; require room/match generation proof on replays."
+        "next_eligible_action": "Validate browser additions and clear production admission blockers."
       },
       {
         "id": "AUD-01",
@@ -545,13 +545,13 @@
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
         "owner_requirement": "Reconcile authorized file hashes without bypassing validation.",
         "priority": "high",
-        "state": "IMPLEMENTED_UNVERIFIED",
+        "state": "VERIFIED_FOR_BASELINE",
         "depends_on": [],
         "acceptance_criteria": "Reconcile authorized file hashes without bypassing validation.",
         "verification_evidence": [
-          "Main manifest update ad9b4ad; complete SHA-256 set verified locally."
+          "CI 47822472226 at 46695f9014f428118b5079829d976bb31145cb85 succeeded with source hash check."
         ],
-        "next_eligible_action": "Verify the hosted canonical workflow on the exact new source; do not report the workflow passed before readback."
+        "next_eligible_action": "Keep validator; verify only changes on the new candidate."
       },
       {
         "id": "AUD-02",
@@ -608,33 +608,144 @@
         "id": "ADM-01",
         "title": "Independent administration and prior backlog",
         "source": "Owner Station Arena production incident, audit and continuity requirements, 2026-12-07",
-        "owner_requirement": "Keep independent Administration and previous workstreams traceable; do not merge access boundaries.",
-        "priority": "high",
-        "state": "BLOCKED",
+        "owner_requirement": "Explicit owner scope amendment, 2026-12-07. Historical code and synthetic evidence preserved. Administration remains inactive and inaccessible; no credential enrollment, public endpoint, or further Administration development in this release.",
+        "priority": "out_of_scope",
+        "state": "EXCLUDED_FROM_CORE_SCOPE",
         "depends_on": [],
-        "acceptance_criteria": "Keep independent Administration and previous workstreams traceable; do not merge access boundaries.",
+        "acceptance_criteria": "Not applicable to Core acceptance. Preserve inactive and inaccessible state.",
         "verification_evidence": [
           "Existing records and historical verification retained, independent live invocation not verified."
         ],
-        "next_eligible_action": "Resume authorized independent items after the production incident; no bypass or hidden scope cancellation."
+        "next_eligible_action": "NONE_IN_CURRENT_RELEASE",
+        "blocks_core": false
       },
       {
         "id": "INFRA-VERCEL",
         "title": "Vercel infrastructure",
-        "source": "Owner scope correction, 2026-12-07",
         "state": "CANCELLED_BY_OWNER",
-        "scope": "All Station Arena Vercel reconciliation, integration, synchronization, deployment and infrastructure management; historical evidence retained without ongoing requirements.",
-        "next_eligible_action": "None. Do not query or change Vercel as part of Station Arena. Do not touch Station OS, GenOS Studio or unrelated projects."
+        "source": "Owner scope correction, 2026-12-07",
+        "next_eligible_action": "None. Do not query or change Vercel for Station Arena or interfere with Station OS, GenOS Studio or unrelated projects."
       }
     ],
-    "infrastructure_scope": {
-      "canonical": "GitHub: source, version control, CI/CD and execution records",
-      "hosting": "Cloudflare Workers",
-      "data": "Cloudflare D1",
-      "multiplayer": "Cloudflare Durable Objects",
+    "infra_scope": {
+      "canonical": "GitHub",
+      "production": "Cloudflare Workers",
+      "persistent_state": "Cloudflare D1",
+      "coordination": "Cloudflare Durable Objects",
       "vercel": "CANCELLED_BY_OWNER",
-      "other_requirements": "Unchanged",
       "additional_expenditure_eur": 0
+    },
+    "production_gate": "NO_GO_PERMANENT_CANDIDATE",
+    "baseline": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "continuation_branch": "fix/separate-room-match-round",
+    "evidence": {
+      "unit": "91/91 synthetic tests",
+      "managed_workerd": "PASS: independent room/match/round, transactional scoring, stable code, history",
+      "legacy_workerd": "PASS: 25 synthetic Workerd sockets, five empty alarm waits remain active, host succession and reconnect",
+      "targeted_chromium": "PASS: interrupted websocket, same room restoration",
+      "historical_incident": "6 participants, 5 completed rounds, 2 submissions, 3 empty rounds; original production records unchanged",
+      "production": "Emergency containment only; no candidate deployment, live 25-client acceptance or additive schema applied",
+      "hosted_ci_emergency": {
+        "run": 47818146360,
+        "hash_step": "PASS",
+        "browser_step": "FAIL",
+        "workerd_run": 47818146394,
+        "no_writes_preflight_run": 47818146207
+      }
+    },
+    "pending": [
+      "Any required manual assistive-device and final presentation checks on the actual accepted release; hosted test coverage is not a full production audit.",
+      "Current zero-cost financial admission and approved protected ingress; verified synthetic D1/DO identities; live 25-client Cloudflare acceptance and provider rollback/forward recovery.",
+      "Successor production content/history integrity readback, runtime parity and main synchronization."
+    ],
+    "latest_admission_checkpoint": {
+      "record": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+      "previous_hosted_browser_chromium_webkit": "PASS 47821334929 step 11",
+      "previous_hosted_workerd": "PASS 47821334897",
+      "extended_managed_sockets": "25/25 in simulated Workerd/D1; not live",
+      "controlled_cloudflare": "BLOCKED_NO_AUTHORIZED_ISOLATED_STATE",
+      "financial_admission": "BASELINE_MEASURED_CANDIDATE_NOT_ADMITTED",
+      "production_changed": false
+    },
+    "scope": "CURRENT_MULTIPLAYER_INCIDENT",
+    "source_trace": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+    "verified_baseline": "46695f9014f428118b5079829d976bb31145cb85",
+    "verified_baseline_ci": [
+      47822472226,
+      47822472265
+    ],
+    "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "production_ready": false,
+    "admission": "NO_GO_PERMANENT_CANDIDATE",
+    "next_eligible_action": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
+    "vercel": "CANCELLED_BY_OWNER",
+    "latest_verified_baseline": {
+      "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
+      "browser_ci": 47849196936,
+      "runtime_ci": 47849196681,
+      "preflight_ci": 47849196572,
+      "natural_browser_sync_ms": {
+        "chromium": 30007,
+        "webkit": 30030
+      },
+      "production": false
+    },
+    "final_reliability_ledger": {
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+      "defects": [
+        "API-200-INVALID-JSON",
+        "API-401-NULL-JSON",
+        "MR-EXACT-RECOVERY",
+        "MR-PAIRED-ROLLBACK",
+        "MR-SYNC-LATENCY"
+      ],
+      "candidate_hosted_status": "BASELINE_RECORDED; EXACT_REPAIR_HOSTED_PENDING",
+      "production_changed": false,
+      "production_evidence": "Current live emergency deployment 2cfffd2a-807e-4cc5-8662-8dbb6b9c008c at 100%; no activation."
+    },
+    "current_ci_reference": {
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+      "source": "3ac51a5341c0789d3535d89f9028881c4ccf0013",
+      "workerd": 47861557484,
+      "preflight": 47861557466,
+      "browser": 47861557507,
+      "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
+    },
+    "current_cloudflare_admission": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+    "core_administration_scope": {
+      "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "blocks_core": false,
+      "active": false,
+      "owner_credential_enrollment": false,
+      "public_endpoint": false,
+      "development_authorized": false
+    },
+    "verified_core_candidate": {
+      "commit": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "ci": {
+        "application": 47881159944,
+        "workerd": 47881159927,
+        "no_write_preflight": 47881159984,
+        "status": "SUCCESS"
+      },
+      "evidence_scope": "HOSTED_SYNTHETIC_AND_NO_WRITE_PREFLIGHT_ONLY"
+    },
+    "verified_participant_functional_evidence": {
+      "browser_run": 47881159944,
+      "workerd_run": 47881159927,
+      "completed": [
+        "Managed lobby lifecycle, reload/reconnect and stable room codes in Chromium/WebKit",
+        "Bilingual nine-route, eight-viewport presentation; public-only PWA lifecycle and optional recovery",
+        "Synthetic analytics and authorized personal history, integrity, exact-source schema and paired rollback rehearsal"
+      ],
+      "scope": "Hosted synthetic evidence only. No Cloudflare live admission, actual participant use, manual assistive-device acceptance, or production rollback inferred."
+    },
+    "core_provider_execution": {
+      "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
+      "next": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction."
     }
-  }
+  },
+  "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

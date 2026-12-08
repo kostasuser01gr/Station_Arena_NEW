@@ -5249,5 +5249,247 @@
       "applicationCodeUnchanged": true,
       "qualification": "Canonical documentation-only amendment; the exact deployed v6 source commit and its historical artifact hashes remain unchanged."
     }
-  }
+  },
+  "current_incident_reconciliation": {
+    "infra_scope": {
+      "canonical": "GitHub",
+      "production": "Cloudflare Workers",
+      "persistent_state": "Cloudflare D1",
+      "coordination": "Cloudflare Durable Objects",
+      "vercel": "CANCELLED_BY_OWNER",
+      "additional_expenditure_eur": 0
+    },
+    "production_gate": "NO_GO_PERMANENT_CANDIDATE",
+    "baseline": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "continuation_branch": "fix/separate-room-match-round",
+    "evidence": {
+      "unit": "91/91 synthetic tests",
+      "managed_workerd": "PASS: independent room/match/round, transactional scoring, stable code, history",
+      "legacy_workerd": "PASS: 25 synthetic Workerd sockets, five empty alarm waits remain active, host succession and reconnect",
+      "targeted_chromium": "PASS: interrupted websocket, same room restoration",
+      "historical_incident": "6 participants, 5 completed rounds, 2 submissions, 3 empty rounds; original production records unchanged",
+      "production": "Emergency containment only; no candidate deployment, live 25-client acceptance or additive schema applied",
+      "hosted_ci_emergency": {
+        "run": 47818146360,
+        "hash_step": "PASS",
+        "browser_step": "FAIL",
+        "workerd_run": 47818146394,
+        "no_writes_preflight_run": 47818146207
+      }
+    },
+    "pending": [
+      "Any required manual assistive-device and final presentation checks on the actual accepted release; hosted test coverage is not a full production audit.",
+      "Current zero-cost financial admission and approved protected ingress; verified synthetic D1/DO identities; live 25-client Cloudflare acceptance and provider rollback/forward recovery.",
+      "Successor production content/history integrity readback, runtime parity and main synchronization."
+    ],
+    "latest_admission_checkpoint": {
+      "record": "docs/evolution/v82/MATCH_ADMISSION_CHECKPOINT.md",
+      "previous_hosted_browser_chromium_webkit": "PASS 47821334929 step 11",
+      "previous_hosted_workerd": "PASS 47821334897",
+      "extended_managed_sockets": "25/25 in simulated Workerd/D1; not live",
+      "controlled_cloudflare": "BLOCKED_NO_AUTHORIZED_ISOLATED_STATE",
+      "financial_admission": "BASELINE_MEASURED_CANDIDATE_NOT_ADMITTED",
+      "production_changed": false
+    },
+    "scope": "CURRENT_MULTIPLAYER_INCIDENT",
+    "source_trace": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+    "verified_baseline": "46695f9014f428118b5079829d976bb31145cb85",
+    "verified_baseline_ci": [
+      47822472226,
+      47822472265
+    ],
+    "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
+    "production_ready": false,
+    "admission": "PRODUCTION_SMOKE_PASS_MAIN_SYNC_PENDING",
+    "next_eligible_action": "Synchronize main through PR #5 and independently verify resulting Git tree and active Cloudflare version.",
+    "vercel": "CANCELLED_BY_OWNER",
+    "latest_verified_baseline": {
+      "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
+      "browser_ci": 47849196936,
+      "runtime_ci": 47849196681,
+      "preflight_ci": 47849196572,
+      "natural_browser_sync_ms": {
+        "chromium": 30007,
+        "webkit": 30030
+      },
+      "production": false
+    },
+    "final_reliability_ledger": {
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+      "defects": [
+        "API-200-INVALID-JSON",
+        "API-401-NULL-JSON",
+        "MR-EXACT-RECOVERY",
+        "MR-PAIRED-ROLLBACK",
+        "MR-SYNC-LATENCY"
+      ],
+      "candidate_hosted_status": "BASELINE_RECORDED; EXACT_REPAIR_HOSTED_PENDING",
+      "production_changed": false,
+      "production_evidence": "Current live emergency deployment 2cfffd2a-807e-4cc5-8662-8dbb6b9c008c at 100%; no activation."
+    },
+    "current_ci_reference": {
+      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
+      "source": "3ac51a5341c0789d3535d89f9028881c4ccf0013",
+      "workerd": 47861557484,
+      "preflight": 47861557466,
+      "browser": 47861557507,
+      "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
+    },
+    "current_cloudflare_admission": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+    "core_administration_scope": {
+      "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
+      "blocks_core": false,
+      "active": false,
+      "owner_credential_enrollment": false,
+      "public_endpoint": false,
+      "development_authorized": false
+    },
+    "verified_core_candidate": {
+      "commit": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "ci": {
+        "application": 47881159944,
+        "workerd": 47881159927,
+        "no_write_preflight": 47881159984,
+        "status": "SUCCESS"
+      },
+      "evidence_scope": "HOSTED_SYNTHETIC_AND_NO_WRITE_PREFLIGHT_ONLY"
+    },
+    "verified_participant_functional_evidence": {
+      "browser_run": 47881159944,
+      "workerd_run": 47881159927,
+      "completed": [
+        "Managed lobby lifecycle, reload/reconnect and stable room codes in Chromium/WebKit",
+        "Bilingual nine-route, eight-viewport presentation; public-only PWA lifecycle and optional recovery",
+        "Synthetic analytics and authorized personal history, integrity, exact-source schema and paired rollback rehearsal"
+      ],
+      "scope": "Hosted synthetic evidence only. No Cloudflare live admission, actual participant use, manual assistive-device acceptance, or production rollback inferred."
+    },
+    "verified_core_artifacts": {
+      "status": "VERIFIED_MATERIALIZED_AND_PRIVATELY_RETAINED",
+      "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "previous_documentation_checkpoint": "5d1abd4fb566668699e76e6a98fb1db55050dde7",
+      "ci_run": 47881159984,
+      "source_manifest_entries": 202,
+      "asset_hashes_per_variant": 10,
+      "historical_migration_hashes": 13,
+      "managed_schema_and_write_fence": "VERIFIED",
+      "storage": "Owner-private Library; no public package, link, fixture data or credentials.",
+      "packages": {
+        "managed": {
+          "file": "Station-Arena-managed-cb2a9bc.zip",
+          "bytes": 194847,
+          "sha256": "7bad1ecdb56d17e0b33b36ab5d63d876669e7d944daf666e0ead3a3048455007",
+          "bundle_sha256": "13b50e07a69be6a51ae75c09cffb6f868dd74320ef5ce2b2b647f42366595172"
+        },
+        "rollback": {
+          "file": "Station-Arena-rollback-cb2a9bc.zip",
+          "bytes": 194996,
+          "sha256": "5036202e9e02b866ce507eda2f1bcaa3fca6b0857784e7133f8bb2adf704edc1",
+          "bundle_sha256": "b7c4414cdfd756a4e7b6a1ad3249d1f5cbdea34557860a8dc7aa598d35dbfea2"
+        }
+      },
+      "independent_readback": "Both ZIP digests matched after retention; frozen application and existing CI unchanged.",
+      "environment_configuration": "Excluded. Dry-run settings and placeholder bindings must not be deployed.",
+      "acceptance_boundary": "Verified deployment bytes, not a deployed provider release or live acceptance."
+    },
+    "core_provider_execution": {
+      "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
+      "temporary_hostname_exception": "One conditional temporary public workers.dev hostname, no custom routes, preview/version/deployment aliases, new authentication or production exception. Default off, enable only after isolation checks; disable and verify on every outcome.",
+      "next": "The documented 100406 failure matches the previous version-only attempt to bind the not-yet-provisioned ROOM_EVENTS namespace. The exact full PUT staging sequence and offline renderer are ready; do not allocate until a separate single transaction is approved."
+    },
+    "authorized_staging_result": {
+      "transaction": "SA-CORE-SYNTH-20261208-9407A4",
+      "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "owner_accepted_residual_cleanup_delay": true,
+      "staging_transaction_authorized": 1,
+      "staging_transactions_used": 1,
+      "staging_transactions_remaining": 0,
+      "status": "ABORTED_WORKER_VERSION_UPLOAD_REJECTED_CLEANUP_VERIFIED",
+      "artifact_transfer": {
+        "managed_bundle_sha256": "13b50e07a69be6a51ae75c09cffb6f868dd74320ef5ce2b2b647f42366595172",
+        "zip_sha256_preserved": true,
+        "build_rerun": false
+      },
+      "staging_resources": {
+        "worker": "CREATED_PRIVATE_AND_REMOVED_BY_EXACT_ID",
+        "d1": "CREATED_EMPTY_AND_REMOVED_BY_UUID",
+        "durable_object_namespace": "NEVER_CREATED",
+        "public_ingress": "NEVER_ENABLED",
+        "versions_created": 0,
+        "d1_fixtures_applied": false
+      },
+      "provider_failure": {
+        "operation": "CREATE_WORKER_VERSION",
+        "beta_http_status": 403,
+        "standard_http_status": 403,
+        "standard_error_code": 100406,
+        "root_cause": "UNDETERMINED_BY_AVAILABLE_PROVIDER_EVIDENCE",
+        "oauth_reauthorization_challenge": false
+      },
+      "runner_bootstrap": {
+        "run": 47999089807,
+        "job": 147249535167,
+        "independent_blank_contexts": 25,
+        "provider_test": false
+      },
+      "cleanup": {
+        "at_utc": "2026-12-08T06:06:45.242Z",
+        "all_id_checks_passed": true,
+        "external_http_after": 404,
+        "production_unchanged": true,
+        "worker_retired": true,
+        "d1_retired": true,
+        "staging_do_absent": true,
+        "requires_reactivation": false,
+        "counts_after": {
+          "workers": 9,
+          "d1": 6,
+          "durable_objects": 5
+        },
+        "one_shot_backup": "PAUSED_AFTER_VERIFIED_CLEANUP"
+      },
+      "production": {
+        "status": "UNCHANGED",
+        "emergency_version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+        "traffic_percentage": 100,
+        "bindings_unchanged": true,
+        "main": "9616097958dfbf2e1ea8f53f95fc43533531664d"
+      },
+      "live_acceptance": "NOT_RUN",
+      "production_release": "NO_GO"
+    },
+    "staging_lifecycle_correction": {
+      "status": "HIGH_CONFIDENCE_DOCUMENTED_100406_LIFECYCLE_MATCH",
+      "initial_deployments": 0,
+      "initial_versions": 0,
+      "initial_do_namespaces": 0,
+      "exports_supplied": true,
+      "migrations_supplied": false,
+      "asset_completion_received": true,
+      "final_asset_association_verified": false,
+      "full_provider_error_body_available": false,
+      "audit_ray_matches": 0,
+      "official_code_reference": "https://github.com/cloudflare/workers-sdk/pull/14382",
+      "full_upload_reference": "https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/",
+      "corrected_runbook": "docs/execution/STAGING_DEPLOYMENT_LIFECYCLE.md",
+      "offline_renderer": "deployment/arena-staging-metadata.mjs",
+      "offline_checks": {
+        "artifact_paths": 3,
+        "rejections": 10,
+        "provider_operations": 0,
+        "builds": 0
+      },
+      "authorization": "SEPARATE_OWNER_APPROVAL_REQUIRED",
+      "provider_validation": "NOT_RUN"
+    },
+    "core_provider_release_20261208": {
+      "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+      "live_isolated_browser_run": 48001840800,
+      "production_edge_run": 48004314817,
+      "main_synchronization": "Pending verification via PR #5; final provider state is in linked record."
+    }
+  },
+  "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

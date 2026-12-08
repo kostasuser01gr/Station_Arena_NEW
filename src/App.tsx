@@ -5,9 +5,13 @@ import { Icon } from "./design-system/Icon";
 import { learningPaths, missions } from "./data/content";
 import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
-import { CloudPractice, CloudArena } from "./features/CloudPlay";
+import { CloudPractice } from "./features/CloudPlay";
+import { ArenaWorkspace } from "./features/ArenaWorkspace";
 import { api, ApiError, type ProfileData } from "./services/api";
+import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
+import { stationDay, useStationDay } from "./services/station-clock";
 import {RecoveryEntry,RecoverySettings} from "./features/Recovery";
+import {deviceRequestsDataSaving,optionalRefreshGovernor} from "./services/optional-refresh";
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
@@ -59,7 +63,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
   };
   return <main className="entry">
     <section className="entry-panel">
-      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>LEARN • COMPETE • GROW</small></div></div>
+      <div className="brand brand-large"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>{el?"ΜΑΘΗΣΗ • ΠΑΙΧΝΙΔΙ • ΠΡΟΟΔΟΣ":"LEARN • COMPETE • GROW"}</small></div></div>
       <div className="entry-copy">
         <div className="entry-language"><label htmlFor="entry-language">{el?"Γλώσσα":"Language"}</label>
           <select id="entry-language" value={state.locale} onChange={event=>dispatch({type:"SET_LOCALE",locale:event.currentTarget.value==="en"?"en":"el"})}>
@@ -81,7 +85,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
       </form>
       <RecoveryEntry onSessionCreated={success}/>
     </section>
-    <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>DAILY OBJECTIVE</span><strong>+120 XP</strong><small>Knowledge compounds</small></div></aside>
+    <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>{el?'ΗΜΕΡΗΣΙΟΣ ΣΤΟΧΟΣ':'DAILY OBJECTIVE'}</span><strong>+120 XP</strong><small>{el?'Η γνώση χτίζεται βήμα βήμα':'Knowledge compounds'}</small></div></aside>
   </main>;
 }
 
@@ -110,7 +114,8 @@ function Shell() {
   }, [mobileMenu]);
   const previousRoute=useRef(state.route);
   useEffect(()=>{if(previousRoute.current!==state.route){previousRoute.current=state.route;contentRef.current?.focus()}},[state.route]);
-  const go = (route: RouteId, category?: string, review?: boolean) => { if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
+  useEffect(()=>{if(state.profile?.id&&lastRoomViewed(state.profile.id))dispatch({type:"SET_ROUTE",route:"arena"})},[state.profile?.id,dispatch]);
+  const go = (route: RouteId, category?: string, review?: boolean) => { if(state.profile?.id){if(route!=="arena")rememberRoomViewed(state.profile.id,null);else if(category&&/^[a-f0-9]{24}$/.test(category))rememberRoomViewed(state.profile.id,category)}if (mobileMenu && route === state.route) contentRef.current?.focus(); dispatch({ type: "SET_ROUTE", route, category, review }); setMobileMenu(false); window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth" }); };
   return <div className="app-shell">
     <aside id="workspace-sidebar" ref={sidebarRef} className={`sidebar ${mobileMenu ? "mobile-open" : ""}`} onKeyDown={(event) => {
       if (event.key === "Escape" && mobileMenu) {
@@ -119,10 +124,10 @@ function Shell() {
         mobileToggle.current?.focus();
       }
     }}>
-      <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>HERAKLION • GR</small></div></div>
-      <nav aria-label="Primary">
+      <div className="brand"><span className="brand-mark">S<span>A</span></span><div><strong>STATION ARENA</strong><small>{state.locale==='el'?'ΗΡΑΚΛΕΙΟ • ΕΛΛΑΔΑ':'HERAKLION • GR'}</small></div></div>
+      <nav aria-label={state.locale==="el"?"Κύρια πλοήγηση":"Primary navigation"}>
         <span className="nav-label">{state.locale === "el" ? "ΧΩΡΟΣ ΕΡΓΑΣΙΑΣ" : "WORKSPACE"}</span>
-        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i>LIVE</i>}</button>)}
+        {nav.map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span>{route === "arena" && <i aria-hidden="true">{state.locale==="el"?"ΖΩΝΤΑΝΑ":"LIVE"}</i>}</button>)}
       </nav>
       <div className="sidebar-spacer"/>
       <div className="connection"><span/><div><strong>{state.locale === "el" ? "Συνδεδεμένος" : "Connected"}</strong><small>{state.locale === "el" ? "Συνεδρία διακομιστή" : "Server session"}</small></div></div>
@@ -140,13 +145,13 @@ function Shell() {
         {state.route === "team" && <TeamHub/>}
         {state.route === "learn" && <Learning go={go}/>}
         {state.route === "practice" && <CloudPractice/>}
-        {state.route === "arena" && <CloudArena/>}
+        {state.route === "arena" && <ArenaWorkspace/>}
         {state.route === "manual" && <Manual/>}
         {state.route === "analytics" && <Analytics go={go}/>}
         {state.route === "settings" && <Settings/>}
       </div>
     </div>
-    <nav className="bottom-nav" aria-label="Mobile navigation">{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
+    <nav className="bottom-nav" aria-label={state.locale==="el"?"Πλοήγηση κινητού":"Mobile navigation"}>{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
     {palette && <CommandPalette close={() => setPalette(false)} go={go}/>}
   </div>;
 }
@@ -157,13 +162,15 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
   const xp = state.totals.xp;
   const level = levelFromXp(xp);
   const correct = state.totals.correct;
-  const todayAttempts=state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString()).length;
+  const day=useStationDay();
+  const attemptsToday=state.attempts.filter(a=>stationDay(a.completedAt)===day);
+  const todayAttempts=attemptsToday.length;
   const accuracy = state.totals.attempts ? Math.round(correct / state.totals.attempts * 100) : null;
   return <main>
     <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div></div>
     <section className="hero-grid">
       <article className="continue-card">
-        <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> 5–7 min</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>
+        <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> {state.locale==='el'?'5–7 λεπτά':'5–7 min'}</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>
         <div className="goal-ring" role="progressbar" aria-label={state.locale === "el" ? "Ημερήσιος στόχος εξάσκησης" : "Daily practice goal"} aria-valuemin={0} aria-valuemax={state.dailyGoal} aria-valuenow={Math.min(todayAttempts, state.dailyGoal)} style={{ "--progress": `${Math.min(100, todayAttempts / state.dailyGoal * 100)}%` } as React.CSSProperties}><div><strong>{Math.min(todayAttempts, state.dailyGoal)}/{state.dailyGoal}</strong><span>{state.locale === "el" ? "σήμερα" : "today"}</span></div></div>
       </article>
       <article className="level-card"><div className="level-top"><span>{state.locale === "el" ? "ΕΠΙΠΕΔΟ" : "LEVEL"}</span><strong>{level.level}</strong></div><h3>{state.locale === "el" ? "Εξερευνητής Γνώσης" : "Knowledge Explorer"}</h3><Progress value={level.progress} name={state.locale === "el" ? "Πρόοδος προς το επόμενο επίπεδο" : "Progress toward the next level"}/><div className="level-bottom"><span>{xp} XP</span><span>{level.next} XP</span></div></article>
@@ -174,7 +181,7 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
       <article><span className="stat-icon amber"><Icon name="bolt"/></span><div><small>{state.locale === "el" ? "Συνολικά XP" : "Total XP"}</small><strong>{xp}</strong><em>{state.locale === "el" ? "από ολοκληρώσεις" : "from completions"}</em></div></article>
     </section>
     <div className="section-heading"><div><span className="eyebrow">{state.locale === "el" ? "ΣΗΜΕΡΙΝΗ ΕΣΤΙΑΣΗ" : "TODAY’S FOCUS"}</span><h2>{state.locale === "el" ? "Ενεργές αποστολές" : "Active missions"}</h2></div><button onClick={() => go("analytics")}>{state.locale === "el" ? "Όλες οι επιδόσεις" : "View insights"} <Icon name="arrow" size={16}/></button></div>
-    <section className="mission-grid">{missions.map((mission) => { const progress = missionProgress(mission, state.attempts.filter(a=>new Date(a.completedAt).toDateString()===new Date().toDateString())); return <article className="mission-card" key={mission.id}><div className="mission-icon"><Icon name={mission.type === "correct" ? "check" : mission.type === "categories" ? "learn" : "bolt"}/></div><div className="mission-body"><h3>{mission.title[state.locale]}</h3><p>{mission.description[state.locale]}</p><Progress value={progress / mission.target * 100} name={mission.title[state.locale]} label={`${progress}/${mission.target}`}/></div><span className="xp-chip">{progress===mission.target?(state.locale==="el"?"Ολοκληρώθηκε":"Completed"):`${progress}/${mission.target}`}</span></article>; })}</section>
+    <section className="mission-grid">{missions.map((mission) => { const progress = missionProgress(mission, attemptsToday); return <article className="mission-card" key={mission.id}><div className="mission-icon"><Icon name={mission.type === "correct" ? "check" : mission.type === "categories" ? "learn" : "bolt"}/></div><div className="mission-body"><h3>{mission.title[state.locale]}</h3><p>{mission.description[state.locale]}</p><Progress value={progress / mission.target * 100} name={mission.title[state.locale]} label={`${progress}/${mission.target}`}/></div><span className="xp-chip">{progress===mission.target?(state.locale==="el"?"Ολοκληρώθηκε":"Completed"):`${progress}/${mission.target}`}</span></article>; })}</section>
     <Achievements/>
   </main>;
 }
@@ -190,8 +197,8 @@ function CampaignSummary({ go }: { go: (route: RouteId, category?: string) => vo
   const available=stages.filter(s=>s.total>0);
   const completed=available.filter(s=>s.complete).length;
   const next=available.find(s=>!s.complete);
-  return <section className="analytics-card" aria-label={el?"Πρόοδος campaign":"Campaign progress"}>
-    <div className="section-heading"><div><span className="eyebrow">CAMPAIGN</span><h2>{el?"Επιχειρησιακή διαδρομή":"Operations campaign"}</h2><p>{el?"Κάθε στάδιο ολοκληρώνεται όταν απαντήσεις σωστά τουλάχιστον μία φορά σε κάθε ενεργή ερώτησή του. Η κάλυψη ανανεώνεται όταν αλλάζει το εγκεκριμένο περιεχόμενο.":"Complete a stage by answering every enabled question correctly at least once. Coverage updates as approved content changes."}</p></div></div>
+  return <section className="analytics-card" aria-label={el?"Πρόοδος επιχειρησιακής διαδρομής":"Campaign progress"}>
+    <div className="section-heading"><div><span className="eyebrow">{el?"ΕΠΙΧΕΙΡΗΣΙΑΚΗ ΔΙΑΔΡΟΜΗ":"CAMPAIGN"}</span><h2>{el?"Επιχειρησιακή διαδρομή":"Operations campaign"}</h2><p>{el?"Κάθε στάδιο ολοκληρώνεται όταν απαντήσεις σωστά τουλάχιστον μία φορά σε κάθε ενεργή ερώτησή του. Η κάλυψη ανανεώνεται όταν αλλάζει το εγκεκριμένο περιεχόμενο.":"Complete a stage by answering every enabled question correctly at least once. Coverage updates as approved content changes."}</p></div></div>
     <p data-testid="campaign-summary">{completed}/{available.length} {el?"διαθέσιμα στάδια":"available stages"}</p>
     <Progress value={available.length?Math.round(completed/available.length*100):0} name={el?"Ολοκληρωμένα στάδια":"Completed stages"} label={el?"Ολοκληρωμένα στάδια":"Completed stages"}/>
     {next&&<Button onClick={()=>go("practice",next.path.id)}>{el?"Συνέχισε τη διαδρομή":"Continue campaign"}: {next.path.title[state.locale]}</Button>}
@@ -205,13 +212,13 @@ function Achievements(){
     {id:"hundred-answers",title:el?"Εκατό απαντήσεις":"One hundred answers",value:state.totals.attempts,target:100},
     {id:"xp-1000",title:el?"1000 XP":"1000 XP",value:state.totals.xp,target:1000}
   ];
-  return <section aria-label={el?"Επιτεύγματα":"Achievements"}><div className="section-heading"><div><span className="eyebrow">ACHIEVEMENTS</span><h2>{el?"Επιτεύγματα":"Achievements"}</h2></div></div><div className="mission-grid">{earned.map(a=><article key={a.id} className="mission-card" data-testid={a.id}><div className="mission-icon"><Icon name={a.value>=a.target?"check":"bolt"}/></div><div className="mission-body"><h3>{a.title}</h3><Progress value={Math.min(100,Math.round(a.value/a.target*100))} name={a.title} label={String(Math.min(a.value,a.target))+"/"+a.target}/></div><span className="xp-chip">{a.value>=a.target?(el?"Κατακτήθηκε":"Earned"):(el?"Σε εξέλιξη":"In progress")}</span></article>)}</div></section>;
+  return <section aria-label={el?"Επιτεύγματα":"Achievements"}><div className="section-heading"><div><span className="eyebrow">{el?"ΕΠΙΤΕΥΓΜΑΤΑ":"ACHIEVEMENTS"}</span><h2>{el?"Επιτεύγματα":"Achievements"}</h2></div></div><div className="mission-grid">{earned.map(a=><article key={a.id} className="mission-card" data-testid={a.id}><div className="mission-icon"><Icon name={a.value>=a.target?"check":"bolt"}/></div><div className="mission-body"><h3>{a.title}</h3><Progress value={Math.min(100,Math.round(a.value/a.target*100))} name={a.title} label={String(Math.min(a.value,a.target))+"/"+a.target}/></div><span className="xp-chip">{a.value>=a.target?(el?"Κατακτήθηκε":"Earned"):(el?"Σε εξέλιξη":"In progress")}</span></article>)}</div></section>;
 }
 function Learning({ go }: { go: (route: RouteId, category?: string) => void }) {
   const { state } = useApp();
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "12 ΔΙΑΔΡΟΜΕΣ" : "12 LEARNING PATHS"}</p><h1>{state.locale === "el" ? "Βιβλιοθήκη μάθησης" : "Learning library"}</h1><p>{state.locale === "el" ? "Η δομή είναι έτοιμη για εγκεκριμένο περιεχόμενο. Τα διαθέσιμα παραδείγματα επισημαίνονται καθαρά." : "The structure is ready for approved content. Available examples are clearly labeled."}</p></div><Button onClick={() => go("practice")} icon="bolt">{state.locale === "el" ? "Γρήγορη εξάσκηση" : "Quick practice"}</Button></div>
     <section className="settings-card recommendation-card" aria-label={state.locale==="el"?"Προτάσεις μάθησης":"Learning recommendations"}><h2>{state.locale==="el"?"Η επόμενη αποστολή σου":"Your next learning mission"}</h2><p>{state.locale==="el"?"Προτάσεις από την πρόσφατη ολοκληρωμένη πρόοδο. Η επιλογή παραμένει δική σου.":"Recommendations from recent completed progress. The choice remains yours."}</p>{recommendations(state.attempts,state.counts,state.mastered,Date.now()).slice(0,3).map(r=>{const path=learningPaths.find(p=>p.id===r.category);if(!path)return null;return <div className="recommendation-row" key={r.category}><div><strong>{path.title[state.locale]}</strong><p>{r.due>0?(state.locale==="el"?"Πιθανές επαναλήψεις: ":"Suggested reviews: ")+r.due:(state.locale==="el"?"Κάλυψη γνώσης: ":"Mastered coverage: ")+r.coverage+"%"}</p></div><Button variant="secondary" onClick={()=>go("practice",r.category)}>{state.locale==="el"?"Εξάσκηση":"Practice"}</Button></div>})}</section>
-    <CampaignSummary go={go}/><section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const total=state.counts.find(q=>q.category===path.id)?.n??0;const mastered=Math.min(total,state.mastered.filter(q=>q.category===path.id).length);const available=total>0; return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% mastery`}</span></div><Progress value={mastery ?? 0} name={path.title[state.locale]} valueText={mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : undefined}/><p data-testid={"campaign-"+path.id}>{mastered}/{total} {state.locale==="el"?"ερωτήσεις κατακτημένες":"questions mastered"}{total>0&&mastered===total?(state.locale==="el"?" · Ολοκληρώθηκε":" · Completed"):""}</p><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice", path.id)}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
+    <CampaignSummary go={go}/><section className="path-grid">{learningPaths.map((path) => { const mastery = masteryFor(path.id, state.attempts); const total=state.counts.find(q=>q.category===path.id)?.n??0;const mastered=Math.min(total,state.mastered.filter(q=>q.category===path.id).length);const available=total>0; return <article className="path-card" key={path.id}><div className="path-number">{String(path.number).padStart(2, "0")}</div><span className="path-icon"><Icon name={path.icon}/></span><h2>{path.title[state.locale]}</h2><p>{path.description[state.locale]}</p><div className="path-meta"><span>{state.counts.find(c=>c.category===path.id)?.n??0} {state.locale === "el" ? "ερωτήσεις" : "questions"}</span><span>{mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : `${mastery}% ${state.locale==="el"?"κατάκτηση":"mastery"}`}</span></div><Progress value={mastery ?? 0} name={path.title[state.locale]} valueText={mastery === null ? (state.locale === "el" ? "Χωρίς πρόοδο" : "No progress") : undefined}/><p data-testid={"campaign-"+path.id}>{mastered}/{total} {state.locale==="el"?"ερωτήσεις κατακτημένες":"questions mastered"}{total>0&&mastered===total?(state.locale==="el"?" · Ολοκληρώθηκε":" · Completed"):""}</p><Button variant={available ? "secondary" : "ghost"} disabled={!available} onClick={() => go("practice", path.id)}>{available ? (state.locale === "el" ? "Άνοιγμα διαδρομής" : "Open path") : (state.locale === "el" ? "Αναμονή περιεχομένου" : "Awaiting content")}</Button></article>; })}</section>
   </main>;
 }
 
@@ -225,9 +232,9 @@ function Analytics({ go }: { go: (route: RouteId, category?: string, review?: bo
   const categories = learningPaths.map((path) => ({ path, value: masteryFor(path.id, state.attempts) })).filter((item) => item.value !== null);
   const timed = state.attempts.map(a=>a.responseMs).filter((ms): ms is number=>typeof ms==="number"&&Number.isFinite(ms)&&ms>=0);
   const avgTime = timed.length ? (timed.reduce((sum,ms)=>sum+ms,0)/timed.length/1000).toLocaleString(state.locale==="el"?"el-GR":"en-GB",{minimumFractionDigits:1,maximumFractionDigits:1})+" s" : "—";
-  return <main><div className="page-heading"><div><p className="eyebrow">{state.locale==="el"?"ΑΝΑΛΥΣΗ ΜΑΘΗΣΗΣ":"LEARNING INTELLIGENCE"}</p><h1>{state.locale === "el" ? "Επιδόσεις & γνώση" : "Performance & mastery"}</h1><p>{state.locale === "el" ? "Οι δείκτες υπολογίζονται μόνο από τις δικές σου ολοκληρωμένες ενέργειες." : "Metrics are calculated only from your completed actions."}</p></div></div><section className="insight-kpis"><article><span>{state.locale === "el" ? "Συνολική ακρίβεια" : "Overall accuracy"}</span><strong>{Math.round(correct / total * 100)}%</strong><small>{correct} / {total}</small></article><article><span>{state.locale === "el" ? "Μέσος χρόνος" : "Average time"}</span><strong data-testid="average-response-time">{avgTime}</strong><small data-testid="timed-sample">{timed.length}/{state.attempts.length} {state.locale === "el" ? "μετρημένες πρόσφατες προσπάθειες" : "timed recent attempts"}</small><small>{state.locale==="el"?"Χρόνος server για εξάσκηση/εξέταση· δεν είναι καθαρός χρόνος σκέψης.":"Server elapsed time for practice/exam; not pure thinking time."}</small></article><article><span>{state.locale === "el" ? "Κατηγορίες" : "Categories"}</span><strong>{categories.length}</strong><small>{state.locale === "el" ? "με δεδομένα" : "with data"}</small></article></section>
+  return <main><div className="page-heading"><div><p className="eyebrow">{state.locale==="el"?"ΑΝΑΛΥΣΗ ΜΑΘΗΣΗΣ":"LEARNING INTELLIGENCE"}</p><h1>{state.locale === "el" ? "Επιδόσεις & γνώση" : "Performance & mastery"}</h1><p>{state.locale === "el" ? "Οι δείκτες υπολογίζονται μόνο από τις δικές σου ολοκληρωμένες ενέργειες." : "Metrics are calculated only from your completed actions."}</p></div></div><section className="insight-kpis"><article><span>{state.locale === "el" ? "Συνολική ακρίβεια" : "Overall accuracy"}</span><strong>{Math.round(correct / total * 100)}%</strong><small>{correct} / {total}</small></article><article><span>{state.locale === "el" ? "Μέσος χρόνος" : "Average time"}</span><strong data-testid="average-response-time">{avgTime}</strong><small data-testid="timed-sample">{timed.length}/{state.attempts.length} {state.locale === "el" ? "μετρημένες πρόσφατες προσπάθειες" : "timed recent attempts"}</small><small>{state.locale==="el"?"Χρόνος διακομιστή για εξάσκηση/εξέταση· δεν είναι καθαρός χρόνος σκέψης.":"Server elapsed time for practice/exam; not pure thinking time."}</small></article><article><span>{state.locale === "el" ? "Κατηγορίες" : "Categories"}</span><strong>{categories.length}</strong><small>{state.locale === "el" ? "με δεδομένα" : "with data"}</small></article></section>
     <div className="section-heading"><div><h2>{state.locale === "el" ? "Στοχευμένη επανάληψη" : "Targeted revision"}</h2><p>{state.locale === "el" ? "Επανάλαβε ενεργές ερωτήσεις των οποίων η τελευταία ολοκληρωμένη προσπάθεια ήταν λανθασμένη, στις 500 πιο πρόσφατες προσπάθειες." : "Review enabled questions whose latest completed attempt was incorrect, within the most recent 500 attempts."}</p></div><Button onClick={() => go("practice", "", true)}>{state.locale === "el" ? "Επανάληψη λαθών" : "Review mistakes"}</Button></div>
-    <section className="analytics-grid"><article className="analytics-card"><h2>{state.locale === "el" ? "Κατάκτηση ανά κατηγορία" : "Mastery by category"}</h2><div className="mastery-list">{categories.map(({ path, value }) => <div key={path.id}><div><span>{path.title[state.locale]}</span><strong>{value}%</strong></div><Progress value={value ?? 0} name={path.title[state.locale]} tone={(value ?? 0) >= 70 ? "mint" : "amber"}/></div>)}</div></article><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη δραστηριότητα" : "Recent activity"}</h2><div className="activity-list">{state.attempts.slice(-6).reverse().map((a) => <div key={a.id}><span className={a.correct ? "activity-ok" : "activity-no"}><Icon name={a.correct ? "check" : "close"} size={16}/></span><div><strong>{learningPaths.find((p) => p.id === a.categoryId)?.title[state.locale]}</strong><small>{new Intl.DateTimeFormat(state.locale === "el" ? "el-GR" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(a.completedAt))}</small></div><em>+{a.points} XP</em></div>)}</div></article></section>
+    <section className="analytics-grid"><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη επίδοση ανά κατηγορία" : "Recent performance by category"}</h2><div className="mastery-list">{categories.map(({ path, value }) => <div key={path.id}><div><span>{path.title[state.locale]}</span><strong>{value}%</strong></div><Progress value={value ?? 0} name={path.title[state.locale]} tone={(value ?? 0) >= 70 ? "mint" : "amber"}/></div>)}</div></article><article className="analytics-card"><h2>{state.locale === "el" ? "Πρόσφατη δραστηριότητα" : "Recent activity"}</h2><div className="activity-list">{state.attempts.slice(-6).reverse().map((a) => <div key={a.id}><span className={a.correct ? "activity-ok" : "activity-no"}><Icon name={a.correct ? "check" : "close"} size={16}/></span><div><strong>{learningPaths.find((p) => p.id === a.categoryId)?.title[state.locale]}</strong><small>{new Intl.DateTimeFormat(state.locale === "el" ? "el-GR" : "en-GB", { timeZone: "Europe/Athens", dateStyle: "medium", timeStyle: "short" }).format(new Date(a.completedAt))}</small></div><em>+{a.points} XP</em></div>)}</div></article></section>
   </main>;
 }
 
@@ -237,9 +244,9 @@ function Settings() {
   return <main><div className="page-heading"><div><p className="eyebrow">{state.locale === "el" ? "ΠΡΟΣΩΠΙΚΟΣ ΧΩΡΟΣ" : "PERSONAL SPACE"}</p><h1>{state.locale === "el" ? "Ρυθμίσεις" : "Settings"}</h1></div></div><div className="settings-layout">
     <PersonalPreferences/>
     <RecoverySettings/>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή επιτρεπόμενης προσωπικής προόδου σε JSON." : "Export permitted personal progress as JSON."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
-    <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Μη διαθέσιμο στην υποψήφια έκδοση" : "Unavailable in candidate"}</Button></section>
-    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Προφίλ κουίζ":"Quiz profile"}</small></div><Button variant="ghost" onClick={async () => {try{await serializeEntry(async()=>{await api("logout",{});setLocal(displayKey,null);setLocal(pendingKey,null);setLocal(logoutKey,crypto.randomUUID());dispatch({type:"SET_PROFILE",profile:null});});}catch{alert("Sign-out failed")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προσωπικά δεδομένα" : "Personal data"}</h2><p>{state.locale === "el" ? "Εξαγωγή έως 500 πρόσφατων επιβεβαιωμένων προσπαθειών σε JSON. Το πλήρες ιστορικό παραμένει στο Προφίλ." : "Export up to 500 recent confirmed attempts as JSON. The full history remains in Profile."}</p><div className="settings-actions"><Button variant="secondary" icon="download" onClick={() => exportProgress(state)}>{state.locale === "el" ? "Εξαγωγή προόδου" : "Export progress"}</Button><Button variant="ghost" disabled>{state.locale==="el"?"Η διαγραφή απαιτεί εξουσιοδότηση":"Deletion requires authorization"}</Button></div></section>
+    <section className="settings-card admin-boundary"><div><h2>{state.locale === "el" ? "Διαχείριση περιεχομένου" : "Content administration"}</h2><span>{state.locale === "el" ? "Απαιτεί ξεχωριστή εξουσιοδότηση παραγωγής" : "Requires separate production authorization"}</span></div><Icon name="shield" size={28}/><p>{state.locale === "el" ? "Η πρόσβαση συμμετέχοντα δεν παρέχει διοικητικά δικαιώματα. Δεν υπάρχει client-side παράκαμψη." : "Participant access grants no administrative privileges. No client-side bypass is provided."}</p><Button disabled>{state.locale === "el" ? "Δεν είναι διαθέσιμο σε συμμετέχοντες" : "Not available to participants"}</Button></section>
+    <section className="settings-card"><h2>{state.locale === "el" ? "Προφίλ συμμετέχοντα" : "Participant profile"}</h2><div className="profile-settings"><span className="avatar large">{state.profile?.displayName[0]}</span><div><strong>{state.profile?.displayName}</strong><small>{state.locale==="el"?"Προφίλ κουίζ":"Quiz profile"}</small></div><Button variant="ghost" onClick={async () => {try{await serializeEntry(async()=>{await api("logout",{});setLocal(displayKey,null);setLocal(pendingKey,null);setLocal(logoutKey,crypto.randomUUID());dispatch({type:"SET_PROFILE",profile:null});});}catch{alert(state.locale==="el"?"Η αποσύνδεση δεν επιβεβαιώθηκε. Δοκίμασε ξανά.":"Sign-out could not be confirmed. Try again.")}}}>{state.locale === "el" ? "Έξοδος" : "Sign out"}</Button></div></section>
   </div></main>;
 }
 
@@ -284,9 +291,7 @@ function Application() {
     api<ProfileData>("me").then(async data=>{
       if(!active)return;
       if(!data?.profile?.id||!Array.isArray(data.attempts)||!Array.isArray(data.counts)||!Array.isArray(data.mastered)||!data.totals)throw new Error("Invalid profile response");
-      const preferences=await api<Preferences>("v8/preferences");
-      if(!active)return;
-      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});dispatch({type:"SET_PREFERENCES",preferences});setPhase("ready");
+      setLocal(displayKey,data.profile.displayName);setLocal(pendingKey,null);dispatch({type:"HYDRATE",data});setPhase("ready");
     }).catch(error=>{
       if(!active)return;
       if(error instanceof ApiError&&error.status===401){dispatch({type:"SET_PROFILE",profile:null});setPhase("ready")}
@@ -295,19 +300,25 @@ function Application() {
     return()=>{active=false};
   },[dispatch,revision]);
   useEffect(()=>{
-    if(phase!=="ready"||!state.profile?.id)return;
-    let active=true,last=0;
+    const profileId=state.profile?.id;
+    if(phase!=="ready"||!profileId)return;
+    let active=true;
+    const governor=optionalRefreshGovernor(()=>performance.now());
     const refresh=()=>{
-      if(!active||!navigator.onLine||document.visibilityState!=="visible"||Date.now()-last<30000)return;
-      last=Date.now();
-      void api<Preferences>("v8/preferences").then(p=>{if(active)dispatch({type:"SET_PREFERENCES",preferences:p})}).catch(e=>{if(active&&e instanceof ApiError&&e.status===401){dispatch({type:"SET_PROFILE",profile:null})}});
+      if(!active||!governor.tryStart(navigator.onLine,document.visibilityState==="visible",deviceRequestsDataSaving(navigator)))return;
+      // Optional settings failure never invalidates a verified participant session.
+      void api<Preferences>("v8/preferences").then(p=>{
+        governor.finish(200);
+        if(active)dispatch({type:"SET_PREFERENCES",profileId,preferences:p});
+      }).catch(e=>governor.finish(e instanceof ApiError?e.status:undefined));
     };
     window.addEventListener("focus",refresh);window.addEventListener("online",refresh);document.addEventListener("visibilitychange",refresh);
+    refresh();
     return()=>{active=false;window.removeEventListener("focus",refresh);window.removeEventListener("online",refresh);document.removeEventListener("visibilitychange",refresh)};
   },[phase,state.profile?.id,dispatch]);
   if(phase==="loading")return <main role="status" className="entry">{state.locale==="el"?"Φόρτωση συνεδρίας…":"Loading session…"}</main>;
   if(phase==="retry")return <main className="entry"><section className="entry-panel"><p role="alert">{state.locale==="el"?"Η συνεδρία δεν είναι προσωρινά διαθέσιμη. Δοκίμασε ξανά χωρίς νέα εγγραφή.":"Your session is temporarily unavailable. Retry without registering again."}</p><Button onClick={retry}>{state.locale==="el"?"Επανάληψη σύνδεσης":"Retry connection"}</Button></section></main>;
-  return state.profile ? <Shell/> : <PlayerEntry onSessionCreated={retry}/>;
+  return state.profile ? <Shell key={state.profile.id}/> : <PlayerEntry onSessionCreated={retry}/>;
 }
 
 export default function App() {

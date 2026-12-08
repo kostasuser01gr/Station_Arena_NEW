@@ -37,14 +37,14 @@ test('unified private activity history: expired, interrupted, completed, live, c
  sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)').run('complete',ids[0],'q0','a',1,120,t-1500);
  const exam=crypto.randomUUID();sqlite.prepare("INSERT INTO exams VALUES(?,?,?,?,'active')").run(exam,ids[0],t-1000,t+100000);sqlite.prepare('INSERT INTO exam_items VALUES(?,?,?)').run(exam,1,'q1');
  const expiredExam=crypto.randomUUID();sqlite.prepare("INSERT INTO exams VALUES(?,?,?,?,'active')").run(expiredExam,ids[0],t-20000,t-10000);
- for(const [id,status,created] of [['old-room','active',t-7200000],['current-room','lobby',t-2000],['finished-room','finished',t-8000]]){sqlite.prepare('INSERT INTO rooms(id,host,status,created) VALUES(?,?,?,?)').run(id,ids[0],status,created);sqlite.prepare('INSERT INTO members VALUES(?,?)').run(id,ids[0]);}
+ for(const [id,status,created] of [['old-room','active',t-25*3600000],['returnable-room','active',t-7200000],['current-room','lobby',t-2000],['finished-room','finished',t-8000]]){sqlite.prepare('INSERT INTO rooms(id,host,status,created) VALUES(?,?,?,?)').run(id,ids[0],status,created);sqlite.prepare('INSERT INTO members VALUES(?,?)').run(id,ids[0]);}
  sqlite.prepare("INSERT INTO v8_team_items(id,audience,kind,title,description,target,creator_id,create_hash,created_at,state,closed_at) VALUES('team-test','test','challenge','Synthetic','',2,?, ?,?,'closed',?)").run(ids[0],'a'.repeat(64),t-5000,t-1000);
  sqlite.prepare("INSERT INTO v8_team_participation(item_id,player_id,joined_at) VALUES('team-test',?,?)").run(ids[0],t-4000);
  const rows=[];let cursor=null;do{const r=await call('v8/activity-history?limit=2'+(cursor?'&cursor='+encodeURIComponent(cursor):''),undefined,a.cookie);assert.equal(r.status,200);rows.push(...r.data.items);cursor=r.data.nextCursor}while(cursor);
- assert.equal(rows.length,9);assert.equal(new Set(rows.map(x=>x.key)).size,9);assert.equal(rows.some(x=>x.key.includes('foreign')),false);
+ assert.equal(rows.length,10);assert.equal(new Set(rows.map(x=>x.key)).size,10);assert.equal(rows.some(x=>x.key.includes('foreign')),false);
  assert.equal(rows.find(x=>x.key==='practice:expired').state,'expired');assert.equal(rows.find(x=>x.key==='practice:complete').state,'completed');assert.equal(rows.find(x=>x.key==='practice:active').resumable,false);
  assert.equal(rows.find(x=>x.key==='exam:'+exam).resumable,true);assert.equal(rows.find(x=>x.key==='exam:'+expiredExam).state,'expired');
- assert.equal(rows.find(x=>x.key.startsWith('room:old-room')).state,'expired');assert.equal(rows.find(x=>x.key.startsWith('room:current-room')).resumable,true);assert.equal(rows.find(x=>x.kind==='collective_challenge').state,'interrupted');
+ assert.equal(rows.find(x=>x.key.startsWith('room:old-room')).state,'expired');assert.equal(rows.find(x=>x.key.startsWith('room:returnable-room')).resumable,true);assert.equal(rows.find(x=>x.key.startsWith('room:current-room')).resumable,true);assert.equal(rows.find(x=>x.kind==='collective_challenge').state,'interrupted');
  assert.equal((await call('v8/activity-history',undefined,b.cookie)).data.items.length,1);assert.equal((await call('v8/activity-history')).status,401);
  assert.equal(rows.some(x=>Object.hasOwn(x,'answer')),false);
  }finally{sqlite.close()}
@@ -63,5 +63,48 @@ test('individual challenge is idempotent and only completed practice counts; exp
  sqlite.prepare('UPDATE v8_individual_challenges SET created_at=?,expires_at=? WHERE id=?').run(Date.now()-20000,Date.now()-10000,next.data.id);
  page=await call('v8/activity-history',undefined,a.cookie);assert.equal(page.data.items.find(x=>x.key==='individual:'+next.data.id).state,'expired');
  assert.equal((await call('me',undefined,a.cookie)).data.totals.attempts,1);
+ }finally{sqlite.close()}
+});
+test('authenticated managed recovery returns only the member’s open lobbies and one exact target for a historical match',async()=>{
+ const {sqlite,env,ids,call}=await setup();
+ try{
+  sqlite.exec(readFileSync('deployment/arena-match-model.candidate.sql','utf8'));env.SA_ARENA_MODEL='1';
+  const a=await call('login',{name:'Demo One'}),b=await call('login',{name:'Demo Two'}),c=await call('login',{name:'Other'});
+  assert.equal(a.status,200);assert.equal(c.status,200);
+  const own='a'.repeat(24),other='b'.repeat(24),closed='c'.repeat(24),finished='d'.repeat(24),active='e'.repeat(24);
+  const created=Date.now()-3*86400000;
+  for(const [code,owner,state] of [[own,ids[0],'open'],[other,ids[1],'open'],[closed,ids[0],'archived']]){
+   sqlite.prepare('INSERT INTO arena_lobbies(code,owner_id,state) VALUES(?,?,?)').run(code,owner,state);
+   sqlite.prepare('INSERT INTO arena_lobby_members(lobby_code,player_id) VALUES(?,?)').run(code,owner);
+  }
+  for(const [id,status,ordinal,state] of [[finished,'finished',2,'finished'],[active,'active',3,'playing']]){
+   sqlite.prepare('INSERT INTO rooms(id,host,status,created) VALUES(?,?,?,?)').run(id,ids[0],status,created);
+   sqlite.prepare('INSERT INTO members(room_id,player_id) VALUES(?,?)').run(id,ids[0]);
+   sqlite.prepare('INSERT INTO arena_matches(id,lobby_code,ordinal,state,target_rounds) VALUES(?,?,?,?,?)').run(id,own,ordinal,state,5);
+  }
+  const before=sqlite.prepare('SELECT * FROM rooms ORDER BY id').all();
+  assert.equal((await call('v8/arena-recovery')).status,401);
+  assert.deepEqual((await call('v8/arena-recovery',undefined,a.cookie)).data,{lobbies:[{code:own}],nextCursor:null});
+  assert.deepEqual((await call('v8/arena-recovery',undefined,b.cookie)).data,{lobbies:[{code:other}],nextCursor:null});
+  assert.deepEqual((await call('v8/arena-recovery',undefined,c.cookie)).data,{lobbies:[],nextCursor:null});
+  assert.equal((await call('v8/arena-recovery?cursor=invalid',undefined,a.cookie)).status,400);
+  const {data:history}=await call('v8/activity-history',undefined,a.cookie);
+  const saved=history.items.find(x=>x.key.startsWith(`room:${finished}:`)),current=history.items.find(x=>x.key.startsWith(`room:${active}:`));
+  assert.equal(saved.lobbyCode,own);assert.equal(saved.state,'completed');assert.equal(saved.resumable,false);
+  assert.equal(current.lobbyCode,own);assert.equal(current.state,'active');assert.equal(current.expiresAt,null);assert.equal(current.resumable,true);
+  assert.deepEqual((await call('v8/activity-history',undefined,b.cookie)).data.items,[]);
+  const {data:resume}=await call('v8/activities',undefined,a.cookie);
+  assert.equal(resume.room.id,active);assert.equal(resume.room.lobbyCode,own);
+  assert.equal((await call('v8/activities',undefined,b.cookie)).data.room,null);
+  for(let i=0;i<11;i++){const code=i.toString(16).padStart(24,'0');
+   sqlite.prepare('INSERT INTO arena_lobbies(code,owner_id) VALUES(?,?)').run(code,ids[0]);
+   sqlite.prepare('INSERT INTO arena_lobby_members(lobby_code,player_id) VALUES(?,?)').run(code,ids[0]);
+  }
+  const list=(await call('v8/arena-recovery',undefined,a.cookie)).data;
+  assert.equal(list.lobbies.length,10);assert.ok(list.nextCursor);
+  const next=(await call('v8/arena-recovery?cursor='+list.nextCursor,undefined,a.cookie)).data;
+  assert.equal(next.nextCursor,null);assert.equal(next.lobbies.length,2);
+  assert.equal(new Set([...list.lobbies,...next.lobbies].map(x=>x.code)).size,12);
+  assert.deepEqual(sqlite.prepare('SELECT * FROM rooms ORDER BY id').all(),before);
  }finally{sqlite.close()}
 });

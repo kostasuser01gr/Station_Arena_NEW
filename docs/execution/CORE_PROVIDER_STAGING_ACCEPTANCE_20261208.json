@@ -1,0 +1,60 @@
+{
+  "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+  "scope": "Isolated actual Cloudflare staging; no production mutation in this evidence.",
+  "lifecycle": "Initial full multipart Worker PUT used a new SQLite class migration once, with ingress and aliases disabled. No declarative exports or repeated migrations on rollback or forward. Provider readbacks established distinct staging-only D1 and SQLite Durable Object identities.",
+  "browser": {
+    "run": 48001840800,
+    "job": 147258580795,
+    "driver_commit": "1a9d59b483633a00aa176df5575fe021db8f7ced",
+    "independent_client_contexts": 25,
+    "minimum_concurrent": 25,
+    "sustained_ms": 601781,
+    "propagation_p95_ms": 873,
+    "browser_requests": 1365,
+    "reconnect_verified": true,
+    "persistence_verified": true,
+    "scoring_writes": 0,
+    "round_paused_without_answers": true
+  },
+  "recovery": {
+    "rollback_100_percent": true,
+    "rollback_authenticated_write_fence": true,
+    "forward_100_percent": true,
+    "forward_auth_boundary_http": 401,
+    "same_d1_and_do": true,
+    "history_fingerprint_equal": true
+  },
+  "cleanup": {
+    "verified": true,
+    "worker_absent": true,
+    "durable_object_namespace_absent": true,
+    "d1_absent": true,
+    "hostname_http": 404,
+    "production_unchanged": true
+  },
+  "production": {
+    "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+    "deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+    "version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+    "rollback_version": "0badb92d-af35-4019-bc93-a8bccc6a865e",
+    "traffic_percentage": 100,
+    "additive_d1_statements": 47,
+    "write_fence": {
+      "frozen": 0,
+      "epoch": 0
+    },
+    "prior_scope_history_fingerprints_unchanged": true,
+    "foreign_key_violations": 0,
+    "enabled_questions": 196,
+    "edge": {
+      "run": 48004314817,
+      "exact_assets": 9,
+      "security_headers_verified": true,
+      "health": 200,
+      "anonymous_profile": 401,
+      "production_records_written_by_smoke": 0
+    },
+    "limitation": "25-client validation occurred on the exact frozen application in actual isolated Cloudflare staging, not with real participant accounts on production. Historical comparison is scoped to the unchanged audited rows. No live Billing Read; project-scoped Free allowance evidence and current operational headroom were used; no plan or payment changes."
+  },
+  "next": "Synchronize main through PR #5 and independently verify resulting Git tree and active Cloudflare version."
+}

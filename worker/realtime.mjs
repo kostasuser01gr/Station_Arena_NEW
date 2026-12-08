@@ -2,6 +2,7 @@ import { ROOM_IDLE_MS, roomExpiresAt, liveRoomSql } from './room-lifecycle.mjs';
 // Production room transport. D1 owns all authoritative state and the event journal.
 // The DO holds only connection attachments and a bounded recovery/expiry alarm.
 import {DurableObject} from 'cloudflare:workers';
+import {lobbyCodePattern,lobbyEventsPath,lobbySocketName} from './arena-lobby-events.mjs';
 import app,{auth,verifyDatabase,snapshot,body,cookie,hash,json,HttpError} from './index.mjs';
 const roomPattern=/^\/api\/rooms\/([a-f0-9]{24})(?:\/(events|advance|answer))?$/;
 const HOST_AWAY_MS=90000;
@@ -17,7 +18,7 @@ async function admitRoom(request,db,id,join=false){
  const p=await auth(request,db);
  const r=await first(db,'SELECT r.status,r.created,r.deadline,EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=?) member FROM rooms r WHERE r.id=?',p.id,id);
  if(!r||(!r.member&&(!join||!['lobby','active'].includes(r.status))))return json({error:'Room not found'},404);
- if(r.status!=='finished'&&roomExpiresAt(r)<Date.now())return json({error:'Room expired'},410);
+ if(r.status!=='finished'&&roomExpiresAt(r)<=Date.now())return json({error:'Room expired'},410);
  return null;
 }
 function withCapability(response){
@@ -82,16 +83,18 @@ export class StationArenaRoomEvents extends DurableObject {
    await verifyDatabase(this.env.DB);
    const p=await auth(request,this.env.DB);
    const view=await snapshot(this.env.DB,id,p);
-   if(pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
-   if(view.status==='finished')return json({error:'Match finished'},409);
-   const expires=view.expiresAt;
-   if(expires<=Date.now())return json({error:'Room expired'},410);
-   const [client,server]=Object.values(new WebSocketPair());
-   this.ctx.acceptWebSocket(server);attached=server;
-   server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
-   server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
-   // Do not wait for other clients' network reads or broadcasts before returning 101.
-   return new Response(null,{status:101,webSocket:client});
+   // Only the final attachment is serialized with election; auth and snapshot I/O stay concurrent.
+   return await this.serial(()=>{
+    if(pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
+    if(view.status==='finished')return json({error:'Match finished'},409);
+    const expires=view.expiresAt;
+    if(expires<=Date.now())return json({error:'Room expired'},410);
+    const [client,server]=Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);attached=server;
+    server.serializeAttachment({room:id,session,player:p.id,revision:view.revision,expires:p.sessionExpires,roomExpires:expires});
+    server.send(JSON.stringify({version:1,kind:'snapshot',room:id,revision:view.revision,snapshot:{...view,realtime:true}}));
+    return new Response(null,{status:101,webSocket:client});
+   });
   }catch(e){if(attached)close(attached);return safeError(e)}
   finally{
    group.delete(pending);if(!group.size)this.pendingUpgrades.delete(session);
@@ -101,7 +104,70 @@ export class StationArenaRoomEvents extends DurableObject {
    this.ctx.waitUntil(this.publish(id));
   }
  }
+ // Lobby observers are in disjoint DO instances (namespaced keys), and never drive room rounds.
+ async upgradeManagedLobby(request,code){
+  const url=new URL(request.url),token=cookie(request);
+  if(this.env.SA_ARENA_MODEL!=='1'||request.method!=='GET'||request.headers.get('Origin')!==url.origin||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return json({error:'Origin or upgrade rejected'},403);
+  if(!token)return json({error:'Sign in required'},401);
+  const session=await hash(token),pending={revoked:false};
+  const group=this.pendingUpgrades.get(session)??new Set();group.add(pending);this.pendingUpgrades.set(session,group);
+  try{
+   const db=this.env.DB;await verifyDatabase(db);
+   const p=await auth(request,db);
+   const member=await first(db,`SELECT 1 FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open' WHERE m.lobby_code=? AND m.player_id=?`,code,p.id);
+   if(!member)return json({error:'Room not found'},404);
+   return await this.serial(()=>{
+    if(pending.revoked||p.sessionExpires<=Date.now())return json({error:'Session ended'},401);
+    if(this.sockets().length>=32)return json({error:'Lobby stream busy'},429);
+    const [client,server]=Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({managedLobby:code,session,player:p.id,expires:p.sessionExpires});
+    // The initial invalidation closes GET-to-upgrade races without using a replay queue.
+    try{server.send(JSON.stringify({version:1,kind:'lobby-dirty',code}));}catch{close(server);}
+    return new Response(null,{status:101,webSocket:client});
+   });
+  }catch(e){return safeError(e)}finally{group.delete(pending);if(!group.size)this.pendingUpgrades.delete(session);}
+ }
+ invalidateManagedLobby(code){
+  if(this.env.SA_ARENA_MODEL!=='1'||!lobbyCodePattern.test(code)||!this.sockets().length)return Promise.resolve();
+  this.lobbyDirty=true;
+  if(!this.lobbyPublish){
+   this.lobbyPublish=(async()=>{
+    try{
+     // A short merge window bounds simultaneous readiness or round invalidations.
+     do{
+      await new Promise(resolve=>setTimeout(resolve,75));
+      this.lobbyDirty=false;
+      await this.serial(()=>this.flushManagedLobby(code));
+     }while(this.lobbyDirty);
+    }catch{for(const socket of this.sockets())close(socket);}
+    finally{this.lobbyPublish=null;}
+   })();
+  }
+  return this.lobbyPublish;
+ }
+ async flushManagedLobby(code){
+  const candidates=this.sockets().map(ws=>({ws,a:ws.deserializeAttachment()})).filter(({ws,a})=>{
+   if(a?.managedLobby===code&&typeof a.session==='string')return true;
+   close(ws,1008,'Invalid lobby observer');return false;
+  });
+  if(!candidates.length)return;
+  const ids=[...new Set(candidates.map(x=>x.a.session))],marks=ids.map(()=>'?').join(',');
+  const now=Date.now();
+  const allowed=new Map((await read(this.env.DB,`SELECT s.id session,s.player_id player,s.expires FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1
+   JOIN arena_lobby_members m ON m.player_id=s.player_id AND m.lobby_code=? JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open'
+   WHERE s.expires>? AND s.id IN (${marks})`,code,now,...ids)).map(a=>[a.session,a]));
+  const message=JSON.stringify({version:1,kind:'lobby-dirty',code});
+  for(const {ws,a} of candidates){
+   const current=allowed.get(a.session);
+   if(!current||current.player!==a.player||current.expires<=Date.now()){close(ws,1008,'Session ended');continue;}
+   // One small no-data frame; client coalesces snapshots and recovers by HTTP heartbeat.
+   try{if(typeof ws.bufferedAmount==='number'&&ws.bufferedAmount>4096)close(ws,1013,'Retry lobby observation');else ws.send(message);}catch{close(ws);}
+  }
+ }
  async fetch(request){
+  const managed=new URL(request.url).pathname.match(lobbyEventsPath);
+  if(managed)return this.upgradeManagedLobby(request,managed[1]);
   const match=new URL(request.url).pathname.match(roomPattern);
   if(match?.[2]==='events')return this.upgrade(request,match[1]);
   if(request.method==='POST'){
@@ -196,9 +262,9 @@ export class StationArenaRoomEvents extends DurableObject {
    this.lifecycleWake=Math.min(this.lifecycleWake,now+HOST_AWAY_MS);
   }else if(now>=away.since+HOST_AWAY_MS){
    const next=effective.slice().sort((a,b)=>a.a.player.localeCompare(b.a.player))[0].a;
-   if(!this.sockets().some(ws=>ws.deserializeAttachment()?.player===room.host)){
+   if(!effective.some(({ws,a})=>a.player===room.host&&a.expires>Date.now()&&ws.readyState===1)){
     const operation='host:'+room.host+':'+next.player+':'+crypto.randomUUID();
-    await db.batch([
+    const result=await db.batch([
      db.prepare(`UPDATE rooms SET host=? WHERE id=? AND host=? AND status<>'finished'
        AND ${liveRoomSql()} AND EXISTS(SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id AND p.active=1
          JOIN members m ON m.player_id=s.player_id AND m.room_id=rooms.id
@@ -207,10 +273,11 @@ export class StationArenaRoomEvents extends DurableObject {
        SELECT r.id,COALESCE((SELECT MAX(e.revision) FROM room_events e WHERE e.room_id=r.id),0)+1,?,'round',NULL,r.round,r.status
        FROM rooms r WHERE r.id=? AND r.host=? AND r.status<>'finished' AND changes()=1 ON CONFLICT(room_id,operation) DO NOTHING`).bind(operation,id,next.player)
     ]);
-    await this.ctx.storage.delete('host-away');
+    if(result[0]?.meta?.changes===1)await this.ctx.storage.delete('host-away');
+    else this.lifecycleWake=Math.min(this.lifecycleWake,Date.now()+2000);
    }
   }else this.lifecycleWake=Math.min(this.lifecycleWake,away.since+HOST_AWAY_MS);
-  // A deadline ends submissions only. Never advance or finish a match from an alarm.
+  // Emergency invariant: a legacy deadline never advances or finishes a match.
  }
  async alarm(){return this.serial(async()=>{
   const sockets=this.sockets();
@@ -223,7 +290,7 @@ export class StationArenaRoomEvents extends DurableObject {
   for(const pending of this.pendingUpgrades.get(session)??[])pending.revoked=true;
   return this.serial(async()=>{
   for(const ws of this.sockets())if(ws.deserializeAttachment()?.session===session)close(ws,1008,'Session ended');
-  await this.schedule();
+  if(!this.sockets().some(ws=>ws.deserializeAttachment()?.managedLobby))await this.schedule();
  })}
  webSocketMessage(ws){close(ws,1008,'Read-only event stream')}
  webSocketClose(ws,code){const id=ws.deserializeAttachment()?.room;close(ws,code===1006?1011:code,'Closed');if(validId(id))this.ctx.waitUntil(this.publish(id))}
@@ -234,15 +301,16 @@ export async function coordinatedLogout(request,env,perform){
  const token=cookie(request);
  if(!token||!env.ROOM_EVENTS||request.headers.get('Origin')!==new URL(request.url).origin)return perform();
  const session=await hash(token);
- let rooms=[];
+ let rooms=[],lobbies=[];
  try{
   await verifyDatabase(env.DB);
   rooms=await read(env.DB,`SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id
     WHERE m.player_id=(SELECT player_id FROM sessions WHERE id=?) AND r.status<>'finished' AND ${liveRoomSql("r.")}`,
     session,Date.now()-ROOM_IDLE_MS);
+  if(env.SA_ARENA_MODEL==='1')lobbies=await read(env.DB,`SELECT m.lobby_code code FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open' WHERE m.player_id=(SELECT player_id FROM sessions WHERE id=?)`,session);
  }catch{/* Logout must still invalidate the D1 session; each flush rechecks authorization. */}
  const response=await perform();
- if(response?.ok)await Promise.allSettled(rooms.map(r=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(r.id)).revoke(session)));
+ if(response?.ok)await Promise.allSettled([...rooms.map(r=>r.id),...lobbies.map(r=>lobbySocketName(r.code))].map(id=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(id)).revoke(session)));
  return response;
 }
 export default {async fetch(request,env){

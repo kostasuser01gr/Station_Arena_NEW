@@ -46,7 +46,7 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   }
  }});
  const meta={mode:'LOCAL_WORKERD_BROWSER_ONLY',browser:'chromium',browserVersion:null,source:release.appSource,driverSha:process.env.GITHUB_SHA,providerTelemetry:'NOT_AVAILABLE'};
- let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[];
+ let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[],serverEvidence=null;
  const contexts=[],participants=[], observed=[];
  const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
  let sampleCoverage=true,baseline=null;
@@ -123,16 +123,35 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
    await button(page,'Είσοδος στο δωμάτιο').click();await wait(()=>x.opened.size,'participant WebSocket required');
   }));
   assert.equal(new Set(participants.map(x=>x.profile)).size,25);
-  const peer=participants[24], old=[...peer.opened];
+  // Direct RPC on a local-only DO fixture; never a provider endpoint or browser control.
+  // This exercises a genuine server-originated close instead of emulated offline.
+  const ns=await mf.getDurableObjectNamespace('ROOM_EVENTS');
+  const stub=ns.get(ns.idFromName('arena-lobby:'+code));
+  const serverState=()=>stub.syntheticHybridSocketState(code);
+  const onePerPlayer=x=>x.open===25&&x.distinctPlayers===25&&x.maximumPerPlayer===1;
+  await wait(async()=>onePerPlayer(await serverState())&&exactlyOne(),'initial server/browser socket agreement failed',6000);
+  const peer=participants[24], old=[...peer.opened],oldPhysical=[...activeSet(peer.clientId)];
+  const before=await status(peer.page,code);
+  const serverBefore=await stub.syntheticHybridSocketState(code,peer.profile);
+  assert.equal(serverBefore.open,1);
+  assert.equal(oldPhysical.length,1);assert.equal(old.length,1);
   diagnostics.record(peer.clientId,'recovering',{source:'runner'});const recovering=now();
-  await peer.context.setOffline(true);
-  await wait(()=>activeSet(peer.clientId).size===0&&peer.opened.size===0,'offline recovery: previous socket did not physically close',5000);
-  await delay(1600);await peer.context.setOffline(false);
-  await wait(()=>[...peer.opened].some(s=>!old.includes(s))&&peer.opened.size===1&&activeSet(peer.clientId).size===1,'expected single replacement socket timeout');
-  const current=await status(peer.page,code);assert.equal(current.code,code);
+  const close=await stub.syntheticHybridClosePeer(code,peer.profile);
+  assert(close.closeInitiated&&close.selected===1);
+  serverEvidence={before:serverBefore,close,after:null,start:null,end:null};
+  // Require the old CDP socket to be gone, not merely a new open callback.
+  await wait(()=>!activeSet(peer.clientId).has(oldPhysical[0])&&[...peer.opened].every(s=>!old.includes(s))&&peer.opened.size===1&&activeSet(peer.clientId).size===1,'server-originated close/reconnect did not retire the old physical socket',8500);
+  const serverAfter=await stub.syntheticHybridSocketState(code,peer.profile);
+  assert.equal(serverAfter.open,1);assert.equal(serverAfter.maximumPerPlayer,1);
+  serverEvidence.after=serverAfter;
+  const current=await status(peer.page,code);
+  for(const key of ['code','matchId','round','phase','generation'])assert.deepEqual(current[key],before[key],'recovery state mismatch: '+key);
+  assert.equal(current.code,code);
   const me=await peer.page.evaluate(async()=>{const r=await fetch('/api/me',{cache:'no-store'});return (await r.json()).profile.id;});assert.equal(me,peer.profile);
   diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:current.revision});diagnostics.record(peer.clientId,'recovered',{source:'runner'});
   logicalRecovery=[{clientId:peer.clientId,durationMs:Math.round(now()-recovering),exactState:true}];
+  assert(logicalRecovery[0].durationMs<=10000,'recovery exceeded 10 seconds');
+  console.log(JSON.stringify({event:'LOCAL_SERVER_RECOVERY',durationMs:logicalRecovery[0].durationMs,serverEvidence}));
   for(let i=0;i<25;i+=5)await Promise.all(participants.slice(i,i+5).map(async x=>{await button(x.page,'Είμαι έτοιμος/η').click();await button(x.page,'Έχεις δηλώσει ετοιμότητα').waitFor();}));
   await button(p,'Έναρξη αγώνα').click();await button(p,'Άνοιγμα γύρου').waitFor();
   const counts=participants.map(x=>x.pushes);
@@ -149,6 +168,7 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   await wait(()=>exactlyOne()&&participants.every(x=>x.opened.size===1),'pre-window one-to-one socket stabilization failed',6000);
   await delay(1000);
   assert(exactlyOne()&&participants.every(x=>x.opened.size===1),'pre-window one-to-one socket stability lost');
+  serverEvidence.start=await serverState();assert(onePerPlayer(serverEvidence.start),'server socket cardinality mismatch at window start');
   console.log(JSON.stringify({event:'LOCAL_SUSTAIN_START',clients:25,minimumMs:600000,initialLatency:latencyStats(latency.map(x=>x.ms)),requestBudget:budget.evidence(),physicalCounts:countsNow()}));
   budget.advance('sustain');
   const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;collectSample('start');journal.append('sustain-start',{atMs:time()});
@@ -160,7 +180,8 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
    assert.equal(info.saturated,false,'capture coverage lost');
    await delay(Math.min(500,Math.max(0,600000-(now()-begin))));
   }
-  physical=diagnostics.finishWindow();collectSample('end');windowOpen=false;assert(physical.strictPass,'strict physical continuity not verified');
+  physical=diagnostics.finishWindow();windowOpen=false;collectSample('end');assert(physical.strictPass,'strict physical continuity not verified');
+  serverEvidence.end=await serverState();assert(onePerPlayer(serverEvidence.end),'server socket cardinality mismatch at window end');
   budget.advance('verification');
   const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
   assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
@@ -191,27 +212,27 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   writeFileSync(resolve(directory,'browser.json'),JSON.stringify({...browserReceipt,browserGate:qualifyBrowser(browserReceipt)},null,2),{mode:0o600,flush:true});
   journal.finish(outcome);
   const gate=qualifyBrowser(browserReceipt);
-  console.log('SA_HYBRID_LOCAL_DIAGNOSTIC '+JSON.stringify({scope:'LOCAL_WORKERD_ONLY',outcome,gate,physical:browserReceipt.physical,requestBudget:browserReceipt.requestBudget,sampleCount:observed.length,firstSampleCount:observed[0]?.connected.length??null,lastSampleCount:observed.at(-1)?.connected.length??null,counts:countsNow(),windowFault,windowDisruptionCount:windowDisruptions.length,postWindowReloadVerified:meta.postWindowReloadVerified===true,recovery:logicalRecovery}));
+  console.log('SA_HYBRID_LOCAL_DIAGNOSTIC '+JSON.stringify({scope:'LOCAL_WORKERD_ONLY',outcome,gate,physical:browserReceipt.physical,requestBudget:browserReceipt.requestBudget,sampleCount:observed.length,firstSampleCount:observed[0]?.connected.length??null,lastSampleCount:observed.at(-1)?.connected.length??null,counts:countsNow(),windowFault,windowDisruptionCount:windowDisruptions.length,postWindowReloadVerified:meta.postWindowReloadVerified===true,recovery:logicalRecovery,serverEvidence}));
   } finally {
    await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
   }
  }
  const gate=qualifyBrowser(browserReceipt);
  assert(gate.failures.every(k=>k==='PROVIDER_SCOPE'||k==='TELEMETRY_NOT_AVAILABLE'),'local strict browser gate: '+gate.failures.join(','));
- return {scope:'LOCAL_WORKERD_ONLY',browserScenario:'PASS',providerAdmission:'NOT_EVALUATED',productionAdmission:'NOT_EVALUATED',clientCount:browserReceipt.clients.length,physical:browserReceipt.physical,latency:browserReceipt.latencyPercentiles,recovery:browserReceipt.logicalRecovery,postWindowReloadVerified:browserReceipt.meta.postWindowReloadVerified,browserBudget:browserReceipt.requestBudget,localGate:gate};
+ return {scope:'LOCAL_WORKERD_ONLY',browserScenario:'PASS',providerAdmission:'NOT_EVALUATED',productionAdmission:'NOT_EVALUATED',clientCount:browserReceipt.clients.length,physical:browserReceipt.physical,latency:browserReceipt.latencyPercentiles,recovery:browserReceipt.logicalRecovery,postWindowReloadVerified:browserReceipt.meta.postWindowReloadVerified,browserBudget:browserReceipt.requestBudget,serverEvidence,localGate:gate};
 }
 
 const {Miniflare,convertV4MiniflareOptions,Response:MFResponse}=await import(pathToFileURL(process.env.SA_MINIFLARE_MODULE).href);
 const pw=await import(pathToFileURL(process.env.SA_PLAYWRIGHT_MODULE).href);
 const chromium=pw.chromium??pw.default?.chromium;
-const files=['integration/arena-model-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).map(p=>'worker/'+p)];
+const files=['.github/arena-hybrid-fixture.mjs','integration/arena-model-fixture.mjs',...readdirSync('worker').filter(p=>p.endsWith('.mjs')).map(p=>'worker/'+p)];
 const root=resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2'};
 assert.ok(existsSync(resolve(root,'index.html')),'exact local build missing');
 const mf=new Miniflare(convertV4MiniflareOptions({
  host:'127.0.0.1',port:0,https:true,
  modules:files.map(path=>({type:'ESModule',path:resolve(path),contents:readFileSync(path,'utf8')})),modulesRoot:resolve('.'),
- compatibilityDate:'2026-07-30',bindings:{SA_ARENA_MODEL:'1'},
+ compatibilityDate:'2026-07-30',bindings:{SA_ARENA_MODEL:'1',SA_HYBRID_LOCAL_ONLY:'1'},
  d1Databases:{DB:randomUUID()},d1Persist:false,
  durableObjects:{ROOM_EVENTS:{className:'StationArenaRoomEvents',useSQLite:true}},durableObjectsPersist:false,
  serviceBindings:{ASSETS:async request=>{

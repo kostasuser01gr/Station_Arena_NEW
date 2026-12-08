@@ -2,7 +2,7 @@ name: Arena hybrid local acceptance (zero provider traffic)
 on:
   push:
     branches: ['candidate/v2-hybrid-loopback-387635d']
-    paths: ['.github/arena-hybrid-local.mjs', '.github/workflows/arena-hybrid-local.yml']
+    paths: ['.github/arena-hybrid-local.mjs', '.github/workflows/arena-hybrid-local.yml', '.github/arena-hybrid-fixture.mjs']
 permissions:
   contents: read
 concurrency:
@@ -26,10 +26,11 @@ jobs:
           set -euo pipefail
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
-          test "$(git rev-parse HEAD^)" = '53f74ebf63319fa0e0ad3a738f66c48d874c7049'
-          test "$(git diff --name-only '387635d5f223a094d6b164de305788d14bbd6a0c' HEAD | sort)" = "$(printf '%s\n' .github/arena-hybrid-local.mjs .github/workflows/arena-hybrid-local.yml | sort)"
+          test "$(git rev-parse HEAD^)" = '5e8bf8f3ff62fdb973b1d5fe565cd84ac243c563'
+          test "$(git diff --name-only '387635d5f223a094d6b164de305788d14bbd6a0c' HEAD | sort)" = "$(printf '%s\n' .github/arena-hybrid-local.mjs .github/workflows/arena-hybrid-local.yml .github/arena-hybrid-fixture.mjs | sort)"
           node docs/execution/constitution.mjs --print-source-digest | grep -Fx 8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed
           node --check .github/arena-hybrid-local.mjs
+          node --check .github/arena-hybrid-fixture.mjs
       - name: Build from frozen lockfile and install existing pinned test runtimes
         run: |
           set -euo pipefail

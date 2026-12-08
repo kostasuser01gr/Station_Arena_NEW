@@ -1,0 +1,71 @@
+name: Exact resource successor bundled runtime probes (offline only)
+on:
+  push:
+    branches: ['candidate/resource-efficient-use-20261208']
+    paths: ['.github/workflows/arena-resource-successor-offline.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false && github.repository_id == '1483780054' && github.actor_id == '75499796'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Run the outstanding exact-byte bundled-runtime probe; no provider credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a"
+          test ! -f .arena-live/start.json
+          test ! -f .arena-live/receipt.json
+          node docs/execution/constitution.mjs --print-source-digest bdb4f03ed4df511aab5cbaad0088ae33399b6680 | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
+          control="$PWD"
+          root="$RUNNER_TEMP/arena-exact-bundles"
+          mkdir -p "$root/src" "$root/managed/bundle" "$root/rollback/bundle"
+          git archive bdb4f03ed4df511aab5cbaad0088ae33399b6680 | tar -xf - -C "$root/src"
+          cd "$root/src"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import crypto from 'node:crypto';
+          const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json'));
+          for(const [p,h] of Object.entries(manifest))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('source manifest mismatch: '+p);
+          JS
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          cp deployment/vite.config.ts vite.config.ts
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          unset SA_ARENA_ROLLBACK_DRY_RUN
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          cp .cloudflare/output/v1/workers/default/bundle/index.js "$root/managed/bundle/index.js"
+          mv .cloudflare/output/v1 "$root/first-output"
+          export SA_ARENA_ROLLBACK_DRY_RUN=1
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          cp .cloudflare/output/v1/workers/default/bundle/index.js "$root/rollback/bundle/index.js"
+          printf '%s  %s\n' c5741e0aa0b01cc996d256599fe2663e19da6180f37c2b6836bfb846feac6db1 "$root/managed/bundle/index.js" 934db7b1cba09d4f2ba9525543260fede045b848dcab6507759adf0a3913df04 "$root/rollback/bundle/index.js" | sha256sum -c
+          for role in managed rollback; do
+            mkdir -p "$root/$role/deployment"
+            cp -R migrations "$root/$role/migrations"
+            cp deployment/arena-match-model.candidate.sql deployment/arena-managed-write-fence.candidate.sql "$root/$role/deployment/"
+            test "$(find "$root/$role/migrations" -maxdepth 1 -name '*.sql' | wc -l)" -eq 14
+          done
+          npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
+          export SA_V2_VERIFIED_PACKAGE_DIR="$root"
+          cd "$control"
+          node --test docs/execution/terminal-release/operational/successor-probes.test.mjs | tee "$RUNNER_TEMP/arena-successor-results.txt"
+          grep -Fx '# pass 2' "$RUNNER_TEMP/arena-successor-results.txt"
+          grep -Fx '# fail 0' "$RUNNER_TEMP/arena-successor-results.txt"
+          grep -Fx '# skipped 0' "$RUNNER_TEMP/arena-successor-results.txt"
+          echo "Exact managed and rollback modules; isolated Miniflare only; no provider writes or artifact storage."

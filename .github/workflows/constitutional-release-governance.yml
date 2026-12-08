@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '24'
       - name: Prove release state transitions fail closed
-        run: node --test docs/execution/terminal-release/policy.test.mjs
+        run: node --test docs/execution/terminal-release/policy.test.mjs docs/execution/terminal-release/operational/staging-upload.test.mjs
       - name: Verify candidate journal source against independently read GitHub evidence
         if: github.event_name == 'push'
         env:

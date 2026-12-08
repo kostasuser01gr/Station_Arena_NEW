@@ -40,3 +40,15 @@ regressions, independent exact-scoped telemetry, managed rollback and forward,
 cleanup and production remain separate required operations. No authorized live
 run, new staging resources or provider side effects are performed by verification
 of this code.
+
+## Immutable V2 staging payload
+
+The historic deployment renderer is pinned to the prior release modules and
+rejects the V2 pair. Do not use the historic extracted payload or change the
+older pins. `staging-upload.mjs` accepts only the V2 module and headers bytes
+from the verified private archives. It renders a full staging-only PUT, with
+SQLite initialization on the first private deployment only. Recovery uploads
+require the original namespace, verified write fence and closed ingress. It
+does not upload assets, allocate resources, observe provider state, grant a
+transaction, or perform cleanup. Public CI tests the synthetic rejection paths;
+the exact-byte positive path runs privately against the two verified archives.

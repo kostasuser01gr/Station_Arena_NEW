@@ -1,0 +1,43 @@
+{
+  "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+  "scope": "Isolated actual Cloudflare staging; no production mutation in this evidence.",
+  "lifecycle": "Initial full multipart Worker PUT used a new SQLite class migration once, with ingress and aliases disabled. No declarative exports or repeated migrations on rollback or forward. Provider readbacks established distinct staging-only D1 and SQLite Durable Object identities.",
+  "browser": {
+    "run": 48001840800,
+    "job": 147258580795,
+    "driver_commit": "1a9d59b483633a00aa176df5575fe021db8f7ced",
+    "independent_client_contexts": 25,
+    "minimum_concurrent": 25,
+    "sustained_ms": 601781,
+    "propagation_p95_ms": 873,
+    "browser_requests": 1365,
+    "reconnect_verified": true,
+    "persistence_verified": true,
+    "scoring_writes": 0,
+    "round_paused_without_answers": true
+  },
+  "recovery": {
+    "rollback_100_percent": true,
+    "rollback_authenticated_write_fence": true,
+    "forward_100_percent": true,
+    "forward_auth_boundary_http": 401,
+    "same_d1_and_do": true,
+    "history_fingerprint_equal": true
+  },
+  "cleanup": {
+    "verified": true,
+    "worker_absent": true,
+    "durable_object_namespace_absent": true,
+    "d1_absent": true,
+    "hostname_http": 404,
+    "production_unchanged": true
+  },
+  "production": {
+    "deployment": "2cfffd2a-807e-4cc5-8662-8dbb6b9c008c",
+    "version": "8e7294bf-d563-4523-b3f5-eea2570cf801",
+    "traffic_percentage": 100,
+    "permanent_activation": "PENDING",
+    "main_synchronization": "PENDING"
+  },
+  "next": "Prepare and verify the paired inactive production versions, preserve current bindings and history, then gate activation on same-state rollback readiness, additive schema verification and current operational headroom. PR #5 remains draft pending release admission."
+}

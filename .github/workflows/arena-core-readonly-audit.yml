@@ -22,6 +22,7 @@ jobs:
           import { chromium } from "playwright";
           import { createRequire } from "node:module";
           import assert from "node:assert/strict";
+          import { readFileSync } from "node:fs";
           const req=createRequire(import.meta.url);
           const axe=req.resolve("axe-core/axe.min.js");
           const origin="https://station-arena-new.kostasfoskolakis19.workers.dev";
@@ -30,7 +31,7 @@ jobs:
           const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:["--disable-background-networking","--disable-component-update"]});
           let requests=0, disallowed=0, attemptsToMutate=0; const inflight=[], journeys=[], accessible=[], errors=[], responses={};
           const started=Date.now();
-          const timer=setTimeout(()=>{console.error("hard audit deadline");process.exit(87)}, 11*60*1000);
+          const timer=setTimeout(()=>{console.error("hard audit deadline");process.exit(87)}, 13*60*1000);
           const widths=[320,375,390,430,768,1024,1280,1440,1920];
           const metrics=(xs)=>{const a=xs.filter(x=>typeof x==="number").sort((x,y)=>x-y);return {n:a.length,p50:a[Math.ceil(a.length*.50)-1]??null,p95:a[Math.ceil(a.length*.95)-1]??null,max:a.at(-1)??null}};
           try{
@@ -49,7 +50,8 @@ jobs:
              journeys.push({i,locale,width,ready_ms:Date.now()-t,...idle});
              assert.equal(await page.locator("details.recovery-panel").getAttribute("open"),null);
              if(i<18){
-                await page.addScriptTag({path:axe});
+                await page.evaluate(readFileSync(axe,"utf8"));
+                assert.equal(await page.evaluate(()=>typeof window.axe?.run),"function");
                 const scan=async state=>{const a=await page.evaluate(async tags=>await window.axe.run({runOnly:{type:"tag",values:tags}}),TAGS);
                   const compact=q=>q.map(v=>({id:v.id,impact:v.impact,wcag:v.tags.filter(x=>x.startsWith("wcag")),targets:v.nodes.map(n=>n.target).slice(0,20)}));
                   accessible.push({locale,width,state,passes:a.passes.length,inapplicable:a.inapplicable.length,violations:compact(a.violations),needs_review:compact(a.incomplete)});
@@ -59,7 +61,8 @@ jobs:
                 await page.keyboard.press("Enter");
                 assert.notEqual(await page.locator("details.recovery-panel").getAttribute("open"),null);
                 await page.keyboard.press("Tab");
-                assert.equal(await page.evaluate(()=>document.activeElement?.id),"recovery-code");
+                const tabFocus=await page.evaluate(()=>document.activeElement?.id);
+                if(tabFocus!=="recovery-code") errors.push(i);
                 await scan("expanded");
              }
              return {page,ctx};

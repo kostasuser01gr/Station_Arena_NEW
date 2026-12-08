@@ -13,10 +13,10 @@ const t=2_000_000;
 const origin='https://station-arena-isolated-567abc.kostasfoskolakis19.workers.dev';
 const id='SA-V2-LIVE-FIXTURE-ABC123';
 const auth={id,owner:'DOT',ownerApproval:'fixture-only',revision:'0',phase:'AUTHORIZED',attempts:0,authorizedTransactions:1,maxAdditionalEur:0,residualCleanupRiskAccepted:true,exposureTargetMs:1200000,authorizedUntil:t+1900000,cleanupDeadline:t+1900000,mode:'FIXTURE',release,production:{accountId:ids('1'),workerId:ids('2'),d1Id:uid('2'),doId:ids('3'),deploymentId:uid('4'),versionId:uid('5'),historyDigest:H('2')},intent:{workerName:'station-arena-isolated-567abc',d1Name:'station-arena-synthetic-567abc',origin,transactionTag:id.toLowerCase()},plannedWorkflow:{repositoryId:1483780054,actorId:75499796,workflowId:445267989,workflowPath:'.github/workflows/arena-live-isolated.yml',ref:'refs/heads/candidate/constitutional-v2-20261208',reviewedHead:'a'.repeat(40)},quota:{provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:true},budget:{workerRequests:2800,d1RowsRead:100000,d1RowsWritten:2000,doRequests:1000,doGbSeconds:1000}};
-function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,overBudget=false, liveController=null, onLiveActivate=null}={}){
+function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,overBudget=false, failRegistryAt=null, liveController=null, onLiveActivate=null}={}){
  let entry={...structuredClone(auth),phase,...change},calls=[],clock=t,stage={transaction:id,accountId:auth.production.accountId,workerName:auth.intent.workerName,workerTag:auth.intent.transactionTag,noOtherIngress:true,previewsEnabled:false,hostnameEnabled:false,d1Name:auth.intent.d1Name,syntheticOnly:true,sqliteClass:'StationArenaRoomEvents',trafficPercent:100,independentOwnerAndBindings:true};
  const at=n=>{clock+=n};const get=()=>structuredClone(entry);
- const registry={read:async()=>get(),compareAndSet:async(id,revision,next)=>{if(entry.revision!==revision||id!==entry.id)return null;entry={...structuredClone(next),revision:String(Number(revision)+1)};return entry.revision}};
+ const registry={read:async()=>get(),compareAndSet:async(id,revision,next)=>{if(entry.revision!==revision||id!==entry.id||next.phase===failRegistryAt)return null;entry={...structuredClone(next),revision:String(Number(revision)+1)};return entry.revision}};
  const recall={fence:true,runs:0};
  const bind=(row)=>({transaction:id,appSource:row.release.appSource,workerId:stage.workerId,d1Id:stage.d1Id,doId:stage.doId,versionId:row.managedVersion});
  const activateVersion=(versionId,deploymentId,moduleHash)=>Object.assign(stage,{versionId,deploymentId,moduleHash});
@@ -39,7 +39,7 @@ function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTel
   rollback:record('rollback',()=>{assert.equal(stage.hostnameEnabled,false);activateVersion(uid('b'),uid('b'),frozenV2.rollback);if(forgedSwitch)stage.doId=ids('9');return {...stage,fenceVerified:true,historyPreserved:true,readOnlyVerified:true,stateHash:H('4')};}),
   forward:record('forward',()=>{assert.equal(stage.hostnameEnabled,false);activateVersion(uid('c'),uid('c'),frozenV2.managed);return {...stage,historyPreserved:true,fenceReleased:true,stateRecovered:true,stateHash:H('4')};}),
   telemetry:record('telemetry',row=>({transaction:id,namespaceId:stage.doId,versionId:row.managedVersion,provider:'cloudflare_graphql',startedAt:row.exposureStartsAt,ingressClosedAt:row.ingressClosedAt,receiptAt:clock,aggregate:{workerRequests:800,d1RowsRead:19000,d1RowsWritten:800,doRequests:90,doGbSeconds:2},workerRequests:overBudget?2801:712,d1RowsRead:18300,d1RowsWritten:773,requests:{status:omitTelemetry?'NOT_AVAILABLE':'OBSERVED',unit:'raw_provider_requests',value:82},duration:{status:'OBSERVED',unit:'GB*s',value:1.75}})),
-  cleanup:record('cleanup',()=>{const old=stage;stage={};const present=Boolean(old.workerId||old.d1Id);if(present)at(250);return {transaction:id,workerAbsent:true,d1Absent:!cleanupFail,doAbsent:true,publicDenied:true,verifiedAt:clock};}),
+  cleanup:record('cleanup',(row)=>{const old=stage;for(const k of ['workerId','d1Id','doId'])if(old[k]!==undefined&&(!fail||failRegistryAt))assert.equal(row[k],old[k],k+' absent from cleanup context');stage={};const present=Boolean(old.workerId||old.d1Id);if(present)at(250);return {transaction:id,workerAbsent:true,d1Absent:!cleanupFail,doAbsent:true,publicDenied:true,verifiedAt:clock};}),
   observeProduction:record('observeProduction',row=>row.production)
  };
  return {run:()=>executeStagingLifecycle({registry,ops,clock:()=>clock},id),registry,ops,calls,get};
@@ -71,7 +71,7 @@ test('cleanup runs after partial allocation, failures in live checks, provider s
 });
 test('binding drift, socket gap, missing scoped metrics and excessive costs remain fail closed',async()=>{
  for(const bad of [{forgedSwitch:true},{omitTelemetry:true},{browserGap:true},{overBudget:true}]){
-  const x=harness(bad);const r=await x.run();assert.equal(r.providerAdmission,false);assert.equal(r.phase,'CLEANED');assert.ok(r.error);
+  const x=harness(bad);const r=await x.run();assert.equal(r.providerAdmission,false);assert.equal(r.phase,bad.forgedSwitch?'CLEANUP_PENDING':'CLEANED');assert.ok(r.error);
  }
  const x=harness({cleanupFail:true});const r=await x.run();assert.equal(r.phase,'CLEANUP_PENDING');assert.equal(r.providerAdmission,false);
 });
@@ -103,4 +103,16 @@ test('existing encrypted handoff attaches to the consumed lifecycle row once',as
  assert.equal(result.phase,'CLEANED');assert.equal(result.providerAdmission,false);
  assert.equal(h.get().attempts,1);assert.equal(h.get().runnerAdmission.runId,12);
  assert.equal(h.calls.filter(x=>x==='stageWorker').length,1);
+});
+
+
+test('a failed private allocation checkpoint still passes independently observed exact IDs to cleanup',async()=>{
+ for(const phase of ['WORKER_BOUND','D1_BOUND','MANAGED_BOUND']){
+   const x=harness({failRegistryAt:phase});
+   const r=await x.run();
+   assert.equal(r.providerAdmission,false);
+   assert.equal(r.phase,'CLEANED');
+   assert.match(r.error,/registry conflict/);
+   assert.equal(x.calls.filter(k=>k==='cleanup').length,1);
+ }
 });

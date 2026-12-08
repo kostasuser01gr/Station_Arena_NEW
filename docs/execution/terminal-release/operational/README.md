@@ -112,3 +112,13 @@ rollback and again after returning to managed while still fenced. This is a
 connected local runtime check, not a Cloudflare result or the 25-browser test.
 The controller still has to supply the authenticated provider ports and
 validate the production-boundary receipts before any release promotion.
+
+The direct static-assets port checks the nine exact bytes before opening the
+existing Cloudflare upload session, rechecks private Worker identity and the
+transaction revision before each bucket, and uses the scoped upload bearer
+only on the documented endpoint, with manual redirects disabled by validation.
+The asset upload lane itself never triggers a deployment. An independently
+observed new resource ID is also kept in the current cleanup scope if a private
+checkpoint fails, so a failed CAS does not discard the exact known IDs.
+Creation outcomes that could not be independently observed still fail closed;
+the controller must not infer ownership by name.

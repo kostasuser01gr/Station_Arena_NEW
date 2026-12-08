@@ -90,8 +90,9 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   check(immutable.every(k=>eq(before[k],next[k])),'immutable transaction fields changed');
   const revision=await registry.compareAndSet(id,before.revision,next);
   check(revision!=null&&revision!==before.revision,'transaction registry conflict');
-  row=await registry.read(id);
-  check(row?.revision===revision&&eq({...row,revision:before.revision},next),'independent registry readback mismatch');
+  const confirmed=await registry.read(id);
+  check(confirmed?.revision===revision&&eq({...confirmed,revision:before.revision},next),'independent registry readback mismatch');
+  row=confirmed;
  };
  const call=(name,...args)=>ops[name](input(),...args);
  // Projection for the already-reviewed encrypted handoff. This records a
@@ -124,21 +125,27 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  check(pre?.mode===row.mode&&flags(pre,['admitted','archivePairVerified','baselineVerified','cleanupReady','runnerAvailable','adaptersExecutable']), 'operational preflight incomplete');
  await step(stages[0],{attempts:1,startedAt:clock()}); // CAS, before any provider mutation.
  let failure, cleanup, metrics, browser, processor;
+ // Keep exact, independently observed identities until the durable write is
+ // read back; a failed write must not erase the only same-turn cleanup scope.
+ const allocation={};
  try{
   distant(900000);
   const a=await call('stageWorker');
   const w=identity(row,await call('observe'));
   check(a?.workerId===w.workerId,'allocation response differs from Worker readback');
+  allocation.workerId=w.workerId;
   await step(stages[1],{workerId:w.workerId});
   distant(1000);const b=await call('stageDatabase');
   const d=await call('observe');
   const provisional={...row,d1Id:b?.d1Id};identity(provisional,d);
   check(uuid.test(b?.d1Id??'')&&b.d1Id===d.d1Id,'allocation response differs from D1 readback');
+  allocation.d1Id=d.d1Id;
   await step(stages[2],{d1Id:d.d1Id});
   distant(1000);const uploaded=await call('deployManaged');
   const s=identity(row,await call('observe'),{full:true});
   check(s.moduleHash===frozenV2.managed&&s.versionId===uploaded?.versionId&&s.deploymentId===uploaded?.deploymentId&&
     s.initializations===1&&s.migrationTag==='sa-arena-staging-sqlite-v1','initial managed deployment not independently verified');
+  allocation.doId=s.doId;
   await step(stages[3],{doId:s.doId,managedVersion:s.versionId,managedDeployment:s.deploymentId});
   distant(1000);const fixtures=await call('initializeSynthetic');
   bindEvidence(row,fixtures,'fixture');
@@ -193,9 +200,10 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  finally{
   // Cleanup must run even when registry persistence fails. The adapter recovers
   // any partial allocation from independent exact inventory and the durable intent.
-  try{await step(stages[12],{failure:failure?'STAGING_PHASE_FAILED':null});}catch(e){failure??=e;}
+  try{await step(stages[12],{...allocation,failure:failure?'STAGING_PHASE_FAILED':null});}catch(e){failure??=e;}
   try{
-   cleanup=await call('cleanup');
+   check(Object.entries(allocation).every(([k,v])=>row[k]===undefined||row[k]===null||row[k]===v),'cleanup identity conflicts with the confirmed registry');
+   cleanup=await ops.cleanup(Object.freeze({...input(),...allocation}));
    check(cleanup?.transaction===id&&flags(cleanup,['workerAbsent','d1Absent','doAbsent','publicDenied'])&&
     exactTime(cleanup.verifiedAt)&&cleanup.verifiedAt<=clock(),'cleanup remains unresolved');
    const p=await call('observeProduction');

@@ -2,6 +2,7 @@ import {frozenV2} from './staging-upload.mjs';
 import {assessCapability,assessTransactionTelemetry} from './telemetry.mjs';
 import {qualifyBrowser} from '../transport/boundary.mjs';
 import {hash} from '../policy.mjs';
+import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt} from './observations.mjs';
 
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
@@ -47,6 +48,7 @@ export function inspectAuthorization(p,now){
  check(assessCapability(p.quota).pass&&p.budget?.workerRequests===2800&&Number.isFinite(p.budget?.d1RowsRead)&&p.budget.d1RowsRead>0&&
   Number.isFinite(p.budget?.d1RowsWritten)&&p.budget.d1RowsWritten>0&&Number.isFinite(p.budget?.doRequests)&&p.budget.doRequests>0&&
   Number.isFinite(p.budget?.doGbSeconds)&&p.budget.doGbSeconds>0,'unverified bounded consumption budget');
+ if(p.mode==='PROVIDER')canonicalBrowserBudget(p.budget.browserBudget);
  return true;
 }
 
@@ -84,15 +86,18 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  check(row?.id===id,'registry transaction differs');
  inspectAuthorization(row,clock());
  const input=()=>Object.freeze(copy(row));
+ let pendingStep=null;
+ const content=({revision,...rest})=>rest;
  const step=async(phase,patch={})=>{
   const before=row;
   const next={...copy(before),...copy(patch),phase};
   check(immutable.every(k=>eq(before[k],next[k])),'immutable transaction fields changed');
+  pendingStep=next;
   const revision=await registry.compareAndSet(id,before.revision,next);
   check(revision!=null&&revision!==before.revision,'transaction registry conflict');
   const confirmed=await registry.read(id);
   check(confirmed?.revision===revision&&eq({...confirmed,revision:before.revision},next),'independent registry readback mismatch');
-  row=confirmed;
+  row=confirmed;pendingStep=null;
  };
  const call=(name,...args)=>ops[name](input(),...args);
  // Projection for the already-reviewed encrypted handoff. This records a
@@ -106,7 +111,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    const fresh=await registry.read(id);
    check(eq(fresh,row),'private lifecycle changed before browser grant');
    return {state:'AUTHORIZED',scope:liveScope,revision:row.revision,release:row.release,
-    controllerKey:row.runner.controllerKey,ownerApproval:row.ownerApproval,boundRunId:row.runner.runId,
+    controllerKey:row.runner.controllerKey,ownerApproval:row.ownerApproval,browserBudget:row.budget.browserBudget,boundRunId:row.runner.runId,
     boundAttempt:row.runner.attempt,boundHead:row.runner.head};
   },
   async compareAndClaim(idFromRunner,revision,claim){
@@ -114,9 +119,10 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    if(row.mode!=='PROVIDER'||idFromRunner!==id||row.phase!=='EXPOSURE_DECLARED'||row.attempts!==1||row.runnerAdmission||
     revision!==row.revision||claim?.revision!==revision||claim?.state!=='CLAIMED'||claim.ownerApproval!==row.ownerApproval||
     claim.expires!==row.exposureEndsAt||clock()>=claim.expires||!tag.test(claim.readyHash??'')||!tag.test(claim.scopeHash??'')||
+    claim.browserBudgetDigest!==canonicalBrowserBudget(row.budget.browserBudget)||
     !k||k.runId!==b.runId||k.attempt!==1||k.head!==b.head||k.repositoryId!==b.repositoryId||k.actorId!==b.actorId||
     k.event!=='push'||k.workflowId!==b.workflowId||k.ref!==b.ref||k.workflowPath!==b.workflowPath)return false;
-   await step('EXPOSURE_DECLARED',{runnerAdmission:{runId:k.runId,attempt:k.attempt,head:k.head,readyHash:claim.readyHash,scopeHash:claim.scopeHash,expires:claim.expires}});
+   await step('EXPOSURE_DECLARED',{runnerAdmission:{runId:k.runId,attempt:k.attempt,head:k.head,readyHash:claim.readyHash,scopeHash:claim.scopeHash,browserBudgetDigest:claim.browserBudgetDigest,expires:claim.expires}});
    return true;
   }
  });
@@ -162,6 +168,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   check(browser?.origin===row.intent.origin&&browser.runId===row.runner.runId&&browser.attempt===1&&browser.artifactVerified===true&&
    browser.receipt?.binding?.transaction===id&&browser.receipt.binding.source===row.release.appSource&&
    browser.receipt.binding.stagingVersion===row.managedVersion&&browser.receipt?.meta?.postWindowReloadVerified===true,'wrong browser receipt or persistence missing');
+  if(row.mode==='PROVIDER')reconcileBrowserBudgetReceipt(row.budget.browserBudget,browser.receipt.requestBudget,row.runnerAdmission?.browserBudgetDigest);
   const bGate=qualifyBrowser(browser.receipt);
   check(bGate.failures.every(k=>k==='PROVIDER_SCOPE'||k==='TELEMETRY_NOT_AVAILABLE'),'browser continuity gate failed');
   await step(stages[6],{browserEvidenceHash:hash(browser.receipt)});
@@ -200,10 +207,30 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  finally{
   // Cleanup must run even when registry persistence fails. The adapter recovers
   // any partial allocation from independent exact inventory and the durable intent.
-  try{await step(stages[12],{...allocation,failure:failure?'STAGING_PHASE_FAILED':null});}catch(e){failure??=e;}
   try{
-   check(Object.entries(allocation).every(([k,v])=>row[k]===undefined||row[k]===null||row[k]===v),'cleanup identity conflicts with the confirmed registry');
-   cleanup=await ops.cleanup(Object.freeze({...input(),...allocation}));
+   // Recover only our exact last attempted checkpoint or our unchanged row.
+   // An unrelated document edit can change the revision, not this transaction.
+   // A conflicting row or expired recovery deadline must not authorize deletion.
+   let admitted=false;
+   for(let retry=0;retry<2;retry++){
+    check(clock()<row.cleanupDeadline,'cleanup deadline exceeded');
+    const fresh=await registry.read(id);
+    check(fresh?.revision!=null&&fresh.id===id&&fresh.attempts===1&&
+     (eq(content(fresh),content(row))||(pendingStep&&eq(content(fresh),content(pendingStep)))),'cleanup registry state diverged');
+    check(stages.slice(0,13).includes(fresh.phase),'cleanup phase is not recoverable');
+    row=fresh;pendingStep=null;
+    check(Object.entries(allocation).every(([k,v])=>row[k]==null||row[k]===v),'cleanup identity conflicts with the confirmed registry');
+    if(row.phase===stages[12]){
+     check(Object.entries(allocation).every(([k,v])=>row[k]===v),'cleanup checkpoint missing verified allocation');
+     admitted=true;break;
+    }
+    try{
+     await step(stages[12],{...allocation,failure:failure?'STAGING_PHASE_FAILED':null});
+     admitted=true;break;
+    }catch(e){failure??=e;}
+   }
+   check(admitted,'cleanup checkpoint could not be reconciled');
+   cleanup=await ops.cleanup(input());
    check(cleanup?.transaction===id&&flags(cleanup,['workerAbsent','d1Absent','doAbsent','publicDenied'])&&
     exactTime(cleanup.verifiedAt)&&cleanup.verifiedAt<=clock(),'cleanup remains unresolved');
    const p=await call('observeProduction');

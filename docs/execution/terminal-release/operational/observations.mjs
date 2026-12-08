@@ -1,4 +1,6 @@
 import {createHash} from 'node:crypto';
+import {makeBrowserBudget} from '../transport/browser-budget.mjs';
+import {permitBytes} from '../transport/admission.mjs';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,m)=>{if(!v)throw Error(m)};
@@ -6,6 +8,30 @@ const isCount=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
 const sha=/^[a-f0-9]{64}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const hex=/^[a-f0-9]{32}$/;
+
+// The canonical allocation is private and immutable before claim. The runner's
+// receipt must describe exactly that allocation, not just any valid partition.
+export function canonicalBrowserBudget(p){
+ const keys=['aggregate','nonBrowser','reserve','setup','sustain','verification'];
+ check(p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).sort().join(',')===keys.join(','),'canonical browser budget missing or malformed');
+ makeBrowserBudget(p,1,()=>0);
+ return hash(permitBytes(p));
+}
+export function reconcileBrowserBudgetReceipt(plan,receipt,admittedDigest){
+ const digest=canonicalBrowserBudget(plan);
+ check(admittedDigest===digest,'signed browser budget digest differs');
+ const phases=['setup','sustain','verification'];
+ const allocation=Object.fromEntries(phases.map(k=>[k,plan[k]]));
+ const browser=phases.reduce((sum,k)=>sum+plan[k],0);
+ check(receipt?.failed===false&&receipt.aggregate===plan.aggregate&&receipt.nonBrowser===plan.nonBrowser&&
+  receipt.reserve===plan.reserve&&receipt.browser===browser&&
+  receipt.allocation&&permitBytes(receipt.allocation).equals(permitBytes(allocation)),'browser receipt allocation or budget status differs');
+ check(receipt.admitted&&Object.keys(receipt.admitted).sort().join(',')===phases.slice().sort().join(',')&&
+  phases.every(k=>Number.isSafeInteger(receipt.admitted[k])&&receipt.admitted[k]>=0&&receipt.admitted[k]<=plan[k]),'browser receipt phase counters invalid');
+ const used=phases.reduce((sum,k)=>sum+receipt.admitted[k],0);
+ check(used+plan.nonBrowser+plan.reserve<=plan.aggregate,'browser receipt consumes reserved aggregate capacity');
+ return digest;
+}
 
 export function bindHostedBrowserReceipt({transaction,run,artifact,artifactBytes,contents}){
  const r=transaction.runner;
@@ -26,6 +52,7 @@ export function bindHostedBrowserReceipt({transaction,run,artifact,artifactBytes
  const binding={transaction:transaction.id,source:transaction.release.appSource,stagingVersion:transaction.managedVersion};
  check(z?.outcome==='PASS'&&z?.meta?.driverSha===run.head_sha&&z?.meta?.source===binding.source&&z?.meta?.providerTelemetry==='NOT_AVAILABLE'&&
   typeof bindingDigest==='string'&&sha.test(bindingDigest)&&bindingDigest===hash(JSON.stringify(binding)),'browser receipt and exact private binding differ');
+ reconcileBrowserBudgetReceipt(transaction.budget?.browserBudget,receipt.requestBudget,transaction.runnerAdmission?.browserBudgetDigest);
  return {origin:transaction.intent.origin,runId:r.runId,attempt:r.attempt,artifactVerified:true,receipt:{...receipt,binding}};
 }
 

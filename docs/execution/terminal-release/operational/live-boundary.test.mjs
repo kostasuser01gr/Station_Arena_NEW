@@ -17,7 +17,7 @@ const production={accountId:'a'.repeat(32),workerId:'3'.repeat(32),doId:'4'.repe
 function setup(){
  const key=makeControllerKey(),runner=prepareLiveRunner({run,transaction:tx,controllerKey:key.publicKey,nowMs:now()}),deadlineMs=now()+880000;
  let claimed=false;
- const row={state:'AUTHORIZED',scope:mode,boundRunId:run.runId,boundAttempt:run.attempt,boundHead:run.head,revision:1,controllerKey:key.publicKey,release,ownerApproval:'SYNTHETIC_LAB_NOT_PROVIDER_APPROVAL'};
+ const row={state:'AUTHORIZED',scope:mode,boundRunId:run.runId,boundAttempt:run.attempt,boundHead:run.head,revision:1,controllerKey:key.publicKey,release,browserBudget:staging.browserBudget,ownerApproval:'SYNTHETIC_LAB_NOT_PROVIDER_APPROVAL'};
  const args={ready:runner.ready,control:{purpose:mode,transaction:tx,run,deadlineMs,controllerKey:key.publicKey,artifactId:194,release},key:key.privateKey,registry:{read:async()=>claimed?{state:'CLAIMED'}:row,compareAndClaim:async()=>{if(claimed)return false;claimed=true;return true;}},observeRun:async()=>({run,artifactId:194,readyHash:hash(runner.ready),preparationReady:true}),observeStage:async()=>({transaction:tx,staging,production,isolationVerified:true,ingressDisabled:true,noAliases:true,cleanupReady:true,quotaAdmitted:true,exactArtifactReadbackVerified:true,productionUnchanged:true,activationWindowEndsMs:deadlineMs,actualDeploymentId:staging.deploymentId}),nowMs:now()};
  return {runner,args,row,claimed:()=>claimed};
 }
@@ -60,12 +60,10 @@ test('private synthetic-only approval or a cross-run release cannot mint a live 
 });
 
 
-test('a live handle without a signed stage budget stops before browser launch and filesystem write',async()=>{
+test('missing or altered signed stage allocation is rejected before the handoff subclaim',async()=>{
  const x=setup(), stage=await x.args.observeStage();
  const {browserBudget,...withoutBudget}=stage.staging;
- const receipt=await makeAdmission({...x.args,observeStage:async()=>({...stage,staging:withoutBudget})});
- const handle=x.runner.accept(receipt,now());
- let driverCalls=0;
- await assert.rejects(collectAuthorizedBrowserEvidence({liveHandle:handle,chromium:{launch:async()=>{driverCalls++;}},directory:'/must-not-create'}),/signed browser budget required/);
- assert.equal(driverCalls,0);
+ await assert.rejects(makeAdmission({...x.args,observeStage:async()=>({...stage,staging:withoutBudget})}),/canonical browser budget/);
+ await assert.rejects(makeAdmission({...x.args,observeStage:async()=>({...stage,staging:{...staging,browserBudget:{...browserBudget,setup:449}}})}),/differs from canonical/);
+ assert.equal(x.claimed(),false);
 });

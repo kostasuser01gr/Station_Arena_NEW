@@ -1,5 +1,6 @@
 import {createCipheriv,createDecipheriv,createPublicKey,createHash,diffieHellman,generateKeyPairSync,hkdfSync,randomBytes,sign,verify} from 'node:crypto';
 import {permitBytes} from '../transport/admission.mjs';
+import {canonicalBrowserBudget} from './observations.mjs';
 
 const REPO=1483780054, ACTOR=75499796, CAP_MS=20*60_000, HOLD_MS=600_000;
 const readyMaxAge=5*60_000, label='station-arena/v2/two-phase/v1';
@@ -99,8 +100,13 @@ export async function makeAdmission({ready,control,key,observeRun,observeStage,r
  check(stage?.isolationVerified===true&&stage?.ingressDisabled===true&&stage?.noAliases===true&&stage?.cleanupReady===true&&stage?.quotaAdmitted===true,'independent staging preflight incomplete');
  resourceScope(stage.staging,stage.production);release(control.release);
  if(live)check(resourceAccountMatch(stage.staging,stage.production)&&stage.exactArtifactReadbackVerified===true&&stage.productionUnchanged===true&&stage.transaction===control.transaction&&stage.activationWindowEndsMs===control.deadlineMs&&stage.actualDeploymentId===stage.staging.deploymentId&&uuid.test(stage.actualDeploymentId??''),'live provider readback not proven');
+ let browserBudgetDigest;
+ if(live){
+  browserBudgetDigest=canonicalBrowserBudget(plan.browserBudget);
+  check(canonicalBrowserBudget(stage.staging.browserBudget)===browserBudgetDigest,'signed browser budget differs from canonical allocation');
+ }
  const readyHash=hash(ready), claim={state:'CLAIMED',run:control.run,readyHash,revision:plan.revision,
-  expires:control.deadlineMs,scopeHash:hash({staging:stage.staging,production:stage.production}),ownerApproval:plan.ownerApproval};
+  expires:control.deadlineMs,scopeHash:hash({staging:stage.staging,production:stage.production}),ownerApproval:plan.ownerApproval,...(live?{browserBudgetDigest}:{})};
  check(typeof claim.ownerApproval==='string'&&claim.ownerApproval.length>0&&await registry.compareAndClaim(control.transaction,plan.revision,claim)===true,'already claimed or private registry conflict');
  // Once claimed the grant is consumed even if publication fails. Do not retry
  // issuance under a different key/run and never open ingress on uncertain output.

@@ -64,7 +64,7 @@ jobs:
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           export SA_V2_VERIFIED_PACKAGE_DIR="$root"
           cd "$control"
-          node --test docs/execution/terminal-release/operational/successor-probes.test.mjs | tee "$RUNNER_TEMP/arena-successor-results.txt"
+          node --test --test-reporter=tap docs/execution/terminal-release/operational/successor-probes.test.mjs | tee "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# pass 2' "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# fail 0' "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/arena-successor-results.txt"

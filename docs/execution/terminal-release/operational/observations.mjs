@@ -117,7 +117,8 @@ export function validateCollectionReceipt(t,r){
   c.cutoffAt>=t.ingressClosedAt&&c.cutoffAt<=p.runtimeDeadlineMs&&
   c.queryStartedAt>=c.cutoffAt+p.minLagMs&&r.receiptAt>=c.queryStartedAt&&
   r.receiptAt<p.collectionDeadlineMs&&r.receiptAt-c.queryStartedAt<p.maxReadMs&&
-  c.scope==='managed_activation_to_fixed_cutoff_not_full_transaction',
+  positiveMs(t.startedAt)&&t.startedAt<=t.exposureStartsAt&&c.aggregateStartsAt===t.startedAt&&
+  c.scope==='claim_to_fixed_pre_cleanup_cutoff',
   'telemetry receipt exceeded collection deadline or lacks qualified window');
  const w={workerRequests:r.workerRequests,d1RowsRead:r.d1RowsRead,d1RowsWritten:r.d1RowsWritten,doRequests:r.requests?.value,doGbSeconds:r.duration?.value},upper={};
  for(const k of Object.keys(metricFields)){
@@ -133,7 +134,7 @@ export async function collectScopedTelemetry({transaction:t,graphql,readDeployme
  check(typeof graphql==='function'&&typeof readDeploymentIntervals==='function'&&hex.test(t.production?.accountId??'')&&
   uuid.test(t.d1Id??'')&&t.d1Id!==t.production.d1Id&&hex.test(t.doId??'')&&t.doId!==t.production.doId&&
   /^station-arena-isolated-[a-f0-9]{6,16}$/.test(t.intent?.workerName??'')&&
-  ms(t.exposureStartsAt)&&ms(t.ingressClosedAt)&&t.exposureStartsAt<t.ingressClosedAt,'invalid telemetry request scope');
+  ms(t.startedAt)&&ms(t.exposureStartsAt)&&ms(t.ingressClosedAt)&&t.startedAt<=t.exposureStartsAt&&t.exposureStartsAt<t.ingressClosedAt,'invalid telemetry request scope');
  const cutoff=clock();
  check(ms(cutoff)&&cutoff<=p.runtimeDeadlineMs&&cutoff+Math.max(p.minLagMs,p.maxReadMs)+p.maxReadMs<p.collectionDeadlineMs,
   'insufficient time before protected cleanup reserve');
@@ -155,7 +156,7 @@ export async function collectScopedTelemetry({transaction:t,graphql,readDeployme
  const interval=await boundedRead((signal,deadlineMs)=>readDeploymentIntervals(t,{signal,deadlineMs}),p.maxReadMs);
  check(interval?.workerId===t.workerId&&interval?.d1Id===t.d1Id&&interval?.doId===t.doId&&
   interval.managedVersion===t.managedVersion&&interval.ingressDisabled===true&&
-  ms(interval.firstManagedActivatedAt)&&interval.firstManagedActivatedAt<=t.exposureStartsAt&&
+  ms(interval.firstManagedActivatedAt)&&t.startedAt<=interval.firstManagedActivatedAt&&interval.firstManagedActivatedAt<=t.exposureStartsAt&&
   ms(interval.rollbackActivatedAt)&&t.ingressClosedAt<=interval.rollbackActivatedAt&&
   ms(interval.forwardActivatedAt)&&interval.rollbackActivatedAt<interval.forwardActivatedAt&&
   interval.forwardActivatedAt<=cutoff&&interval.forwardVersion===t.forwardVersion,'provider deployment times or isolated bindings do not prove scope');
@@ -166,7 +167,9 @@ export async function collectScopedTelemetry({transaction:t,graphql,readDeployme
  const queryWindow=(s,e,signal,deadlineMs)=>graphql({query,variables:{a:t.production.accountId,w:t.intent.workerName,d:t.d1Id,n:t.doId,s:new Date(s).toISOString(),e:new Date(e).toISOString()}},{signal,deadlineMs});
  const [windowRaw,totalRaw]=await boundedRead((signal,deadlineMs)=>Promise.all([
   queryWindow(t.exposureStartsAt,t.ingressClosedAt,signal,deadlineMs),
-  queryWindow(interval.firstManagedActivatedAt,cutoff,signal,deadlineMs)
+  // The claim is persisted before any allocation or migration. Query all
+  // three exact resource identities from that boundary, while they still exist.
+  queryWindow(t.startedAt,cutoff,signal,deadlineMs)
  ]),p.maxReadMs);
  const w=slice(windowRaw),a=slice(totalRaw),window=w.values,total=a.values,receiptAt=clock();
  const result={provider:'cloudflare_graphql',transaction:t.id,namespaceId:t.doId,versionId:t.managedVersion,
@@ -175,7 +178,7 @@ export async function collectScopedTelemetry({transaction:t,graphql,readDeployme
   workerRequests:window.workerRequests,d1RowsRead:window.d1RowsRead,d1RowsWritten:window.d1RowsWritten,
   requests:{status:'OBSERVED',unit:'raw_provider_requests',value:window.doRequests},
   duration:{status:'OBSERVED',unit:'GB*s',value:window.doGbSeconds},aggregate:total,
-  collection:{confidenceLevel:0.95,cutoffAt:cutoff,queryStartedAt,scope:'managed_activation_to_fixed_cutoff_not_full_transaction'},
+  collection:{confidenceLevel:0.95,aggregateStartsAt:t.startedAt,cutoffAt:cutoff,queryStartedAt,scope:'claim_to_fixed_pre_cleanup_cutoff'},
   sampling:{window:w.sampling,aggregate:a.sampling}};
  validateCollectionReceipt(t,result);
  return result;

@@ -9,7 +9,7 @@ const id='SA-V2-LIVE-FIXTURE-ABC123';
 const plan={aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450};
 const budgetReceipt={aggregate:2800,nonBrowser:700,reserve:450,browser:1650,allocation:{setup:450,sustain:1000,verification:200},admitted:{setup:100,sustain:500,verification:20},failed:false};
 const transaction={id,workerId:h('a'),d1Id:uid('b'),doId:h('c'),production:{accountId:h('d'),d1Id:uid('e'),doId:h('e')},
- budget:{browserBudget:plan},runnerAdmission:{browserBudgetDigest:canonicalBrowserBudget(plan)},managedVersion:uid('f'),forwardVersion:uid('9'),exposureStartsAt:2000,ingressClosedAt:4000,cleanupDeadline:8000,authorizedUntil:8000,
+ budget:{browserBudget:plan},runnerAdmission:{browserBudgetDigest:canonicalBrowserBudget(plan)},managedVersion:uid('f'),forwardVersion:uid('9'),startedAt:500,exposureStartsAt:2000,ingressClosedAt:4000,cleanupDeadline:8000,authorizedUntil:8000,
  quota:{collectionPlan:{runtimeDeadlineMs:6100,collectionDeadlineMs:6700,cleanupReserveMs:1300,minLagMs:100,maxReadMs:100}},
  release:{appSource:'1'.repeat(40)},intent:{origin:'https://synthetic.invalid',workerName:'station-arena-isolated-567abc'},
  runner:{attempt:1,runId:15,head:'9'.repeat(40),workflowId:66,workflowPath:'.github/workflows/arena-live-isolated.yml',repositoryId:16,actorId:17,triggeringActorId:17,readyArtifactId:18}};
@@ -47,7 +47,10 @@ test('queries exact Worker, database and namespace with independent managed inte
  assert.equal(r.versionAttribution,'deployment_interval_join_not_namespace_version_meter');
  assert.equal(r.requests.value,5);assert.equal(r.aggregate.doRequests,10);
  assert.equal(seen[0].s,new Date(transaction.exposureStartsAt).toISOString());
- assert.equal(seen[1].s,new Date(interval.firstManagedActivatedAt).toISOString());
+ assert.equal(seen[1].s,new Date(transaction.startedAt).toISOString());
+ assert.ok(seen[1].s<new Date(interval.firstManagedActivatedAt).toISOString());
+ assert.equal(r.collection.aggregateStartsAt,transaction.startedAt);
+ assert.equal(r.collection.scope,'claim_to_fixed_pre_cleanup_cutoff');
  assert.equal(seen[1].e,new Date(5900).toISOString());assert.equal(r.collection.queryStartedAt,6000);
  assert.equal(r.sampling.aggregate.doRequests.sampleInterval,1);assert.equal(validateCollectionReceipt(transaction,r).doRequests,10);
 });
@@ -99,4 +102,13 @@ test('signed WebSocket receipt reconciles each direction and every client; alter
  const forged=structuredClone(receipt);forged.websocket.clients.client0.outbound=0;
  assert.throws(()=>reconcileBrowserBudgetReceipt(plan,forged,digest),/WebSocket receipt counter differs/);
  const missing=structuredClone(receipt);delete missing.websocket;assert.throws(()=>reconcileBrowserBudgetReceipt(plan,missing,digest),/WebSocket receipt allocation differs/);
+});
+
+test('aggregate receipt cannot omit pre-activation allocation or migrations',async()=>{
+ const r=await collect();
+ assert.throws(()=>validateCollectionReceipt(transaction,{...r,collection:{...r.collection,aggregateStartsAt:interval.firstManagedActivatedAt}}),/qualified window/);
+ assert.throws(()=>validateCollectionReceipt(transaction,{...r,collection:{...r.collection,scope:'managed_activation_to_fixed_cutoff_not_full_transaction'}}),/qualified window/);
+ let calls=0;
+ await assert.rejects(collect({transaction:{...transaction,startedAt:1100},graphql:async()=>{calls++;return analytics()}}),/do not prove scope/);
+ assert.equal(calls,0);
 });

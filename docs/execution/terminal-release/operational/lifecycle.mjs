@@ -91,8 +91,10 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  const input=()=>Object.freeze(copy(row));
  let pendingStep=null;
  const content=({revision,...rest})=>rest;
- const step=async(phase,patch={})=>{
-  const before=row;
+ const step=async(phase,patch={},strictRevision=false)=>{
+  const fresh=await registry.read(id);
+  check(fresh?.revision!=null&&eq(content(fresh),content(row))&&(!strictRevision||fresh.revision===row.revision),'transaction registry conflict');
+  row=fresh;const before=row;
   const next={...copy(before),...copy(patch),phase};
   check(immutable.every(k=>eq(before[k],next[k])),'immutable transaction fields changed');
   pendingStep=next;
@@ -112,7 +114,8 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    check(row.mode==='PROVIDER'&&idFromRunner===id&&row.phase==='EXPOSURE_DECLARED'&&row.attempts===1&&
     !row.runnerAdmission&&clock()<row.exposureEndsAt,'runner handoff is not available in this transaction');
    const fresh=await registry.read(id);
-   check(eq(fresh,row),'private lifecycle changed before browser grant');
+   check(fresh?.revision!=null&&eq(content(fresh),content(row)),'private lifecycle changed before browser grant');
+   row=fresh;
    return {state:'AUTHORIZED',scope:liveScope,revision:row.revision,release:row.release,
     controllerKey:row.runner.controllerKey,ownerApproval:row.ownerApproval,browserBudget:row.budget.browserBudget,boundRunId:row.runner.runId,
     boundAttempt:row.runner.attempt,boundHead:row.runner.head};
@@ -125,7 +128,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
     claim.browserBudgetDigest!==canonicalBrowserBudget(row.budget.browserBudget)||
     !k||k.runId!==b.runId||k.attempt!==1||k.head!==b.head||k.repositoryId!==b.repositoryId||k.actorId!==b.actorId||
     k.event!=='push'||k.workflowId!==b.workflowId||k.ref!==b.ref||k.workflowPath!==b.workflowPath)return false;
-   await step('EXPOSURE_DECLARED',{runnerAdmission:{runId:k.runId,attempt:k.attempt,head:k.head,readyHash:claim.readyHash,scopeHash:claim.scopeHash,browserBudgetDigest:claim.browserBudgetDigest,expires:claim.expires}});
+   await step('EXPOSURE_DECLARED',{runnerAdmission:{runId:k.runId,attempt:k.attempt,head:k.head,readyHash:claim.readyHash,scopeHash:claim.scopeHash,browserBudgetDigest:claim.browserBudgetDigest,expires:claim.expires}},true);
    return true;
   }
  });

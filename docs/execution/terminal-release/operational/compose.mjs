@@ -5,6 +5,7 @@ import {executeStagingLifecycle,regressionNames,release} from './lifecycle.mjs';
 import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
 import {createPrivatePackageReader} from './package-reader.mjs';
 import {makeBoundedOperations} from './bounded-operations.mjs';
+import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
 const hex=/^[a-f0-9]{64}$/;
@@ -28,6 +29,9 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
   if(t?.mode!=='PROVIDER')return rawPort[name](t,...args);
   if(!bounded){
    check(name==='verifyPreflight'&&operationControl&&typeof operationControl.journal?.reserveCall==='function','bounded provider operation control required before claim');
+   inspectWebSocketBudget(t.budget?.browserBudget?.websocket);
+   const http=operationControl.plan?.units?.workerHttp,b=t.budget.browserBudget;
+   check(http&&http.normal<=b.nonBrowser&&http.recovery+http.collection+http.cleanup<=b.reserve,'controller and browser allowances overlap');
    bounded=makeBoundedOperations({...operationControl,transaction:t,port:rawPort,clock});
   }
   return bounded.port[name](t,...args);

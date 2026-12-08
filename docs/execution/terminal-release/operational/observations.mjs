@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
-import {makeBrowserBudget} from '../transport/browser-budget.mjs';
+import {makeBrowserBudget,inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 import {permitBytes} from '../transport/admission.mjs';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
@@ -13,7 +13,7 @@ const hex=/^[a-f0-9]{32}$/;
 // The canonical allocation is private and immutable before claim. The runner's
 // receipt must describe exactly that allocation, not just any valid partition.
 export function canonicalBrowserBudget(p){
- const keys=['aggregate','nonBrowser','reserve','setup','sustain','verification'];
+ const keys=['aggregate','nonBrowser','reserve','setup','sustain','verification',...(p?.websocket?['websocket']:[])];
  check(p&&typeof p==='object'&&!Array.isArray(p)&&Object.keys(p).sort().join(',')===keys.join(','),'canonical browser budget missing or malformed');
  makeBrowserBudget(p,1,()=>0);
  return hash(permitBytes(p));
@@ -31,6 +31,15 @@ export function reconcileBrowserBudgetReceipt(plan,receipt,admittedDigest){
   phases.every(k=>Number.isSafeInteger(receipt.admitted[k])&&receipt.admitted[k]>=0&&receipt.admitted[k]<=plan[k]),'browser receipt phase counters invalid');
  const used=phases.reduce((sum,k)=>sum+receipt.admitted[k],0);
  check(used+plan.nonBrowser+plan.reserve<=plan.aggregate,'browser receipt consumes reserved aggregate capacity');
+ if(plan.websocket){
+  inspectWebSocketBudget(plan.websocket);const w=receipt.websocket;
+  check(w&&permitBytes(w.allocation).equals(permitBytes(plan.websocket))&&w.clients&&Object.keys(w.clients).length<=25,'WebSocket receipt allocation differs');
+  for(const k of ['connections','inbound','outbound']){
+   const max=plan.websocket['perClient'+k[0].toUpperCase()+k.slice(1)];
+   check(Number.isSafeInteger(w.admitted?.[k])&&w.admitted[k]>=0&&w.admitted[k]<=plan.websocket[k]&&Object.values(w.clients).every(c=>Number.isSafeInteger(c[k])&&c[k]>=0&&c[k]<=max)&&Object.values(w.clients).reduce((a,c)=>a+c[k],0)===w.admitted[k],'WebSocket receipt counter differs: '+k);
+  }
+  check(w.admitted.connections<=used,'WebSocket connections exceed browser requests');
+ }
  return digest;
 }
 

@@ -92,3 +92,41 @@ test('real Chromium: concurrent excess stops at the phase limit without spending
   console.log(JSON.stringify({scope:'LOOPBACK_ONLY',chromium:x.version,reachedNetwork:2,attempted:4,verificationReserveConsumed:0,verified:true}));
  }finally{await x.close();}
 });
+
+test('real Chromium: 25 contexts, two-way message admission and aggregate exhaustion', {timeout:60000},async()=>{
+ const sockets=new Set(),received=[];const server=createServer((q,s)=>{s.setHeader('content-type','text/html');s.end('<html><body>loopback</body></html>')});
+ server.on('upgrade',(req,s)=>{
+  sockets.add(s);s.on('close',()=>sockets.delete(s));s.on('error',()=>s.destroy());
+  const accept=createHash('sha1').update(req.headers['sec-websocket-key']+'258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+  s.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\nSec-WebSocket-Accept: '+accept+'\r\n\r\n');
+  let buf=Buffer.alloc(0);s.on('data',chunk=>{
+   buf=Buffer.concat([buf,chunk]);while(buf.length>=2){
+    const len=buf[1]&127,opcode=buf[0]&15,masked=(buf[1]&128)!==0;if(len>=126||!masked){s.destroy();return}
+    if(buf.length<6+len)return;const mask=buf.subarray(2,6),payload=Buffer.from(buf.subarray(6,6+len));buf=buf.subarray(6+len);
+    for(let i=0;i<payload.length;i++)payload[i]^=mask[i%4];if(opcode===8){s.end();return}
+    if(opcode===1){received.push(payload.toString());s.write(Buffer.concat([Buffer.from([0x81,payload.length]),payload]))}
+   }
+  });
+ });
+ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)});
+ const origin='http://127.0.0.1:'+server.address().port,wsOrigin=origin.replace('http:','ws:');
+ const budget=makeBrowserBudget({aggregate:2800,setup:100,sustain:100,verification:100,nonBrowser:700,reserve:1000,websocket:{connections:30,inbound:25,outbound:25,perClientConnections:2,perClientInbound:2,perClientOutbound:2}},Date.now()+55000);
+ let browser;
+ try{
+  browser=await chromium.launch({executablePath,headless:true,args:['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+  const pages=await Promise.all(Array.from({length:25},async(_,i)=>{
+   const c=await browser.newContext({serviceWorkers:'block'});await installBrowserBudgetRoutes(c,{budget,clientId:'client'+i,allowHttp:r=>new URL(r.url()).origin===origin,allowWs:u=>new URL(u).origin===wsOrigin});
+   const page=await c.newPage();await page.goto(origin+'/fixture');return page;
+  }));
+  const result=await Promise.all(pages.map((page,i)=>page.evaluate(({url,i})=>new Promise(resolve=>{
+   const ws=new WebSocket(url);globalThis.fixtureWS=ws;const timer=setTimeout(()=>resolve('timeout'),8000);
+   ws.onopen=()=>ws.send('msg'+i);ws.onmessage=e=>{clearTimeout(timer);resolve(e.data)};ws.onerror=()=>{clearTimeout(timer);resolve('error')};
+  }),{url:wsOrigin+'/wire',i})));
+  assert.deepEqual(result,Array.from({length:25},(_,i)=>'msg'+i));assert.equal(received.length,25);
+  assert.deepEqual(budget.evidence().websocket.admitted,{connections:25,inbound:25,outbound:25});
+  await pages[0].evaluate(()=>globalThis.fixtureWS.send('excess'));
+  const deadline=performance.now()+5000;while(budget.healthy()&&performance.now()<deadline)await delay(20);
+  assert.equal(budget.healthy(),false);assert.equal(received.length,25);assert.equal(budget.evidence().websocket.admitted.outbound,25);
+  console.log(JSON.stringify({scope:'LOOPBACK_ONLY',clients:25,received:25,excessDenied:true}));
+ }finally{budget.stop();await browser?.close();for(const s of sockets)s.destroy();server.closeAllConnections();await new Promise(r=>server.close(r))}
+});

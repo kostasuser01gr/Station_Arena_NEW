@@ -15,6 +15,7 @@ import {makeBrowserBudget,installBrowserBudgetRoutes} from './browser-budget.mjs
 export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,executablePath,directory}){
  const scope=redeemLiveGrant(liveHandle);
  const budget=makeBrowserBudget(scope.staging.browserBudget,scope.expiresMs);
+ assert(budget.websocketRequired(),'signed live WebSocket budget missing');
  const origin=scope.staging.origin, pin=scope.release.assetDigest, now=()=>performance.now();
  const journal=openEvidence(directory);
  const raw=resolve(directory,'transport.ndjson');let records=0;
@@ -44,7 +45,7 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
  async function enroll(i){
   const c=await browser.newContext({viewport:{width:1280,height:850},serviceWorkers:'block'}),clientId=diagnostics.ids[i];
   contexts.push(c);
-  await installBrowserBudgetRoutes(c,{budget,
+  await installBrowserBudgetRoutes(c,{budget,clientId,
    allowHttp:r=>{
     const u=new URL(r.url()),p=u.pathname.replace(/^\/api\//,'');
     return u.origin===origin&&(['GET','HEAD'].includes(r.method())||
@@ -144,6 +145,7 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   outcome='PASS';
  }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{
+  budget.stop();
   try {
   if(windowOpen){physical=diagnostics.finishWindow();try{collectSample('end');}catch{sampleCoverage=false;}}
   const diagnostic=diagnostics.summarize();

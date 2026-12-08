@@ -68,7 +68,7 @@ function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTel
   }const old=stage;for(const k of ['workerId','d1Id','doId'])if(old[k]!==undefined&&(!fail||failRegistryAt))assert.equal(row[k],old[k],k+' absent from cleanup context');stage={};const present=Boolean(old.workerId||old.d1Id);if(present)at(250);return {transaction:id,workerAbsent:true,d1Absent:!cleanupFail,doAbsent:true,publicDenied:true,verifiedAt:clock};}),
   observeProduction:record('observeProduction',row=>row.production)
  };
- return {run:()=>executeStagingLifecycle({registry,ops,clock:()=>clock},id),registry,ops,calls,get};
+ return {run:()=>executeStagingLifecycle({registry,ops,clock:()=>clock},id),registry,ops,calls,get,otherDocumentWrite:()=>{entry.revision=String(Number(entry.revision)+1)},changeRecord:patch=>{entry={...entry,...patch,revision:String(Number(entry.revision)+1)}}};
 }
 
 test('entire fresh fixture stays synthetic after browser, staged regressions, fenced swaps, measured telemetry and cleanup',async()=>{
@@ -174,4 +174,15 @@ test('provider claim rejects missing or insufficient immutable collection and cl
  for(const plan of [undefined,{...auth.quota.collectionPlan,cleanupReserveMs:250001},{...auth.quota.collectionPlan,runtimeDeadlineMs:t+899999}]){
   assert.throws(()=>inspectAuthorization({...provider,quota:{...auth.quota,collectionPlan:plan}},t),/collection deadline|cleanup reserve|runtime window/);
  }
+});
+
+test('journal-only document revision drift is reconciled without changing lifecycle content',async()=>{
+ const x=harness();const pre=x.ops.verifyPreflight;
+ x.ops.verifyPreflight=async(...a)=>{const r=await pre(...a);x.otherDocumentWrite();return r};
+ const stage=x.ops.stageWorker;x.ops.stageWorker=async(...a)=>{const r=await stage(...a);x.otherDocumentWrite();return r};
+ const r=await x.run();assert.equal(r.phase,'CLEANED');assert.equal(x.get().attempts,1);
+});
+test('lifecycle content drift during preflight never becomes a new claim',async()=>{
+ const x=harness();const pre=x.ops.verifyPreflight;x.ops.verifyPreflight=async(...a)=>{const r=await pre(...a);x.changeRecord({owner:'OTHER'});return r};
+ await assert.rejects(x.run(),/registry conflict/);assert.equal(x.get().attempts,0);assert(!x.calls.includes('stageWorker'));
 });

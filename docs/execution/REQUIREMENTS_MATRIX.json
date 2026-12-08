@@ -677,7 +677,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "NO-GO: verify current zero-cost provider admission and a supported, authorized exact-hostname ingress that protects before Worker invocation without payment details, then verify disjoint synthetic D1 and Preview-local Durable Object identities before any test writes. Preserve emergency protection; actual live 25-client acceptance and managed-aware rollback/forward recovery remain mandatory. No production freeze for traffic, deployment, or main synchronization until all Core gates pass.",
+    "next_eligible_action": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -711,7 +711,7 @@
       "browser": 47861557507,
       "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
-    "current_cloudflare_admission": "NO_GO: no verified isolated testing resources; cost unverified",
+    "current_cloudflare_admission": "NO_GO_INTERRUPTION_SAFE_STAGING_CLEANUP_UNVERIFIED",
     "core_administration_scope": {
       "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
       "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
@@ -740,6 +740,11 @@
         "Synthetic analytics and authorized personal history, integrity, exact-source schema and paired rollback rehearsal"
       ],
       "scope": "Hosted synthetic evidence only. No Cloudflare live admission, actual participant use, manual assistive-device acceptance, or production rollback inferred."
+    },
+    "core_provider_execution": {
+      "status": "NO_GO_PROVIDER_WRITES",
+      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission",
+      "next": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence."
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

@@ -481,7 +481,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "Confirm the current account Workers Free entitlement by read-only provider evidence and refresh remaining quota before any staging write. The existing connection already records the required Workers and D1 write grants. After financial admission, configure only the approved synthetic staging resources and single temporary hostname; prove disjoint bindings before fixtures or browser traffic. Preserve emergency production and do not merge.",
+    "next_eligible_action": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence.",
     "vercel": "CANCELLED_BY_OWNER",
     "latest_verified_baseline": {
       "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
@@ -515,7 +515,7 @@
       "browser": 47861557507,
       "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
     },
-    "current_cloudflare_admission": "NO_GO_CURRENT_FREE_ENTITLEMENT_NOT_VERIFIED",
+    "current_cloudflare_admission": "NO_GO_INTERRUPTION_SAFE_STAGING_CLEANUP_UNVERIFIED",
     "core_administration_scope": {
       "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
       "owner_controlled_administration": "EXCLUDED_FROM_CORE_SCOPE",
@@ -557,7 +557,7 @@
       "status": "NO_GO_PROVIDER_WRITES",
       "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission",
       "temporary_hostname_exception": "One conditional temporary public workers.dev hostname, no custom routes, preview/version/deployment aliases, new authentication or production exception. Default off, enable only after isolation checks; disable and verify on every outcome.",
-      "next": "Confirm the current account Workers Free entitlement by read-only provider evidence and refresh remaining quota before any staging write. The existing connection already records the required Workers and D1 write grants. After financial admission, configure only the approved synthetic staging resources and single temporary hostname; prove disjoint bindings before fixtures or browser traffic. Preserve emergency production and do not merge."
+      "next": "Before provisioning or public access, establish an independently executable and verified one-shot staging cleanup path using the existing authorization. No recurring monitoring, new credentials, or production mutation. The owner-attested Free plan is the operating baseline; refresh quotas immediately before any admitted action and stop on contradictory cost evidence."
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

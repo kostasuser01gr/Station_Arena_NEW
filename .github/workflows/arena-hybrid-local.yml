@@ -26,7 +26,8 @@ jobs:
           set -euo pipefail
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
-          test "$(git rev-parse HEAD^)" = '387635d5f223a094d6b164de305788d14bbd6a0c'
+          test "$(git rev-parse HEAD^)" = '53f74ebf63319fa0e0ad3a738f66c48d874c7049'
+          test "$(git diff --name-only '387635d5f223a094d6b164de305788d14bbd6a0c' HEAD | sort)" = "$(printf '%s\n' .github/arena-hybrid-local.mjs .github/workflows/arena-hybrid-local.yml | sort)"
           node docs/execution/constitution.mjs --print-source-digest | grep -Fx 8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed
           node --check .github/arena-hybrid-local.mjs
       - name: Build from frozen lockfile and install existing pinned test runtimes

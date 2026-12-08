@@ -26,17 +26,38 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
  const journal=openEvidence(directory);
  const raw=resolve(directory,'transport.ndjson');let records=0;
  writeFileSync(raw,'',{flag:'wx',mode:0o600});
+ const physicalByClient=new Map(),windowDisruptions=[];
+ let windowFault=null;
+ const activeSet=id=>{if(!physicalByClient.has(id))physicalByClient.set(id,new Set());return physicalByClient.get(id);};
+ const countsNow=()=>Array.from({length:25},(_,i)=>{const id='c'+String(i+1).padStart(2,'0');return {clientId:id,sockets:activeSet(id).size};});
+ const exactlyOne=()=>countsNow().every(c=>c.sockets===1);
  const diagnostics=createBrowserDiagnostics({clock:now,maxEvents:5000,onEvent(row){
   if(++records>12000)throw Error('bounded incremental transport evidence exceeded');
   appendFileSync(raw,JSON.stringify(row)+'\n',{flush:true});
+  if(row.source==='physical'&&row.channel==='lobby'){
+   const active=activeSet(row.client);
+   if(row.event==='handshake'&&row.status===101&&row.socket)active.add(row.socket);
+   if(row.event==='close'&&row.socket)active.delete(row.socket);
+   if(windowOpen&&['handshake','close','error'].includes(row.event)){
+    const kind=row.event==='close'?'socket_close':row.event==='error'?'socket_error':row.status!==101?'handshake_failed':'socket_replaced';
+    if(windowDisruptions.length<5000)windowDisruptions.push({kind,atMs:row.tMs,clientId:row.client});
+    windowFault??={kind,clientId:row.client,atMs:row.tMs,counts:countsNow()};
+   }
+  }
  }});
  const meta={mode:'LOCAL_WORKERD_BROWSER_ONLY',browser:'chromium',browserVersion:null,source:release.appSource,driverSha:process.env.GITHUB_SHA,providerTelemetry:'NOT_AVAILABLE'};
  let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[];
  const contexts=[],participants=[], observed=[];
  const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
- let sampleCoverage=true;
+ let sampleCoverage=true,baseline=null;
  const collectSample=edge=>{const sample=diagnostics.samplePhysical(edge);if(observed.length>=1500){sampleCoverage=false;throw Error('physical samples bounded limit');}
- observed.push(sample);try{appendFileSync(samplesPath,JSON.stringify(sample)+'\n',{flush:true});}catch{sampleCoverage=false;throw Error('physical evidence write failed');}};
+ observed.push(sample);try{appendFileSync(samplesPath,JSON.stringify(sample)+'\n',{flush:true});}catch{sampleCoverage=false;throw Error('physical evidence write failed');}
+ const ids=new Map(sample.connected.map(x=>[x.clientId,x.connectionId]));
+ assert(sample.connected.length===25&&ids.size===25&&new Set(ids.values()).size===25,'physical socket identity not one-to-one');
+ if(edge==='start')baseline=ids;
+ else assert(baseline&&[...ids].every(([id,socket])=>baseline.get(id)===socket),'physical socket identity changed');
+ assert(!windowFault,'physical transport disruption inside sustained window');
+ };
  const binding={transaction:'LOCAL_SYNTHETIC_ONLY',source:release.appSource,stagingVersion:'LOCAL_WORKERD_NO_PROVIDER_VERSION'};
  let browserReceipt;
  const time=()=>Math.round(now());
@@ -84,8 +105,7 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   browser=await chromium.launch({executablePath,headless:true,args:['--no-proxy-server','--ignore-certificate-errors','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   meta.browserVersion=browser.version();
   browser.on('disconnected',()=>{if(outcome==='INCOMPLETE')journal.append('process-stop',{atMs:time(),category:'BROWSER_TERMINATED'})});
-  // Only after verified receipt. This is safe liveness confirmation on the
-  // signed stub; DOT verifies actual ingress setting independently.
+  // Local fixture readiness only; no provider admission or live grant.
   await wait(async()=>{try{return (await probe('/api/health')).ok;}catch{return false;}},'admitted staging route did not become ready',25000);
   const index=await probe('/');assert(index.ok);
   const entry=(await index.text()).match(/src="(\/assets\/index-[A-Za-z0-9_-]+\.js)"/)?.[1];assert(entry);
@@ -105,8 +125,10 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   assert.equal(new Set(participants.map(x=>x.profile)).size,25);
   const peer=participants[24], old=[...peer.opened];
   diagnostics.record(peer.clientId,'recovering',{source:'runner'});const recovering=now();
-  await peer.context.setOffline(true);await delay(1600);await peer.context.setOffline(false);
-  await wait(()=>[...peer.opened].some(s=>!old.includes(s)),'expected reconnect timeout');
+  await peer.context.setOffline(true);
+  await wait(()=>activeSet(peer.clientId).size===0&&peer.opened.size===0,'offline recovery: previous socket did not physically close',5000);
+  await delay(1600);await peer.context.setOffline(false);
+  await wait(()=>[...peer.opened].some(s=>!old.includes(s))&&peer.opened.size===1&&activeSet(peer.clientId).size===1,'expected single replacement socket timeout');
   const current=await status(peer.page,code);assert.equal(current.code,code);
   const me=await peer.page.evaluate(async()=>{const r=await fetch('/api/me',{cache:'no-store'});return (await r.json()).profile.id;});assert.equal(me,peer.profile);
   diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:current.revision});diagnostics.record(peer.clientId,'recovered',{source:'runner'});
@@ -123,7 +145,11 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   assert(latencyStats(latency.map(x=>x.ms)).p95Ms<=2000,'initial browser synchronization exceeded p95');
   assert(participants.slice(1).every((x,i)=>x.pushes>counts[i+1]),'expected invalidation frames not observed');
   await wait(()=>diagnostics.summarize().logical.clients.every(x=>x.verifiedHandshakes>=1),'independent handshake observations incomplete',5000);
-  console.log(JSON.stringify({event:'LOCAL_SUSTAIN_START',clients:25,minimumMs:600000,initialLatency:latencyStats(latency.map(x=>x.ms)),requestBudget:budget.evidence()}));
+  // Do not start a ten-minute run with overlapping old/new sockets. No socket is filtered out.
+  await wait(()=>exactlyOne()&&participants.every(x=>x.opened.size===1),'pre-window one-to-one socket stabilization failed',6000);
+  await delay(1000);
+  assert(exactlyOne()&&participants.every(x=>x.opened.size===1),'pre-window one-to-one socket stability lost');
+  console.log(JSON.stringify({event:'LOCAL_SUSTAIN_START',clients:25,minimumMs:600000,initialLatency:latencyStats(latency.map(x=>x.ms)),requestBudget:budget.evidence(),physicalCounts:countsNow()}));
   budget.advance('sustain');
   const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;collectSample('start');journal.append('sustain-start',{atMs:time()});
   while(now()-begin<600000){
@@ -134,7 +160,7 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
    assert.equal(info.saturated,false,'capture coverage lost');
    await delay(Math.min(500,Math.max(0,600000-(now()-begin))));
   }
-  physical=diagnostics.finishWindow();windowOpen=false;collectSample('end');assert(physical.strictPass,'strict physical continuity not verified');
+  physical=diagnostics.finishWindow();collectSample('end');windowOpen=false;assert(physical.strictPass,'strict physical continuity not verified');
   budget.advance('verification');
   const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
   assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
@@ -157,9 +183,15 @@ async function collectLoopback({mf,chromium,executablePath,directory,origin}){
   const diagnostic=diagnostics.summarize();
   browserReceipt={binding,meta,outcome,requestBudget:budget.evidence(),physical:physical?{...physical,saturated:physical.saturated||!sampleCoverage}:null,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic,
    clients:participants.filter(Boolean).map(x=>({clientId:x.clientId,contextId:'context-'+x.clientId})),
-   disruptions:diagnostic.events.filter(x=>x.event==='close'&&x.source==='physical'&&x.channel==='lobby').map(x=>({kind:'socket_close',atMs:x.tMs}))};
+   // Keep all diagnostic events in the private local receipt; only events captured
+   // while the actual window is open belong to the acceptance disruption list.
+   // A deliberate post-window reload is not a sustained-window event, even if
+   // its rounded timestamp equals the final sample's timestamp.
+   disruptions:windowDisruptions.slice()};
   writeFileSync(resolve(directory,'browser.json'),JSON.stringify({...browserReceipt,browserGate:qualifyBrowser(browserReceipt)},null,2),{mode:0o600,flush:true});
   journal.finish(outcome);
+  const gate=qualifyBrowser(browserReceipt);
+  console.log('SA_HYBRID_LOCAL_DIAGNOSTIC '+JSON.stringify({scope:'LOCAL_WORKERD_ONLY',outcome,gate,physical:browserReceipt.physical,requestBudget:browserReceipt.requestBudget,sampleCount:observed.length,firstSampleCount:observed[0]?.connected.length??null,lastSampleCount:observed.at(-1)?.connected.length??null,counts:countsNow(),windowFault,windowDisruptionCount:windowDisruptions.length,postWindowReloadVerified:meta.postWindowReloadVerified===true,recovery:logicalRecovery}));
   } finally {
    await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
   }

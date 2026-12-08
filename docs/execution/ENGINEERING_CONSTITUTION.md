@@ -18,3 +18,12 @@
 provider acceptance, production admission and the final seal. The candidate
 receipt alone is not production admission. The repository automation validates
 the policy without holding deployment credentials or changing host permissions.
+
+### NO_CIRCULAR_PREREQUISITES
+
+Verify the capability and authorization to perform a phase before advancing.
+Do not require evidence of a future operation as a prerequisite to performing
+that operation. Keep capability checks, transaction authorization, provisioning,
+runtime observation, evidence collection, and final acceptance separate. This
+does not waive any security, telemetry, rollback, cleanup, or release gate.
+See the [executable operational checks](terminal-release/operational/README.md).

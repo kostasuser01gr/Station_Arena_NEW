@@ -1,0 +1,53 @@
+name: Arena two-phase handoff fixtures (no provider traffic)
+on:
+  push:
+    branches: ['candidate/**']
+    paths:
+      - '.github/workflows/arena-preparation-fixtures.yml'
+      - 'docs/execution/terminal-release/operational/**'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run only the two-phase and telemetry regression tests
+        run: node --test docs/execution/terminal-release/operational/two-phase.test.mjs
+      - name: Start exact-run synthetic preparation without staging contact
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/arena-two-phase"
+          timeout -k 5s 235s node docs/execution/terminal-release/operational/hosted-fixture.mjs "$RUNNER_TEMP/arena-two-phase" > "$RUNNER_TEMP/arena-two-phase/diagnostic.log" 2>&1 < /dev/null &
+          for i in {1..20}; do
+            if test -s "$RUNNER_TEMP/arena-two-phase/ready.json"; then exit 0; fi
+            sleep 1
+          done
+          echo "Fixture readiness was not established"
+          exit 1
+      - name: Publish only ephemeral public readiness
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-preparation-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arena-two-phase/ready.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Verify controller handoff for this same job without any provider calls
+        run: |
+          set -euo pipefail
+          for i in {1..48}; do
+            if test -s "$RUNNER_TEMP/arena-two-phase/outcome.json"; then
+              cat "$RUNNER_TEMP/arena-two-phase/outcome.json"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "No exact-run fixture grant; no target contacted"
+          exit 1

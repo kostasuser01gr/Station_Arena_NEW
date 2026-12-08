@@ -1,0 +1,94 @@
+import {createHash} from 'node:crypto';
+import {boundedPortNames} from './bounded-operations.mjs';
+
+const check=(x,m)=>{if(!x)throw Error(m)};
+const copy=x=>structuredClone(x);
+const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
+const hash=x=>createHash('sha256').update(JSON.stringify(canon(x))).digest('hex');
+const validId=/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/;
+const hex=/^[a-f0-9]{64}$/;
+const integer=x=>Number.isSafeInteger(x)&&x>=0;
+const lanes=['normal','recovery','collection','cleanup'];
+const resources=['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'];
+const keys=(o,ks)=>o&&Object.keys(o).sort().join(',')===[...ks].sort().join(',');
+const equal=(a,b)=>hash(a)===hash(b);
+const marker=id=>'SA-V2-OPERATION-JOURNAL '+id+' ';
+
+// All reservations are charged at their complete declared maxima, not after
+// usage. No release/refund or automatic crashed-executor lease takeover.
+export function makeInitialOperationalRecord({transaction,plan}){
+ check(validId.test(transaction?.id??'')&&transaction.mode==='PROVIDER'&&transaction.owner==='CHATGPT'&&transaction.budget?.operationalPlan&&equal(plan,transaction.budget.operationalPlan),'invalid immutable journal plan');
+ check(keys(plan.ports,boundedPortNames)&&keys(plan.lanes,lanes)&&keys(plan.units,resources),'incomplete durable limits');
+ for(const p of boundedPortNames){
+  const c=plan.ports[p];
+  check(integer(c.maxCalls)&&c.maxCalls>0&&keys(c.unitCaps,resources)&&resources.every(k=>integer(c.unitCaps[k])),'missing per-call unit ceiling '+p);
+ }
+ for(const lane of lanes)check(integer(plan.lanes[lane])&&plan.lanes[lane]>0,'invalid lane ceiling');
+ for(const k of resources)check(keys(plan.units[k],lanes)&&lanes.every(l=>integer(plan.units[k][l])),'invalid resource ceiling');
+ return {schema:1,transaction:transaction.id,controller:transaction.plannedWorkflow.reviewedHead,planHash:hash(plan),executor:null,sequence:0,counts:Object.fromEntries(lanes.map(k=>[k,0])),calls:Object.fromEntries(boundedPortNames.map(k=>[k,0])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(l=>[l,0]))])),mutations:{},lastReservation:null};
+}
+export function makePrivateOperationalStore({documentId,tabId,readDocument,conditionalReplace}){
+ check(documentId&&tabId&&typeof readDocument==='function'&&typeof conditionalReplace==='function','private journal store unavailable');
+ async function observe(id){
+  check(validId.test(id??''),'invalid transaction');
+  const d=await readDocument({documentId,tabId});
+  check(d?.documentId===documentId&&d.tabId===tabId&&d.ownerOnly===true&&typeof d.revisionId==='string'&&Array.isArray(d.paragraphs),'private journal visibility unverified');
+  const lifecycle=d.paragraphs.filter(p=>p.startsWith('SA-V2-LIFECYCLE '+id+' ')),rows=d.paragraphs.filter(p=>p.startsWith(marker(id)));
+  check(lifecycle.length===1&&rows.length===1,'journal or lifecycle cardinality differs');
+  const tx=JSON.parse(lifecycle[0].slice(('SA-V2-LIFECYCLE '+id+' ').length)),record=JSON.parse(rows[0].slice(marker(id).length));
+  check(tx.id===id&&tx.owner==='CHATGPT'&&tx.mode==='PROVIDER'&&record.transaction===id&&record.controller===tx.plannedWorkflow?.reviewedHead&&tx.budget?.operationalPlan&&record.planHash===hash(tx.budget.operationalPlan),'journal owner or immutable binding differs');
+  return {record,revision:d.revisionId,line:rows[0]};
+ }
+ return Object.freeze({read:observe,async compareAndSet(id,revision,next){
+  const old=await observe(id);if(old.revision!==revision)return false;
+  check(next.transaction===id&&next.controller===old.record.controller&&next.planHash===old.record.planHash,'journal scope changed');
+  const line=marker(id)+JSON.stringify(next);
+  check(line.length<=32768&&!line.includes('\n'),'journal record too large');
+  const r=await conditionalReplace({documentId,tabId,requiredRevisionId:revision,oldLine:old.line,newLine:line});
+  if(r?.conflict===true)return false;
+  check(r?.replacements===1,'journal CAS not verified');
+  const after=await observe(id);
+  check(after.revision!==revision&&after.line===line&&equal(after.record,next),'journal independent readback differs');
+  return true;
+ }});
+}
+export function makeDurableOperationalJournal({store,transaction,plan,executorId}){
+ const initial=makeInitialOperationalRecord({transaction,plan});
+ check(typeof store?.read==='function'&&typeof store?.compareAndSet==='function'&&hex.test(executorId??''),'durable journal or executor identity missing');
+ const id=transaction.id;
+ const read=async()=>{const s=await store.read(id),r=s?.record;
+  check(typeof s?.revision==='string'&&r?.schema===1&&r.transaction===id&&r.controller===initial.controller&&r.planHash===initial.planHash&&integer(r.sequence)&&keys(r.counts,lanes)&&keys(r.calls,boundedPortNames)&&keys(r.units,resources)&&r.mutations&&typeof r.mutations==='object','durable journal drift');
+  check(lanes.every(l=>integer(r.counts[l])&&r.counts[l]<=plan.lanes[l])&&boundedPortNames.every(p=>integer(r.calls[p])&&r.calls[p]<=plan.ports[p].maxCalls)&&resources.every(k=>keys(r.units[k],lanes)&&lanes.every(l=>integer(r.units[k][l])&&r.units[k][l]<=plan.units[k][l])),'invalid persisted budget');
+  return s;};
+ const mutate=async fn=>{const s=await read(),r=copy(s.record),out=fn(r);
+  check(await store.compareAndSet(id,s.revision,r)===true,'durable journal conflict; no automatic retry');
+  const after=await read();check(equal(after.record,r),'durable journal readback mismatch');return out;};
+ const own=r=>check(r.executor===executorId,'executor lease differs; recovery authorization required');
+ const exactOp=e=>check(e?.transaction===id&&hex.test(e.operationId??'')&&boundedPortNames.includes(e.port)&&lanes.includes(e.lane)&&typeof e.phase==='string','foreign or invalid operation');
+ const pending=r=>Object.values(r.mutations).filter(e=>e.state==='INTENT');
+ return Object.freeze({
+  async claimExecutor(){return mutate(r=>{check(r.executor===null,'executor already held');r.executor=executorId;return true})},
+  async releaseExecutor(){return mutate(r=>{own(r);check(pending(r).length===0,'unresolved mutation');r.executor=null;return true})},
+  async reserveCall(e){exactOp(e);return mutate(r=>{own(r);
+   const p=e.port,l=e.lane,c=plan.ports[p].unitCaps;
+   check(r.counts[l]<plan.lanes[l]&&r.calls[p]<plan.ports[p].maxCalls,'durable operation budget exhausted');
+   for(const k of resources)check(r.units[k][l]+c[k]<=plan.units[k][l],'durable unit budget exhausted: '+k);
+   r.counts[l]++;r.calls[p]++;for(const k of resources)r.units[k][l]+=c[k];
+   r.sequence++;r.lastReservation={sequence:r.sequence,operationId:e.operationId,port:p,lane:l};
+   return {transaction:id,operationId:e.operationId,sequence:r.sequence,persisted:true,unitCaps:copy(c)};
+  })},
+  async reserve(e){exactOp(e);check(e.state==='INTENT','invalid intent state');return mutate(r=>{own(r);
+   check(!r.mutations[e.operationId]&&pending(r).length===0,'duplicate or unresolved durable mutation');
+   check(r.lastReservation?.operationId===e.operationId,'operation lacks durable call reservation');
+   const entry={transaction:id,operationId:e.operationId,port:e.port,phase:e.phase,lane:e.lane,state:'INTENT',sequence:r.lastReservation.sequence};
+   r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
+  })},
+  async pending({transaction:tx}){check(tx===id,'foreign pending request');const s=await read();own(s.record);return copy(pending(s.record))},
+  async finish(e){exactOp(e);check((e.state==='VERIFIED'&&e.outcome==='APPLIED')||(e.state==='RECONCILED'&&['APPLIED','NOT_APPLIED'].includes(e.outcome)),'invalid settlement');
+   return mutate(r=>{own(r);const p=r.mutations[e.operationId];
+    check(p?.state==='INTENT'&&p.port===e.port&&p.phase===e.phase&&p.lane===e.lane,'unknown or already settled intent');
+    const next={...p,state:e.state,outcome:e.outcome};r.mutations[e.operationId]=next;return {...next,persisted:true};
+   })},
+  async evidence(){const s=await read();own(s.record);return copy(s.record)}
+ });
+}

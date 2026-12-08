@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {boundedPortNames} from './bounded-operations.mjs';
+import {makeInitialOperationalRecord,makeDurableOperationalJournal,makePrivateOperationalStore} from './durable-operational-journal.mjs';
+const lanes=['normal','recovery','collection','cleanup'];
+const resources=['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'];
+const plan={ports:Object.fromEntries(boundedPortNames.map(p=>[p,{maxCalls:2,unitCaps:Object.fromEntries(resources.map(k=>[k,1]))}])),lanes:Object.fromEntries(lanes.map(k=>[k,4])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(l=>[l,4]))]))};
+const tx={id:'SA-V2-LIVE-FIXTURE-ABC123',owner:'CHATGPT',mode:'PROVIDER',plannedWorkflow:{reviewedHead:'a'.repeat(40)},budget:{operationalPlan:plan}};
+const op=(port='stageWorker',n='b')=>({transaction:tx.id,operationId:n.repeat(64),port,phase:'CLAIMED',lane:'normal'});
+function harness(){
+ let record=makeInitialOperationalRecord({transaction:tx,plan}),rev=0;
+ const store={read:async()=>({revision:String(rev),record:structuredClone(record)}),compareAndSet:async(id,r,next)=>{if(id!==tx.id||r!==String(rev))return false;record=structuredClone(next);rev++;return true}};
+ const create=(id='a')=>makeDurableOperationalJournal({store,transaction:tx,plan,executorId:id.repeat(64)});
+ return {store,create};
+}
+test('persistent reservation and settlement survive release and new executor',async()=>{
+ const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op());await a.reserve({...op(),state:'INTENT'});await a.finish({...op(),state:'VERIFIED',outcome:'APPLIED'});await a.releaseExecutor();
+ const b=x.create('c');await b.claimExecutor();assert.equal((await b.evidence()).calls.stageWorker,1);await b.reserveCall(op());await assert.rejects(b.reserve({...op(),state:'INTENT'}),/duplicate/);
+ await assert.rejects(b.reserveCall(op('stageWorker','d')),/durable operation budget/);assert.equal((await b.evidence()).units.cloudflareApi.normal,2);
+});
+test('CAS prevents concurrent executor claim and budget reset',async()=>{
+ const x=harness(),a=x.create(),b=x.create('c');const r=await Promise.allSettled([a.claimExecutor(),b.claimExecutor()]);
+ assert.equal(r.filter(v=>v.status==='fulfilled').length,1);assert.equal(r.filter(v=>v.status==='rejected').length,1);
+});
+test('unknown outcome survives restart and blocks release, new mutation and new executor',async()=>{
+ const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op());await a.reserve({...op(),state:'INTENT'});
+ const restarted=x.create();assert.equal((await restarted.pending({transaction:tx.id})).length,1);
+ await assert.rejects(restarted.releaseExecutor(),/unresolved/);await assert.rejects(x.create('c').claimExecutor(),/already held/);
+ await restarted.reserveCall(op('stageDatabase','d'));await assert.rejects(restarted.reserve({...op('stageDatabase','d'),state:'INTENT'}),/unresolved/);
+ await restarted.finish({...op(),state:'RECONCILED',outcome:'NOT_APPLIED'});await restarted.releaseExecutor();
+});
+test('read-only reservations cannot be replenished by a restart',async()=>{
+ const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op('observe'));await a.releaseExecutor();
+ const b=x.create('c');await b.claimExecutor();await b.reserveCall(op('observe'));await assert.rejects(b.reserveCall(op('observe')),/durable operation budget/);
+});
+test('private native journal store verifies ownership, exact lifecycle and CAS readback',async()=>{
+ const rec=makeInitialOperationalRecord({transaction:tx,plan});let line='SA-V2-OPERATION-JOURNAL '+tx.id+' '+JSON.stringify(rec),revision='1',ownerOnly=true;
+ const life='SA-V2-LIFECYCLE '+tx.id+' '+JSON.stringify(tx);
+ const store=makePrivateOperationalStore({documentId:'fixture-doc',tabId:'fixture-tab',readDocument:async()=>({documentId:'fixture-doc',tabId:'fixture-tab',revisionId:revision,ownerOnly,paragraphs:[life,line]}),conditionalReplace:async q=>{if(q.requiredRevisionId!==revision||q.oldLine!==line)return {conflict:true};line=q.newLine;revision=String(+revision+1);return {replacements:1}}});
+ const a=makeDurableOperationalJournal({store,transaction:tx,plan,executorId:'e'.repeat(64)});await a.claimExecutor();await a.reserveCall(op());await a.reserve({...op(),state:'INTENT'});assert.equal((await a.pending({transaction:tx.id})).length,1);ownerOnly=false;await assert.rejects(a.evidence(),/visibility/);
+});
+test('immutable plan drift or missing unit ceiling rejects before a reservation',()=>{
+ const p=structuredClone(plan);delete p.ports.stageWorker.unitCaps.doOperations;
+ assert.throws(()=>makeInitialOperationalRecord({transaction:{...tx,budget:{operationalPlan:p}},plan:p}),/unit ceiling/);
+ assert.throws(()=>makeInitialOperationalRecord({transaction:tx,plan:p}),/immutable/);
+});

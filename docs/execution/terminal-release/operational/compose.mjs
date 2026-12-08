@@ -27,7 +27,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  port=Object.freeze(Object.fromEntries(caps.map(name=>[name,(t,...args)=>{
   if(t?.mode!=='PROVIDER')return rawPort[name](t,...args);
   if(!bounded){
-   check(name==='verifyPreflight'&&operationControl,'bounded provider operation control required before claim');
+   check(name==='verifyPreflight'&&operationControl&&typeof operationControl.journal?.reserveCall==='function','bounded provider operation control required before claim');
    bounded=makeBoundedOperations({...operationControl,transaction:t,port:rawPort,clock});
   }
   return bounded.port[name](t,...args);

@@ -82,14 +82,20 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
   check(timeLeft(p)>spec.timeoutMs+(mutation?4*plan.journalTimeoutMs:0),'operation would consume protected reserve');
   counts[p]++;calls[name]++;
   const op={transaction:id,operationId:digest({transaction:id,phase:t.phase,port:name}),phase:t.phase,port:name,lane:p};
-  const context=signal=>Object.freeze({signal,deadlineMs:ends[p],operationId:op.operationId,account:(kind,n)=>{check(!signal.aborted,'operation context closed');return account(p,kind,n)}});
-  if(!mutation)return bounded(p,spec.timeoutMs,signal=>port[name](t,...args,context(signal)));
+  let ticket=null;const spent=Object.create(null);
+ const reserveCall=async()=>{if(typeof journal.reserveCall!=='function')return;
+  ticket=await durable(p,signal=>journal.reserveCall({...op,signal}));
+  check(ticket?.transaction===id&&ticket.operationId===op.operationId&&ticket.persisted===true&&resources.every(k=>Number.isSafeInteger(ticket.unitCaps?.[k])&&ticket.unitCaps[k]>=0),'durable call reservation not verified');
+ };
+ const context=signal=>Object.freeze({signal,deadlineMs:ends[p],operationId:op.operationId,account:(kind,n=1)=>{check(!signal.aborted,'operation context closed');if(ticket){check(resources.includes(kind)&&integer(n)&&(spent[kind]??0)+n<=ticket.unitCaps[kind],'reserved per-call unit budget exhausted: '+kind);spent[kind]=(spent[kind]??0)+n;}return account(p,kind,n)}});
+  if(!mutation){await reserveCall();return bounded(p,spec.timeoutMs,signal=>port[name](t,...args,context(signal)));}
   check(!seen.has(op.operationId)&&!mutationBusy&&activeMutations.size===0,'duplicate or concurrent mutation denied');
   mutationBusy=true;seen.add(op.operationId);
   let reserved=false,invoked=false;
   try{
    // A previous ambiguous mutation must be proved settled before any further mutation.
    await reconcile(p);
+   await reserveCall();
    check(timeLeft(p)>spec.timeoutMs+3*plan.journalTimeoutMs,'reconciliation consumed protected reserve');
    const started=await durable(p,signal=>journal.reserve({...op,state:'INTENT',signal}));
    check(receipt(op,'INTENT',started)&&started.accepted===true,'duplicate or unpersisted mutation intent');

@@ -8,11 +8,13 @@ import {createBrowserDiagnostics,attachChromiumPage} from './browser-diagnostics
 import {openEvidence} from './persist.mjs';
 import {latencyStats} from './gate.mjs';
 import {qualifyBrowser} from './boundary.mjs';
+import {makeBrowserBudget,installBrowserBudgetRoutes} from './browser-budget.mjs';
 
 // The hosted CLI owns the exact workflow identity and obtains a live handle
 // from the signed, encrypted private DOT handoff. No legacy dispatch grant.
 export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,executablePath,directory}){
  const scope=redeemLiveGrant(liveHandle);
+ const budget=makeBrowserBudget(scope.staging.browserBudget,scope.expiresMs);
  const origin=scope.staging.origin, pin=scope.release.assetDigest, now=()=>performance.now();
  const journal=openEvidence(directory);
  const raw=resolve(directory,'transport.ndjson');let records=0;
@@ -24,7 +26,7 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
  const [short]=new URL(origin).hostname.split('.');
  assert.match(short,/^station-arena-isolated-[a-f0-9]{6,16}$/);
  const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:scope.release.appSource,driverSha:scope.run.head,providerTelemetry:'NOT_AVAILABLE'};
- let browser,outcome='INCOMPLETE',requests=0,windowOpen=false,physical=null,latency=[],logicalRecovery=[],budgetFailure=false;
+ let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[];
  const contexts=[],participants=[], observed=[];
  const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
  let sampleCoverage=true;
@@ -33,7 +35,7 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
  const binding={transaction:scope.transaction,source:scope.release.appSource,stagingVersion:scope.staging.versionId};
  let browserReceipt;
  const time=()=>Math.round(now());
- const bounded=()=>{assert(Date.now()<scope.expiresMs-5000,'permit expired');assert(++requests<=2800,'request cap exceeded');};
+ const bounded=()=>budget.take();
  const probe=async path=>{bounded();return fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(8000)});};
  const allowed=new Set(['register/prepare','login','rooms/create']);
  const button=(p,name)=>p.getByRole('button',{name,exact:true});
@@ -42,16 +44,21 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
  async function enroll(i){
   const c=await browser.newContext({viewport:{width:1280,height:850},serviceWorkers:'block'}),clientId=diagnostics.ids[i];
   contexts.push(c);
-  await c.route('**/*',route=>{
-   const r=route.request(),u=new URL(r.url()),p=u.pathname.replace(/^\/api\//,'');
-   if(u.origin!==origin||(!['GET','HEAD'].includes(r.method())&&!(r.method()==='POST'&&(allowed.has(p)||/^v8\/arena-lobbies\/[0-9a-f]{24}\/(adopt|join|presence|ready|rematch|round)$/.test(p)))))return route.abort();
-   try{bounded();return route.continue()}catch{return route.abort()}
+  await installBrowserBudgetRoutes(c,{budget,
+   allowHttp:r=>{
+    const u=new URL(r.url()),p=u.pathname.replace(/^\/api\//,'');
+    return u.origin===origin&&(['GET','HEAD'].includes(r.method())||
+     (r.method()==='POST'&&(allowed.has(p)||/^v8\/arena-lobbies\/[0-9a-f]{24}\/(adopt|join|presence|ready|rematch|round)$/.test(p))));
+   },
+   allowWs:url=>{
+    const u=new URL(url);
+    return u.origin===origin.replace('https:','wss:')&&/^\/api\/v8\/arena-lobbies\/[a-f0-9]{24}\/events$/.test(u.pathname);
+   }
   });
   const p=await c.newPage();await attachChromiumPage({context:c,page:p,origin,client:clientId,sink:diagnostics});
   const data={context:c,page:p,clientId,profile:null,opened:new Set(),pushes:0};participants[i]=data;
   p.on('websocket',socket=>{
    const u=new URL(socket.url());if(u.origin!==origin.replace('https:','wss:')||!/^\/api\/v8\/arena-lobbies\/[a-f0-9]{24}\/events$/.test(u.pathname))return;
-   try{bounded()}catch{budgetFailure=true;}
    socket.on('framereceived',({payload})=>{data.opened.add(socket);if(typeof payload==='string'&&payload.length<4096){try{if(JSON.parse(payload).kind==='lobby-dirty')data.pushes++;}catch{}}});socket.on('close',()=>data.opened.delete(socket));
   });
   p.on('pageerror',()=>journal.append('observation',{clientId,atMs:time(),category:'BROWSER_ERROR'}));
@@ -109,16 +116,18 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   assert(latencyStats(latency.map(x=>x.ms)).p95Ms<=2000,'initial browser synchronization exceeded p95');
   assert(participants.slice(1).every((x,i)=>x.pushes>counts[i+1]),'expected invalidation frames not observed');
   await wait(()=>diagnostics.summarize().logical.clients.every(x=>x.verifiedHandshakes>=1),'independent handshake observations incomplete',5000);
+  budget.advance('sustain');
   const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;collectSample('start');journal.append('sustain-start',{atMs:time()});
   while(now()-begin<600000){
    assert(Date.now()<scope.expiresMs-5000,'permit expired');
-   assert(!budgetFailure,'browser WebSocket admission exceeded budget');
+   assert(budget.healthy(),'browser request admission exceeded budget');
    const info=diagnostics.summarize().physical;collectSample('now');
    assert.equal(info.minimumSimultaneous,25,'physical continuity lost');
    assert.equal(info.saturated,false,'capture coverage lost');
    await delay(Math.min(500,Math.max(0,600000-(now()-begin))));
   }
   physical=diagnostics.finishWindow();windowOpen=false;collectSample('end');assert(physical.strictPass,'strict physical continuity not verified');
+  budget.advance('verification');
   const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
   assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
   // Post-window reload and signed-in persistence are separate from continuity.
@@ -131,17 +140,21 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   assert(afterReload===peer.profile&&persisted.code===code&&persisted.matchId===check[0].matchId&&persisted.round===1&&persisted.phase==='paused','signed-in state not durable after reload');
   diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:persisted.revision});
   meta.postWindowReloadVerified=true;
+  assert(budget.healthy(),'browser request admission exceeded budget');
   outcome='PASS';
  }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{
+  try {
   if(windowOpen){physical=diagnostics.finishWindow();try{collectSample('end');}catch{sampleCoverage=false;}}
   const diagnostic=diagnostics.summarize();
-  browserReceipt={binding,meta,outcome,physical:physical?{...physical,saturated:physical.saturated||!sampleCoverage}:null,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic,
+  browserReceipt={binding,meta,outcome,requestBudget:budget.evidence(),physical:physical?{...physical,saturated:physical.saturated||!sampleCoverage}:null,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic,
    clients:participants.filter(Boolean).map(x=>({clientId:x.clientId,contextId:'context-'+x.clientId})),
    disruptions:diagnostic.events.filter(x=>x.event==='close'&&x.source==='physical'&&x.channel==='lobby').map(x=>({kind:'socket_close',atMs:x.tMs}))};
   writeFileSync(resolve(directory,'browser.json'),JSON.stringify({...browserReceipt,browserGate:qualifyBrowser(browserReceipt)},null,2),{mode:0o600,flush:true});
   journal.finish(outcome);
-  await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
+  } finally {
+   await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
+  }
  }
  return {browserScenario:'PASS',receipt:browserReceipt,providerAdmission:'NOT_EVALUATED'};
 }

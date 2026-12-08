@@ -12,7 +12,7 @@ const now=Date.now, mode='LIVE_ISOLATED_V2';
 const tx='SA-V2-LIVE-FIXED-TEST-012345';
 const run={repositoryId:1483780054,actorId:75499796,event:'push',attempt:1,runId:291,workflowId:318,ref:'refs/heads/candidate/constitutional-v2-20261208',head:'c'.repeat(40),workflowPath:LIVE_WORKFLOW};
 const release={appSource:'d'.repeat(40),behaviorDigest:'a'.repeat(64),managedZip:'b'.repeat(64),rollbackZip:'c'.repeat(64),assetDigest:'d'.repeat(64)};
-const staging={origin:'https://station-arena-isolated-123456.kostasfoskolakis19.workers.dev',accountId:'a'.repeat(32),workerId:'1'.repeat(32),doId:'2'.repeat(32),d1Id:'10000000-0000-4000-8000-000000000001',versionId:'50000000-0000-4000-8000-000000000001',deploymentId:'60000000-0000-4000-8000-000000000001'};
+const staging={browserBudget:{aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450},origin:'https://station-arena-isolated-123456.kostasfoskolakis19.workers.dev',accountId:'a'.repeat(32),workerId:'1'.repeat(32),doId:'2'.repeat(32),d1Id:'10000000-0000-4000-8000-000000000001',versionId:'50000000-0000-4000-8000-000000000001',deploymentId:'60000000-0000-4000-8000-000000000001'};
 const production={accountId:'a'.repeat(32),workerId:'3'.repeat(32),doId:'4'.repeat(32),d1Id:'20000000-0000-4000-8000-000000000001'};
 function setup(){
  const key=makeControllerKey(),runner=prepareLiveRunner({run,transaction:tx,controllerKey:key.publicKey,nowMs:now()}),deadlineMs=now()+880000;
@@ -57,4 +57,15 @@ test('private synthetic-only approval or a cross-run release cannot mint a live 
  await assert.rejects(makeAdmission({...x.args,registry:{...x.args.registry,read:async()=>({...await orig(),scope:'FIXTURE_ONLY'})}}),/unauthorized/);
  await assert.rejects(makeAdmission({...x.args,registry:{...x.args.registry,read:async()=>({...await orig(),boundRunId:1})}}),/unauthorized/);
  assert.equal(x.claimed(),false);
+});
+
+
+test('a live handle without a signed stage budget stops before browser launch and filesystem write',async()=>{
+ const x=setup(), stage=await x.args.observeStage();
+ const {browserBudget,...withoutBudget}=stage.staging;
+ const receipt=await makeAdmission({...x.args,observeStage:async()=>({...stage,staging:withoutBudget})});
+ const handle=x.runner.accept(receipt,now());
+ let driverCalls=0;
+ await assert.rejects(collectAuthorizedBrowserEvidence({liveHandle:handle,chromium:{launch:async()=>{driverCalls++;}},directory:'/must-not-create'}),/signed browser budget required/);
+ assert.equal(driverCalls,0);
 });

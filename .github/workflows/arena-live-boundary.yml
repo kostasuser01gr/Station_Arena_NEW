@@ -8,6 +8,7 @@ on:
       - 'docs/execution/terminal-release/operational/live-boundary.test.mjs'
       - 'docs/execution/terminal-release/operational/two-phase.mjs'
       - 'docs/execution/terminal-release/transport/driver.mjs'
+      - 'docs/execution/terminal-release/transport/browser-budget*.mjs'
 permissions:
   contents: read
 jobs:
@@ -23,7 +24,7 @@ jobs:
         with:
           node-version: '24'
       - name: Validate encrypted one-attempt handler at the actual driver entry without provider calls
-        run: node --test docs/execution/terminal-release/operational/live-boundary.test.mjs
+        run: node --test docs/execution/terminal-release/operational/live-boundary.test.mjs docs/execution/terminal-release/transport/browser-budget.test.mjs
       - name: Prove live workflow is not armed by the verification commit
         run: |
           set -euo pipefail
@@ -31,3 +32,19 @@ jobs:
           test ! -f .arena-live/receipt.json
           node --check docs/execution/terminal-release/operational/hosted-live.mjs
           node docs/execution/constitution.mjs --print-source-digest | grep -Fx 8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed
+      - name: Verify installed Chromium and install pinned loopback test driver
+        shell: bash
+        run: |
+          set -euo pipefail
+          chrome="$(command -v google-chrome)"
+          test -x "$chrome"
+          "$chrome" --version
+          npm --prefix "$RUNNER_TEMP/arena-budget-modules" install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.62.1
+          printf 'SA_CHROME_PATH=%s\n' "$chrome" >> "$GITHUB_ENV"
+          printf 'SA_PLAYWRIGHT_MODULE=%s\n' "$RUNNER_TEMP/arena-budget-modules/node_modules/playwright/index.js" >> "$GITHUB_ENV"
+      - name: Measure concurrent HTTP and physical WebSockets in Chromium on loopback only
+        run: |
+          set -euo pipefail
+          test ! -f .arena-live/start.json
+          test ! -f .arena-live/receipt.json
+          node --test docs/execution/terminal-release/transport/browser-budget.chromium.mjs

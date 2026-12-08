@@ -1,0 +1,78 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {release,executeStagingLifecycle,regressionNames,inspectAuthorization} from './lifecycle.mjs';
+import {frozenV2} from './staging-upload.mjs';
+
+const uid=n=>n.repeat(8)+'-'+n.repeat(4)+'-'+n.repeat(4)+'-'+n.repeat(4)+'-'+n.repeat(12);
+const ids=n=>n.repeat(32);
+const H=n=>n.repeat(64);
+const t=2_000_000;
+const origin='https://station-arena-isolated-567abc.kostasfoskolakis19.workers.dev';
+const id='SA-V2-LIVE-FIXTURE-ABC123';
+const auth={id,owner:'DOT',ownerApproval:'fixture-only',revision:'0',phase:'AUTHORIZED',attempts:0,authorizedTransactions:1,maxAdditionalEur:0,residualCleanupRiskAccepted:true,exposureTargetMs:1200000,authorizedUntil:t+1900000,cleanupDeadline:t+1900000,mode:'FIXTURE',release,production:{accountId:ids('1'),workerId:ids('2'),d1Id:uid('2'),doId:ids('3'),deploymentId:uid('4'),versionId:uid('5'),historyDigest:H('2')},intent:{workerName:'station-arena-isolated-567abc',d1Name:'station-arena-synthetic-567abc',origin,transactionTag:id.toLowerCase()},plannedWorkflow:{repositoryId:1483780054,actorId:75499796,workflowId:445267989,workflowPath:'.github/workflows/arena-live-isolated.yml',ref:'refs/heads/candidate/constitutional-v2-20261208',reviewedHead:'a'.repeat(40)},quota:{provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:true},budget:{workerRequests:2800,d1RowsRead:100000,d1RowsWritten:2000,doRequests:1000,doGbSeconds:1000}};
+function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,overBudget=false}={}){
+ let entry={...structuredClone(auth),phase,...change},calls=[],clock=t,stage={transaction:id,accountId:auth.production.accountId,workerName:auth.intent.workerName,workerTag:auth.intent.transactionTag,noOtherIngress:true,previewsEnabled:false,hostnameEnabled:false,d1Name:auth.intent.d1Name,syntheticOnly:true,sqliteClass:'StationArenaRoomEvents',trafficPercent:100,independentOwnerAndBindings:true};
+ const at=n=>{clock+=n};const get=()=>structuredClone(entry);
+ const registry={read:async()=>get(),compareAndSet:async(id,revision,next)=>{if(entry.revision!==revision||id!==entry.id)return null;entry={...structuredClone(next),revision:String(Number(revision)+1)};return entry.revision}};
+ const recall={fence:true,runs:0};
+ const bind=(row)=>({transaction:id,appSource:row.release.appSource,workerId:stage.workerId,d1Id:stage.d1Id,doId:stage.doId,versionId:row.managedVersion});
+ const activateVersion=(versionId,deploymentId,moduleHash)=>Object.assign(stage,{versionId,deploymentId,moduleHash});
+ const record=(name,action)=>async (row,...args)=>{assert.equal(row.id,id);assert.deepEqual(row.release,release);calls.push(name);const result=await action(row,...args);if(fail===name)throw Error('injected '+name);return result};
+ const ops={
+  verifyPreflight:record('verifyPreflight',row=>({mode:row.mode,admitted:true,archivePairVerified:true,baselineVerified:true,cleanupReady:true,runnerAvailable:true,adaptersExecutable:true})),
+  stageWorker:record('stageWorker',()=>{stage.workerId=ids('6');return {...stage};}),
+  observe:record('observe',row=>{const s=structuredClone(stage);onReadback(s,row);return s;}),
+  stageDatabase:record('stageDatabase',()=>{stage.d1Id=uid('7');return {...stage};}),
+  deployManaged:record('deployManaged',()=>{Object.assign(stage,{doId:ids('8'),initializations:1,migrationTag:'sa-arena-staging-sqlite-v1'});activateVersion(uid('a'),uid('a'),frozenV2.managed);return {...stage};}),
+  initializeSynthetic:record('initializeSynthetic',row=>({...bind(row),syntheticOnly:true,fixtureQuestionCount:8})),
+  prepareRunner:record('prepareRunner',row=>({...row.plannedWorkflow,source:'github_actions',parent:row.plannedWorkflow.reviewedHead,head:'b'.repeat(40),runId:12,readyArtifactId:18,readyArtifactHash:H('3'),triggeringActorId:75499796,attempt:1,soleAddedPath:'.arena-live/start.json',transaction:id})),
+  activateOnce:record('activateOnce',()=>{assert.equal(++recall.runs,1);stage.hostnameEnabled=true}),
+  browserEvidence:record('browserEvidence',()=>{at(614000);const clients=Array.from({length:25},(_,i)=>({clientId:'c'+String(i).padStart(2,'0'),contextId:'context'+i}));const connected=clients.map((x,i)=>({clientId:x.clientId,connectionId:'physical'+i}));return {origin,artifactVerified:true,runId:12,attempt:1,receipt:{
+    binding:{transaction:id,source:release.appSource,stagingVersion:stage.versionId},meta:{postWindowReloadVerified:true},outcome:'PASS',physical:{startMs:1000,endMs:601000,elapsedMs:600000,windowClosed:true,strictPass:true,saturated:false,interruptedClientsOrEpisodes:0},
+    clients,samples:Array.from({length:601},(_,i)=>({atMs:1000+i*1000,connected:i===11&&browserGap?connected.slice(1):connected})),disruptions:[],latency:clients.map(x=>({clientId:x.clientId,ms:200})),logicalRecovery:[{clientId:clients[0].clientId,durationMs:974,exactState:true}]
+  }};}),
+  regressions:record('regressions',row=>({...bind(row),mode:row.mode,...Object.fromEntries(regressionNames.map(k=>[k,true]))})),
+  disableIngress:record('disableIngress',()=>{stage.hostnameEnabled=false;}),
+  rollback:record('rollback',()=>{assert.equal(stage.hostnameEnabled,false);activateVersion(uid('b'),uid('b'),frozenV2.rollback);if(forgedSwitch)stage.doId=ids('9');return {...stage,fenceVerified:true,historyPreserved:true,readOnlyVerified:true,stateHash:H('4')};}),
+  forward:record('forward',()=>{assert.equal(stage.hostnameEnabled,false);activateVersion(uid('c'),uid('c'),frozenV2.managed);return {...stage,historyPreserved:true,fenceReleased:true,stateRecovered:true,stateHash:H('4')};}),
+  telemetry:record('telemetry',row=>({transaction:id,namespaceId:stage.doId,versionId:row.managedVersion,provider:'cloudflare_graphql',startedAt:row.exposureStartsAt,ingressClosedAt:row.ingressClosedAt,receiptAt:clock,aggregate:{workerRequests:800,d1RowsRead:19000,d1RowsWritten:800,doRequests:90,doGbSeconds:2},workerRequests:overBudget?2801:712,d1RowsRead:18300,d1RowsWritten:773,requests:{status:omitTelemetry?'NOT_AVAILABLE':'OBSERVED',unit:'raw_provider_requests',value:82},duration:{status:'OBSERVED',unit:'GB*s',value:1.75}})),
+  cleanup:record('cleanup',()=>{const old=stage;stage={};const present=Boolean(old.workerId||old.d1Id);if(present)at(250);return {transaction:id,workerAbsent:true,d1Absent:!cleanupFail,doAbsent:true,publicDenied:true,verifiedAt:clock};}),
+  observeProduction:record('observeProduction',row=>row.production)
+ };
+ return {run:()=>executeStagingLifecycle({registry,ops,clock:()=>clock},id),registry,ops,calls,get};
+}
+
+test('entire fresh fixture stays synthetic after browser, staged regressions, fenced swaps, measured telemetry and cleanup',async()=>{
+ const x=harness();const r=await x.run();
+ assert.deepEqual(r,{transaction:id,phase:'CLEANED',providerAdmission:false,synthetic:true});
+ assert.deepEqual(x.calls.filter(y=>y!=='observe'),['verifyPreflight','stageWorker','stageDatabase','deployManaged','initializeSynthetic','prepareRunner','activateOnce','browserEvidence','regressions','disableIngress','rollback','forward','telemetry','cleanup','observeProduction']);
+ assert.equal(x.get().doId,ids('8'));assert.equal(x.get().d1Id,uid('7'));assert.equal(x.get().attempts,1);
+});
+test('retired, expired, wrong archive and provider target collisions cannot admit',async()=>{
+ for(const patch of [{phase:'CLEANED'},{change:{authorizedUntil:t}},{change:{release:{...release,managedZip:H('f')}}}]){
+  const x=harness(patch);await assert.rejects(x.run());assert.deepEqual(x.calls,[]);
+ }
+ const x=harness({onReadback(s){s.workerId=auth.production.workerId;}});
+ const r=await x.run();assert.equal(r.providerAdmission,false);assert.equal(x.calls.includes('stageDatabase'),false);
+});
+test('only one CAS claim wins, retry is rejected even after cleanup',async()=>{
+ const x=harness();const results=await Promise.allSettled([x.run(),x.run()]);
+ assert.deepEqual(results.map(x=>x.status).sort(),['fulfilled','rejected']);
+ assert.equal(x.calls.filter(x=>x==='stageWorker').length,1);await assert.rejects(x.run());
+});
+test('cleanup runs after partial allocation, failures in live checks, provider swaps and lack of telemetry',async()=>{
+ for(const fail of ['stageWorker','stageDatabase','deployManaged','initializeSynthetic','prepareRunner','activateOnce','browserEvidence','regressions','disableIngress','rollback','forward','telemetry']){
+  const x=harness({fail});const r=await x.run();assert.equal(r.providerAdmission,false,fail);assert.equal(r.phase,'CLEANED',fail);
+  assert.match(r.error,/injected/);assert.equal(x.calls.filter(v=>v==='cleanup').length,1,fail);
+ }
+});
+test('binding drift, socket gap, missing scoped metrics and excessive costs remain fail closed',async()=>{
+ for(const bad of [{forgedSwitch:true},{omitTelemetry:true},{browserGap:true},{overBudget:true}]){
+  const x=harness(bad);const r=await x.run();assert.equal(r.providerAdmission,false);assert.equal(r.phase,'CLEANED');assert.ok(r.error);
+ }
+ const x=harness({cleanupFail:true});const r=await x.run();assert.equal(r.phase,'CLEANUP_PENDING');assert.equal(r.providerAdmission,false);
+});
+test('missing adapters fail before the private registry or provider is accessed',async()=>{
+ await assert.rejects(executeStagingLifecycle({ops:{},registry:null},id),/missing executable operator/);
+ assert.equal(inspectAuthorization(auth,t),true);
+});

@@ -1,0 +1,100 @@
+import {bindHostedBrowserReceipt,collectScopedTelemetry} from './observations.mjs';
+import {cleanupExact} from './exact-cleanup.mjs';
+import {switchVerifiedStaging,readProductionParity} from './provider-readback.mjs';
+import {executeStagingLifecycle,regressionNames,release} from './lifecycle.mjs';
+import {serializeV2StagingUpload} from './staging-upload.mjs';
+
+const check=(x,m)=>{if(!x)throw Error(m)};
+const hex=/^[a-f0-9]{64}$/;
+const target=t=>({name:t.intent.workerName,accountId:t.production.accountId,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId});
+const caps=['verifyPreflight','stageWorker','stageDatabase','observe','readStaging','uploadAssets','uploadWorker','initializeSynthetic',
+ 'prepareRunner','activateOnce','getBrowserArtifact','runSuccessorScenarios','disableIngress','fence','rollbackProbe','forwardProbe',
+ 'releaseFence','graphql','readDeploymentIntervals','readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker',
+ 'deleteExactD1','readProductionBaseline'];
+
+export function composeStagingOperators({port,packages,clock=Date.now}){
+ check(caps.every(name=>typeof port?.[name]==='function')&&typeof packages?.read==='function','transaction ports are not operationally connected');
+ const ctx=t=>({...target(t),versionId:t.phase==='ROLLBACK_VERIFIED'?t.rollbackVersion:t.managedVersion});
+ const packageFor=async role=>{
+  const a=await packages.read(role);
+  check(a?.packageSha256===release[role==='managed'?'managedZip':'rollbackZip'],'private package SHA not verified');
+  return a;
+ };
+ const switchPort=t=>({
+  readStaging:context=>port.readStaging(t,context),
+  uploadWorker:(context,upload)=>port.uploadWorker(t,context,upload),
+  uploadAssets:(context,role)=>port.uploadAssets(t,context,role)
+ });
+ return {
+  verifyPreflight:async t=>port.verifyPreflight(t,await packageFor('managed'),await packageFor('rollback')),
+  stageWorker:t=>port.stageWorker(t),
+  stageDatabase:t=>port.stageDatabase(t),
+  observe:t=>port.observe(t),
+  async deployManaged(t){
+   const a=await packageFor('managed'),expected=target(t);
+   const assetReceipt=await port.uploadAssets(t,expected,'managed');
+   const observed=await port.readStaging(t,expected);
+   const request=serializeV2StagingUpload({phase:'first-deploy',authorized:true,expected,production:t.production,observed,
+    versionTag:'sa-v2-'+t.intent.workerName.split('-').at(-1)+'-managed',assetReceipt,moduleBytes:a.moduleBytes,headersBytes:a.headersBytes});
+   return port.uploadWorker(t,expected,request);
+  },
+  initializeSynthetic:t=>port.initializeSynthetic(t),
+  prepareRunner:t=>port.prepareRunner(t),
+  activateOnce:t=>port.activateOnce(t),
+  async browserEvidence(t){
+   const x=await port.getBrowserArtifact(t);
+   return bindHostedBrowserReceipt({transaction:t,...x});
+  },
+  async regressions(t){
+   const r=await port.runSuccessorScenarios(t);
+   check(r?.transaction===t.id&&r.workerId===t.workerId&&r.d1Id===t.d1Id&&r.doId===t.doId&&r.versionId===t.managedVersion&&
+    r.syntheticOnly===true&&regressionNames.every(k=>r.scenarios?.[k]?.pass===true&&hex.test(r.scenarios[k].evidenceHash??'')),'successor-specific regression evidence incomplete');
+   return {transaction:t.id,appSource:t.release.appSource,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:t.managedVersion,mode:t.mode,
+    ...Object.fromEntries(regressionNames.map(k=>[k,true])),evidence:r.scenarios};
+  },
+  disableIngress:t=>port.disableIngress(t),
+  async rollback(t){
+   const expected=ctx(t),a=await packageFor('rollback');
+   const fence=await port.fence(t,expected);
+   check(fence?.verified===true&&hex.test(fence.historyDigest??''),'verified write fence and historical digest required');
+   const restored=await switchVerifiedStaging({phase:'rollback',expected,production:t.production,authorized:true,
+    historicalDigest:fence.historyDigest,moduleBytes:a.moduleBytes,headersBytes:a.headersBytes,
+    versionTag:'sa-v2-'+t.intent.workerName.split('-').at(-1)+'-rollback',provider:switchPort(t)});
+   const p=await port.rollbackProbe(t,restored);
+   check(p?.versionId===restored.versionId&&p.historyDigest===restored.historyDigest&&p.fenceVerified===true&&
+    p.readOnlyVerified===true&&p.publicAccessReclosed===true,'rollback is not independently verified');
+   return {...restored,fenceVerified:true,historyPreserved:true,readOnlyVerified:true,stateHash:restored.historyDigest};
+  },
+  async forward(t){
+   const expected=ctx(t),a=await packageFor('managed');
+   const restored=await switchVerifiedStaging({phase:'forward',expected,production:t.production,authorized:true,
+    historicalDigest:t.rollbackStateHash,moduleBytes:a.moduleBytes,headersBytes:a.headersBytes,
+    versionTag:'sa-v2-'+t.intent.workerName.split('-').at(-1)+'-forward',provider:switchPort(t)});
+   const p=await port.forwardProbe(t,restored);
+   check(p?.versionId===restored.versionId&&p.historyDigest===restored.historyDigest&&p.stateRecovered===true&&
+    p.publicAccessReclosed===true,'forward runtime state not independently verified');
+   const released=await port.releaseFence(t,restored);
+   check(released?.versionId===restored.versionId&&released.historyDigest===restored.historyDigest&&released.verified===true,'forward fence not safely released');
+   return {...restored,historyPreserved:true,stateRecovered:true,fenceReleased:true,stateHash:restored.historyDigest};
+  },
+  telemetry:t=>collectScopedTelemetry({transaction:t,graphql:r=>port.graphql(t,r),readDeploymentIntervals:x=>port.readDeploymentIntervals(x),clock}),
+  cleanup:t=>cleanupExact({context:{
+   transaction:t.id,accountId:t.production.accountId,cleanupDeadlineMs:t.cleanupDeadline,production:t.production,
+   staging:{hostname:t.intent.origin,worker:t.workerId?{id:t.workerId,name:t.intent.workerName,tag:t.intent.transactionTag}:null,
+   d1:t.d1Id?{id:t.d1Id,name:t.intent.d1Name}:null,do:t.doId?{id:t.doId,workerId:t.workerId,className:'StationArenaRoomEvents'}:null}
+  },provider:{
+   inspect:x=>port.readCleanupInventory(t,x),probeIngress:x=>port.probeIngress(t,x),
+   disableIngress:x=>port.disableExactIngress(t,x),deleteWorker:x=>port.deleteExactWorker(t,x),deleteD1:x=>port.deleteExactD1(t,x)
+  },now:clock}),
+  observeProduction:t=>port.readProductionBaseline(t)
+ };
+}
+
+export function executeBoundStaging({registry,port,packages,clock},id){
+ return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,clock}),clock},id);
+}
+
+// Read-only companion, explicitly downstream from a separately admitted release.
+export function observeAdmittedProduction({expected,port,fetcher,source,fingerprint}){
+ return readProductionParity({expected,readProvider:x=>port.readProduction(x),fetcher,source,fingerprint});
+}

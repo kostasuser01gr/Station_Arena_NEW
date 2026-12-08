@@ -52,3 +52,44 @@ require the original namespace, verified write fence and closed ingress. It
 does not upload assets, allocate resources, observe provider state, grant a
 transaction, or perform cleanup. Public CI tests the synthetic rejection paths;
 the exact-byte positive path runs privately against the two verified archives.
+
+## RELEASE_LIFECYCLE_COMPLETENESS
+
+An isolated staging attempt may be consumed only by the independently trusted
+controller, after the entire applicable chain is wired and exercised with
+synthetic provider responses. The canonical V2 application digest, archived
+package hashes, trust pins and historical evidence are unchanged.
+
+- `private-registry.mjs`: owner-only, exact record replacement with a required
+  Drive revision and independent readback. The existing journal remains the
+  authority; no fixture entries authorize an actual deployment.
+- `lifecycle.mjs`: claims once before provider mutation; binds independently
+  observed Worker, D1 and DO IDs to the record; sequences browser, scenario,
+  rollback, forward, telemetry and cleanup. Failure attempts bounded cleanup,
+  and a synthetic result cannot flip provider or production admission.
+- `compose.mjs`: connects the V2 serializer, hosted receipt verification,
+  scope-bound scenarios, fenced switch, exact GraphQL observations and exact-ID
+  cleanup to one transaction. It refuses to run when any necessary provider
+  port is absent.
+- `provider-readback.mjs`: validates exact active bindings, history, immutable
+  module and the isolated fence on recovery. Production readback is a separate
+  GET-only operation with exact 4 bindings and all 9 asset hashes, bracketed by
+  two independent provider reads.
+- `observations.mjs`: rejoins the sanitized GitHub artifact to its private
+  browser scope using the exact artifact hash, run/attempt identity and binding
+  digest. Cloudflare usage is filtered by Worker, database and DO namespace.
+  Managed-version attribution uses independently observed activation times; it
+  is not a namespace billing metric. A missing series fails the gate.
+- `exact-cleanup.mjs`: closes ingress, verifies edge denial and complete
+  cross-Worker dependency inventory, removes the exact Worker ID and checks
+  owned namespace absence before removing the exact synthetic D1 UUID. It
+  does not issue blind retries or adopt unrecorded resources by name.
+
+Public hosted CI uses synthetic observations. Private tests serialize the
+two frozen deployment modules without publishing any packages. Neither
+contingency tests nor an injected adapter constitute real Cloudflare
+acceptance. The provider connector controller must supply normalized
+independent readbacks and the actual successor regression and switch probes.
+Unknown partial allocations require independently proven exact identities in
+the private registry, not a destructive retry. The production transition remains
+governed by the existing independent release journal, not by staging code.

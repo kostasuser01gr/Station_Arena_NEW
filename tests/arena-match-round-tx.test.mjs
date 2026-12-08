@@ -224,3 +224,64 @@ test('host succession waits 90s and atomically chooses a verified enrolled membe
  assert.ok(await recordLobbyPresence(db,ctx('host',NOW+90001)));
  assert.equal((await lobbySnapshot(db,ctx('guest',NOW+90001))).owner,1);
 });
+
+test('expired legacy active wrapper releases rematch at exact inactivity cutoff without altering history',async t=>{
+ const {db,sql,ready}=fixture();t.after(()=>sql.close());
+ const cutoff=NOW-86400000;
+ sql.prepare("UPDATE rooms SET status='active',round=1,deadline=? WHERE id=?").run(cutoff,code);
+ const oldRoom=sql.prepare('SELECT * FROM rooms WHERE id=?').get(code);
+ const attempts=sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code);
+ await adoptLegacyLobby(db,ctx('host',NOW-1));
+ await ready(NOW-1,1);
+ const attempt=(at)=>startRematch(db,{...ctx('host',at),revision:0,matchId,operationId:op(0)});
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW-1))).legacyBusy,1);
+ assert.equal((await attempt(NOW-1)).ok,false);
+ assert.equal((await lobbySnapshot(db,ctx('host',NOW))).legacyBusy,0);
+ assert.equal((await attempt(NOW)).ok,true);
+ assert.equal(sql.prepare('SELECT state FROM arena_matches WHERE id=?').get(code).state,'abandoned');
+ assert.deepEqual(sql.prepare('SELECT * FROM rooms WHERE id=?').get(code),oldRoom);
+ assert.deepEqual(sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(code),attempts);
+});
+
+test('resume replaces only a withdrawn unanswered question and maintains exact generation/idempotency',async t=>{
+ const {db,sql,tr,ready,start}=fixture();t.after(()=>sql.close());
+ await start();
+ const initial=await tr('open',0,0,1,NOW+1,'host','q1');
+ assert.equal(initial.phase,'open');
+ sql.prepare("UPDATE questions SET enabled=0 WHERE id='q1'").run();
+ assert.equal((await tr('deadline',1,1,2,initial.deadline,'guest')).phase,'paused');
+ await ready(initial.deadline+1,3);
+ assert.deepEqual(await tr('resume',1,1,3,initial.deadline+1,'host'),{ok:false,code:'QUESTION_BANK_UNAVAILABLE'});
+ assert.equal(sql.prepare('SELECT phase FROM arena_match_round_lifecycle WHERE match_id=? AND round=1').get(matchId).phase,'paused');
+ const resumed=await tr('resume',1,1,3,initial.deadline+1,'host','q2');
+ assert.equal(resumed.generation,2);
+ assert.deepEqual(await tr('resume',1,1,3,initial.deadline+2,'host','q3'),resumed);
+ assert.equal(sql.prepare('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1').get(matchId).question_id,'q2');
+ assert.equal(sql.prepare('SELECT question_id FROM rooms WHERE id=?').get(matchId).question_id,'q2');
+ assert.equal(sql.prepare('SELECT count(*) n FROM attempts WHERE room_id=?').get(matchId).n,0);
+});
+
+test('withdrawal after an accepted answer preserves original question and scores through review',async t=>{
+ const {sql,tr,start}=fixture();t.after(()=>sql.close());
+ await start();
+ const initial=await tr('open',0,0,1,NOW+1,'host','q1');
+ sql.prepare("INSERT INTO attempts VALUES('managed-answer','guest','q1',?,1,'x',1,120,?)").run(matchId,initial.deadline-1);
+ const accepted=sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(matchId);
+ sql.prepare("UPDATE questions SET enabled=0 WHERE id='q1'").run();
+ assert.equal((await tr('deadline',1,1,2,initial.deadline,'guest')).phase,'review');
+ assert.equal((await tr('resume',1,1,3,initial.deadline+1,'host','q2')).ok,false);
+ assert.equal((await tr('next',1,1,4,initial.deadline+1,'host','q2')).phase,'open');
+ assert.equal(sql.prepare('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1').get(matchId).question_id,'q1');
+ assert.deepEqual(sql.prepare('SELECT * FROM attempts WHERE room_id=?').all(matchId),accepted);
+});
+
+test('managed transition submits one journal statement and writes one exact operation event',async t=>{
+ const {db,sql,start}=fixture();t.after(()=>sql.close());
+ await start();
+ let planned=0;
+ const wrappedDb={...db,prepare(query){if(/^\s*INSERT INTO room_events/i.test(query))planned++;return db.prepare(query);}};
+ const payload={...ctx('host',NOW+1),matchId,round:0,generation:0,action:'open',questionId:'q1',operationId:op(1)};
+ assert.equal((await transitionMatchRound(wrappedDb,payload)).phase,'open');
+ assert.equal(planned,1);
+ assert.equal(sql.prepare("SELECT count(*) n FROM room_events WHERE room_id=? AND operation=?").get(matchId,'arena-round:'+op(1)).n,1);
+});

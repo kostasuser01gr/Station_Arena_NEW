@@ -141,11 +141,17 @@ try{
  await call(root+'/presence',{},owner.cookie);await call(root+'/presence',{},guest.cookie);
  await call(root+'/ready',{epoch:paused.readyEpoch},owner.cookie);
  await call(root+'/ready',{epoch:paused.readyEpoch},guest.cookie);
+ const healthyQuestion=(await db.prepare('SELECT question_id FROM rooms WHERE id=?').bind(m.matchId).first()).question_id;
+ // With no enabled alternative, a healthy round must resume its original question.
+ await run('UPDATE questions SET enabled=0 WHERE id<>?',healthyQuestion);
+ await advance('resume',2,1,guest.cookie,randomUUID(),409);
  const presenceCounts=await db.prepare('SELECT COUNT(*) n,MAX(seen_at) latest FROM arena_lobby_presence WHERE lobby_code=?').bind(code).first();
  lobbyClients[24].socket.close();lobbyClients[24]=await connectLobby(cohort[24]);
  await waitFor(()=>lobbySocketError||lobbyClients[24].frames>0);if(lobbySocketError)throw lobbySocketError;
  const again=(await observeTransition(()=>advance('resume',2,1),'open')).data;
  assert.deepEqual(await db.prepare('SELECT COUNT(*) n,MAX(seen_at) latest FROM arena_lobby_presence WHERE lobby_code=?').bind(code).first(),presenceCounts,'Observers did not write leases');
+ assert.equal((await db.prepare('SELECT question_id FROM rooms WHERE id=?').bind(m.matchId).first()).question_id,healthyQuestion);
+ await run('UPDATE questions SET enabled=1');
  const p95=x=>Math.round(x.sort((a,b)=>a-b)[Math.ceil(x.length*.95)-1]);
  const lobbyPushP95Ms=p95(latency),lobbyReadP95Ms=p95(applicationLatency);
  assert.ok(lobbyReadP95Ms<=2000,`25-client p95 exceeded 2s: ${lobbyReadP95Ms}ms`);
@@ -168,4 +174,40 @@ try{
  assert.equal(meter.d1.incomplete+lobbyDo.d1.incomplete+matchDo.d1.incomplete,0,'D1 measurement metadata incomplete');
  const endBytes=await sizeBytes();
  console.log(JSON.stringify({meter,lobbyDo,matchDo,storageBytes:{start:startBytes,end:endBytes},replayInvalidations,result:'PASS',scenario:'managed-room-match-round-worker',authorization:true,idempotentScoring:true,stableCode:true,managedSimultaneousSockets:25,managedLobbyClients:25,lobbyPushP95Ms,lobbyReadP95Ms,lobbySnapshotRequests:snapshotRequests,lobbyEventSamples:latency.length,eventTriggeredPresenceWrites:0,managedReconnect:true,lobbyOnlyExpiryRecovery:true,emptyRoundPause:true,staleGenerationDenied:true,historyUnchanged:true,production:false}));
+ // Focused recovery checks run after metered concurrent scenario so they do not dilute its telemetry.
+ const oldQuestion=(await db.prepare('SELECT question_id FROM rooms WHERE id=?').bind(m.matchId).first()).question_id;
+ const selectedReplacement=(await db.prepare('SELECT id FROM questions WHERE enabled=1 AND id NOT IN(SELECT question_id FROM room_rounds WHERE room_id=?) ORDER BY id LIMIT 1').bind(m.matchId).first()).id;
+ await run('UPDATE questions SET enabled=0');
+ await call(root+'/presence',{},owner.cookie);await call(root+'/presence',{},guest.cookie);
+ await call(root+'/ready',{epoch:lobbyOnly.readyEpoch},owner.cookie);
+ await call(root+'/ready',{epoch:lobbyOnly.readyEpoch},guest.cookie);
+ const retry=randomUUID();
+ const noReplacement=await advance('resume',2,2,owner.cookie,retry,409);
+ assert.equal(noReplacement.data.code,'QUESTION_BANK_UNAVAILABLE');
+ assert.equal((await call(root,undefined,owner.cookie)).data.phase,'paused');
+ await run('UPDATE questions SET enabled=1 WHERE id=?',selectedReplacement);
+ const replaced=(await advance('resume',2,2,owner.cookie,retry)).data;
+ assert.equal(replaced.generation,3);assert.equal(replaced.round,2);assert.equal(replaced.phase,'open');
+ assert.equal((await advance('resume',2,2,owner.cookie,retry)).data.generation,3);
+ assert.notEqual(oldQuestion,selectedReplacement);
+ assert.equal((await db.prepare('SELECT question_id FROM room_rounds WHERE room_id=? AND round=2').bind(m.matchId).first()).question_id,selectedReplacement);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?').bind(m.matchId,'arena-round:'+retry).first()).n,1);
+ assert.equal((await db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=?').bind(m.matchId).first()).n,1);
+ const expired='e'.repeat(24),expiredRoot='v8/arena-lobbies/'+expired,expiredAt=Date.now()-86401000;
+ await run("INSERT INTO rooms(id,host,created,status,round,deadline) VALUES(?,?,?,'active',1,?)",expired,p,expiredAt,expiredAt);
+ await run('INSERT INTO members(room_id,player_id) VALUES(?,?),(?,?)',expired,p,expired,g);
+ const expiredBefore=await db.prepare('SELECT * FROM rooms WHERE id=?').bind(expired).first();
+ const released=(await call(expiredRoot+'/adopt',{},owner.cookie)).data;
+ assert.equal(released.legacyBusy,0);
+ for(const participant of [owner,guest]){
+  await call(expiredRoot+'/presence',{},participant.cookie);
+  await call(expiredRoot+'/ready',{epoch:released.readyEpoch},participant.cookie);
+ }
+ const rematched=(await call(expiredRoot+'/rematch',{revision:released.revision,operationId:randomUUID()},owner.cookie)).data;
+ assert.equal(rematched.code,expired);assert.notEqual(rematched.matchId,expired);
+ assert.equal((await db.prepare('SELECT state FROM arena_matches WHERE id=?').bind(expired).first()).state,'abandoned');
+ assert.deepEqual(await db.prepare('SELECT * FROM rooms WHERE id=?').bind(expired).first(),expiredBefore);
+ assert.equal((await db.prepare('PRAGMA foreign_key_check').all()).results.length,0);
+ console.log(JSON.stringify({result:'PASS',scenario:'isolated-workerd-expired-legacy-and-withdrawn-round-recovery',production:false}));
+
 }finally{for(const entry of sockets){if(entry.socket.readyState===1)entry.socket.close();}await mf.dispose()}

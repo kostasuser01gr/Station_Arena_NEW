@@ -8,7 +8,7 @@ const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const allowed={adopt:[],join:[],presence:[],ready:['epoch'],rematch:['revision','operationId'],round:['operationId','matchId','round','generation','action']};
 const codes=new Set(['open','deadline','resume','next','finish']);
 const id=/^[a-f0-9]{24}$/;
-const reply=(error,status)=>json({error},status);
+const reply=(error,status)=>json(error==='QUESTION_BANK_UNAVAILABLE'?{error,code:error}:{error},status);
 const out=(o,now)=>o?json({...o,serverNow:now,
  canStart:!!o.owner&&!!o.ready&&o.readyCount>=2&&!o.matchId&&!o.legacyBusy,
  canResume:!!o.owner&&o.readyCount>=2&&o.phase==='paused'
@@ -86,11 +86,21 @@ export async function arenaLobbyApi(request,env,ctx){
   if(!id.test(b.matchId)||!Number.isSafeInteger(b.round)||!Number.isSafeInteger(b.generation)||b.round<0||b.generation<0||!codes.has(b.action))return reply('INVALID_OPERATION',400);
   // A question comes from the approved enabled bank. Never accept a question ID from the browser.
   let questionId;
-  if(b.action==='open'||b.action==='next'){
-   const q=await db.prepare(`SELECT q.id FROM questions q WHERE q.enabled=1 AND NOT EXISTS
-    (SELECT 1 FROM room_rounds rr WHERE rr.room_id=? AND rr.question_id=q.id)
-    ORDER BY RANDOM() LIMIT 1`).bind(b.matchId).first();
+  const unusedQuestion=`SELECT q.id FROM questions q WHERE q.enabled=1 AND NOT EXISTS
+    (SELECT 1 FROM room_rounds rr WHERE rr.room_id=? AND rr.question_id=q.id) ORDER BY RANDOM() LIMIT 1`;
+  if(b.action==='resume'){
+   // Evaluate the approved bank only for the owner of the actual paused, unanswered,
+   // withdrawn round. SQLite CASE is lazy; healthy resumes never sort the bank.
+   const q=await db.prepare(`SELECT CASE WHEN NOT EXISTS(SELECT 1 FROM questions current_q WHERE current_q.id=r.question_id AND current_q.enabled=1)
+    AND NOT EXISTS(SELECT 1 FROM attempts a WHERE a.room_id=r.id AND a.round=r.round)
+    THEN (${unusedQuestion}) END id
+    FROM rooms r JOIN arena_matches am ON am.id=r.id AND am.state='playing' AND am.ordinal>1
+    JOIN arena_lobbies l ON l.code=am.lobby_code AND l.state='open' AND l.owner_id=?
+    JOIN arena_match_round_lifecycle rr ON rr.match_id=r.id AND rr.round=r.round AND rr.phase='paused'
+    WHERE l.code=? AND r.id=? AND r.round=? AND rr.generation=?`).bind(b.matchId,actorId,code,b.matchId,b.round,b.generation).first();
    questionId=q?.id;
+  }else if(b.action==='open'||b.action==='next'){
+   questionId=(await db.prepare(unusedQuestion).bind(b.matchId).first())?.id;
    if(!questionId)return reply('QUESTION_BANK_UNAVAILABLE',409);
   }
   const result=await transitionMatchRound(db,{...context,...b,operationId:b.operationId.toLowerCase(),questionId});

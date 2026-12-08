@@ -63,7 +63,7 @@ test('transactional rematch keeps the join code, enforces readiness, deduplicate
  const {adoptLegacyLobby,recordLobbyPresence,markLobbyReady,startRematch}=await import('../worker/arena-match-store.mjs');
  const sqlite=new DatabaseSync(':memory:');
  try{
-  sqlite.exec("PRAGMA foreign_keys=ON; CREATE TABLE players(id TEXT PRIMARY KEY,active INTEGER DEFAULT 1); CREATE TABLE sessions(id TEXT PRIMARY KEY,player_id TEXT,expires INTEGER); CREATE TABLE rooms(id TEXT PRIMARY KEY,host TEXT,created INTEGER,status TEXT DEFAULT 'lobby',round INTEGER DEFAULT 0); CREATE TABLE members(room_id TEXT,player_id TEXT,PRIMARY KEY(room_id,player_id)); CREATE TABLE attempts(id TEXT PRIMARY KEY,room_id TEXT REFERENCES rooms(id), points INTEGER);");
+  sqlite.exec("PRAGMA foreign_keys=ON; CREATE TABLE players(id TEXT PRIMARY KEY,active INTEGER DEFAULT 1); CREATE TABLE sessions(id TEXT PRIMARY KEY,player_id TEXT,expires INTEGER); CREATE TABLE rooms(id TEXT PRIMARY KEY,host TEXT,created INTEGER,status TEXT DEFAULT 'lobby',round INTEGER DEFAULT 0,deadline INTEGER DEFAULT 0); CREATE TABLE members(room_id TEXT,player_id TEXT,PRIMARY KEY(room_id,player_id)); CREATE TABLE attempts(id TEXT PRIMARY KEY,room_id TEXT REFERENCES rooms(id), points INTEGER);");
   const code='a'.repeat(24),next='b'.repeat(24),other='c'.repeat(24), now=1700000000000;
   sqlite.exec("INSERT INTO players(id) VALUES('host'),('guest'),('outsider'); INSERT INTO sessions SELECT id,id,2000000000000 FROM players;");
   sqlite.prepare("INSERT INTO rooms(id,host,created,status) VALUES(?,'host',?,'finished')").run(code,now-30000);

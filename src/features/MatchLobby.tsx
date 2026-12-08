@@ -11,6 +11,7 @@ type Snapshot={
 type Received={value:Snapshot;receivedAt:number};
 type Props={code:string;onBack:()=>void;onPlay?:(matchId:string,generation:number,results?:boolean)=>void;onRoomState?:(state:{matchId:string|null;generation:number|null;phase:string|null})=>void};
 type RoundAction='open'|'resume'|'next'|'finish';
+type LobbyProblem=number|'QUESTION_BANK_UNAVAILABLE';
 
 export function MatchLobby(props:Props){
  return <LobbyView key={props.code} {...props}/>;
@@ -23,7 +24,7 @@ function LobbyView({code,onBack,onPlay,onRoomState}:Props){
  const t=(gr:string,en:string)=>el?gr:en;
  const [snapshot,setSnapshot]=useState<Received|null>(null);
  const [now,setNow]=useState(Date.now);
- const [problem,setProblem]=useState<number|null>(null);
+ const [problem,setProblem]=useState<LobbyProblem|null>(null);
  const [busy,setBusy]=useState(false);
  const [readOnly,setReadOnly]=useState(false);
  const [online,setOnline]=useState(navigator.onLine);
@@ -194,12 +195,13 @@ function LobbyView({code,onBack,onPlay,onRoomState}:Props){
     }
     if(error.status>=400&&error.status<500&&error.status!==429)retryOperation.current=null;
     if(error.retryAfterMs!==undefined)wakeAt.current=Math.max(wakeAt.current,Date.now()+error.retryAfterMs);
-    setProblem(error.status);
+    setProblem(error.code==='QUESTION_BANK_UNAVAILABLE'?'QUESTION_BANK_UNAVAILABLE':error.status);
    }else setProblem(0);
   }finally{writing.current=false;setBusy(false)}
  }
 
- function failure(status:number){
+ function failure(status:LobbyProblem){
+  if(status==='QUESTION_BANK_UNAVAILABLE')return t('Δεν υπάρχει διαθέσιμη ερώτηση για αυτή την ενέργεια. Η εξέλιξη του αγώνα δεν άλλαξε.','No eligible question is available for this action. Match progress is unchanged.');
   if(status===401)return t('Η συνεδρία δεν αναγνωρίστηκε. Άνοιξε ξανά την εφαρμογή με το ίδιο προφίλ.','Your session was not recognized. Reopen the app with your existing profile.');
   if(status===403||status===404)return t('Δεν είναι διαθέσιμη η προβολή του δωματίου. Έλεγξε τον κωδικό και δοκίμασε είσοδο.','The room view is unavailable. Check the code and try joining.');
   if(status===410)return t('Το δωμάτιο δεν είναι πλέον διαθέσιμο. Το ιστορικό σου παραμένει στο προφίλ σου.','This room is no longer available. Your history remains in your profile.');
@@ -220,7 +222,8 @@ function LobbyView({code,onBack,onPlay,onRoomState}:Props){
    <Button variant="secondary" disabled={busy||!online} onClick={()=>setAttempt(a=>a+1)}>{t('Ενημέρωση προβολής','Refresh room view')}</Button></div>}
   {!value&&problem===null&&online&&<p role="status">{t('Ανάκτηση δωματίου…','Restoring room…')}</p>}
   {value&&<section className="question-card" aria-busy={busy}>
-   <p>{t('Συμμετέχοντες στο δωμάτιο','Room participants')}: {value.memberCount}{typeof value.readyCount==='number'&&<> · {t('Έτοιμοι','Ready')}: {value.readyCount}</>}</p>
+   <p>{t('Εγγεγραμμένα μέλη','Registered members')}: {value.memberCount}{typeof value.readyCount==='number'&&<> · {t('Έτοιμοι τώρα','Ready now')}: {value.readyCount}</>}</p>
+   {value.memberCount>=25&&<p>{t('Όριο 25 εγγεγραμμένων μελών. Η αποσύνδεση δεν ελευθερώνει θέση. Τα υπάρχοντα μέλη μπορούν να επιστρέψουν.','The room is limited to 25 registered members. Disconnecting does not free a place. Existing members can rejoin.')}</p>}
    {closed?<p role="status">{t('Το δωμάτιο έχει κλείσει.','The room is closed.')}</p>:<>
     {value.legacyBusy?<><h2>{t('Υπάρχει ενεργός προηγούμενος αγώνας','An earlier match is active')}</h2><p>{t('Ο παλιός αγώνας συνεχίζεται χωρίς αλλαγές. Ο νέος αγώνας μπορεί να ξεκινήσει όταν ολοκληρωθεί.','The earlier match continues unchanged. Start a new match once it finishes.')}</p></>:finished?<><h2>{t('Ο αγώνας ολοκληρώθηκε','Match complete')}</h2><p>{t('Το δωμάτιο παραμένει ανοιχτό. Ο επόμενος αγώνας δεν αλλάζει τα προηγούμενα αποτελέσματα.','The room stays open. The next match does not change earlier results.')}</p></>
      :value.phase==='paused'?<><h2>{t('Ο γύρος είναι σε παύση','Round paused')}</h2><p>{t('Δεν καταχωρήθηκαν απαντήσεις. Δηλώστε ετοιμότητα για να συνεχιστεί ο ίδιος γύρος.','No answers were recorded. Mark yourself ready to resume the same round.')}</p></>

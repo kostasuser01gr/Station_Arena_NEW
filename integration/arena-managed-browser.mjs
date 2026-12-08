@@ -108,6 +108,8 @@ async function testBrowser(engineName,engine){
   await heading(participant,'Room '+code).waitFor();
   await button(participant,'Join room').click();
   await heading(participant,'Waiting for readiness').waitFor();
+  await participant.getByText(/^Registered members: 2 · Ready now: 0$/).waitFor();
+  await host.getByText(/^Εγγεγραμμένα μέλη: 2 · Έτοιμοι τώρα: 0$/).waitFor();
   const membership='SELECT count(*) AS n FROM arena_lobby_presence WHERE lobby_code=?';
   await waitFor(async()=>(await first(membership,code)).n===2&&lobbyPushes>0,'browser presence leases and managed push connection');
   assert.equal(await button(host,'Έναρξη αγώνα').isDisabled(),true);
@@ -180,10 +182,23 @@ async function testBrowser(engineName,engine){
   await button(participant,'I’m ready').click();
   await button(participant,'You are ready').waitFor();
   await button(host,'Είμαι έτοιμος/η').click();
+  const withdrawn=(await first('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',started.matchId)).question_id;
+  await run('UPDATE questions SET enabled=0');
+  const blockedResume=host.waitForResponse(r=>new URL(r.url()).pathname===path+'/round'&&r.request().method()==='POST');
+  await button(host,'Συνέχιση ίδιου γύρου').click();
+  const bankResponse=await blockedResume;
+  assert.equal(bankResponse.status(),409);
+  assert.equal((await bankResponse.json()).code,'QUESTION_BANK_UNAVAILABLE');
+  await host.getByRole('alert').getByText('Δεν υπάρχει διαθέσιμη ερώτηση για αυτή την ενέργεια. Η εξέλιξη του αγώνα δεν άλλαξε.').waitFor();
+  const blocked=await snapshot(host);
+  assert.equal(blocked.phase,'paused');assert.equal(blocked.generation,1);
+  assert.equal((await first('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',started.matchId)).question_id,withdrawn);
+  await run('UPDATE questions SET enabled=1 WHERE id<>?',withdrawn);
   await button(host,'Συνέχιση ίδιου γύρου').click();
   const resumed=await snapshot(host);
   assert.equal(resumed.code,code);assert.equal(resumed.matchId,started.matchId);
   assert.equal(resumed.phase,'open');assert.equal(resumed.round,1);assert.equal(resumed.generation,2);
+  assert.notEqual((await first('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',started.matchId)).question_id,withdrawn);
   assert.equal((await first('SELECT count(*) AS n FROM arena_matches WHERE lobby_code=? AND ordinal>1',code)).n,1);
   assert.equal((await first('SELECT count(*) AS n FROM attempts WHERE room_id=?',started.matchId)).n,0);
   await participant.evaluate(()=>sessionStorage.clear());
@@ -216,7 +231,7 @@ async function testBrowser(engineName,engine){
    else failedOfflineReads.splice(match,1);
   }
   assert.deepEqual(unmatched,[],'Unexpected browser page errors');
-  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,lobbyOpenReadRequests,eventTriggeredPresenceWrites:0,restoreAfterStorageLoss:true,exactHistoryNavigation:true,readiness:true,emptyRoundPause:true,reconnect:true,authoritativeSameLobbyAfterReconnect:true,matchedOfflineTransportDiagnostics:errors.length,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
+  console.log(JSON.stringify({scenario:'managed-arena-browser',engine:engineName,locales:['el','en'],naturalLobbyPropagationMs,lobbyOpenReadRequests,eventTriggeredPresenceWrites:0,restoreAfterStorageLoss:true,exactHistoryNavigation:true,readiness:true,emptyRoundPause:true,pausedWhenApprovedBankUnavailable:true,withdrawnQuestionReplacedWithinSameRound:true,reconnect:true,authoritativeSameLobbyAfterReconnect:true,matchedOfflineTransportDiagnostics:errors.length,exactRoomReload:true,sameRoundGeneration:2,stableShareCode:true,production:false,result:'PASS'}));
  }finally{if(browser)await browser.close();await mf.dispose();}
 }
 for(const [name,engine] of [['chromium',chromium],['webkit',webkit]])

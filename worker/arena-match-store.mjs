@@ -1,3 +1,5 @@
+import {ROOM_IDLE_MS,liveRoomSql} from './room-lifecycle.mjs';
+
 // Candidate D1 repository, deliberately not wired to public routes.
 // Callers must obtain actorId and current time from server-authenticated context.
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
@@ -9,15 +11,16 @@ const presenceMs=45000;
 const hostGraceMs=90000;
 export async function adoptLegacyLobby(db,{code,actorId,sessionId,now}){
  if(!validSessionInput(code,actorId,sessionId,now))return null;
+ const cutoff=now-ROOM_IDLE_MS, recoverable=liveRoomSql('r.');
  const member=`EXISTS(SELECT 1 FROM members m WHERE m.room_id=r.id AND m.player_id=? AND ${sessionFor('m.player_id')})`;
  await db.batch([
   q(db,`INSERT OR IGNORE INTO arena_lobbies(code,legacy_room_id,owner_id,owner_seen_at)
    SELECT r.id,r.id,r.host,? FROM rooms r WHERE r.id=? AND ${member}`,now,code,actorId,sessionId,now),
   q(db,`INSERT OR IGNORE INTO arena_matches(id,lobby_code,ordinal,state,target_rounds)
-   SELECT r.id,r.id,1,CASE WHEN r.status='finished' THEN 'finished' WHEN r.status='lobby' AND r.round=0 THEN 'abandoned' ELSE 'playing' END,5
-   FROM rooms r JOIN arena_lobbies l ON l.legacy_room_id=r.id WHERE r.id=? AND ${member}`,code,actorId,sessionId,now),
+   SELECT r.id,r.id,1,CASE WHEN r.status='finished' THEN 'finished' WHEN (r.status='lobby' AND r.round=0) OR NOT (${recoverable}) THEN 'abandoned' ELSE 'playing' END,5
+   FROM rooms r JOIN arena_lobbies l ON l.legacy_room_id=r.id WHERE r.id=? AND ${member}`,cutoff,code,actorId,sessionId,now),
   q(db,`UPDATE arena_matches SET state=(SELECT CASE WHEN r.status='finished' THEN 'finished' ELSE 'abandoned' END FROM rooms r WHERE r.id=arena_matches.id) WHERE id=? AND ordinal=1 AND state='playing'
-   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND (r.status='finished' OR (r.status='lobby' AND r.round=0)) AND ${member})`,code,actorId,sessionId,now),
+   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND (r.status='finished' OR (r.status='lobby' AND r.round=0) OR NOT (${recoverable})) AND ${member})`,code,cutoff,actorId,sessionId,now),
   q(db,`INSERT OR IGNORE INTO arena_lobby_members(lobby_code,player_id)
    SELECT r.id,m.player_id FROM rooms r JOIN arena_lobbies l ON l.legacy_room_id=r.id JOIN members m ON m.room_id=r.id
    WHERE r.id=? AND ${member}`,code,actorId,sessionId,now),
@@ -52,11 +55,12 @@ export async function startRematch(db,{code,actorId,sessionId,revision,operation
  const unresolved="SELECT 1 FROM arena_match_operations WHERE lobby_code=? AND operation_id=? AND fingerprint=? AND match_id IS NULL";
  const op=[code,operationId,fingerprint];
  await db.batch([
-  // Project a genuinely completed legacy match without touching its room or results.
-  q(db,`UPDATE arena_matches SET state='finished' WHERE lobby_code=? AND ordinal=1 AND state='playing'
-   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND r.status='finished')
+  // Project genuinely completed/expired legacy matches without altering room or results.
+  q(db,`UPDATE arena_matches SET state=(SELECT CASE WHEN r.status='finished' THEN 'finished' ELSE 'abandoned' END FROM rooms r WHERE r.id=arena_matches.id)
+   WHERE lobby_code=? AND ordinal=1 AND state='playing'
+   AND EXISTS(SELECT 1 FROM rooms r WHERE r.id=arena_matches.id AND (r.status='finished' OR NOT (${liveRoomSql('r.')})))
    AND EXISTS(SELECT 1 FROM arena_lobbies l WHERE l.code=arena_matches.lobby_code AND l.owner_id=? AND ${sessionFor('l.owner_id')})`,
-   code,actorId,sessionId,now),
+   code,now-ROOM_IDLE_MS,actorId,sessionId,now),
   q(db,`INSERT OR IGNORE INTO arena_match_operations(lobby_code,operation_id,actor_id,fingerprint)
    SELECT e.code,?,?,? FROM (${eligible}) e`,operationId,actorId,fingerprint,code,actorId,revision,sessionId,now,cutoff,now,now-presenceMs,now,now,cutoff,now,now-presenceMs,now,now),
   q(db,`INSERT INTO rooms(id,host,created) SELECT ?,?,? WHERE EXISTS(${unresolved})`,matchId,actorId,now,...op),
@@ -127,7 +131,7 @@ export async function lobbySnapshot(db,{code,actorId,sessionId,now}){
  return one(db,`SELECT l.code,l.state,l.revision,l.ready_epoch AS readyEpoch,(l.owner_id=m.player_id) AS owner,
   COALESCE(m.ready_epoch=l.ready_epoch AND m.ready_at BETWEEN ? AND ? AND ${presenceFor('l.code','m.player_id')},0) AS ready,
   (SELECT COUNT(*) FROM arena_lobby_members lm WHERE lm.lobby_code=l.code) AS memberCount,
-  EXISTS(SELECT 1 FROM arena_matches am0 JOIN rooms r0 ON r0.id=am0.id WHERE am0.lobby_code=l.code AND am0.ordinal=1 AND am0.state='playing' AND r0.status<>'finished') AS legacyBusy,
+  EXISTS(SELECT 1 FROM arena_matches am0 JOIN rooms r0 ON r0.id=am0.id WHERE am0.lobby_code=l.code AND am0.ordinal=1 AND am0.state='playing' AND r0.status<>'finished' AND ${liveRoomSql('r0.')}) AS legacyBusy,
   (SELECT COUNT(*) FROM arena_lobby_members lm JOIN players p ON p.id=lm.player_id AND p.active=1
    WHERE lm.lobby_code=l.code AND lm.ready_epoch=l.ready_epoch AND lm.ready_at BETWEEN ? AND ?
    AND ${presenceFor('l.code','lm.player_id')}) AS readyCount,
@@ -142,7 +146,7 @@ export async function lobbySnapshot(db,{code,actorId,sessionId,now}){
   )
   LEFT JOIN rooms r ON r.id=am.id
   LEFT JOIN arena_match_round_lifecycle rr ON rr.match_id=am.id AND rr.round=r.round
-  WHERE l.code=? AND l.state='open' AND ${sessionFor('m.player_id')}`,now-readinessMs,now,now-presenceMs,now,now,now-readinessMs,now,now-presenceMs,now,now,actorId,code,sessionId,now);
+  WHERE l.code=? AND l.state='open' AND ${sessionFor('m.player_id')}`,now-readinessMs,now,now-presenceMs,now,now,now-ROOM_IDLE_MS,now-readinessMs,now,now-presenceMs,now,now,actorId,code,sessionId,now);
 }
 export async function joinLobby(db,{code,actorId,sessionId,now,details=false}){
  if(!validSessionInput(code,actorId,sessionId,now))return null;
@@ -169,6 +173,9 @@ export async function transitionMatchRound(db,{code,actorId,sessionId,operationI
  const sessionFingerprint=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
  const fp=JSON.stringify([code,actorId,sessionFingerprint,matchId,round,generation,action]);
  const hasAnswers="EXISTS(SELECT 1 FROM attempts a WHERE a.room_id=am.id AND a.round=r.round)";
+ const validCurrent="EXISTS(SELECT 1 FROM questions current_q WHERE current_q.id=r.question_id AND current_q.enabled=1)";
+ const unusedReplacement="EXISTS(SELECT 1 FROM questions replacement WHERE replacement.id=? AND replacement.enabled=1) AND NOT EXISTS(SELECT 1 FROM room_rounds used WHERE used.room_id=am.id AND used.question_id=?)";
+ const replacement=typeof questionId==='string'&&questionId?questionId:null;
  const ready=`(SELECT COUNT(*) FROM arena_lobby_members lm JOIN members mm ON mm.room_id=am.id AND mm.player_id=lm.player_id
   JOIN players p ON p.id=lm.player_id AND p.active=1
   WHERE lm.lobby_code=l.code AND lm.ready_epoch=l.ready_epoch AND lm.ready_at BETWEEN ? AND ?
@@ -177,7 +184,7 @@ export async function transitionMatchRound(db,{code,actorId,sessionId,operationI
  switch(action){
   case 'open': guard="r.status='lobby' AND rr.match_id IS NULL";break;
   case 'deadline': guard="rr.phase='open' AND rr.deadline<=?";guardArgs=[now];break;
-  case 'resume': guard=`rr.phase='paused' AND NOT ${hasAnswers} AND ${ready}`;guardArgs=[now-readinessMs,now,now-presenceMs,now,now];break;
+  case 'resume': guard=`rr.phase='paused' AND NOT ${hasAnswers} AND ${ready} AND (${validCurrent} OR (${unusedReplacement}))`;guardArgs=[now-readinessMs,now,now-presenceMs,now,now,replacement,replacement];break;
   case 'next': guard=`rr.phase='review' AND ${hasAnswers} AND r.round<am.target_rounds`;break;
   case 'finish': guard=`rr.phase='review' AND ${hasAnswers} AND r.round=am.target_rounds`;break;
  }
@@ -209,6 +216,9 @@ export async function transitionMatchRound(db,{code,actorId,sessionId,operationI
   ...(!needsQuestion?[q(db,`UPDATE arena_match_round_lifecycle SET (phase,generation,deadline)=
    (SELECT next_phase,next_generation,next_deadline FROM arena_match_round_operations WHERE match_id=? AND operation_id=?)
    WHERE match_id=? AND round=? AND EXISTS(${pending})`,matchId,operationId,matchId,round,...op)]:[]),
+  ...(action==='resume'&&replacement?[q(db,`UPDATE room_rounds SET question_id=?
+   WHERE room_id=? AND round=? AND NOT EXISTS(SELECT 1 FROM questions current_q WHERE current_q.id=room_rounds.question_id AND current_q.enabled=1)
+   AND EXISTS(${pending})`,replacement,matchId,round,...op)]:[]),
   q(db,`UPDATE rooms SET status=?,round=?,deadline=?,question_id=(SELECT question_id FROM room_rounds WHERE room_id=? AND round=?)
    WHERE id=? AND EXISTS(${pending})`,action==='finish'?'finished':'active',nextRound,nextDeadline??0,matchId,nextRound,matchId,...op),
   q(db,`INSERT INTO room_events(room_id,revision,operation,kind,player_id,round,status)
@@ -219,17 +229,22 @@ export async function transitionMatchRound(db,{code,actorId,sessionId,operationI
   q(db,`UPDATE arena_lobbies SET revision=revision+1,ready_epoch=ready_epoch+
    (SELECT CASE WHEN next_phase IN ('paused','sealed') THEN 1 ELSE 0 END FROM arena_match_round_operations WHERE match_id=? AND operation_id=?)
    WHERE code=? AND EXISTS(${pending})`,matchId,operationId,code,...op),
-  q(db,`INSERT INTO room_events(room_id,revision,operation,kind,player_id,round,status)
-   SELECT r.id,COALESCE((SELECT MAX(e.revision) FROM room_events e WHERE e.room_id=r.id),0)+1,?,'round',NULL,r.round,r.status
-   FROM rooms r WHERE r.id=? AND EXISTS(${pending}) ON CONFLICT(room_id,operation) DO NOTHING`,
-   'arena-round:'+operationId,matchId,...op),
   q(db,`UPDATE arena_match_round_operations SET applied=1 WHERE match_id=? AND operation_id=? AND actor_id=? AND fingerprint=? AND applied=0`,...op)
  ]);
  const replay=await one(db,`SELECT o.fingerprint,o.next_round AS round,o.next_generation AS generation,o.next_phase AS phase,o.next_deadline AS deadline
   FROM arena_match_round_operations o JOIN members m ON m.room_id=o.match_id AND m.player_id=?
   WHERE o.match_id=? AND o.operation_id=? AND o.actor_id=? AND o.applied=1 AND ${sessionFor('m.player_id')}`,
   actorId,matchId,operationId,actorId,sessionId,now);
- if(!replay)return {ok:false,code:'TRANSITION_REFUSED'};
+ if(!replay){
+  const exhausted=action==='resume'&&await one(db,`SELECT 1 FROM arena_matches am JOIN arena_lobbies l ON l.code=am.lobby_code
+   JOIN rooms r ON r.id=am.id JOIN members m ON m.room_id=am.id AND m.player_id=l.owner_id
+   JOIN arena_match_round_lifecycle rr ON rr.match_id=am.id AND rr.round=r.round
+   WHERE l.code=? AND l.owner_id=? AND am.id=? AND am.ordinal>1 AND am.state='playing' AND l.state='open'
+   AND r.round=? AND rr.generation=? AND rr.phase='paused' AND ${sessionFor('m.player_id')}
+   AND NOT ${hasAnswers} AND NOT ${validCurrent} AND NOT (${unusedReplacement})`,
+   code,actorId,matchId,round,generation,sessionId,now,replacement,replacement);
+  return {ok:false,code:exhausted?'QUESTION_BANK_UNAVAILABLE':'TRANSITION_REFUSED'};
+ }
  if(replay.fingerprint!==fp)return {ok:false,code:'OPERATION_CONFLICT'};
  const {fingerprint,...result}=replay;
  return {ok:true,roomCode:code,matchId,...result};

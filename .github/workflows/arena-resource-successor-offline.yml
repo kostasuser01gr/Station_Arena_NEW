@@ -1,7 +1,7 @@
 name: Exact resource successor bundled runtime probes (offline only)
 on:
   push:
-    branches: ['candidate/resource-efficient-use-20261208']
+    branches: ['candidate/resource-efficient-use-20261208', 'candidate/bounded-operations-20261208']
     paths: ['.github/workflows/arena-resource-successor-offline.yml']
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a
+          ref: ${{ github.ref_name == 'candidate/bounded-operations-20261208' && github.sha || '3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a' }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -23,7 +23,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a"
+          if [[ "$GITHUB_REF_NAME" == "candidate/bounded-operations-20261208" ]]; then expected="$GITHUB_SHA"; else expected="3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a"; fi
+          test "$(git rev-parse HEAD)" = "$expected"
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           node docs/execution/constitution.mjs --print-source-digest bdb4f03ed4df511aab5cbaad0088ae33399b6680 | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
@@ -65,7 +66,8 @@ jobs:
           export SA_V2_VERIFIED_PACKAGE_DIR="$root"
           cd "$control"
           node --test --test-reporter=tap docs/execution/terminal-release/operational/successor-probes.test.mjs | tee "$RUNNER_TEMP/arena-successor-results.txt"
-          grep -Fx '# pass 2' "$RUNNER_TEMP/arena-successor-results.txt"
+          if [[ "$GITHUB_REF_NAME" == "candidate/bounded-operations-20261208" ]]; then expected_pass=3; else expected_pass=2; fi
+          grep -Fx "# pass $expected_pass" "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# fail 0' "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/arena-successor-results.txt"
           echo "Exact managed and rollback modules; isolated Miniflare only; no provider writes or artifact storage."

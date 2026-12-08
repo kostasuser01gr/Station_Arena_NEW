@@ -4,6 +4,7 @@ on:
     branches: [fix/separate-room-match-round]
     paths:
       - '.github/workflows/arena-bound-staging-browser.yml'
+      - 'integration/arena-bound-live-browser.mjs'
       - 'docs/execution/NEXT_EXECUTION.json'
 permissions:
   contents: read

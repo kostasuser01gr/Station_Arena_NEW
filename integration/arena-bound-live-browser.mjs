@@ -7,7 +7,9 @@ const origin='https://station-arena-isolated-9407a4.kostasfoskolakis19.workers.d
 const source='cb2a9bc490eb43695667f4640146b40fbfb7ba95';
 const shell=process.env.SA_CHROME_PATH, modulePath=process.env.SA_PLAYWRIGHT_MODULE;
 assert(shell && modulePath,'browser runner not configured');
-const {chromium}=await import(pathToFileURL(modulePath).href);
+const playwright=await import(pathToFileURL(modulePath).href);
+const chromium=playwright.chromium??playwright.default?.chromium;
+assert(chromium,'Chromium API export missing');
 const browser=await chromium.launch({executablePath:shell,headless:true,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
 if (process.argv.includes('--runner-only')) {
   try {

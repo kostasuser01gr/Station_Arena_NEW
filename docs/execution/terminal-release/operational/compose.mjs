@@ -28,7 +28,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  port=Object.freeze(Object.fromEntries(caps.map(name=>[name,(t,...args)=>{
   if(t?.mode!=='PROVIDER')return rawPort[name](t,...args);
   if(!bounded){
-   check(name==='verifyPreflight'&&operationControl&&typeof operationControl.journal?.reserveCall==='function','bounded provider operation control required before claim');
+   check(name==='verifyPreflight'&&operationControl&&typeof operationControl.journal?.reserveCall==='function'&&typeof operationControl.journal?.reserveMutation==='function','bounded provider operation control required before claim');
    inspectWebSocketBudget(t.budget?.browserBudget?.websocket);
    const http=operationControl.plan?.units?.workerHttp,b=t.budget.browserBudget;
    check(http&&http.normal<=b.nonBrowser&&http.recovery+http.collection+http.cleanup<=b.reserve,'controller and browser allowances overlap');

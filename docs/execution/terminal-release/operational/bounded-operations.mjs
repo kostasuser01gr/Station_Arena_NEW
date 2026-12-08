@@ -63,12 +63,12 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
  }
  const durable=(p,fn)=>{journalCalls++;return bounded(p,plan.journalTimeoutMs,fn)};
  const receipt=(op,state,r)=>r?.operationId===op.operationId&&r.transaction===id&&r.state===state&&r.persisted===true;
- async function reconcile(p){
+ async function reconcile(p,tForReconciliation){
   const pending=await durable(p,signal=>journal.pending({transaction:id,signal}));
   check(Array.isArray(pending)&&pending.length<=mutationPorts.length,'invalid pending operation inventory');
   for(const entry of pending){
    check(entry?.transaction===id&&typeof entry.operationId==='string'&&mutationPorts.includes(entry.port),'foreign pending operation');
-   const proof=await bounded(p,plan.journalTimeoutMs,signal=>reconcilePending(entry,{signal,deadlineMs:ends[p]}));
+   const proof=await bounded(p,plan.journalTimeoutMs,signal=>reconcilePending(entry,{signal,deadlineMs:ends[p],transaction:tForReconciliation}));
    check(proof?.operationId===entry.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&['APPLIED','NOT_APPLIED'].includes(proof.outcome),'unresolved provider mutation; no repeat or destructive cleanup');
    const done=await durable(p,signal=>journal.finish({...entry,state:'RECONCILED',outcome:proof.outcome,signal}));
    check(receipt(entry,'RECONCILED',done),'reconciliation not durable');
@@ -95,17 +95,23 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
   let reserved=false,invoked=false;
   try{
    // A previous ambiguous mutation must be proved settled before any further mutation.
-   await reconcile(p);
-   await reserveCall();
+   await reconcile(p,t);
    check(timeLeft(p)>spec.timeoutMs+3*plan.journalTimeoutMs,'reconciliation consumed protected reserve');
-   const started=await durable(p,signal=>journal.reserve({...op,state:'INTENT',signal}));
+   let started;
+   if(typeof journal.reserveMutation==='function'){
+    started=await durable(p,signal=>journal.reserveMutation({...op,state:'INTENT',signal}));
+    ticket=started;
+    check(resources.every(k=>Number.isSafeInteger(ticket?.unitCaps?.[k])&&ticket.unitCaps[k]>=0),'atomic mutation reservation has no unit ceiling');
+   }else{
+    await reserveCall();started=await durable(p,signal=>journal.reserve({...op,state:'INTENT',signal}));
+   }
    check(receipt(op,'INTENT',started)&&started.accepted===true,'duplicate or unpersisted mutation intent');
    reserved=true;activeMutations.add(op.operationId);
    const result=await bounded(p,spec.timeoutMs,signal=>{
     invoked=true;
     return Promise.resolve().then(()=>port[name](t,...args,context(signal))).finally(()=>activeMutations.delete(op.operationId));
    });
-   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{signal,deadlineMs:ends[p]}));
+   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{signal,deadlineMs:ends[p],transaction:t}));
    check(proof?.operationId===op.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&proof.outcome==='APPLIED','mutation independently unverified');
    const finished=await durable(p,signal=>journal.finish({...op,state:'VERIFIED',outcome:'APPLIED',signal}));
    check(receipt(op,'VERIFIED',finished),'mutation verification not durable');

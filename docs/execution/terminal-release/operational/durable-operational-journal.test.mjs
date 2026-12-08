@@ -56,3 +56,24 @@ test('post-construction mutation of the caller plan cannot increase durable limi
  const a=makeDurableOperationalJournal({store,transaction:t,plan:original,executorId:'e'.repeat(64)});original.ports.observe.maxCalls=99;
  await a.claimExecutor();await a.reserveCall(op('observe'));await a.reserveCall(op('observe'));await assert.rejects(a.reserveCall(op('observe')),/durable operation budget/);
 });
+
+test('atomic reserveMutation persists budget and INTENT in one CAS, legacy reservation resumes without another charge',async()=>{
+ const x=harness(),a=x.create();await a.claimExecutor();
+ await a.reserveCall(op());await assert.rejects(a.releaseExecutor(),/orphan reservation/);
+ const first=await x.create().reserveMutation({...op(),state:'INTENT'});
+ assert.equal(first.accepted,true);assert.equal(first.unitCaps.cloudflareApi,1);
+ assert.equal((await a.evidence()).calls.stageWorker,1);assert.equal((await a.pending({transaction:tx.id})).length,1);
+ await assert.rejects(a.reserveMutation({...op(),state:'INTENT'}),/duplicate/);
+ await a.finish({...op(),state:'RECONCILED',outcome:'NOT_APPLIED'});
+ const second=await a.reserveMutation({...op('stageDatabase','d'),state:'INTENT'});
+ assert.equal(second.state,'INTENT');assert.equal((await a.evidence()).calls.stageDatabase,1);
+});
+test('lost atomic CAS acknowledgement never allows a duplicate or another mutation',async()=>{
+ const x=harness(),a=x.create();await a.claimExecutor();const orig=x.store.compareAndSet;
+ x.store.compareAndSet=async(...args)=>{await orig(...args);throw Error('lost acknowledgement')};
+ await assert.rejects(a.reserveMutation({...op(),state:'INTENT'}),/lost acknowledgement/);
+ x.store.compareAndSet=orig;const b=x.create();assert.equal((await b.pending({transaction:tx.id})).length,1);
+ await assert.rejects(b.reserveMutation({...op(),state:'INTENT'}),/duplicate/);
+ await assert.rejects(b.reserveMutation({...op('stageDatabase','d'),state:'INTENT'}),/unresolved/);
+ assert.equal((await b.evidence()).calls.stageWorker,1);assert.equal((await b.evidence()).calls.stageDatabase,0);
+});

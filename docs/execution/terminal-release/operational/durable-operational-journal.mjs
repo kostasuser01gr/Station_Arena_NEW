@@ -67,26 +67,35 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
  const own=r=>check(r.executor===executorId,'executor lease differs; recovery authorization required');
  const exactOp=e=>check(e?.transaction===id&&hex.test(e.operationId??'')&&boundedPortNames.includes(e.port)&&lanes.includes(e.lane)&&typeof e.phase==='string','foreign or invalid operation');
  const pending=r=>Object.values(r.mutations).filter(e=>e.state==='INTENT');
+ const charge=(r,e)=>{
+  const p=e.port,l=e.lane,c=plan.ports[p].unitCaps;
+  if(isMutationPort(p))check(!r.mutations[e.operationId]&&!r.mutationReservations[e.operationId],'duplicate or previously reserved durable mutation');
+  check(r.counts[l]<plan.lanes[l]&&r.calls[p]<plan.ports[p].maxCalls,'durable operation budget exhausted');
+  for(const k of resources)check(r.units[k][l]+c[k]<=plan.units[k][l],'durable unit budget exhausted: '+k);
+  r.counts[l]++;r.calls[p]++;for(const k of resources)r.units[k][l]+=c[k];
+  r.sequence++;r.lastReservation={sequence:r.sequence,operationId:e.operationId,port:p,lane:l,phase:e.phase};
+  if(isMutationPort(p))r.mutationReservations[e.operationId]=copy(r.lastReservation);
+  return {transaction:id,operationId:e.operationId,sequence:r.sequence,persisted:true,unitCaps:copy(c)};
+ };
+ const intent=(r,e)=>{
+  check(isMutationPort(e.port)&&!r.mutations[e.operationId]&&pending(r).length===0,'duplicate or unresolved durable mutation');
+  const reserved=r.mutationReservations[e.operationId];
+  check(reserved?.operationId===e.operationId&&reserved.port===e.port&&reserved.phase===e.phase&&reserved.lane===e.lane,'operation lacks durable call reservation');
+  const entry={transaction:id,operationId:e.operationId,port:e.port,phase:e.phase,lane:e.lane,state:'INTENT',sequence:reserved.sequence};
+  r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
+ };
  return Object.freeze({
   async claimExecutor(){return mutate(r=>{check(r.executor===null,'executor already held');r.executor=executorId;return true})},
-  async releaseExecutor(){return mutate(r=>{own(r);check(pending(r).length===0,'unresolved mutation');r.executor=null;return true})},
-  async reserveCall(e){exactOp(e);return mutate(r=>{own(r);
-   const p=e.port,l=e.lane,c=plan.ports[p].unitCaps;
-   if(isMutationPort(p))check(!r.mutations[e.operationId]&&!r.mutationReservations[e.operationId],'duplicate or previously reserved durable mutation');
-   check(r.counts[l]<plan.lanes[l]&&r.calls[p]<plan.ports[p].maxCalls,'durable operation budget exhausted');
-   for(const k of resources)check(r.units[k][l]+c[k]<=plan.units[k][l],'durable unit budget exhausted: '+k);
-   r.counts[l]++;r.calls[p]++;for(const k of resources)r.units[k][l]+=c[k];
-   r.sequence++;r.lastReservation={sequence:r.sequence,operationId:e.operationId,port:p,lane:l,phase:e.phase};
-   if(isMutationPort(p))r.mutationReservations[e.operationId]=copy(r.lastReservation);
-   return {transaction:id,operationId:e.operationId,sequence:r.sequence,persisted:true,unitCaps:copy(c)};
-  })},
-  async reserve(e){exactOp(e);check(e.state==='INTENT','invalid intent state');return mutate(r=>{own(r);
-   check(!r.mutations[e.operationId]&&pending(r).length===0,'duplicate or unresolved durable mutation');
-   const reserved=r.mutationReservations[e.operationId];
-   check(reserved?.operationId===e.operationId&&reserved.port===e.port&&reserved.phase===e.phase&&reserved.lane===e.lane,'operation lacks durable call reservation');
-   const entry={transaction:id,operationId:e.operationId,port:e.port,phase:e.phase,lane:e.lane,state:'INTENT',sequence:reserved.sequence};
-   r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
-  })},
+  async releaseExecutor(){return mutate(r=>{own(r);check(pending(r).length===0&&Object.keys(r.mutationReservations).every(k=>Object.hasOwn(r.mutations,k)),'unresolved mutation or orphan reservation');r.executor=null;return true})},
+  async reserveCall(e){exactOp(e);return mutate(r=>{own(r);return charge(r,e)})},
+  async reserve(e){exactOp(e);check(e.state==='INTENT','invalid intent state');return mutate(r=>{own(r);return intent(r,e)})},
+  async reserveMutation(e){exactOp(e);check(e.state==='INTENT'&&isMutationPort(e.port),'invalid atomic mutation intent');
+   return mutate(r=>{own(r);check(!r.mutations[e.operationId]&&pending(r).length===0,'duplicate or unresolved durable mutation');
+    // A legacy reservation without INTENT never reached the provider. Resume only its exact identity and already charged allocation.
+    const existing=r.mutationReservations[e.operationId];
+    const ticket=existing?{transaction:id,operationId:e.operationId,sequence:existing.sequence,persisted:true,unitCaps:copy(plan.ports[e.port].unitCaps)}:charge(r,e);
+    return {...ticket,...intent(r,e)};
+   })},
   async pending({transaction:tx}){check(tx===id,'foreign pending request');const s=await read();own(s.record);return copy(pending(s.record))},
   async finish(e){exactOp(e);check((e.state==='VERIFIED'&&e.outcome==='APPLIED')||(e.state==='RECONCILED'&&['APPLIED','NOT_APPLIED'].includes(e.outcome)),'invalid settlement');
    return mutate(r=>{own(r);const p=r.mutations[e.operationId];

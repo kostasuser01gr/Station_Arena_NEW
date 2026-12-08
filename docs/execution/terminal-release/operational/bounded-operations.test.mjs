@@ -84,3 +84,12 @@ test('changed immutable resource scope or budget cannot reach an adapter',async(
  await assert.rejects(x.port.observe({...tx,budget:{...tx.budget,d1RowsRead:100}}),/scope changed/);
  assert.equal(touches,0);
 });
+
+test('actual bounded mutation path uses single atomic reservation before provider contact',async()=>{
+ const entries=new Map();let sends=0,atomic=0;
+ const journal={reserveCall:async()=>assert.fail('separate reservation'),reserve:async()=>assert.fail('separate intent'),pending:async()=>[],finish:async e=>({...e,persisted:true}),reserveMutation:async e=>{atomic++;entries.set(e.operationId,e);return {...e,persisted:true,accepted:true,unitCaps:Object.fromEntries(Object.keys(plan.units).map(k=>[k,1]))}}};
+ const port=Object.fromEntries(boundedPortNames.map(k=>[k,async(t,...args)=>{assert.equal(entries.get(args.at(-1).operationId)?.state,'INTENT');args.at(-1).account('cloudflareApi');sends++;return {ok:true}}]));
+ const x=makeBoundedOperations({transaction:tx,plan,port,journal,verifyMutation:async op=>({...op,independent:true,settled:true,outcome:'APPLIED'}),reconcilePending:assert.fail,clock:()=>1000});
+ await x.port.stageWorker(tx);assert.equal(sends,1);assert.equal(atomic,1);
+ await assert.rejects(x.port.stageWorker(tx),/duplicate/);assert.equal(sends,1);
+});

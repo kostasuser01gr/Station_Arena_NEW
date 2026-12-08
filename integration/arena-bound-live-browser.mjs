@@ -48,10 +48,10 @@ async function enroll(i){
   const pageResponse=await p.goto(origin,{waitUntil:'domcontentloaded'});
   assert.equal(new URL(pageResponse.url()).origin,origin);
   await p.locator('#entry-language').selectOption('el');
-  await p.locator('#player-name').fill('Synthetic Arena 4C2AE0 '+String(i+1));
+  await p.locator('#player-name').fill('Synthetic Arena Probe '+String.fromCharCode(65+i));
   const pending=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/login'&&r.request().method()==='POST');
   await button(p,'Δημιουργία νέου προφίλ').click();
-  const response=await pending;assert.equal(response.status(),200);
+  const response=await pending;assert.equal(response.status(),200,'synthetic registration failed: '+response.status());
   own.id=(await response.json()).profile.id;
   assert(own.id && (await c.cookies(origin)).length,'expected isolated profile session');
   await p.locator('.app-shell').waitFor();

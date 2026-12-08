@@ -7,7 +7,7 @@ export async function uploadExactAssetBuckets({transaction:t,target,files,expect
  const jwt=/^[A-Za-z0-9_-]{1,2048}\.[A-Za-z0-9_-]{1,8192}\.[A-Za-z0-9_-]{1,2048}$/;
  const aud=/^station-arena-isolated-[a-f0-9]{6,16}$/;
  const phase=new Set(['D1_BOUND','INGRESS_DISABLED','ROLLBACK_VERIFIED']);
- check(t?.owner==='DOT'&&t?.mode==='PROVIDER'&&t.attempts===1&&phase.has(t.phase)&&
+ check(t?.owner==='CHATGPT'&&t?.mode==='PROVIDER'&&t.attempts===1&&phase.has(t.phase)&&
   typeof t.id==='string'&&/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/.test(t.id)&&t.workerId===target?.workerId&&
   aud.test(target?.name??'')&&target.name===t.intent?.workerName&&hex.test(target.workerId??'')&&
   hex.test(target.accountId??'')&&target.accountId===t.production?.accountId&&t.workerId!==t.production?.workerId&&

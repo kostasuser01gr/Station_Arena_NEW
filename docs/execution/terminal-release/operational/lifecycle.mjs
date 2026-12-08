@@ -30,7 +30,7 @@ export const regressionNames=Object.freeze(['expiredLegacyRematch','withdrawnRou
 const flags=(o,n)=>n.every(k=>o?.[k]===true);
 
 export function inspectAuthorization(p,now){
- check(tx.test(p?.id??'')&&p.owner==='DOT'&&typeof p.ownerApproval==='string'&&p.ownerApproval.length>0&&
+ check(tx.test(p?.id??'')&&p.owner==='CHATGPT'&&typeof p.ownerApproval==='string'&&p.ownerApproval.length>0&&
   p.phase==='AUTHORIZED'&&p.attempts===0&&p.authorizedTransactions===1&&p.maxAdditionalEur===0&&p.residualCleanupRiskAccepted===true&&p.exposureTargetMs===1200000,'not the unconsumed owner-authorized transaction');
  check(exactTime(now)&&exactTime(p.authorizedUntil)&&exactTime(p.cleanupDeadline)&&
   now+900000<=Math.min(p.authorizedUntil,p.cleanupDeadline),'expired or insufficient authorization window');

@@ -1,5 +1,7 @@
 # Two-phase admission and no circular prerequisites
 
+Controller ownership transfer: the owner has superseded DOT with CHATGPT for the existing unconsumed transaction. All references to DOT as an active controller below describe the same controller role now assigned to CHATGPT. The former owner value is rejected before claim or asset upload. Historical evidence is not rewritten. This change is not a grant, runtime adapter, quota admission, or provider acceptance.
+
 This layer separates analytics capability and authorization from evidence that
 can only exist after isolated resource creation. Final production acceptance
 still requires exact measured DO request/duration series and verified cleanup.

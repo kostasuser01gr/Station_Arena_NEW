@@ -5,12 +5,12 @@ import {resolve,extname} from 'node:path';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
 import {frozenV2ServedAssets} from './provider-readback.mjs';
 const a=x=>x.repeat(32);
-const t={owner:'DOT',mode:'PROVIDER',attempts:1,phase:'D1_BOUND',id:'SA-V2-LIVE-FIXTURE-ABC123',revision:'test-only',
+const t={owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'D1_BOUND',id:'SA-V2-LIVE-FIXTURE-ABC123',revision:'test-only',
  workerId:a('a'),production:{accountId:a('b'),workerId:a('c')},intent:{
  workerName:'station-arena-isolated-567abc',transactionTag:'sa-v2-live-fixture-abc123'},cleanupDeadline:99000,authorizedUntil:99000};
 const target={name:t.intent.workerName,accountId:t.production.accountId,workerId:t.workerId};
 test('upload binding rejects an unclaimed, wrong, or production worker before any connector call',async()=>{
- for(const bad of [{phase:'AUTHORIZED'},{workerId:t.production.workerId},{attempts:0}]){
+ for(const bad of [{phase:'AUTHORIZED'},{owner:'DOT'},{workerId:t.production.workerId},{attempts:0}]){
   await assert.rejects(uploadExactAssetBuckets({transaction:{...t,...bad},target,files:Array(9).fill({}),expectedDigests:frozenV2ServedAssets,request:assert.fail,fetchAsset:assert.fail,readOwner:assert.fail,clock:()=>1}),/not the claimed/);
  }
 });

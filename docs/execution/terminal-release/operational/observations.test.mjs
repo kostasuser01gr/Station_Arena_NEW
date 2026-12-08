@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {bindHostedBrowserReceipt,collectScopedTelemetry,canonicalBrowserBudget,validateCollectionReceipt,inspectCollectionPlan} from './observations.mjs';
+import {bindHostedBrowserReceipt,collectScopedTelemetry,canonicalBrowserBudget,validateCollectionReceipt,inspectCollectionPlan,reconcileBrowserBudgetReceipt} from './observations.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const h=c=>c.repeat(32);
 const uid=c=>[8,4,4,4,12].map(n=>c.repeat(n)).join('-');
@@ -89,4 +89,14 @@ test('hung read is bounded and signals cancellation; no extra attempt or provide
  const t={...transaction,quota:{collectionPlan:{...transaction.quota.collectionPlan,maxReadMs:10}}};
  await assert.rejects(collect({transaction:t,graphql:(_r,{signal})=>{calls++;signals.push(signal);return new Promise(()=>{});}}),/telemetry read timeout/);
  assert.equal(calls,2);assert.ok(signals.every(s=>s.aborted));
+});
+
+test('signed WebSocket receipt reconciles each direction and every client; altered counters fail',()=>{
+ const plan={aggregate:2800,setup:100,sustain:100,verification:100,nonBrowser:100,reserve:100,websocket:{connections:30,inbound:25,outbound:25,perClientConnections:2,perClientInbound:2,perClientOutbound:2}};
+ const digest=canonicalBrowserBudget(plan),clients=Object.fromEntries(Array.from({length:25},(_,i)=>['client'+i,{connections:1,inbound:1,outbound:1}]));
+ const receipt={aggregate:2800,nonBrowser:100,reserve:100,browser:300,allocation:{setup:100,sustain:100,verification:100},admitted:{setup:25,sustain:0,verification:0},failed:false,websocket:{allocation:plan.websocket,admitted:{connections:25,inbound:25,outbound:25},clients}};
+ assert.equal(reconcileBrowserBudgetReceipt(plan,receipt,digest),digest);
+ const forged=structuredClone(receipt);forged.websocket.clients.client0.outbound=0;
+ assert.throws(()=>reconcileBrowserBudgetReceipt(plan,forged,digest),/WebSocket receipt counter differs/);
+ const missing=structuredClone(receipt);delete missing.websocket;assert.throws(()=>reconcileBrowserBudgetReceipt(plan,missing,digest),/WebSocket receipt allocation differs/);
 });

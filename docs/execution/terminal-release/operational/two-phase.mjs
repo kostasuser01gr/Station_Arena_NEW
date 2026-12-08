@@ -1,6 +1,7 @@
 import {createCipheriv,createDecipheriv,createPublicKey,createHash,diffieHellman,generateKeyPairSync,hkdfSync,randomBytes,sign,verify} from 'node:crypto';
 import {permitBytes} from '../transport/admission.mjs';
 import {canonicalBrowserBudget} from './observations.mjs';
+import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 
 const REPO=1483780054, ACTOR=75499796, CAP_MS=20*60_000, HOLD_MS=600_000;
 const readyMaxAge=5*60_000, label='station-arena/v2/two-phase/v1';
@@ -62,6 +63,7 @@ function prepare({run,transaction,controllerKey,nowMs},live){
   resourceScope(body.staging,body.production);release(body.release);
   if(live){
    check(body.purpose===livePurpose&&resourceAccountMatch(body.staging,body.production)&&receipt.expires-clock>=800000,'live purpose, account or duration mismatch');
+   inspectWebSocketBudget(body.staging.browserBudget?.websocket);
    const handle=Object.freeze(Object.create(null));
    liveGrants.set(handle,{...body,expiresMs:receipt.expires});
    used=true;return handle;
@@ -104,6 +106,7 @@ export async function makeAdmission({ready,control,key,observeRun,observeStage,r
  if(live){
   browserBudgetDigest=canonicalBrowserBudget(plan.browserBudget);
   check(canonicalBrowserBudget(stage.staging.browserBudget)===browserBudgetDigest,'signed browser budget differs from canonical allocation');
+  inspectWebSocketBudget(plan.browserBudget?.websocket);
  }
  const readyHash=hash(ready), claim={state:'CLAIMED',run:control.run,readyHash,revision:plan.revision,
   expires:control.deadlineMs,scopeHash:hash({staging:stage.staging,production:stage.production}),ownerApproval:plan.ownerApproval,...(live?{browserBudgetDigest}:{})};

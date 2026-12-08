@@ -12,7 +12,7 @@ const now=Date.now, mode='LIVE_ISOLATED_V2';
 const tx='SA-V2-LIVE-FIXED-TEST-012345';
 const run={repositoryId:1483780054,actorId:75499796,event:'push',attempt:1,runId:291,workflowId:318,ref:'refs/heads/candidate/constitutional-v2-20261208',head:'c'.repeat(40),workflowPath:LIVE_WORKFLOW};
 const release={appSource:'d'.repeat(40),behaviorDigest:'a'.repeat(64),managedZip:'b'.repeat(64),rollbackZip:'c'.repeat(64),assetDigest:'d'.repeat(64)};
-const staging={browserBudget:{aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450},origin:'https://station-arena-isolated-123456.kostasfoskolakis19.workers.dev',accountId:'a'.repeat(32),workerId:'1'.repeat(32),doId:'2'.repeat(32),d1Id:'10000000-0000-4000-8000-000000000001',versionId:'50000000-0000-4000-8000-000000000001',deploymentId:'60000000-0000-4000-8000-000000000001'};
+const staging={browserBudget:{aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450,websocket:{connections:100,inbound:1000,outbound:1000,perClientConnections:4,perClientInbound:40,perClientOutbound:40}},origin:'https://station-arena-isolated-123456.kostasfoskolakis19.workers.dev',accountId:'a'.repeat(32),workerId:'1'.repeat(32),doId:'2'.repeat(32),d1Id:'10000000-0000-4000-8000-000000000001',versionId:'50000000-0000-4000-8000-000000000001',deploymentId:'60000000-0000-4000-8000-000000000001'};
 const production={accountId:'a'.repeat(32),workerId:'3'.repeat(32),doId:'4'.repeat(32),d1Id:'20000000-0000-4000-8000-000000000001'};
 function setup(){
  const key=makeControllerKey(),runner=prepareLiveRunner({run,transaction:tx,controllerKey:key.publicKey,nowMs:now()}),deadlineMs=now()+880000;
@@ -65,5 +65,12 @@ test('missing or altered signed stage allocation is rejected before the handoff 
  const {browserBudget,...withoutBudget}=stage.staging;
  await assert.rejects(makeAdmission({...x.args,observeStage:async()=>({...stage,staging:withoutBudget})}),/canonical browser budget/);
  await assert.rejects(makeAdmission({...x.args,observeStage:async()=>({...stage,staging:{...staging,browserBudget:{...browserBudget,setup:449}}})}),/differs from canonical/);
+ assert.equal(x.claimed(),false);
+});
+
+test('legacy HTTP-only browser budget cannot consume the live subclaim',async()=>{
+ const x=setup(),stage=await x.args.observeStage();
+ const {websocket,...legacy}=staging.browserBudget;
+ await assert.rejects(makeAdmission({...x.args,registry:{...x.args.registry,read:async()=>({...x.row,browserBudget:legacy})},observeStage:async()=>({...stage,staging:{...stage.staging,browserBudget:legacy}})}),/WebSocket message budget required/);
  assert.equal(x.claimed(),false);
 });

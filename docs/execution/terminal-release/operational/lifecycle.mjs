@@ -3,6 +3,7 @@ import {assessCapability,assessTransactionTelemetry} from './telemetry.mjs';
 import {qualifyBrowser} from '../transport/boundary.mjs';
 import {hash} from '../policy.mjs';
 import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt,inspectCollectionPlan,validateCollectionReceipt} from './observations.mjs';
+import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
@@ -50,6 +51,7 @@ export function inspectAuthorization(p,now){
   Number.isFinite(p.budget?.doGbSeconds)&&p.budget.doGbSeconds>0,'unverified bounded consumption budget');
  if(p.mode==='PROVIDER'){
   canonicalBrowserBudget(p.budget.browserBudget);
+  inspectWebSocketBudget(p.budget.browserBudget.websocket);
   check(now+900000<=inspectCollectionPlan(p).runtimeDeadlineMs,'insufficient admitted runtime window');
  }
  return true;

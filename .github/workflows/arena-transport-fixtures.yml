@@ -1,0 +1,67 @@
+name: Arena transport evidence fixtures (no provider traffic)
+on:
+  push:
+    branches: [main, 'candidate/**']
+    paths:
+      - '.github/workflows/arena-transport-fixtures.yml'
+      - 'docs/execution/terminal-release/transport/**'
+permissions:
+  contents: read
+concurrency:
+  group: arena-transport-fixtures-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Compare exact frozen application identity without building
+        run: |
+          set -euo pipefail
+          expected=8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed
+          node docs/execution/constitution.mjs --print-source-digest f9599edaf6744d18ba28ab3767c7fdde03a4e2cd | grep -Fx "$expected"
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx "$expected"
+      - name: Test release and monitoring negative controls
+        run: node --test docs/execution/terminal-release/transport/*.test.mjs
+      - name: Prepare standard direct GitHub-hosted Chrome
+        run: |
+          set -euo pipefail
+          npm --prefix "$RUNNER_TEMP/arena-transport" install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.62.1
+          command -v google-chrome
+          google-chrome --version
+          env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy curl --fail --silent --show-error --max-time 10 https://api.github.com/zen > /dev/null
+      - name: Prove genuine localhost Chromium WebSocket observations
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/arena-diagnostic-artifact"
+          export SA_CHROME_PATH="$(command -v google-chrome)"
+          export SA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/arena-transport/node_modules/playwright/index.js"
+          env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy node docs/execution/terminal-release/transport/browser-diagnostics.chromium.mjs | tee "$RUNNER_TEMP/arena-diagnostic-artifact/chromium-loopback.json"
+          env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy node docs/execution/terminal-release/transport/hosted-matrix.chromium.mjs | tee "$RUNNER_TEMP/arena-diagnostic-artifact/chromium-matrix.json"
+      - name: Force a planned assertion and preserve partial measurements
+        id: negative
+        if: always() && !cancelled()
+        continue-on-error: true
+        run: node docs/execution/terminal-release/transport/failure-fixture.mjs "$RUNNER_TEMP/arena-diagnostic-artifact/expected-failure"
+      - name: Verify the expected failure and its retained evidence
+        if: always() && !cancelled()
+        env:
+          NEGATIVE_OUTCOME: ${{ steps.negative.outcome }}
+        run: node docs/execution/terminal-release/transport/read-failure-fixture.mjs "$RUNNER_TEMP/arena-diagnostic-artifact/expected-failure" "$NEGATIVE_OUTCOME"
+      - name: Upload bounded synthetic diagnostics even when assertions fail
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-transport-synthetic-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arena-diagnostic-artifact
+          if-no-files-found: error
+          retention-days: 7
+          include-hidden-files: false

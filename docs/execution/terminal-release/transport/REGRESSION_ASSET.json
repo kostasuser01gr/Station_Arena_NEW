@@ -1,0 +1,15 @@
+{
+  "id": "REG-TRANSPORT-PARTIAL-EVIDENCE-V1",
+  "historical_incident": "../ATTEMPT_20261208.json",
+  "invariants": [
+    "A recovered logical session never rewrites physical concurrency history.",
+    "Missing provider telemetry and partial evidence cannot promote a release.",
+    "Authorization requires a separately trusted signer, exact immutable identity, independent matching provider observations and a durable one-shot claim.",
+    "The candidate checkout cannot authorize itself or select arbitrary network targets."
+  ],
+  "discovery": ".github/workflows/arena-transport-fixtures.yml",
+  "checks": ["transport.test.mjs", "browser-diagnostics.test.mjs", "browser-diagnostics.chromium.mjs", "hosted-matrix.chromium.mjs", "failure-fixture.mjs", "read-failure-fixture.mjs"],
+  "runtime_scope": "localhost_fixture_and_artifact_retention_only",
+  "install_or_deploy_permissions": "none",
+  "provider_acceptance": "not executed"
+}

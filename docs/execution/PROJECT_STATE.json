@@ -571,6 +571,8 @@
     "release_admission": "NO_GO",
     "production_unchanged": true,
     "main_unchanged": true,
-    "retired_staging": true
+    "retired_staging": true,
+    "diagnostics_asset": "docs/execution/terminal-release/transport/REGRESSION_ASSET.json",
+    "next_live_transaction": "NOT_AUTHORIZED"
   }
 }

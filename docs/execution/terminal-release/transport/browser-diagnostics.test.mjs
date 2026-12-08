@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {EventEmitter} from 'node:events';
+import {createBrowserDiagnostics,attachChromiumPage,routeChannel,reasonCategory,eventRevision} from './browser-diagnostics.mjs';
+const origin='https://isolated-fixture.example';
+const id='a'.repeat(24), route=origin.replace('https','wss')+'/api/v8/arena-lobbies/'+id+'/events';
+const physical=(key,status=101)=>({source:'physical',channel:'lobby',key,status});
+const native=(key)=>({source:'native',channel:'lobby',key});
+test('recovered logical state never replaces a failed physical concurrency window',()=>{
+ let time=0;
+ const d=createBrowserDiagnostics({clock:()=>time,maxEvents:8});
+ for(const c of d.ids)d.record(c,'handshake',physical('initial'));
+ assert.equal(d.beginWindow(),25);
+ time=100000;
+ d.record('c05','close',physical('initial'));
+ d.record('c05','recovering',{source:'runner'});
+ d.record('c05','close',{...native('other'),code:1006,reason:'x',wasClean:false});
+ time=100117;d.record('c05','handshake',physical('replacement'));
+ time=100903;
+ d.record('c05','snapshot',{source:'runner',revision:6});
+ d.record('c05','recovered',{source:'runner'});
+ time=600000;
+ const strict=d.finishWindow();
+ assert.equal(strict.strictPass,false);
+ assert.equal(strict.minimumSimultaneous,24);
+ assert.equal(strict.maxGapMs,117);
+ assert.equal(strict.interruptedClientsOrEpisodes,1);
+ assert.equal(d.summarize().logical.clients[4].logicalMaxRecoveryMs,903);
+ assert.ok(d.summarize().droppedEvents>0);
+});
+test('JWT-looking input, raw URLs, request IDs and free-form reasons cannot escape diagnostics',()=>{
+ const d=createBrowserDiagnostics();
+ const token='TOP-SECRET-INCIDENT-PARTICIPANT';
+ assert.equal(routeChannel(route,origin),'lobby');
+ assert.equal(routeChannel(route+'?auth='+token,origin),null);
+ assert.equal(routeChannel(route.replace('isolated-fixture','unrelated'),origin),null);
+ assert.equal(reasonCategory(token),'other_redacted');
+ assert.equal(eventRevision(JSON.stringify({kind:'snapshot',revision:12,authorization:token})),12);
+ assert.equal(eventRevision(JSON.stringify({kind:token,revision:12})),null);
+ assert(!d.record(token,'close',native(token)));
+ d.record('c01','open',native(token));d.record('c01','close',{...native(token),reason:token,code:1012,wasClean:true,raw:token});
+ const {events}=d.summarize(),json=JSON.stringify(events);
+ assert(!json.includes(token));assert(!json.includes(id));
+ assert.equal(events.at(-1).code,1012);assert.equal(events.at(-1).wasClean,true);assert.equal(events.at(-1).reason,'other_redacted');
+});
+test('uninterrupted handshakes pass only after 600 seconds; native frames cannot inflate physical clients',()=>{
+ let time=0;const short=createBrowserDiagnostics({clock:()=>time});
+ for(const c of short.ids)short.record(c,'handshake',physical('a'));
+ assert.equal(short.beginWindow(),25);
+ time=599999;assert.equal(short.finishWindow().strictPass,false);
+ time=0;const long=createBrowserDiagnostics({clock:()=>time});
+ for(const c of long.ids){long.record(c,'open',native('a'));long.record(c,'handshake',physical('a',403));}
+ assert.equal(long.beginWindow(),0);
+ time=600000;assert.equal(long.finishWindow().strictPass,false);
+ const all=createBrowserDiagnostics({clock:()=>time});
+ for(const c of all.ids)all.record(c,'handshake',physical('a'));
+ assert.equal(all.beginWindow(),25);time=1200001;
+ assert.equal(all.finishWindow().strictPass,true);
+});
+test('Chromium adapter fixture keeps transport and close-event metadata distinct, detaches safely',async()=>{
+ const d=createBrowserDiagnostics({clients:1});
+ class Cdp extends EventEmitter {async send(x){assert.ok(['Network.enable','Page.enable'].includes(x))}async detach(){this.detached=true;}}
+ const cdp=new Cdp(),context={newCDPSession:async()=>cdp};
+ const main={}, p=new EventEmitter();
+ p.exposeBinding=async(_name,fn)=>{p.report=fn};
+ p.addInitScript=async()=>{};
+ p.mainFrame=()=>main;
+ const close=await attachChromiumPage({context,page:p,origin,client:'c01',sink:d});
+ const key='raw-origin-request-id';
+ cdp.emit('Network.webSocketCreated',{requestId:key,url:route});
+ cdp.emit('Network.webSocketHandshakeResponseReceived',{requestId:key,response:{status:101,headers:{set_cookie:'secret'}}});
+ cdp.emit('Network.webSocketFrameReceived',{requestId:key,response:{opcode:1,payloadData:'{"kind":"snapshot","revision":4,"secret":"token"}'}});
+ assert.equal(d.beginWindow(),1);
+ p.report({frame:{}},{event:'created',channel:'lobby',key:'other-frame'});
+ p.report({frame:main},{event:'created',channel:'lobby',key:'native_key'});
+ p.report({frame:main},{event:'close',channel:'lobby',key:'native_key',code:1011,reason:'secret',wasClean:false});
+ cdp.emit('Network.webSocketClosed',{requestId:key});
+ await close();
+ const result=d.summarize(),json=JSON.stringify(result);
+ assert.equal(result.physical.minimumSimultaneous,0);
+ assert.equal(result.physical.interruptedClientsOrEpisodes,1);
+ assert.equal(result.logical.clients[0].logicalRevisionHighWatermark,null);
+ assert.equal(result.events.find(e=>e.source==='native'&&e.event==='close').code,1011);
+ for(const sample of [route,key,'native_key','secret','token','other-frame'])assert(!json.includes(sample));
+});
+
+
+test('synchronous observation callback receives only sanitized retained rows, and callback failure refuses strict proof',()=>{
+ let time=0, failed=false;const disk=[];
+ const d=createBrowserDiagnostics({clients:1,clock:()=>time,onEvent:row=>{disk.push(row);if(failed)throw Error('test disk failure');}});
+ d.record('c01','handshake',physical('fixture-key-should-not-be-saved'));
+ assert.equal(d.beginWindow(),1);
+ failed=true;time=20;d.record('c01','snapshot',{source:'runner',revision:4,raw:'fixture-secret'});
+ time=600000;
+ assert.equal(d.finishWindow().strictPass,false);
+ assert.equal(d.summarize().logical.clients[0].diagnosticCoverageLost,true);
+ const captured=JSON.stringify(disk);
+ assert(!captured.includes('fixture-key'));assert(!captured.includes('fixture-secret'));
+ assert(Object.isFrozen(disk[0]));
+});

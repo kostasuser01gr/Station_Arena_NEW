@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {writeFileSync,appendFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
+import {admit} from './admission.mjs';
+import {createBrowserDiagnostics,attachChromiumPage} from './browser-diagnostics.mjs';
+import {openEvidence} from './persist.mjs';
+import {latencyStats} from './gate.mjs';
+
+// Intentionally no CLI, stage credentials or default target. A future trusted
+// control job must supply independent provider observations and a durable claim.
+export async function collectAuthorizedBrowserEvidence({authority,chromium,executablePath,directory}){
+ assert.equal(typeof authority.waitForExpectedIngress,'function','missing independent staging ingress observer');
+ const scope=await admit(authority);
+ const origin=scope.origin, pin=authority.permit.assetDigest, now=()=>performance.now();
+ const journal=openEvidence(directory);
+ const raw=resolve(directory,'transport.ndjson');let records=0;
+ writeFileSync(raw,'',{flag:'wx',mode:0o600});
+ const diagnostics=createBrowserDiagnostics({clock:now,maxEvents:5000,onEvent(row){
+  if(++records>12000)throw Error('bounded incremental transport evidence exceeded');
+  appendFileSync(raw,JSON.stringify(row)+'\n',{flush:true});
+ }});
+ const [short]=new URL(origin).hostname.split('.');
+ assert.match(short,/^station-arena-isolated-[a-f0-9]{6,16}$/);
+ const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:authority.permit.source,driverSha:authority.run.driverSha,providerTelemetry:'NOT_AVAILABLE'};
+ let browser,outcome='INCOMPLETE',requests=0,windowOpen=false,physical=null,latency=[],logicalRecovery=[],budgetFailure=false;
+ const contexts=[],participants=[], observed=[];
+ const time=()=>Math.round(now());
+ const bounded=()=>{assert(Date.now()<scope.expiresMs-5000,'permit expired');assert(++requests<=2800,'request cap exceeded');};
+ const probe=async path=>{bounded();return fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(8000)});};
+ const allowed=new Set(['register/prepare','login','rooms/create']);
+ const button=(p,name)=>p.getByRole('button',{name,exact:true});
+ const headline=(p,name)=>p.getByRole('heading',{name,exact:true});
+ const wait=async(pred,name,ms=20000)=>{const end=now()+ms;while(now()<end){if(await pred())return;await delay(100);}throw Error(name);};
+ async function enroll(i){
+  const c=await browser.newContext({viewport:{width:1280,height:850},serviceWorkers:'block'}),clientId=diagnostics.ids[i];
+  contexts.push(c);
+  await c.route('**/*',route=>{
+   const r=route.request(),u=new URL(r.url()),p=u.pathname.replace(/^\/api\//,'');
+   if(u.origin!==origin||(!['GET','HEAD'].includes(r.method())&&!(r.method()==='POST'&&(allowed.has(p)||/^v8\/arena-lobbies\/[0-9a-f]{24}\/(adopt|join|presence|ready|rematch|round)$/.test(p)))))return route.abort();
+   try{bounded();return route.continue()}catch{return route.abort()}
+  });
+  const p=await c.newPage();await attachChromiumPage({context:c,page:p,origin,client:clientId,sink:diagnostics});
+  const data={context:c,page:p,clientId,profile:null,opened:new Set(),pushes:0};participants[i]=data;
+  p.on('websocket',socket=>{
+   const u=new URL(socket.url());if(u.origin!==origin.replace('https:','wss:')||!/^\/api\/v8\/arena-lobbies\/[a-f0-9]{24}\/events$/.test(u.pathname))return;
+   try{bounded()}catch{budgetFailure=true;}
+   socket.on('framereceived',({payload})=>{data.opened.add(socket);if(typeof payload==='string'&&payload.length<4096){try{if(JSON.parse(payload).kind==='lobby-dirty')data.pushes++;}catch{}}});socket.on('close',()=>data.opened.delete(socket));
+  });
+  p.on('pageerror',()=>journal.append('observation',{clientId,atMs:time(),category:'BROWSER_ERROR'}));
+  p.on('requestfailed',()=>journal.append('observation',{clientId,atMs:time(),category:'NETWORK_FAILURE'}));
+  const loaded=await p.goto(origin,{waitUntil:'domcontentloaded'});assert.equal(new URL(loaded.url()).origin,origin);
+  await p.locator('#entry-language').selectOption('el');
+  await p.locator('#player-name').fill('Synthetic Arena Verify '+String.fromCharCode(65+i));
+  const logged=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/login'&&r.request().method()==='POST');
+  await button(p,'Δημιουργία νέου προφίλ').click();const response=await logged;assert.equal(response.status(),200);
+  data.profile=(await response.json()).profile.id;assert(data.profile);
+  await p.locator('.app-shell').waitFor();
+  await p.getByRole('navigation',{name:'Κύρια πλοήγηση',exact:true}).getByRole('button',{name:/^Αρένα/}).click();
+  return data;
+ }
+ const status=(p,code)=>p.evaluate(async code=>{const r=await fetch('/api/v8/arena-lobbies/'+code,{cache:'no-store'});if(!r.ok)throw Error('snapshot unavailable');return r.json()},code);
+ try{
+  browser=await chromium.launch({executablePath,headless:true,args:['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE '+new URL(origin).hostname,'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  meta.browserVersion=browser.version();
+  browser.on('disconnected',()=>{if(outcome==='INCOMPLETE')journal.append('process-stop',{atMs:time(),category:'BROWSER_TERMINATED'})});
+  const ing=await authority.waitForExpectedIngress(scope);
+  assert(ing?.origin===origin&&ing.versionId===authority.permit.staging.versionId&&ing.noAliases===true&&ing.active===true,'independent ingress readback mismatch');
+  assert.equal((await probe('/api/health')).status,200);
+  const index=await probe('/');assert(index.ok);
+  const entry=(await index.text()).match(/src="(\/assets\/index-[A-Za-z0-9_-]+\.js)"/)?.[1];assert(entry);
+  const asset=await probe(entry);assert(asset.ok);assert.equal(createHash('sha256').update(Buffer.from(await asset.arrayBuffer())).digest('hex'),pin);
+  const owner=await enroll(0),p=owner.page;
+  await button(p,'Νέο δωμάτιο').click();await p.locator('.room-code').waitFor();
+  const code=(await p.locator('.room-code').textContent()).trim();assert.match(code,/^[a-f0-9]{24}$/);
+  await button(p,'Μόνιμο δωμάτιο').click();await headline(p,'Δωμάτιο '+code).waitFor();await wait(()=>owner.opened.size,'first genuine lobby socket required');
+  for(let i=1;i<25;i+=5)await Promise.all(Array.from({length:Math.min(5,25-i)},(_,n)=>i+n).map(async index=>{
+   const x=await enroll(index),page=x.page;
+   await page.getByLabel('Κωδικός μόνιμου δωματίου',{exact:true}).fill(code);
+   await button(page,'Άνοιγμα δωματίου').click();await headline(page,'Δωμάτιο '+code).waitFor();
+   await button(page,'Είσοδος στο δωμάτιο').click();await wait(()=>x.opened.size,'participant WebSocket required');
+  }));
+  assert.equal(new Set(participants.map(x=>x.profile)).size,25);
+  const peer=participants[24], old=[...peer.opened];
+  diagnostics.record(peer.clientId,'recovering',{source:'runner'});const recovering=now();
+  await peer.context.setOffline(true);await delay(1600);await peer.context.setOffline(false);
+  await wait(()=>[...peer.opened].some(s=>!old.includes(s)),'expected reconnect timeout');
+  const current=await status(peer.page,code);assert.equal(current.code,code);
+  const me=await peer.page.evaluate(async()=>{const r=await fetch('/api/me',{cache:'no-store'});return (await r.json()).profile.id;});assert.equal(me,peer.profile);
+  diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:current.revision});diagnostics.record(peer.clientId,'recovered',{source:'runner'});
+  logicalRecovery=[{clientId:peer.clientId,durationMs:Math.round(now()-recovering),exactState:true}];
+  for(let i=0;i<25;i+=5)await Promise.all(participants.slice(i,i+5).map(async x=>{await button(x.page,'Είμαι έτοιμος/η').click();await button(x.page,'Έχεις δηλώσει ετοιμότητα').waitFor();}));
+  await button(p,'Έναρξη αγώνα').click();await button(p,'Άνοιγμα γύρου').waitFor();
+  const counts=participants.map(x=>x.pushes);
+  const trigger=now();
+  const samples=participants.map(x=>headline(x.page,'Γύρος 1').waitFor({timeout:7500}).then(()=>{
+   const ms=Math.round(now()-trigger),sample={clientId:x.clientId,ms};latency.push(sample);journal.append('latency',{...sample,atMs:time()});
+  }));
+  await Promise.all([button(p,'Άνοιγμα γύρου').click(),...samples]);
+  assert.equal(latency.length,25);
+  assert(latencyStats(latency.map(x=>x.ms)).p95Ms<=2000,'initial browser synchronization exceeded p95');
+  assert(participants.slice(1).every((x,i)=>x.pushes>counts[i+1]),'expected invalidation frames not observed');
+  await wait(()=>diagnostics.summarize().logical.clients.every(x=>x.verifiedHandshakes>=1),'independent handshake observations incomplete',5000);
+  const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;journal.append('sustain-start',{atMs:time()});
+  while(now()-begin<600000){
+   assert(Date.now()<scope.expiresMs-5000,'permit expired');
+   assert(!budgetFailure,'browser WebSocket admission exceeded budget');
+   const info=diagnostics.summarize().physical;observed.push({atMs:Math.round(now()-begin),minimum:info.minimumSimultaneous});
+   assert.equal(info.minimumSimultaneous,25,'physical continuity lost');
+   assert.equal(info.saturated,false,'capture coverage lost');
+   await delay(Math.min(500,Math.max(0,600000-(now()-begin))));
+  }
+  physical=diagnostics.finishWindow();windowOpen=false;assert(physical.strictPass,'strict physical continuity not verified');
+  const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
+  assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
+  outcome='PASS';
+ }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw error;}
+ finally{
+  if(windowOpen)physical=diagnostics.finishWindow();
+  const diagnostic=diagnostics.summarize();
+  writeFileSync(resolve(directory,'browser.json'),JSON.stringify({meta,outcome,physical,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic},null,2),{mode:0o600,flush:true});
+  journal.finish(outcome);
+  await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
+ }
+ return {browserScenario:'PASS',physical,logicalRecovery,latency,providerAdmission:'NOT_EVALUATED'};
+}

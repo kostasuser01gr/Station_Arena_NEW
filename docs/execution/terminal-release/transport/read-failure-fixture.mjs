@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const path=process.argv[2], outcome=process.argv[3];
+assert.equal(outcome,'failure','the negative control did not actually fail');
+const summary=JSON.parse(readFileSync(resolve(path,'summary.json'),'utf8'));
+const records=readFileSync(resolve(path,'timeline.ndjson'),'utf8').trim().split('\n').map(JSON.parse);
+assert.equal(summary.status,'FIXTURE_EXPECTED_FAILURE');
+assert.deepEqual(summary.latency,{n:2,p50Ms:223,p95Ms:245,p99Ms:245,maxMs:245});
+assert.equal(records.length,4);assert.equal(records.at(-1).type,'assertion-failed');
+console.log(JSON.stringify({retainedAfterIntentionalFailure:true,exactSamples:summary.latency}));

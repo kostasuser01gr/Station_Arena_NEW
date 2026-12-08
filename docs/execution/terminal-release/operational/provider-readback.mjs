@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {frozenV2,serializeV2StagingUpload,verifyUploadScope} from './staging-upload.mjs';
 import {productionSmoke} from '../../../../scripts/production-smoke.mjs';
+import {readCloudflareInventory} from './provider-inventory.mjs';
 
 const workerId=/^[a-f0-9]{32}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -118,4 +119,190 @@ export async function readProductionParity({expected,readProvider,fetcher,source
  // Bracket HTTP observation with provider state: a mid-smoke release switch cannot certify parity.
  const after=await readProvider(expected);
  return verifyProductionReadback({expected,readback:after,http:{origin,smoke,assetDigests},source,fingerprint});
+}
+
+// Existing Core history scope, not a fingerprint of all database contents.
+// The fence itself is excluded because its epoch is intentionally advanced.
+const historyTables=['rooms','members','room_rounds','attempts','room_events','arena_lobbies','arena_lobby_members','arena_lobby_presence','arena_matches','arena_match_round_lifecycle','arena_match_operations','arena_match_round_operations'];
+const workerUploadPhase={D1_BOUND:'managed',INGRESS_DISABLED:'rollback',ROLLBACK_VERIFIED:'forward'};
+const scopeId=/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/;
+const fixedRole=tag=>tag==='rollback'?'rollback':'managed';
+const canonicalRow=row=>JSON.stringify(Object.fromEntries(Object.keys(row).sort().map(k=>[k,row[k]])));
+
+// GET /workers/scripts/{name} returns the raw multipart entity through the
+// existing authenticated connector, not a JSON metadata or source hash field.
+export async function readDownloadedModuleHash(raw){
+ const s=typeof raw==='string'?raw:raw instanceof Uint8Array?new TextDecoder('utf-8',{fatal:true}).decode(raw):null;
+ check(s&&s.length<=2_000_000,'invalid module download');
+ const m=s.match(/^--([A-Za-z0-9_.-]{1,70})\r\n/);
+ check(m,'unsupported provider module multipart envelope');
+ const form=await new Response(s,{headers:{'content-type':'multipart/form-data; boundary='+m[1]}}).formData();
+ const entries=[...form.entries()];
+ check(entries.length===1&&entries[0][0]==='index.js','unexpected downloaded module inventory');
+ const v=entries[0][1],bytes=typeof v==='string'?Buffer.from(v):Buffer.from(await v.arrayBuffer());
+ return hash(bytes);
+}
+
+// Direct Cloudflare REST operations for the existing three lifecycle ports.
+// The caller supplies the existing authenticated request transport. There
+// are no credentials, retries, production mutation paths or synthetic
+// acceptance flags in this implementation.
+export function bindStagingProviderOperations({request,clock=Date.now}){
+ check(typeof request==='function'&&typeof clock==='function','authenticated provider request unavailable');
+ const names=new Set(['uploadWorker','fence','releaseFence']);
+ const usage=new Map();
+ function guard(t,c){
+  const n=t?.intent,pr=t?.production;
+  check(scopeId.test(t?.id??'')&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&t.release?.appSource===frozenV2.source&&
+   workerId.test(pr?.accountId??'')&&workerId.test(pr?.workerId??'')&&uuid.test(pr?.d1Id??'')&&workerId.test(pr?.doId??'')&&
+   workerId.test(t.workerId??'')&&uuid.test(t.d1Id??'')&&t.workerId!==pr.workerId&&t.d1Id!==pr.d1Id&&
+   /^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&n.d1Name==='station-arena-synthetic-'+n.workerName.split('-').at(-1)&&
+   n.transactionTag===t.id.toLowerCase()&&n.origin==='https://'+n.workerName+'.kostasfoskolakis19.workers.dev'&&
+   Number.isSafeInteger(t.startedAt)&&Number.isSafeInteger(t.cleanupDeadline)&&Number.isSafeInteger(t.authorizedUntil)&&
+   Number.isSafeInteger(c?.deadlineMs)&&clock()<Math.min(c.deadlineMs,t.cleanupDeadline,t.authorizedUntil)&&
+   typeof c.account==='function'&&!c.signal?.aborted,'unclaimed, foreign or expired provider operation');
+  return '/accounts/'+pr.accountId;
+ }
+ const script=t=>'/workers/scripts/'+t.intent.workerName;
+ const versionTag=(t,tag)=>'sa-v2-'+t.intent.workerName.split('-').at(-1)+'-'+tag;
+ async function send(t,c,method,path,body){
+  const a=guard(t,c);c.account('cloudflareApi');
+  return request({method,path:a+path,...(body===undefined?{}:{body})},c);
+ }
+ async function closed(t,c,{initial=false}={}){
+  guard(t,c);
+  const x=await readCloudflareInventory({accountId:t.production.accountId,request,readActive:false,operationContext:c});
+  const w=x.workers.filter(v=>v.name===t.intent.workerName),d=x.d1.filter(v=>v.name===t.intent.d1Name),o=x.objects.filter(v=>v.script===t.intent.workerName);
+  check(x.completeInventory===true&&w.length===1&&d.length===1&&w[0].id===t.workerId&&d[0].uuid===t.d1Id&&
+   w[0].tags?.includes(t.intent.transactionTag)&&Date.parse(w[0].created_on)>=t.startedAt&&Date.parse(d[0].created_at)>=t.startedAt&&
+   w[0].subdomain?.enabled===false&&w[0].subdomain?.previews_enabled===false&&x.domains.every(v=>v.service!==t.intent.workerName)&&
+   x.workers.some(v=>v.id===t.production.workerId)&&x.d1.some(v=>v.uuid===t.production.d1Id)&&x.objects.some(v=>v.id===t.production.doId),
+   'independent closed staging inventory differs');
+  const ingress=await send(t,c,'GET',script(t)+'/subdomain');
+  check(ingress?.success===true&&ingress.result?.enabled===false&&ingress.result?.previews_enabled===false,'provider ingress is not closed');
+  if(initial){check(o.length===0&&w[0].deployed_on===null,'unsafe repeated initialization');return {doId:null};}
+  check(o.length===1&&o[0].class===klass&&o[0].use_sqlite===true&&workerId.test(o[0].id??'')&&o[0].id!==t.production.doId&&(!t.doId||t.doId===o[0].id),'isolated SQLite namespace differs');
+  return {doId:o[0].id};
+ }
+ async function active(t,c,tag,expectedVersion){
+  const {doId}=await closed(t,c);
+  const d=await send(t,c,'GET',script(t)+'/deployments');
+  const a=d?.result?.deployments?.[0],v=a?.versions;
+  check(d?.success===true&&uuid.test(a?.id??'')&&Array.isArray(v)&&v.length===1&&v[0].percentage===100&&uuid.test(v[0].version_id??'')&&(!expectedVersion||v[0].version_id===expectedVersion),'exact active deployment not observed');
+  const id=v[0].version_id,raw=await send(t,c,'GET',script(t)+'/versions/'+id);
+  check(raw?.success===true&&raw.result?.id===id&&raw.result.annotations?.['workers/tag']===versionTag(t,tag),'active version tag differs');
+  exactBindings(raw.result.resources?.bindings,{name:t.intent.workerName,d1Id:t.d1Id,doId});
+  const moduleHash=await readDownloadedModuleHash(await send(t,c,'GET',script(t)));
+  check(moduleHash===frozenV2[fixedRole(tag)],'active module bytes differ from frozen release');
+  // A second deployment read brackets the content observation.
+  const after=await send(t,c,'GET',script(t)+'/deployments'),z=after?.result?.deployments?.[0];
+  check(after?.success===true&&z?.id===a.id&&z.versions?.length===1&&z.versions[0].version_id===id&&z.versions[0].percentage===100,'staging deployment changed during module readback');
+  return {versionId:id,deploymentId:a.id,doId,moduleHash};
+ }
+ const validRows=r=>Number.isSafeInteger(r)&&r>=0;
+ async function query(t,c,sql,{write=false}={}){
+  guard(t,c);
+  check(Number.isFinite(t.budget?.d1RowsRead)&&t.budget.d1RowsRead>0&&Number.isFinite(t.budget?.d1RowsWritten)&&t.budget.d1RowsWritten>0,'D1 row budgets are not admitted');
+  c.account('d1Operations');
+  const x=await send(t,c,'POST','/d1/database/'+t.d1Id+'/query',{sql});
+  const rows=x?.result;
+  check(x?.success===true&&Array.isArray(rows)&&rows.length===1&&rows[0].success===true&&Array.isArray(rows[0].results)&&
+   rows[0].meta?.served_by_primary===true&&validRows(rows[0].meta.rows_read)&&validRows(rows[0].meta.rows_written)&&
+   (write||rows[0].meta.rows_written===0),'unverified primary D1 query receipt');
+  const m=rows[0].meta,used=usage.get(t.id)??{rowsRead:0,rowsWritten:0};
+  used.rowsRead+=m.rows_read;used.rowsWritten+=m.rows_written;usage.set(t.id,used);
+  check(used.rowsRead<=t.budget.d1RowsRead&&used.rowsWritten<=t.budget.d1RowsWritten,'observed direct D1 row usage exceeded admitted limit');
+  return rows[0];
+ }
+ const fenceState=async(t,c)=>{
+  const r=await query(t,c,'SELECT frozen,epoch FROM arena_write_fence WHERE singleton=1');
+  check(r.results.length===1&&[0,1].includes(r.results[0].frozen)&&validRows(r.results[0].epoch),'exact fence state unavailable');
+  return r.results[0];
+ };
+ const history=async(t,c)=>{
+  const all={};
+  for(const name of historyTables){
+   const r=await query(t,c,'SELECT * FROM '+name+' LIMIT 1001');
+   check(r.results.length<=1000,'bounded synthetic history snapshot incomplete');
+   all[name]=r.results.map(canonicalRow).sort();
+  }
+  return hash(Buffer.from(JSON.stringify(all)));
+ };
+ async function uploadWorker(t,target,upload,c){
+  guard(t,c);
+  const tag=workerUploadPhase[t.phase],role=fixedRole(tag);
+  check(tag&&target?.name===t.intent.workerName&&target.accountId===t.production.accountId&&target.workerId===t.workerId&&target.d1Id===t.d1Id&&
+   upload?.method==='PUT'&&upload.pathSuffix===script(t)&&upload.body instanceof FormData,'unrecognized staging upload');
+  const fields=[...upload.body.keys()].sort();
+  check(fields.join(',')==='index.js,metadata','unexpected upload parts');
+  const part=upload.body.get('metadata'),module=upload.body.get('index.js');
+  check(part&&module&&typeof part.text==='function'&&typeof module.arrayBuffer==='function','upload parts unavailable');
+  const m=JSON.parse(await part.text()),bytes=Buffer.from(await module.arrayBuffer());
+  check(hash(bytes)===frozenV2[role]&&m.main_module==='index.js'&&m.compatibility_date==='2026-07-30'&&m.annotations?.['workers/tag']===versionTag(t,tag)&&
+   Object.keys(m).sort().join(',')===['annotations','assets','bindings','compatibility_date','main_module',...(tag==='managed'?['migrations']:[])].sort().join(',')&&
+   typeof m.assets?.jwt==='string'&&m.assets.jwt.length>0&&m.assets.config?.html_handling==='none'&&m.assets.config?.not_found_handling==='single-page-application'&&m.assets.config?.run_worker_first===true&&
+   hash(Buffer.from(m.assets.config?._headers??''))===frozenV2.headers&&Array.isArray(m.bindings)&&m.bindings.length===4,'immutable upload contents differ');
+  const binding=(name)=>m.bindings.find(b=>b.name===name);
+  check(binding('DB')?.database_id===t.d1Id&&binding('DB')?.type==='d1'&&binding('ROOM_EVENTS')?.type==='durable_object_namespace'&&
+   binding('ROOM_EVENTS')?.class_name===klass&&Object.keys(binding('ROOM_EVENTS')).sort().join(',')==='class_name,name,type'&&
+   binding('ASSETS')?.type==='assets'&&binding('SA_ARENA_MODEL')?.type==='plain_text'&&binding('SA_ARENA_MODEL')?.text==='1','upload bindings differ');
+  if(tag==='managed'){
+   check(JSON.stringify(m.migrations)===JSON.stringify({new_tag:migrationTag,new_sqlite_classes:[klass]}),'unexpected initial migration');
+   await closed(t,c,{initial:true});
+  }else{
+   const before=await active(t,c,tag==='rollback'?'managed':'rollback',tag==='rollback'?t.managedVersion:t.rollbackVersion);
+   check(before.doId===t.doId&&before.versionId===target.versionId,'switch baseline differs');
+   const f=await fenceState(t,c);check(f.frozen===1&&f.epoch===1,'switch fence is not closed');
+  }
+  // Explicitly preserve the original isolated ownership tag on the full PUT.
+  const body=new FormData();
+  body.append('metadata',new Blob([JSON.stringify({...m,tags:[t.intent.transactionTag]})],{type:'application/json'}),'metadata.json');
+  body.append('index.js',new Blob([bytes],{type:'application/javascript+module'}),'index.js');
+  const accepted=await send(t,c,'PUT',script(t),body);
+  check(accepted?.success===true,'provider did not acknowledge Worker upload');
+  const observed=await active(t,c,tag);
+  check(tag==='managed'||observed.versionId!==target.versionId,'Worker switch did not change version');
+  return observed;
+ }
+ async function fence(t,target,c){
+  check(t?.phase==='INGRESS_DISABLED'&&target?.name===t.intent.workerName&&target.workerId===t.workerId&&target.d1Id===t.d1Id&&target.doId===t.doId,'wrong fence phase or target');
+  await active(t,c,'managed',t.managedVersion);
+  const old=await fenceState(t,c);check(old.frozen===0&&old.epoch===0,'initial fence epoch differs');
+  const r=await query(t,c,'UPDATE arena_write_fence SET frozen=1,epoch=epoch+1 WHERE singleton=1 AND frozen=0 AND epoch=0 RETURNING epoch',{write:true});
+  check(r.results.length===1&&r.results[0].epoch===1&&r.meta.changes===1,'conditional freeze not acknowledged');
+  const state=await fenceState(t,c);check(state.frozen===1&&state.epoch===1,'freeze primary readback differs');
+  return {verified:true,epoch:1,historyDigest:await history(t,c)};
+ }
+ async function releaseFence(t,restored,c){
+  check(t?.phase==='ROLLBACK_VERIFIED'&&digest.test(t.rollbackStateHash??'')&&restored?.historyDigest===t.rollbackStateHash&&uuid.test(restored.versionId??''),'wrong forward fence scope');
+  await active(t,c,'forward',restored.versionId);
+  const f=await fenceState(t,c);check(f.frozen===1&&f.epoch===1&&await history(t,c)===t.rollbackStateHash,'forward history or frozen epoch differs');
+  const r=await query(t,c,'UPDATE arena_write_fence SET frozen=0,epoch=epoch+1 WHERE singleton=1 AND frozen=1 AND epoch=1 RETURNING epoch',{write:true});
+  check(r.results.length===1&&r.results[0].epoch===2&&r.meta.changes===1,'conditional fence release not acknowledged');
+  const state=await fenceState(t,c);
+  check(state.frozen===0&&state.epoch===2&&await history(t,c)===t.rollbackStateHash,'released fence or history differs');
+  return {verified:true,epoch:2,versionId:restored.versionId,historyDigest:t.rollbackStateHash};
+ }
+ async function settle(op,result,c){
+  const t=c?.transaction;
+  guard(t,c);
+  check(op?.transaction===t.id&&names.has(op.port),'unrecognized provider settlement');
+  if(op.port==='uploadWorker'){
+   const tag=workerUploadPhase[op.phase];check(tag,'unknown upload intent phase');
+   const a=await active(t,c,tag,result?.versionId);
+   if(result)check(a.deploymentId===result.deploymentId&&a.doId===result.doId,'upload receipt differs from independent readback');
+   check(tag==='managed'||a.versionId!==(tag==='rollback'?t.managedVersion:t.rollbackVersion),'upload did not advance exact version');
+  }else{
+   const freeze=op.port==='fence';
+   await active(t,c,freeze?'managed':'forward',freeze?t.managedVersion:result?.versionId);
+   const state=await fenceState(t,c);
+   check(state.frozen===(freeze?1:0)&&state.epoch===(freeze?1:2),'provider fence intent unresolved');
+   const hd=await history(t,c);
+   if(result)check(result.verified===true&&result.historyDigest===hd&&result.epoch===state.epoch,'fence receipt differs');
+   if(!freeze)check(hd===t.rollbackStateHash,'reopened history differs');
+  }
+  return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
+ }
+ return Object.freeze({uploadWorker,fence,releaseFence,supports:name=>names.has(name),verifyMutation:settle,
+  reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

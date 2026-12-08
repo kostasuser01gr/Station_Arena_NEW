@@ -1,6 +1,6 @@
 import {bindHostedBrowserReceipt,collectScopedTelemetry} from './observations.mjs';
 import {cleanupExact} from './exact-cleanup.mjs';
-import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets} from './provider-readback.mjs';
+import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets,bindStagingProviderOperations} from './provider-readback.mjs';
 import {executeStagingLifecycle,regressionNames,release,inspectAuthorization} from './lifecycle.mjs';
 import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
 import {createPrivatePackageReader} from './package-reader.mjs';
@@ -38,6 +38,10 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
    check(a?.packageSha256===release[role==='managed'?'managedZip':'rollbackZip'],'private package SHA not verified');
    return uploadExactAssetBuckets({transaction:t,target,files:a.files,expectedDigests:a.expectedDigests,request,fetchAsset,readOwner:c=>readOwner(t,target,c),clock,operationContext:context});
   },runSuccessorScenarios:(t,context)=>probes.runSuccessorScenarios(t,context)};
+ }
+ if(operationControl?.stagingProvider){
+  const s=operationControl.stagingProvider;
+  port={...port,uploadWorker:s.uploadWorker,fence:s.fence,releaseFence:s.releaseFence};
  }
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
  const suppliedPort=port;
@@ -151,10 +155,11 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  check(current.record.executor===null,'operational executor already held');
  const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
+ const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,clock});
  // The exact Cloudflare identity/ingress cases always use independent GET
  // verification. A failure is never replaced with a caller-provided success.
- const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
- const reconcile=(op,ctx)=>settlement.supports(op.port)?settlement.reconcilePending(op,ctx):reconcilePending(op,ctx);
+ const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):stagingProvider.supports(op.port)?stagingProvider.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
+ const reconcile=(op,ctx)=>settlement.supports(op.port)?settlement.reconcilePending(op,ctx):stagingProvider.supports(op.port)?stagingProvider.reconcilePending(op,ctx):reconcilePending(op,ctx);
  const refreshTransaction=async(t,context)=>{
   check(t?.id===id&&typeof context?.account==='function'&&!context.signal?.aborted,'private transaction refresh is not budgeted');
   // The actual native read invokes Docs and Drive metadata once each.
@@ -164,13 +169,13 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
   check(!context.signal?.aborted&&fresh.revision!=null&&hash(content(fresh))===hash(content(t)),'private lifecycle changed during journal reservation');
   return fresh;
  };
- return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction}};
+ return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction,stagingProvider}};
 }
 export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution,providerTransport},id){
  if(privateExecution){
   check(!registry&&!operationControl,'ambiguous private execution binding');
   // Validate the full existing port set before touching the private lease.
-  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios'].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence'].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
   return (async()=>{
    const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request});
    const ops=composeStagingOperators({port,packages,readArchive,clock,operationControl:bound.operationControl,providerTransport});

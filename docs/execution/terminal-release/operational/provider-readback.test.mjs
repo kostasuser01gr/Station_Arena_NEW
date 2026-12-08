@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {frozenV2} from './staging-upload.mjs';
-import {frozenV2ServedAssets,readProductionParity,switchVerifiedStaging,verifyProductionReadback,verifyStagingReadback} from './provider-readback.mjs';
+import {frozenV2ServedAssets,readProductionParity,switchVerifiedStaging,verifyProductionReadback,verifyStagingReadback,readDownloadedModuleHash,bindStagingProviderOperations} from './provider-readback.mjs';
 
 const uid=c=>[8,4,4,4,12].map(n=>c.repeat(n)).join('-');
 const wid=c=>c.repeat(32);
@@ -122,4 +122,56 @@ test('read-only HTTP verification checks actual private served-file bytes and an
  await assert.rejects(readProductionParity({expected:production,readProvider:async()=>({...prodRuntime(),
    deploymentId:++reads===1?production.deploymentId:uid('0')}),fetcher,source:frozenV2.source,fingerprint:historicalDigest}),/active deployment differs/);
  assert.equal(reads,2);
+});
+
+test('provider download parser uses the exact single multipart module, not a desired hash',async()=>{
+ const raw='--test-boundary\r\nContent-Disposition: form-data; name="index.js"\r\n\r\nexport default {}\r\n--test-boundary--\r\n';
+ const {createHash}=await import('node:crypto');
+ assert.equal(await readDownloadedModuleHash(raw),createHash('sha256').update('export default {}').digest('hex'));
+ await assert.rejects(readDownloadedModuleHash(raw.replace('index.js','other.js')),/inventory/);
+ await assert.rejects(readDownloadedModuleHash({hash:frozenV2.managed}),/module download/);
+});
+test('direct provider ports refuse unclaimed and production-overlapping targets before transport',async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'INGRESS_DISABLED',release:{appSource:frozenV2.source},production,workerId:production.workerId,d1Id:production.d1Id,doId:production.doId,intent:{workerName:expected.name,d1Name:'station-arena-synthetic-123abc',origin:'https://station-arena-isolated-123abc.kostasfoskolakis19.workers.dev',transactionTag:id.toLowerCase()},startedAt:1,cleanupDeadline:10000,authorizedUntil:10000};
+ const ops=bindStagingProviderOperations({request:assert.fail,clock:()=>10});
+ const context={deadlineMs:10000,account:assert.fail};
+ await assert.rejects(ops.fence(t,{...expected,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId},context),/unclaimed, foreign/);
+ await assert.rejects(ops.uploadWorker({...t,phase:'D1_BOUND'},expected,{},context),/unclaimed, foreign/);
+ await assert.rejects(ops.verifyMutation({transaction:id,port:'fence'},null,{...context,transaction:t}),/unclaimed, foreign/);
+ assert.equal(ops.supports('releaseFence'),true);assert.equal(ops.supports('initializeSynthetic'),false);
+});
+test('exact private bundle multipart and primary SQL receipts traverse direct staging fence and release adapters',{skip:!packageRoot},async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',tag=id.toLowerCase(),wn=expected.name;
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'INGRESS_DISABLED',release:{appSource:frozenV2.source},production,workerId:expected.workerId,d1Id:expected.d1Id,doId:expected.doId,intent:{workerName:wn,d1Name:'station-arena-synthetic-123abc',origin:'https://'+wn+'.kostasfoskolakis19.workers.dev',transactionTag:tag},startedAt:1,cleanupDeadline:10000,authorizedUntil:10000,managedVersion:uid('1'),rollbackVersion:uid('2'),budget:{d1RowsRead:100000,d1RowsWritten:1000}};
+ let version=t.managedVersion,kind='managed',frozen=0,epoch=0,charges=0,requests=0,d1Charges=0,mutations=0,failPrimary=false;
+ const inventory={workers:[{id:production.workerId,name:'station-arena-new'},{id:t.workerId,name:wn,tags:[tag],created_on:new Date(2).toISOString(),deployed_on:new Date(3).toISOString(),subdomain:{enabled:false,previews_enabled:false}}],d1:[{uuid:production.d1Id,name:'production'},{uuid:t.d1Id,name:t.intent.d1Name,created_at:new Date(2).toISOString()}],objects:[{id:production.doId,script:'station-arena-new'},{id:t.doId,script:wn,class:'StationArenaRoomEvents',use_sqlite:true}],domains:[]};
+ const bindings=runtime(expected).bindings;
+ const request=async q=>{
+  requests++;assert.equal(requests,charges);
+  if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:false,previews_enabled:false}};
+  if(q.path.endsWith('/deployments'))return {success:true,result:{deployments:[{id:uid('7'),versions:[{version_id:version,percentage:100}]}]}};
+  if(q.path.includes('/versions/'))return {success:true,result:{id:version,annotations:{'workers/tag':'sa-v2-123abc-'+kind},resources:{bindings}}};
+  if(q.path.endsWith('/query')){
+   assert.ok(q.path.includes(t.d1Id));assert.ok(!q.path.includes(production.d1Id));
+   let results=[],changes=0;
+   if(q.body.sql.startsWith('SELECT frozen'))results=[{frozen,epoch}];
+   else if(q.body.sql.startsWith('UPDATE arena_write_fence')){mutations++;frozen=epoch===0?1:0;epoch++;results=[{epoch}];changes=1;}
+   else assert.match(q.body.sql,/^SELECT \* FROM [a-z_]+ LIMIT 1001$/);
+   return {success:true,result:[{success:true,results,meta:{served_by_primary:!failPrimary,rows_read:1,rows_written:changes,changes}}]};
+  }
+  if(q.path.endsWith('/scripts/'+wn)){assert.equal(q.method,'GET');const bytes=readPkg('managed','bundle/index.js').toString('utf8');return '--fixture-boundary\r\nContent-Disposition: form-data; name="index.js"\r\n\r\n'+bytes+'\r\n--fixture-boundary--\r\n';}
+  const k=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=inventory[k];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}};
+ };
+ const context={deadlineMs:10000,account:k=>{if(k==='cloudflareApi')charges++;else if(k==='d1Operations')d1Charges++;else assert.fail(k);}};
+ const ops=bindStagingProviderOperations({request,clock:()=>10});
+ const f=await ops.fence(t,expected,context);assert.equal(f.epoch,1);
+ const op={transaction:id,operationId:'freeze',phase:'INGRESS_DISABLED',port:'fence'};
+ assert.equal((await ops.verifyMutation(op,f,{...context,transaction:t})).outcome,'APPLIED');
+ const fwd={...t,phase:'ROLLBACK_VERIFIED',rollbackStateHash:f.historyDigest};version=uid('3');kind='forward';
+ const r=await ops.releaseFence(fwd,{versionId:version,historyDigest:f.historyDigest},context);
+ assert.equal(r.epoch,2);
+ assert.equal((await ops.verifyMutation({...op,operationId:'release',phase:'ROLLBACK_VERIFIED',port:'releaseFence'},r,{...context,transaction:fwd})).outcome,'APPLIED');
+ assert.equal(mutations,2);assert.equal(requests,charges);assert.ok(d1Charges>0);
+ failPrimary=true;await assert.rejects(ops.reconcilePending({...op,port:'releaseFence'},{...context,transaction:fwd}),/primary D1/);
+ assert.equal(mutations,2);
 });

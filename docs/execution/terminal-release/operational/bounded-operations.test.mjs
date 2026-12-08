@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {boundedPortNames,makeBoundedOperations,inspectOperationalPlan} from './bounded-operations.mjs';
+import {composeStagingOperators} from './compose.mjs';
+const lanes=['normal','recovery','collection','cleanup'];
+const plan={recoveryReserveMs:1000,journalTimeoutMs:20,lanes:Object.fromEntries(lanes.map(k=>[k,20])),ports:Object.fromEntries(boundedPortNames.map(k=>[k,{maxCalls:4,timeoutMs:40}])),units:Object.fromEntries(['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'].map(k=>[k,Object.fromEntries(lanes.map(p=>[p,10]))]))};
+const tx={id:'SA-V2-LIVE-FIXTURE-ABC123',mode:'PROVIDER',phase:'AUTHORIZED',authorizedUntil:9000,cleanupDeadline:9000,quota:{collectionPlan:{runtimeDeadlineMs:6000,collectionDeadlineMs:7000,cleanupReserveMs:2000}},budget:{workerRequests:2800,operationalPlan:plan}};
+function fixture({overrides={},verify,resolve,record=()=>{},clock=()=>1000}={}){
+ const entries=new Map();const port=Object.fromEntries(boundedPortNames.map(k=>[k,async(t,...args)=>{record(k);args.at(-1).account('cloudflareApi');return {ok:true}}]));
+ Object.assign(port,overrides);
+ const journal={reserve:async e=>{if(entries.has(e.operationId))return {accepted:false};const r={...e,persisted:true,accepted:true};delete r.signal;entries.set(e.operationId,r);return r},finish:async e=>{const r={...e,persisted:true};delete r.signal;entries.set(e.operationId,r);return r},pending:async()=>[...entries.values()].filter(e=>e.state==='INTENT')};
+ const proof=op=>({operationId:op.operationId,transaction:tx.id,independent:true,settled:true,outcome:'APPLIED'});
+ const x=makeBoundedOperations({transaction:tx,plan,port,journal,verifyMutation:verify??(async op=>proof(op)),reconcilePending:resolve??(async op=>proof(op)),clock});
+ return {...x,entries,journal,rawPort:port};
+}
+test('missing immutable plan, reserves or unit caps fail closed',()=>{
+ assert.throws(()=>inspectOperationalPlan(tx,{...plan,lanes:{}},1000),/immutable/);
+ assert.throws(()=>inspectOperationalPlan(tx,plan,5000),/reserved/);
+ const p=structuredClone(plan);delete p.units.d1Operations;
+ assert.throws(()=>inspectOperationalPlan({...tx,budget:{...tx.budget,operationalPlan:p}},p,1000),/incomplete/);
+});
+test('controller counts operations and units; durable intent and independent receipt precede success',async()=>{
+ const x=fixture();await x.port.observe(tx);await x.port.stageWorker(tx);
+ assert.equal(x.evidence().calls.observe,1);assert.equal(x.evidence().units.cloudflareApi.normal,2);
+ assert.equal([...x.entries.values()][0].state,'VERIFIED');
+ await assert.rejects(x.port.stageWorker(tx),/duplicate/);
+});
+test('read budget exhausted without another external call',async()=>{
+ let n=0;const x=fixture({record:()=>n++});for(let i=0;i<4;i++)await x.port.observe(tx);
+ await assert.rejects(x.port.observe(tx),/count exhausted/);assert.equal(n,4);
+});
+test('unit exhaustion denies an additional send before it occurs',async()=>{
+ let n=0;const x=fixture({overrides:{observe:async(t,c)=>{for(let i=0;i<11;i++){c.account('websocketMessages');n++}}}});
+ await assert.rejects(x.port.observe(tx),/unit budget exhausted/);assert.equal(n,10);
+});
+test('timeout preserves durable intent and prevents duplicate mutation and normal progression',async()=>{
+ let n=0;const x=fixture({overrides:{stageWorker:async()=>{n++;return new Promise(()=>{})}}});
+ await assert.rejects(x.port.stageWorker(tx),/timeout/);assert.equal(x.evidence().activeMutations,1);
+ assert.equal([...x.entries.values()][0].state,'INTENT');await assert.rejects(x.port.stageWorker(tx),/uncertain/);
+ await assert.rejects(x.port.stageDatabase(tx),/uncertain/);assert.equal(n,1);
+});
+test('failed independent verification preserves intent and blocks destructive cleanup until settled',async()=>{
+ let n=0;const x=fixture({verify:async()=>({}),resolve:async()=>({}),overrides:{deleteExactWorker:async()=>{n++}}});
+ await assert.rejects(x.port.stageWorker(tx),/independently unverified/);
+ await assert.rejects(x.port.deleteExactWorker({...tx,phase:'CLEANUP_PENDING'}),/unresolved provider mutation/);
+ assert.equal(n,0);assert.equal([...x.entries.values()][0].state,'INTENT');
+});
+test('independent settlement permits separate cleanup operation without retrying original mutation',async()=>{
+ let first=true;const x=fixture({verify:async op=>first?(first=false,{}):({operationId:op.operationId,transaction:tx.id,independent:true,settled:true,outcome:'APPLIED'})});
+ await assert.rejects(x.port.stageWorker(tx),/independently unverified/);
+ await x.port.deleteExactWorker({...tx,phase:'CLEANUP_PENDING'});
+ assert.deepEqual([...x.entries.values()].map(e=>e.state),['RECONCILED','VERIFIED']);assert.equal(x.evidence().calls.stageWorker,1);
+});
+test('normal reserve cannot be borrowed; recovery and cleanup have separate lanes',async()=>{
+ let now=1000;const x=fixture({clock:()=>now});now=4950;
+ await assert.rejects(x.port.stageWorker(tx),/protected reserve/);
+ now=5500;await x.port.disableIngress({...tx,phase:'REGRESSIONS_VERIFIED'});
+ now=7500;await x.port.deleteExactD1({...tx,phase:'CLEANUP_PENDING'});
+ assert.equal(x.evidence().counts.normal,0);assert.equal(x.evidence().counts.recovery,1);assert.equal(x.evidence().counts.cleanup,1);
+});
+test('provider composition requires bound control before the provider preflight',async()=>{
+ let touched=0;const raw=Object.fromEntries(boundedPortNames.map(k=>[k,async()=>{touched++}]));
+ const pkg={read:async role=>({packageSha256:role==='managed'?'a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12':'2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d'})};
+ const ops=composeStagingOperators({port:raw,packages:pkg});
+ await assert.rejects(ops.verifyPreflight(tx),/bounded provider operation control required/);assert.equal(touched,0);
+});

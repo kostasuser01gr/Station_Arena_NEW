@@ -4,6 +4,7 @@ import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets} from '.
 import {executeStagingLifecycle,regressionNames,release} from './lifecycle.mjs';
 import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
 import {createPrivatePackageReader} from './package-reader.mjs';
+import {makeBoundedOperations} from './bounded-operations.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
 const hex=/^[a-f0-9]{64}$/;
@@ -17,9 +18,20 @@ export function createReviewedPackageReader(readArchive){
  return createPrivatePackageReader({readArchive,release,workerPins:frozenV2,servedAssets:frozenV2ServedAssets});
 }
 
-export function composeStagingOperators({port,packages,readArchive,clock=Date.now}){
+export function composeStagingOperators({port,packages,readArchive,clock=Date.now,operationControl}){
  if(packages==null&&typeof readArchive==='function')packages=createReviewedPackageReader(readArchive);
  check(caps.every(name=>typeof port?.[name]==='function')&&typeof packages?.read==='function','transaction ports are not operationally connected');
+ const rawPort=port;let bounded;
+ // Fixture execution preserves the existing synthetic interface. Actual provider
+ // execution requires one immutable, journal-backed controller before preflight.
+ port=Object.freeze(Object.fromEntries(caps.map(name=>[name,(t,...args)=>{
+  if(t?.mode!=='PROVIDER')return rawPort[name](t,...args);
+  if(!bounded){
+   check(name==='verifyPreflight'&&operationControl,'bounded provider operation control required before claim');
+   bounded=makeBoundedOperations({...operationControl,transaction:t,port:rawPort,clock});
+  }
+  return bounded.port[name](t,...args);
+ }])));
  const ctx=t=>({...target(t),versionId:t.phase==='ROLLBACK_VERIFIED'?t.rollbackVersion:t.managedVersion});
  const packageFor=async role=>{
   const a=await packages.read(role);
@@ -96,8 +108,8 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  };
 }
 
-export function executeBoundStaging({registry,port,packages,readArchive,clock},id){
- return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock}),clock},id);
+export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl},id){
+ return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock,operationControl}),clock},id);
 }
 
 // Read-only companion, explicitly downstream from a separately admitted release.

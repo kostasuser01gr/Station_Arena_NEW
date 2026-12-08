@@ -1,0 +1,27 @@
+name: Bounded operational controller regression (offline)
+on:
+  push:
+    branches: ['candidate/bounded-operations-20261208']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false && github.repository_id == '1483780054'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Verify controller and existing offline regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -f .arena-live/start.json
+          test ! -f .arena-live/receipt.json
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          node --test --test-reporter=tap docs/execution/terminal-release/operational/bounded-operations.test.mjs docs/execution/terminal-release/operational/compose.test.mjs docs/execution/terminal-release/operational/lifecycle.test.mjs docs/execution/terminal-release/operational/observations.test.mjs docs/execution/terminal-release/operational/exact-cleanup.test.mjs
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930

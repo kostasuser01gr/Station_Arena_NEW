@@ -77,7 +77,7 @@
     "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
     "production_ready": false,
     "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "The documented 100406 failure matches the previous version-only attempt to bind the not-yet-provisioned ROOM_EVENTS namespace. The exact full PUT staging sequence and offline renderer are ready; do not allocate until a separate single transaction is approved.",
+    "next_eligible_action": "Execute the one owner-authorized corrected staging transaction with SQLite migration only on first full multipart PUT; no production changes before live acceptance and exact cleanup.",
     "vercel": "CANCELLED_BY_OWNER",
     "current_open_blockers": [
       "POST_ACTIVATION_ROLLBACK_COMPATIBILITY",
@@ -174,7 +174,7 @@
     },
     "core_provider_admission": {
       "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
-      "remaining_gate": "OWNER_APPROVAL_FOR_CORRECTED_SINGLE_STAGING_TRANSACTION",
+      "remaining_gate": "EXECUTE_ONE_CORRECTED_ISOLATED_TRANSACTION",
       "provider_permission_evidence": "The existing Cloudflare connection records granted workers-scripts.write, workers-scripts.admin and d1.write for Workers and D1 operations. This is connection grant evidence, not inference from account membership or a catalogue of available scopes. Operation-level writes and cleanup have not been attempted.",
       "needed_operations": [
         "Workers script write/admin or supported equivalent for staging deploy, rollback/forward and script cleanup",
@@ -194,7 +194,7 @@
       "hostname_rule": "One conditional temporary public workers.dev hostname, no custom routes, preview/version/deployment aliases, new authentication or production exception. Default off, enable only after isolation checks; disable and verify on every outcome.",
       "staging_configuration": "Dedicated staging Worker with managed and rollback packages, same separately assigned D1 UUID and same staging-local SQLite StationArenaRoomEvents namespace. Bind DB, ASSETS, ROOM_EVENTS and managed mode to the actual verified staging environment. Compare provider IDs with production before initialization; disallow credentials, real records, unresolved IDs and generated rehearsal config.",
       "acceptance": "Real browser WSS smoke then 25 independent sessions for 10 minutes, no scoring, reconnect/recovery and recorded quota usage. Same-state managed-aware rollback/forward, disable hostname, verify cleanup and historical integrity. Keep emergency production and draft PR unchanged until all release gates pass.",
-      "next": "The documented 100406 failure matches the previous version-only attempt to bind the not-yet-provisioned ROOM_EVENTS namespace. The exact full PUT staging sequence and offline renderer are ready; do not allocate until a separate single transaction is approved.",
+      "next": "Execute the one owner-authorized corrected staging transaction with SQLite migration only on first full multipart PUT; no production changes before live acceptance and exact cleanup.",
       "static_assets_authorization": "Official Workers API: Workers script write for the upload session, then the short-lived upload JWT only for file uploads within the provider session; use the completion token for version upload. A deployed asset path is not yet demonstrated.",
       "alternative_path": "Cloudflare returned 404/12040 (no Workers Builds configuration) for the active Arena Worker; GitHub deployment-preflight uses no provider credentials and performs no writes. No reliance on undocumented or unverified deployment integration.",
       "latest_usage_sample_utc": "2026-12-08T05:45:47Z",
@@ -382,7 +382,20 @@
         "builds": 0
       },
       "authorization": "SEPARATE_OWNER_APPROVAL_REQUIRED",
-      "provider_validation": "NOT_RUN"
+      "provider_validation": "NOT_RUN",
+      "stable_selection": {
+        "mode": "FIRST_FULL_MULTIPART_PUT_LEGACY_MIGRATION",
+        "exports_entitlement": "NOT_ASSUMED_NOT_USED",
+        "initial_migration_tag": "sa-arena-staging-sqlite-v1",
+        "new_sqlite_classes": [
+          "StationArenaRoomEvents"
+        ],
+        "subsequent_migrations": false,
+        "subsequent_exports": false,
+        "owner_authorization": "ONE_CORRECTED_STAGING_TRANSACTION",
+        "owner_message": "Sentinel_4c2ae0fe9f7881919e544ae1bdb60e55",
+        "provider_acceptance": "PENDING"
+      }
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

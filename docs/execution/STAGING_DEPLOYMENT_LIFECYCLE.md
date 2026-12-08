@@ -2,7 +2,7 @@
 
 **Status:** documented API and offline multipart verification only. No Cloudflare
 mutation was made for this correction. The single previous staging transaction
-was consumed and cleaned up. A new transaction must be separately authorized.
+was consumed and cleaned up. One corrected transaction is now conditionally owner-authorized; no other run is permitted.
 
 ## Forensic conclusion
 
@@ -22,7 +22,7 @@ The standard multipart endpoint expects the exact `_headers` text under
 `metadata.assets.config._headers`; do not copy the beta API's module convention
 into the full script upload.
 
-## Sequence after separate owner authorization
+## Authorized sequence using the stable lifecycle
 
 1. Claim a fresh run in the existing guarded execution journal with one isolated
    Worker, one empty synthetic D1, one Worker-owned SQLite namespace and one
@@ -39,10 +39,10 @@ into the full script upload.
    Assets direct upload flow](https://developers.cloudflare.com/workers/static-assets/direct-upload/).
    Attach a fresh completion JWT for that exact Worker in
    `metadata.assets.jwt`; keep tokens out of logs and canonical records.
-3. Call the [full multipart Worker upload](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/)
+3. The [experimental exports implementation](https://github.com/cloudflare/workers-sdk/pull/14382) requires account entitlement. No entitlement was established or is needed here. Call the [full multipart Worker upload](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/methods/update/)
    `PUT /accounts/{account_id}/workers/scripts/{script_name}`, not
    version-only POST. The verified managed module is the `index.js` part.
-   The JSON metadata declares only SQLite `exports`; the local `ROOM_EVENTS`
+   The JSON metadata declares only `migrations: { new_tag: "sa-arena-staging-sqlite-v1", new_sqlite_classes: ["StationArenaRoomEvents"] }` on this initial full deployment; never send `exports`. The local `ROOM_EVENTS`
    binding has `class_name: StationArenaRoomEvents` and no external Worker.
    This [full deploy reconciles and binds the namespace on first deployment](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/).
    It changes active deployment on the **isolated** Worker, so ingress must
@@ -62,10 +62,10 @@ into the full script upload.
    first enablement and is not guaranteed by the backup job.
 6. Close ingress before a switch. Capture state, verify the managed D1 write
    fence, and use the exact paired rollback artifact via full PUT against the
-   same Worker and D1, with the **identical** class and SQLite export map.
+   same Worker and D1, with the **identical** local class, without retransmitting `migrations` or `exports`. Require the original migration tag.
    Verify the same DO namespace and D1 UUID, zero lifecycle changes, read-only
    runtime, and write denial. For forward recovery, use the same full PUT with
-   the managed artifact and unchanged exports; check identities and new active
+   the managed artifact with both lifecycle fields omitted; check identities and new active
    version before releasing the fence. This is a rollback to the paired
    managed-aware application, not a rollback across the initial namespace
    lifecycle change. If a browser check needs the same temporary hostname again,
@@ -87,7 +87,7 @@ into the full script upload.
 ## Local verification performed
 
 Three multipart paths (first deploy, rollback and forward) serialized the exact
-frozen module bytes, produced one (and only one) lifecycle format, and placed
+frozen module bytes, produced one initial SQLite migration and none on rollback or forward, and placed
 preserved headers in the proper standard API field. Ten fail-closed checks
 covered authorization, production Worker and D1 IDs, ingress, initial state,
 asset token ownership, both hashes, namespace identity and the write fence.

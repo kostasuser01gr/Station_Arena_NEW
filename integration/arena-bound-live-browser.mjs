@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 
-const origin='https://station-arena-isolated-9407a4.kostasfoskolakis19.workers.dev';
+const origin='https://station-arena-isolated-4c2ae0.kostasfoskolakis19.workers.dev';
 const source='cb2a9bc490eb43695667f4640146b40fbfb7ba95';
 const shell=process.env.SA_CHROME_PATH, modulePath=process.env.SA_PLAYWRIGHT_MODULE;
 assert(shell && modulePath,'browser runner not configured');
@@ -18,7 +18,7 @@ if (process.argv.includes('--runner-only')) {
   } finally {await browser.close();}
   process.exit(0);
 }
-assert.equal(process.env.SA_APPROVED_RUN,'SA-CORE-SYNTH-20261208-9407A4');
+assert.equal(process.env.SA_APPROVED_RUN,'SA-CORE-SYNTH-20261208-4C2AE0');
 assert.equal(process.env.SA_ASSIGNED_SOURCE,source);
 const maximumTestRequests=2800;let testRequests=0,unexpected=null,driverExit=0;
 const ctxs=[], people=[], activeSockets=new Set();
@@ -48,7 +48,7 @@ async function enroll(i){
   const pageResponse=await p.goto(origin,{waitUntil:'domcontentloaded'});
   assert.equal(new URL(pageResponse.url()).origin,origin);
   await p.locator('#entry-language').selectOption('el');
-  await p.locator('#player-name').fill('Synthetic Arena 9407A4 '+String(i+1));
+  await p.locator('#player-name').fill('Synthetic Arena 4C2AE0 '+String(i+1));
   const pending=p.waitForResponse(r=>new URL(r.url()).pathname==='/api/login'&&r.request().method()==='POST');
   await button(p,'Δημιουργία νέου προφίλ').click();
   const response=await pending;assert.equal(response.status(),200);

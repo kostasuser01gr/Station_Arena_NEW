@@ -9,11 +9,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: arena-bound-staging-9407a4
+  group: arena-bound-staging-4c2ae0
   cancel-in-progress: false
 jobs:
   browser:
-    if: github.repository == 'kostasuser01gr/Station_Arena_NEW' && github.actor == 'kostasuser01gr' && (github.event.head_commit.message == 'Prepare the one-shot Arena staging browser runner' || github.event.head_commit.message == 'Run approved Arena staging browser acceptance 9407A4')
+    if: github.repository == 'kostasuser01gr/Station_Arena_NEW' && github.actor == 'kostasuser01gr' && (github.event.head_commit.message == 'Prepare the one-shot Arena staging browser runner' || github.event.head_commit.message == 'Run approved Arena staging browser acceptance 4C2AE0')
     runs-on: ubuntu-latest
     timeout-minutes: 22
     steps:
@@ -28,7 +28,7 @@ jobs:
           google-chrome --version
       - name: Verify the runner or validate the isolated staging deployment
         env:
-          SA_APPROVED_RUN: SA-CORE-SYNTH-20261208-9407A4
+          SA_APPROVED_RUN: SA-CORE-SYNTH-20261208-4C2AE0
           SA_ASSIGNED_SOURCE: cb2a9bc490eb43695667f4640146b40fbfb7ba95
           HEAD_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
@@ -38,7 +38,7 @@ jobs:
           case "$HEAD_MESSAGE" in
             "Prepare the one-shot Arena staging browser runner")
               node integration/arena-bound-live-browser.mjs --runner-only ;;
-            "Run approved Arena staging browser acceptance 9407A4")
+            "Run approved Arena staging browser acceptance 4C2AE0")
               node integration/arena-bound-live-browser.mjs ;;
             *) exit 2 ;;
           esac

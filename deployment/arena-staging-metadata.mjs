@@ -30,11 +30,13 @@ export async function makeStagingUpload({
   is(target.identityAndOwnershipVerified === true, 'Staging ownership not verified');
   is(WORKER_ID.test(production.doNamespaceId ?? ''), 'Missing production namespace guard');
   if (phase === 'first-deploy') {
-    is(target.deploymentCount === 0 && target.verifiedDoNamespaceId === null, 'First deploy requires a verified empty Worker');
+    is(target.deploymentCount === 0 && target.verifiedDoNamespaceId === null && target.migrationTag === null, 'First deploy requires a verified empty Worker');
   } else {
     is(target.deploymentCount > 0 && WORKER_ID.test(target.verifiedDoNamespaceId ?? '') &&
        target.verifiedDoNamespaceId !== production.doNamespaceId &&
-       target.verifiedDoNamespaceId === target.journalDoNamespaceId, 'Owned namespace changed');
+       target.verifiedDoNamespaceId === target.journalDoNamespaceId &&
+       target.migrationTag === target.journalMigrationTag &&
+       target.migrationTag === 'sa-arena-staging-sqlite-v1', 'Owned namespace or migration tag changed');
     is(target.writeFenceVerified === true, 'Rollback and forward uploads require a verified write fence');
   }
   is(assetReceipt?.workerId === target.id && typeof assetReceipt.completionJwt === 'string' &&
@@ -45,8 +47,8 @@ export async function makeStagingUpload({
   is(headersBytes instanceof Uint8Array &&
      hex(await crypto.subtle.digest('SHA-256', headersBytes)) === 'aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954', 'Frozen headers hash mismatch');
 
-  // A full deployment reconciles exports and can resolve its local binding.
-  // Never send both lifecycle formats, or use /versions for first provision.
+  // The stable full deploy initializes the SQLite DO once; no exports entitlement.
+  // Later uploads have neither lifecycle field and preserve the same namespace.
   const metadata = {
     annotations: { 'workers/tag': versionTag },
     main_module: 'index.js',
@@ -57,7 +59,7 @@ export async function makeStagingUpload({
       { name: 'ASSETS', type: 'assets' },
       { name: 'SA_ARENA_MODEL', type: 'plain_text', text: '1' }
     ],
-    exports: { [DO_CLASS]: { type: 'durable-object', storage: 'sqlite' } },
+    ...(phase === 'first-deploy' ? { migrations: { new_tag: 'sa-arena-staging-sqlite-v1', new_sqlite_classes: [DO_CLASS] } } : {}),
     assets: {
       jwt: assetReceipt.completionJwt,
       config: {

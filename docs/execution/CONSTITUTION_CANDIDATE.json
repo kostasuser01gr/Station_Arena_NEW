@@ -1,7 +1,7 @@
 {
   "scope": "isolated_candidate",
   "ref": "candidate/resource-efficient-use-20261208",
-  "behavioral_source_digest": "50b53ffe416df4e1753c9a8006a5af634a9387818f0c4221c4043bb9a1c63b37",
+  "behavioral_source_digest": "9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930",
   "release": {
     "status": "NO_GO",
     "production_authorized": false,

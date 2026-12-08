@@ -266,16 +266,24 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const mobileIdentity=await q.evaluate(async()=>{const r=await fetch('/api/me');return (await r.json()).profile.id});
     const beforeOffline=db.prepare('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND player_id=?').get(code,mobileIdentity).n;
     assert.equal(beforeOffline,2);
-    const offlineFailed=q.waitForEvent('requestfailed',{predicate:r=>r.url().includes('/api/rooms/'+code),timeout:20000});
+    // Observe real network isolation, not a deliberately failed polling request.
+    // Once the browser reports offline, no new room GET/POST is permitted.
+    let offlineRequests=0;
+    const countOffline=r=>{if(new URL(r.url()).pathname.startsWith('/api/rooms/'+code))offlineRequests++};
     await mobile.setOffline(true);
     try{
-      await offlineFailed;
-      await q.getByRole('button',{name:'Συνέχιση συγχρονισμού',exact:true}).waitFor({timeout:20000});
+      await q.getByTestId('fallback-connection').filter({hasText:'Εκτός σύνδεσης'}).waitFor({timeout:20000});
+      q.on('request',countOffline);
+      assert.equal(await q.getByRole('button',{name:'Καταχωρήθηκε',exact:true}).isDisabled(),true);
       await button(p,'Επόμενος γύρος');
       await p.locator('.question-card .eyebrow').filter({hasText:'ΓΥΡΟΣ 3/5'}).waitFor();
+      // More than one maximum healthy fallback interval must elapse without traffic.
+      await q.waitForTimeout(11000);
+      assert.equal(offlineRequests,0,'Offline fallback must not issue requests');
       assert.match(await q.locator('.question-card .eyebrow').innerText(),/ΓΥΡΟΣ 2\/5/);
-    }finally{await mobile.setOffline(false)}
-    await button(q,'Συνέχιση συγχρονισμού');
+    }finally{q.off('request',countOffline);await mobile.setOffline(false)}
+    // No manual retry: the online event resumes the same authoritative room.
+    await q.getByTestId('fallback-connection').waitFor({state:'hidden',timeout:20000});
     await q.locator('.question-card .eyebrow').filter({hasText:'ΓΥΡΟΣ 3/5'}).waitFor({timeout:20000});
     assert.equal(await q.locator('.field-error').count(),0);
     assert.equal(await q.locator('.answers button[aria-pressed="true"]').count(),0);
@@ -283,7 +291,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     const recoveredProfile=await q.evaluate(async()=>await (await fetch('/api/me')).json());
     assert.equal(recoveredProfile.profile.id,mobileIdentity);
     assert.equal(recoveredProfile.totals.xp,720);
-    console.log(JSON.stringify({browser:name,mobileNetworkInterruption:'PASS',offlineRequestFailed:true,recoveredRound:3,identityPreserved:true,noDuplicateAttempts:true,persistentXp:720}));
+    console.log(JSON.stringify({browser:name,mobileNetworkInterruption:'PASS',offlineRequests,automaticRecovery:true,recoveredRound:3,identityPreserved:true,noDuplicateAttempts:true,persistentXp:720}));
     // Separate synthetic participant and question fixture; preserve prior regression results.
     for(const row of db.prepare('SELECT id,prompt FROM questions').all()){db.prepare('UPDATE questions SET prompt=?,options=?,answer=? WHERE id=?').run(JSON.stringify({...JSON.parse(row.prompt),kind:'multiple'}),JSON.stringify(['a','b','c'].map(id=>({id,text:{el:id.toUpperCase(),en:id.toUpperCase()}}))),JSON.stringify(['a','b']),row.id)}
     const formats=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:390,height:844},reducedMotion:'reduce'});

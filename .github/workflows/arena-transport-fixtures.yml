@@ -1,7 +1,7 @@
 name: Arena transport evidence fixtures (no provider traffic)
 on:
   push:
-    branches: [main, 'candidate/**']
+    branches: ['candidate/constitutional-v2-20261208']
     paths:
       - '.github/workflows/arena-transport-fixtures.yml'
       - 'docs/execution/terminal-release/transport/**'

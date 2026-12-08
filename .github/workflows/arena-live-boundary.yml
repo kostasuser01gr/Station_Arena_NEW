@@ -31,7 +31,7 @@ jobs:
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           node --check docs/execution/terminal-release/operational/hosted-live.mjs
-          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
       - name: Verify installed Chromium and install pinned loopback test driver
         shell: bash
         run: |

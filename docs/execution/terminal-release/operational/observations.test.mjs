@@ -15,7 +15,7 @@ const transaction={id,workerId:h('a'),d1Id:uid('b'),doId:h('c'),production:{acco
  runner:{attempt:1,runId:15,head:'9'.repeat(40),workflowId:66,workflowPath:'.github/workflows/arena-live-isolated.yml',repositoryId:16,actorId:17,triggeringActorId:17,readyArtifactId:18}};
 const q=transaction.runner;
 const run={id:q.runId,run_attempt:q.attempt,head_sha:q.head,workflow_id:q.workflowId,path:q.workflowPath,repository:{id:q.repositoryId},head_repository:{id:q.repositoryId},actor:{id:q.actorId},triggering_actor:{id:q.triggeringActorId},
- event:'push',head_branch:'candidate/constitutional-v2-20261208',status:'completed',conclusion:'success'};
+ event:'push',head_branch:'candidate/resource-efficient-use-20261208',status:'completed',conclusion:'success'};
 const artifactBytes=Buffer.from('fixture transport only');
 const artifact={id:19,expired:false,name:'arena-live-sanitized-15-attempt-1',digest:'sha256:'+hash(artifactBytes),workflow_run:{id:15,head_sha:q.head,repository_id:q.repositoryId,head_repository_id:q.repositoryId}};
 const binding={transaction:id,source:transaction.release.appSource,stagingVersion:transaction.managedVersion};

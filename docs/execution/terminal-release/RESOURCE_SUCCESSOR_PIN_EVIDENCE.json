@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "source": "bdb4f03ed4df511aab5cbaad0088ae33399b6680",
+  "behaviorDigest": "9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930",
+  "priorFrozenController": "fb1c8eef3c52308d86572aeaf445c69a5b6a9207",
+  "reviewedCandidate": "1bad15cd8d85a0d459f20167fd961c512fed1dfe",
+  "materializationRun": 48095325150,
+  "managedZip": "a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12",
+  "rollbackZip": "2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d",
+  "servedAssetManifestDigest": "e88a89642d7a35a96f09b295683ba61a49880fa4d4f3c52d38243c0cf7bcdd40",
+  "migrations": 14,
+  "sqlCompanions": 2,
+  "scope": "Candidate-only release wiring. Private lifecycle transaction remains bound to old source until separately verified rebind. Historical fixture workflow restricted to original branch. No live start, grant, provider admission or production change."
+}

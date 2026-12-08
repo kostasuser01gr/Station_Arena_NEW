@@ -39,7 +39,7 @@ export function bindHostedBrowserReceipt({transaction,run,artifact,artifactBytes
  check(r?.attempt===1&&run?.id===r.runId&&run.run_attempt===r.attempt&&run.head_sha===r.head&&run.workflow_id===r.workflowId&&
   run.path===r.workflowPath&&run.repository?.id===r.repositoryId&&run.head_repository?.id===r.repositoryId&&
   run.actor?.id===r.actorId&&run.triggering_actor?.id===r.triggeringActorId&&run.event==='push'&&
-  run.head_branch==='candidate/constitutional-v2-20261208'&&run.status==='completed'&&run.conclusion==='success','hosted run does not match the authorized browser attempt');
+  run.head_branch==='candidate/resource-efficient-use-20261208'&&run.status==='completed'&&run.conclusion==='success','hosted run does not match the authorized browser attempt');
  check(Number.isSafeInteger(artifact?.id)&&artifact.id>0&&artifact.id!==r.readyArtifactId&&artifact.expired===false&&
   artifact.name==='arena-live-sanitized-'+r.runId+'-attempt-'+r.attempt&&artifact.workflow_run?.id===r.runId&&
   artifact.workflow_run?.head_sha===r.head&&artifact.workflow_run?.repository_id===r.repositoryId&&

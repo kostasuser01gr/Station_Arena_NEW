@@ -7,10 +7,10 @@ import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt,inspectCollectionPl
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
  appSource:frozenV2.source,
- behaviorDigest:'8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed',
- managedZip:'3e7a2e0da6c7bf788936d7327900e917449ff0198d06b2417c7ca8ba73dd376f',
- rollbackZip:'c6e836d5872e8e3732a6fddf3a9c0389ce6f36fc5518414336b5a463ad1e4487',
- assetDigest:'04bdcebdfb5de51169e5cb1f836b81961277203ab0ebf21223b283cac158784c'
+ behaviorDigest:'9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930',
+ managedZip:'a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12',
+ rollbackZip:'2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d',
+ assetDigest:'553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9'
 });
 const sha=/^[a-f0-9]{40}$/;
 const hex=/^[a-f0-9]{32}$/;
@@ -40,7 +40,7 @@ export function inspectAuthorization(p,now){
  check(hex.test(q?.accountId??'')&&hex.test(q?.workerId??'')&&uuid.test(q?.d1Id??'')&&hex.test(q?.doId??'')&&
   uuid.test(q?.versionId??'')&&uuid.test(q?.deploymentId??'')&&tag.test(q?.historyDigest??''),'production baseline incomplete');
  check(w?.repositoryId===1483780054&&w.actorId===75499796&&w.workflowId===445267989&&
-  w.ref==='refs/heads/candidate/constitutional-v2-20261208'&&sha.test(w.reviewedHead??'')&&typeof w.workflowPath==='string'&&
+  w.ref==='refs/heads/candidate/resource-efficient-use-20261208'&&sha.test(w.reviewedHead??'')&&typeof w.workflowPath==='string'&&
   w.workflowPath==='.github/workflows/arena-live-isolated.yml','unexpected live workflow');
  check(/^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&
   /^station-arena-synthetic-[a-f0-9]{6,16}$/.test(n?.d1Name??'')&&

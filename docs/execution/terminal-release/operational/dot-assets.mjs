@@ -23,7 +23,7 @@ export async function uploadExactAssetBuckets({transaction:t,target,files,expect
  };
  const sha=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
  check(await sha(new TextEncoder().encode(JSON.stringify(Object.entries(expectedDigests).sort())))===
-  '72ed93f47c5afe68887a9d8855b3cacd77ae30d935ab65e98f641e836a5f4dcb','unrecognized frozen assets manifest');
+  'e88a89642d7a35a96f09b295683ba61a49880fa4d4f3c52d38243c0cf7bcdd40','unrecognized frozen assets manifest');
  const entries=new Map(),filePaths=new Set(),manifest={};
  for(const f of files){
   check(/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+$/.test(f?.path??'')&&!f.path.split('/').includes('..')&&f.path!=='/_headers'&&

@@ -70,9 +70,9 @@ export async function switchVerifiedStaging({phase,expected,production,authorize
 
 // Serving files (not the provider-only _headers configuration) pinned to the same V2 manifest.
 export const frozenV2ServedAssets=Object.freeze({
- '/':'643e68660f951fe4dbade490dbda7a8e1d539e0fe7afe2bf523ffd80e2b7a313',
- '/assets/index-ByQ9VrBZ.js':'04bdcebdfb5de51169e5cb1f836b81961277203ab0ebf21223b283cac158784c',
- '/assets/index-DcQTE6SW.css':'c526a4151a34e54741f053d3da1ec23f28c0d0e67ff770db0d985b90e52d5aec',
+ '/':'26e22afe1418358c436bf3f8d601f9a7d894922d0da1b6b7dfdce92830f90304',
+ '/assets/index-6AvDKHQk.js':'553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9',
+ '/assets/index-B6rE59F6.css':'5afc8bbe461feb2f80e14af69e798a4a912667b111b83dd5eb33c9f72c10256b',
  '/favicon.png':'e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522',
  '/manifest.webmanifest':'f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675',
  '/offline.html':'079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9',

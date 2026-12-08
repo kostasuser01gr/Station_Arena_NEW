@@ -7,7 +7,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {LIVE_WORKFLOW,prepareLiveRunner} from './two-phase.mjs';
 import {collectAuthorizedBrowserEvidence} from '../transport/driver.mjs';
 
-const REPO='kostasuser01gr/Station_Arena_NEW', REF='refs/heads/candidate/constitutional-v2-20261208';
+const REPO='kostasuser01gr/Station_Arena_NEW', REF='refs/heads/candidate/resource-efficient-use-20261208';
 const PINNED_ACTOR=75499796,PINNED_REPO=1483780054;
 const folder=process.argv[2];assert(folder&&process.env.GITHUB_ACTIONS==='true','no standalone live CLI');
 assert.equal(process.env.GITHUB_REPOSITORY,REPO);

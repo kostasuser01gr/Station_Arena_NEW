@@ -1,7 +1,7 @@
 name: Arena live isolated browser handoff
 on:
   push:
-    branches: ['candidate/constitutional-v2-20261208']
+    branches: ['candidate/resource-efficient-use-20261208']
     paths: ['.arena-live/start.json', '.github/workflows/arena-live-isolated.yml']
 permissions:
   contents: read

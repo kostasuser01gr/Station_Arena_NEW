@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {boundedPortNames} from './bounded-operations.mjs';
+import {boundedPortNames,isMutationPort} from './bounded-operations.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
 const copy=x=>structuredClone(x);
@@ -25,7 +25,7 @@ export function makeInitialOperationalRecord({transaction,plan}){
  }
  for(const lane of lanes)check(integer(plan.lanes[lane])&&plan.lanes[lane]>0,'invalid lane ceiling');
  for(const k of resources)check(keys(plan.units[k],lanes)&&lanes.every(l=>integer(plan.units[k][l])),'invalid resource ceiling');
- return {schema:1,transaction:transaction.id,controller:transaction.plannedWorkflow.reviewedHead,planHash:hash(plan),executor:null,sequence:0,counts:Object.fromEntries(lanes.map(k=>[k,0])),calls:Object.fromEntries(boundedPortNames.map(k=>[k,0])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(l=>[l,0]))])),mutations:{},lastReservation:null};
+ return {schema:1,transaction:transaction.id,controller:transaction.plannedWorkflow.reviewedHead,planHash:hash(plan),executor:null,sequence:0,counts:Object.fromEntries(lanes.map(k=>[k,0])),calls:Object.fromEntries(boundedPortNames.map(k=>[k,0])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(l=>[l,0]))])),mutations:{},mutationReservations:{},lastReservation:null};
 }
 export function makePrivateOperationalStore({documentId,tabId,readDocument,conditionalReplace}){
  check(documentId&&tabId&&typeof readDocument==='function'&&typeof conditionalReplace==='function','private journal store unavailable');
@@ -54,10 +54,11 @@ export function makePrivateOperationalStore({documentId,tabId,readDocument,condi
 }
 export function makeDurableOperationalJournal({store,transaction,plan,executorId}){
  const initial=makeInitialOperationalRecord({transaction,plan});
+ transaction=copy(transaction);plan=copy(plan);
  check(typeof store?.read==='function'&&typeof store?.compareAndSet==='function'&&hex.test(executorId??''),'durable journal or executor identity missing');
  const id=transaction.id;
  const read=async()=>{const s=await store.read(id),r=s?.record;
-  check(typeof s?.revision==='string'&&r?.schema===1&&r.transaction===id&&r.controller===initial.controller&&r.planHash===initial.planHash&&integer(r.sequence)&&keys(r.counts,lanes)&&keys(r.calls,boundedPortNames)&&keys(r.units,resources)&&r.mutations&&typeof r.mutations==='object','durable journal drift');
+  check(typeof s?.revision==='string'&&r?.schema===1&&r.transaction===id&&r.controller===initial.controller&&r.planHash===initial.planHash&&integer(r.sequence)&&keys(r.counts,lanes)&&keys(r.calls,boundedPortNames)&&keys(r.units,resources)&&r.mutations&&typeof r.mutations==='object'&&r.mutationReservations&&typeof r.mutationReservations==='object','durable journal drift');
   check(lanes.every(l=>integer(r.counts[l])&&r.counts[l]<=plan.lanes[l])&&boundedPortNames.every(p=>integer(r.calls[p])&&r.calls[p]<=plan.ports[p].maxCalls)&&resources.every(k=>keys(r.units[k],lanes)&&lanes.every(l=>integer(r.units[k][l])&&r.units[k][l]<=plan.units[k][l])),'invalid persisted budget');
   return s;};
  const mutate=async fn=>{const s=await read(),r=copy(s.record),out=fn(r);
@@ -71,16 +72,19 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   async releaseExecutor(){return mutate(r=>{own(r);check(pending(r).length===0,'unresolved mutation');r.executor=null;return true})},
   async reserveCall(e){exactOp(e);return mutate(r=>{own(r);
    const p=e.port,l=e.lane,c=plan.ports[p].unitCaps;
+   if(isMutationPort(p))check(!r.mutations[e.operationId]&&!r.mutationReservations[e.operationId],'duplicate or previously reserved durable mutation');
    check(r.counts[l]<plan.lanes[l]&&r.calls[p]<plan.ports[p].maxCalls,'durable operation budget exhausted');
    for(const k of resources)check(r.units[k][l]+c[k]<=plan.units[k][l],'durable unit budget exhausted: '+k);
    r.counts[l]++;r.calls[p]++;for(const k of resources)r.units[k][l]+=c[k];
-   r.sequence++;r.lastReservation={sequence:r.sequence,operationId:e.operationId,port:p,lane:l};
+   r.sequence++;r.lastReservation={sequence:r.sequence,operationId:e.operationId,port:p,lane:l,phase:e.phase};
+   if(isMutationPort(p))r.mutationReservations[e.operationId]=copy(r.lastReservation);
    return {transaction:id,operationId:e.operationId,sequence:r.sequence,persisted:true,unitCaps:copy(c)};
   })},
   async reserve(e){exactOp(e);check(e.state==='INTENT','invalid intent state');return mutate(r=>{own(r);
    check(!r.mutations[e.operationId]&&pending(r).length===0,'duplicate or unresolved durable mutation');
-   check(r.lastReservation?.operationId===e.operationId,'operation lacks durable call reservation');
-   const entry={transaction:id,operationId:e.operationId,port:e.port,phase:e.phase,lane:e.lane,state:'INTENT',sequence:r.lastReservation.sequence};
+   const reserved=r.mutationReservations[e.operationId];
+   check(reserved?.operationId===e.operationId&&reserved.port===e.port&&reserved.phase===e.phase&&reserved.lane===e.lane,'operation lacks durable call reservation');
+   const entry={transaction:id,operationId:e.operationId,port:e.port,phase:e.phase,lane:e.lane,state:'INTENT',sequence:reserved.sequence};
    r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
   })},
   async pending({transaction:tx}){check(tx===id,'foreign pending request');const s=await read();own(s.record);return copy(pending(s.record))},

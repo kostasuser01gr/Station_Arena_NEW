@@ -15,8 +15,8 @@ function harness(){
 }
 test('persistent reservation and settlement survive release and new executor',async()=>{
  const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op());await a.reserve({...op(),state:'INTENT'});await a.finish({...op(),state:'VERIFIED',outcome:'APPLIED'});await a.releaseExecutor();
- const b=x.create('c');await b.claimExecutor();assert.equal((await b.evidence()).calls.stageWorker,1);await b.reserveCall(op());await assert.rejects(b.reserve({...op(),state:'INTENT'}),/duplicate/);
- await assert.rejects(b.reserveCall(op('stageWorker','d')),/durable operation budget/);assert.equal((await b.evidence()).units.cloudflareApi.normal,2);
+ const b=x.create('c');await b.claimExecutor();assert.equal((await b.evidence()).calls.stageWorker,1);await assert.rejects(b.reserveCall(op()),/duplicate/);assert.equal((await b.evidence()).units.cloudflareApi.normal,1);
+ await b.reserveCall(op('stageWorker','d'));await assert.rejects(b.reserveCall(op('stageWorker','e')),/durable operation budget/);assert.equal((await b.evidence()).units.cloudflareApi.normal,2);
 });
 test('CAS prevents concurrent executor claim and budget reset',async()=>{
  const x=harness(),a=x.create(),b=x.create('c');const r=await Promise.allSettled([a.claimExecutor(),b.claimExecutor()]);
@@ -43,4 +43,16 @@ test('immutable plan drift or missing unit ceiling rejects before a reservation'
  const p=structuredClone(plan);delete p.ports.stageWorker.unitCaps.doOperations;
  assert.throws(()=>makeInitialOperationalRecord({transaction:{...tx,budget:{operationalPlan:p}},plan:p}),/unit ceiling/);
  assert.throws(()=>makeInitialOperationalRecord({transaction:tx,plan:p}),/immutable/);
+});
+
+test('unsettled reservation survives restart without another charge; intervening reads do not erase it',async()=>{
+ const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op());await a.reserveCall(op('observe','c'));
+ const b=x.create();await assert.rejects(b.reserveCall(op()),/duplicate/);
+ await b.reserve({...op(),state:'INTENT'});assert.equal((await b.evidence()).calls.stageWorker,1);
+});
+test('post-construction mutation of the caller plan cannot increase durable limits',async()=>{
+ const original=structuredClone(plan),t={...tx,budget:{operationalPlan:original}},record=makeInitialOperationalRecord({transaction:t,plan:original});
+ let state=record,rev=0;const store={read:async()=>({revision:String(rev),record:structuredClone(state)}),compareAndSet:async(id,r,n)=>{if(r!==String(rev))return false;state=structuredClone(n);rev++;return true}};
+ const a=makeDurableOperationalJournal({store,transaction:t,plan:original,executorId:'e'.repeat(64)});original.ports.observe.maxCalls=99;
+ await a.claimExecutor();await a.reserveCall(op('observe'));await a.reserveCall(op('observe'));await assert.rejects(a.reserveCall(op('observe')),/durable operation budget/);
 });

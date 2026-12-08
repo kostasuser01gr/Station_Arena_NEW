@@ -23,7 +23,7 @@ jobs:
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
-          node --test --test-reporter=tap docs/execution/terminal-release/operational/bounded-operations.test.mjs docs/execution/terminal-release/operational/durable-operational-journal.test.mjs docs/execution/terminal-release/operational/compose.test.mjs docs/execution/terminal-release/operational/lifecycle.test.mjs docs/execution/terminal-release/operational/observations.test.mjs docs/execution/terminal-release/transport/browser-budget.test.mjs docs/execution/terminal-release/operational/exact-cleanup.test.mjs
+          node --test --test-reporter=tap docs/execution/terminal-release/operational/bounded-operations.test.mjs docs/execution/terminal-release/operational/durable-operational-journal.test.mjs docs/execution/terminal-release/operational/native-docs-transport.test.mjs docs/execution/terminal-release/operational/compose.test.mjs docs/execution/terminal-release/operational/lifecycle.test.mjs docs/execution/terminal-release/operational/observations.test.mjs docs/execution/terminal-release/transport/browser-budget.test.mjs docs/execution/terminal-release/operational/exact-cleanup.test.mjs
           node docs/execution/constitution.mjs --print-source-digest | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
   browser-message-budget:
     if: github.event.repository.private == false && github.repository_id == '1483780054'

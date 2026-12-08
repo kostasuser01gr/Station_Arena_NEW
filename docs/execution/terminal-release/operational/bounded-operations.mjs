@@ -9,6 +9,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(canonical(x))).digest
 const readPorts=['verifyPreflight','observe','readStaging','getBrowserArtifact','graphql','readDeploymentIntervals','readCleanupInventory','probeIngress','readProductionBaseline'];
 const mutationPorts=['stageWorker','stageDatabase','uploadAssets','uploadWorker','initializeSynthetic','prepareRunner','activateOnce','runSuccessorScenarios','disableIngress','fence','rollbackProbe','forwardProbe','releaseFence','disableExactIngress','deleteExactWorker','deleteExactD1'];
 export const boundedPortNames=Object.freeze([...readPorts,...mutationPorts]);
+export const isMutationPort=name=>mutationPorts.includes(name);
 const reads=new Set(readPorts),cleanup=new Set(['readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1','readProductionBaseline']);
 const phases=['normal','recovery','collection','cleanup'];
 const resources=['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'];

@@ -12,6 +12,7 @@ import {bindCloudflareSettlement} from './provider-inventory.mjs';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
+import {hash} from '../policy.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
 const hex=/^[a-f0-9]{64}$/;
@@ -39,7 +40,11 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
   },runSuccessorScenarios:(t,context)=>probes.runSuccessorScenarios(t,context)};
  }
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
- const rawPort=port;let bounded;
+ const suppliedPort=port;
+ const rawPort=operationControl?.refreshTransaction?Object.freeze(Object.fromEntries(caps.map(name=>[name,async(t,...args)=>{
+  const context=args.at(-1),fresh=await operationControl.refreshTransaction(t,context);
+  return suppliedPort[name](fresh,...args);
+ }]))):suppliedPort;let bounded;
  // Fixture execution preserves the existing synthetic interface. Actual provider
  // execution requires one immutable, journal-backed controller before preflight.
  port=Object.freeze(Object.fromEntries(caps.map(name=>[name,(t,...args)=>{
@@ -150,7 +155,16 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  // verification. A failure is never replaced with a caller-provided success.
  const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
  const reconcile=(op,ctx)=>settlement.supports(op.port)?settlement.reconcilePending(op,ctx):reconcilePending(op,ctx);
- return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile}};
+ const refreshTransaction=async(t,context)=>{
+  check(t?.id===id&&typeof context?.account==='function'&&!context.signal?.aborted,'private transaction refresh is not budgeted');
+  // The actual native read invokes Docs and Drive metadata once each.
+  context.account('driveApi',2);
+  const fresh=await registry.read(id);
+  const content=({revision,...rest})=>rest;
+  check(!context.signal?.aborted&&fresh.revision!=null&&hash(content(fresh))===hash(content(t)),'private lifecycle changed during journal reservation');
+  return fresh;
+ };
+ return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction}};
 }
 export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution,providerTransport},id){
  if(privateExecution){

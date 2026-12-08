@@ -111,4 +111,16 @@ test('native Docs registry and atomic journal compose into a metered independent
  await journal.finish({...op,state:'VERIFIED',outcome:observed.outcome});assert.equal((await journal.evidence()).calls.stageWorker,1);
  await journal.releaseExecutor();assert.equal((await bound.registry.read(id)).attempts,0);
  assert.equal(JSON.parse(lines[1].slice(('SA-V2-OPERATION-JOURNAL '+id+' ').length)).executor,null);
+ const before=await bound.registry.read(id),prior=before.revision;let chargedDocs=0;
+ await journal.claimExecutor();
+ const fresh=await bound.operationControl.refreshTransaction(before,{account:(k,n)=>{assert.equal(k,'driveApi');chargedDocs+=n}});
+ assert.notEqual(fresh.revision,prior);assert.equal(fresh.revision,String(rev));assert.equal(chargedDocs,2);
+ await assert.rejects(bound.operationControl.refreshTransaction({...before,owner:'OTHER'},{account:()=>{}}),/lifecycle changed/);
+ await journal.releaseExecutor();
+ let preflightCalls=0;
+ const ports=portOf({verifyPreflight:async(t,...args)=>{preflightCalls++;assert.equal(t.revision,String(rev));assert.equal(t.attempts,0);assert.ok(args.at(-1).operationId);return {mode:'PROVIDER',admitted:false}}});
+ const packages={read:async role=>({packageSha256:release[role==='managed'?'managedZip':'rollbackZip']})};
+ await assert.rejects(executeBoundStaging({port:ports,packages,clock:()=>t,privateExecution:{docs,executorId:dig('2'),verifyMutation:assert.fail,reconcilePending:assert.fail},providerTransport:{request,fetchAsset:assert.fail,readOwner:assert.fail,fetcher:assert.fail,observe:assert.fail,queryD1:assert.fail}},id),/operational preflight incomplete/);
+ assert.equal(preflightCalls,1);assert.equal((await bound.registry.read(id)).attempts,0);
+ assert.equal(JSON.parse(lines[1].slice(('SA-V2-OPERATION-JOURNAL '+id+' ').length)).executor,null);
 });

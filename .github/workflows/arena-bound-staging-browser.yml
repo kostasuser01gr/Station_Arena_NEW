@@ -1,0 +1,43 @@
+name: Arena bounded staging browser acceptance
+on:
+  push:
+    branches: [fix/separate-room-match-round]
+    paths:
+      - '.github/workflows/arena-bound-staging-browser.yml'
+      - 'docs/execution/NEXT_EXECUTION.json'
+permissions:
+  contents: read
+concurrency:
+  group: arena-bound-staging-9407a4
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: github.repository == 'kostasuser01gr/Station_Arena_NEW' && github.actor == 'kostasuser01gr' && (github.event.head_commit.message == 'Prepare the one-shot Arena staging browser runner' || github.event.head_commit.message == 'Run approved Arena staging browser acceptance 9407A4')
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare isolated browser runtime
+        run: |
+          set -euo pipefail
+          npm --prefix "$RUNNER_TEMP/sa-browser" install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.62.1
+          command -v google-chrome > "$RUNNER_TEMP/arena-chrome"
+          google-chrome --version
+      - name: Verify the runner or validate the isolated staging deployment
+        env:
+          SA_APPROVED_RUN: SA-CORE-SYNTH-20261208-9407A4
+          SA_ASSIGNED_SOURCE: cb2a9bc490eb43695667f4640146b40fbfb7ba95
+          HEAD_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          export SA_CHROME_PATH="$(cat "$RUNNER_TEMP/arena-chrome")"
+          export SA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-browser/node_modules/playwright/index.js"
+          case "$HEAD_MESSAGE" in
+            "Prepare the one-shot Arena staging browser runner")
+              node integration/arena-bound-live-browser.mjs --runner-only ;;
+            "Run approved Arena staging browser acceptance 9407A4")
+              node integration/arena-bound-live-browser.mjs ;;
+            *) exit 2 ;;
+          esac

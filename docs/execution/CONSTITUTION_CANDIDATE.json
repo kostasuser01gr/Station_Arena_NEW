@@ -1,7 +1,7 @@
 {
   "scope": "isolated_candidate",
   "ref": "candidate/resource-efficient-use-20261208",
-  "behavioral_source_digest": "83314ca051732ca5454828dbe16d7248e87940be9e7d9c8341beedc212f996c4",
+  "behavioral_source_digest": "fb2113126aac44c9453e36e6604e1526d997bf781fb653beef8207831d7215b1",
   "release": {
     "status": "NO_GO",
     "production_authorized": false,
@@ -43,5 +43,5 @@
     "behavioral_source_digest": "8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed",
     "frozen_patch_sha256": "c319d1562dd1c673f54ac221e371845fd2d1611a97a6bb9a1a44a135071e3dde"
   },
-  "change_scope": "Normal-use resource efficiency; frozen live transaction remains independent; no provider or production authorization inferred."
+  "change_scope": "Normal-use resource efficiency: daily activity ceiling replaced by bounded burst protection; concurrent dashboard read deduplication; adaptive foreground-only legacy fallback with no arbitrary elapsed-time lockout. Frozen live transaction remains independent; no provider or production authorization inferred."
 }

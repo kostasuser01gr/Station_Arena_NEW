@@ -1,5 +1,6 @@
 import {applyDeltas,type RoomEvent} from '../engines/realtime';
 import {lastRoomViewed,rememberRoomViewed} from '../services/room-resume';
+import {roomFallbackGovernor} from '../services/optional-refresh';
 import {useEffect,useRef,useState} from 'react';
 import {useApp} from '../app/AppContext';
 import {Button,Progress,EmptyState} from '../components/Ui';
@@ -37,7 +38,13 @@ export function CloudArena({managed,onLobby}:{managed?:{matchId:string;generatio
 const [localNow,setLocalNow]=useState(Date.now),[serverOffset,setServerOffset]=useState(0);
 const deadline=room?.deadline,serverNow=room?.serverNow;
 useEffect(()=>{setServerOffset(typeof serverNow==='number'?serverNow-Date.now():0)},[roomId,serverNow]);
-useEffect(()=>{setLocalNow(Date.now());if(room?.status!=='active')return;const timer=window.setInterval(()=>setLocalNow(Date.now()),500);return()=>window.clearInterval(timer)},[roomId,roundNumber,room?.status]);
+useEffect(()=>{
+ const tick=()=>{if(!document.hidden)setLocalNow(Date.now())};
+ tick();if(room?.status!=='active')return;
+ const timer=window.setInterval(tick,500);
+ document.addEventListener('visibilitychange',tick);
+ return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',tick)};
+},[roomId,roundNumber,room?.status]);
 const roundClosed=room?.status==='active'&&typeof deadline==='number'&&localNow+serverOffset>=deadline;
 // ArenaWorkspace keeps the authenticated lobby connection and presence lease alive during play.
 const remaining=typeof deadline==='number'?Math.max(0,Math.ceil((deadline-localNow-serverOffset)/1000)):0;
@@ -57,31 +64,37 @@ function roomFailure(e:unknown){
 useEffect(()=>{setSelected([])},[roomId,roundNumber]);
 useEffect(()=>{
  if(!roomId||paused||room?.status==='finished'||realtime)return;
- let stopped=false,inFlight=false,pressureRetries=0,nextAllowedAt=0;
- const started=Date.now();
- const tick=async()=>{
-  if(stopped||inFlight||document.hidden||Date.now()<nextAllowedAt)return;
-  if(Date.now()-started>900000){setPaused(true);return}
+ let stopped=false,inFlight=false,terminal=false,timer:number|undefined;
+ const governor=roomFallbackGovernor(()=>Date.now(),room?.status==='active'&&room.deadline>(room.serverNow??Date.now()),()=>Math.floor(Math.random()*1000));
+ const foreground=()=>!stopped&&!terminal&&!document.hidden&&navigator.onLine;
+ const schedule=()=>{
+  window.clearTimeout(timer);
+  if(!foreground()||inFlight)return;
+  timer=window.setTimeout(tick,Math.min(2147483647,governor.delay()));
+ };
+ async function tick(){
+  if(!foreground()||inFlight||!governor.tryStart(navigator.onLine,!document.hidden)){schedule();return}
   inFlight=true;
   try{
    const r=await api<Room>(`rooms/${roomId}`);
-   if(!stopped){pressureRetries=0;nextAllowedAt=0;setRoom(old=>reconcileRoom(old,r));setError('')}
+   if(stopped)return;
+   governor.finish(r.status==='active'&&r.deadline>(r.serverNow??Date.now()));
+   terminal=r.status==='finished';
+   setRoom(old=>reconcileRoom(old,r));setError('');
   }catch(e){
    if(stopped)return;
-   // Only retry idempotent foreground reads, never answer or other POST operations.
-   if(e instanceof ApiError&&(e.status===429||e.status===503)&&pressureRetries<2){
-    const delay=Math.max(10000*2**pressureRetries+Math.floor(Math.random()*1000),e.retryAfterMs??0);
-    if(delay<=60000){
-     pressureRetries++;nextAllowedAt=Date.now()+delay;
-     setError(el?'Προσωρινός περιορισμός πόρων. Ο συγχρονισμός θα δοκιμαστεί ξανά.':'Temporary resource pressure. Synchronization will retry.');
-     return;
-    }
+   if(e instanceof ApiError&&e.kind==='http'&&e.status>=400&&e.status<500&&![408,429].includes(e.status)){
+    terminal=true;governor.finish(false);setError(roomFailure(e));setPaused(true);
+   }else{
+    // Bounded-cadence recovery only for GET; never replay a participant mutation.
+    governor.finish(false,{retryAfterMs:e instanceof ApiError?e.retryAfterMs:undefined});
+    setError(el?'Ο συγχρονισμός θα συνεχιστεί όταν είναι διαθέσιμη η σύνδεση ή οι πόροι.':'Synchronization will resume when the connection or resources are available.');
    }
-   setError(roomFailure(e));setPaused(true);
-  }finally{inFlight=false}
- };
- const timer=window.setInterval(tick,5000);
- return()=>{stopped=true;clearInterval(timer)}
+  }finally{inFlight=false;schedule()}
+ }
+ window.addEventListener('online',schedule);window.addEventListener('offline',schedule);
+ document.addEventListener('visibilitychange',schedule);schedule();
+ return()=>{stopped=true;window.clearTimeout(timer);window.removeEventListener('online',schedule);window.removeEventListener('offline',schedule);document.removeEventListener('visibilitychange',schedule)};
 },[roomId,paused,room?.status,el,realtime]);
 useEffect(()=>{
  if(!roomId||!realtime||paused||room?.status==='finished')return;

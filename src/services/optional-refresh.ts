@@ -38,3 +38,24 @@ export function optionalRefreshGovernor(now: () => number) {
 export function deviceRequestsDataSaving(value: Navigator): boolean {
   return (value as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData === true;
 }
+
+// Legacy fallback only: healthy WebSocket rooms never invoke this governor.
+export function roomFallbackGovernor(now:()=>number,active:boolean,jitter:()=>number=()=>0){
+ let due=now()+(active?5000:15000),pending=false,failures=0;
+ return {
+  delay(){return Math.max(0,due-now())},
+  tryStart(online:boolean,visible:boolean){
+   if(!online||!visible||pending||now()<due)return false;
+   pending=true;return true;
+  },
+  finish(active:boolean,pressure?:{retryAfterMs?:number}){
+   if(!pending)return;
+   pending=false;
+   if(!pressure){failures=0;due=now()+(active?5000:15000);return}
+   failures=Math.min(5,failures+1);
+   const hint=Number.isFinite(pressure.retryAfterMs)?Math.max(0,pressure.retryAfterMs??0):0;
+   const offset=Math.max(0,Math.min(999,jitter()));
+   due=now()+Math.max(hint,Math.min(120000,10000*2**(failures-1))+offset);
+  }
+ };
+}

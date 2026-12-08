@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {optionalRefreshGovernor,optionalRefreshMode,deviceRequestsDataSaving} from '../src/services/optional-refresh.ts';
+import {optionalRefreshGovernor,optionalRefreshMode,deviceRequestsDataSaving,roomFallbackGovernor} from '../src/services/optional-refresh.ts';
 
 test('normal keeps the original 30s floor and suppresses focus storms and concurrent reads',()=>{
  let time=0;
@@ -49,4 +49,35 @@ test('25 simulated tabs over the same nine foreground events: normal 225, Save-D
  }
  assert.equal(calls(false),225);
  assert.equal(calls(true),75);
+});
+
+test('legacy fallback is continuous in foreground, never polls offline or hidden, and has no 15-minute cutoff',()=>{
+ let time=0;
+ const g=roomFallbackGovernor(()=>time,true);
+ assert.equal(g.delay(),5000);
+ time=5000;assert.equal(g.tryStart(true,true),true);
+ assert.equal(g.tryStart(true,true),false);g.finish(true);
+ time=1800000;
+ assert.equal(g.tryStart(false,true),false);assert.equal(g.tryStart(true,false),false);
+ assert.equal(g.tryStart(true,true),true);g.finish(false);
+ assert.equal(g.delay(),15000);
+});
+test('fallback honors pressure hints across visibility events and restores normal cadence after success',()=>{
+ let time=0;
+ const g=roomFallbackGovernor(()=>time,true);
+ time=5000;assert.equal(g.tryStart(true,true),true);
+ g.finish(false,{retryAfterMs:180000});
+ time=184999;assert.equal(g.tryStart(true,true),false);
+ time=185000;assert.equal(g.tryStart(true,true),true);g.finish(false,{});
+ assert.equal(g.delay(),20000);
+ time=205000;assert.equal(g.tryStart(true,true),true);g.finish(true);
+ assert.equal(g.delay(),5000);
+ for(let i=0;i<10;i++){time+=g.delay();assert.equal(g.tryStart(true,true),true);g.finish(false,{})}
+ assert.equal(g.delay(),120000);
+});
+test('25 idle foreground fallback tabs over 60s use 100 reads instead of 300 five-second polls',()=>{
+ let time=0,calls=0;
+ const tabs=Array.from({length:25},()=>roomFallbackGovernor(()=>time,false));
+ for(time=1000;time<=60000;time+=1000)for(const g of tabs)if(g.tryStart(true,true)){calls++;g.finish(false)}
+ assert.equal(calls,100);
 });

@@ -48,7 +48,7 @@
       "status": "finished",
       "unchanged": true
     },
-    "terminal_acceptance": false,
+    "terminal_acceptance": true,
     "live_25_25": false,
     "source_trace": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
     "verified_baseline": "46695f9014f428118b5079829d976bb31145cb85",
@@ -58,8 +58,8 @@
     ],
     "active_production_source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
     "production_ready": true,
-    "admission": "PRODUCTION_SMOKE_PASS_MAIN_SYNC_PENDING",
-    "next_eligible_action": "Synchronize main through PR #5 and independently verify resulting Git tree and active Cloudflare version.",
+    "admission": "VERIFIED_WITHIN_AUTHORIZED_CORE_SCOPE",
+    "next_eligible_action": "NONE",
     "vercel": "CANCELLED_BY_OWNER",
     "provider_version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
     "provider_deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
@@ -122,8 +122,27 @@
       "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
       "live_isolated_browser_run": 48001840800,
       "production_edge_run": 48004314817,
-      "main_synchronization": "Pending verification via PR #5; final provider state is in linked record."
-    }
+      "main_synchronization": "VERIFIED_VIA_PR_5"
+    },
+    "core_provider_release_terminal": {
+      "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+      "status": "VERIFIED_WITHIN_AUTHORIZED_CORE_SCOPE",
+      "main_via_merge_commit": "2cbb5848d2a162f7b3a92f9827c559896c4be561",
+      "pr": 5,
+      "main_comparison_to_candidate_files_changed": 0,
+      "production_deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+      "production_version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+      "traffic_percent": 100,
+      "production_parity_verified": true,
+      "isolated_cloudflare_live_browser_concurrency": 25,
+      "isolated_cloudflare_rollback_forward_verified": true,
+      "cleanup_verified": true,
+      "production_real_participant_load": "NOT_RUN_NO_REAL_RECORD_MUTATION",
+      "administration": "EXCLUDED",
+      "vercel": "EXCLUDED",
+      "next": "NONE"
+    },
+    "live_25_25_scope": "ISOLATED_CLOUDFLARE_STAGING_ONLY"
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"
 }

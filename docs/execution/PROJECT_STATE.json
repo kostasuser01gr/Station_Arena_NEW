@@ -558,6 +558,24 @@
       "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
       "temporary_hostname_exception": "One conditional temporary public workers.dev hostname, no custom routes, preview/version/deployment aliases, new authentication or production exception. Default off, enable only after isolation checks; disable and verify on every outcome.",
       "next": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction."
+    },
+    "core_provider_release_terminal": {
+      "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+      "status": "VERIFIED_WITHIN_AUTHORIZED_CORE_SCOPE",
+      "main_via_merge_commit": "2cbb5848d2a162f7b3a92f9827c559896c4be561",
+      "pr": 5,
+      "main_comparison_to_candidate_files_changed": 0,
+      "production_deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+      "production_version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+      "traffic_percent": 100,
+      "production_parity_verified": true,
+      "isolated_cloudflare_live_browser_concurrency": 25,
+      "isolated_cloudflare_rollback_forward_verified": true,
+      "cleanup_verified": true,
+      "production_real_participant_load": "NOT_RUN_NO_REAL_RECORD_MUTATION",
+      "administration": "EXCLUDED",
+      "vercel": "EXCLUDED",
+      "next": "NONE"
     }
   },
   "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation"

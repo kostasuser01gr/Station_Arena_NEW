@@ -121,7 +121,7 @@ export function createBrowserDiagnostics({
  }
  function finishWindow(){
   if(!window||window.ended)throw new Error('No active diagnostic window');
-  const t=elapsed();window.ended=true;window.durationMs=t-window.begin;
+  const t=elapsed();window.ended=true;window.end=t;window.durationMs=t-window.begin;
   for(const s of state.values())if(s.gapAt!==null){window.maxGapMs=Math.max(window.maxGapMs,t-s.gapAt);s.gapAt=null;}
   return summarize().physical;
  }
@@ -130,13 +130,20 @@ export function createBrowserDiagnostics({
   const individual=ids.map(client=>{const s=state.get(client);return {client,verifiedHandshakes:s.handshakes,
    nativeCloseEvents:s.nativeCloses,diagnosticCoverageLost:s.coverageLost,logicalRevisionHighWatermark:s.lastRevision,logicalRevisionRegressions:s.logicalMismatches,
    lastReceivedEvent:s.lastEvent,logicalReconnectAttempts:s.recoveryAttempts,logicalRecoveries:s.recoveryCount,logicalMaxRecoveryMs:s.maxRecoveryMs,logicalRecoveryOpen:s.recoveryAt!==null};});
-  const strict=window?{channel,elapsedMs:window.durationMs??Math.max(0,last-window.begin),minimumSimultaneous:window.min,expectedSimultaneous:clients,
+  const strict=window?{channel,startMs:window.begin,endMs:window.end??null,elapsedMs:window.durationMs??Math.max(0,last-window.begin),minimumSimultaneous:window.min,expectedSimultaneous:clients,
    interruptedClientsOrEpisodes:window.gaps,maxGapMs:window.maxGapMs,saturated:window.saturated,
    windowClosed:window.ended,strictPass:window.ended&&window.durationMs>=600000&&window.min===clients&&window.gaps===0&&!window.saturated}:null;
   return {version:1,physical:strict,logical:{clients:individual,recoveryP95OfClientMaxMs:percentile(individual.map(x=>x.logicalMaxRecoveryMs).filter(Number.isSafeInteger),.95)},
    events:Array.from({length:retained},(_,i)=>ring[(cursor-retained+i+maxEvents)%maxEvents]),droppedEvents:total-retained};
  }
- return {ids,record,beginWindow,finishWindow,summarize};
+ function samplePhysical(edge='now'){
+  if(!window||!['start','now','end'].includes(edge)||(edge==='end'&&!window.ended)||(edge!=='end'&&window.ended))throw Error('invalid physical sample phase');
+  const atMs=edge==='start'?window.begin:edge==='end'?window.end:elapsed();
+  const connected=[];
+  for(const clientId of ids){const s=state.get(clientId);for(const socket of s.physical){const meta=s.sockets.get(socket);if(meta)connected.push({clientId,connectionId:clientId+'-p'+meta.serial});}}
+  return {atMs,connected};
+ }
+ return {ids,record,beginWindow,finishWindow,samplePhysical,summarize};
 }
 
 // Attach before navigation so HTTP upgrade failures do not disappear into app reconnect logic.

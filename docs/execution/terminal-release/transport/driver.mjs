@@ -7,6 +7,7 @@ import {admit} from './admission.mjs';
 import {createBrowserDiagnostics,attachChromiumPage} from './browser-diagnostics.mjs';
 import {openEvidence} from './persist.mjs';
 import {latencyStats} from './gate.mjs';
+import {qualifyBrowser} from './boundary.mjs';
 
 // Intentionally no CLI, stage credentials or default target. A future trusted
 // control job must supply independent provider observations and a durable claim.
@@ -26,6 +27,12 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
  const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:authority.permit.source,driverSha:authority.run.driverSha,providerTelemetry:'NOT_AVAILABLE'};
  let browser,outcome='INCOMPLETE',requests=0,windowOpen=false,physical=null,latency=[],logicalRecovery=[],budgetFailure=false;
  const contexts=[],participants=[], observed=[];
+ const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
+ let sampleCoverage=true;
+ const collectSample=edge=>{const sample=diagnostics.samplePhysical(edge);if(observed.length>=1500){sampleCoverage=false;throw Error('physical samples bounded limit');}
+ observed.push(sample);try{appendFileSync(samplesPath,JSON.stringify(sample)+'\n',{flush:true});}catch{sampleCoverage=false;throw Error('physical evidence write failed');}};
+ const binding={transaction:scope.transaction,source:authority.permit.source,stagingVersion:authority.permit.staging.versionId};
+ let browserReceipt;
  const time=()=>Math.round(now());
  const bounded=()=>{assert(Date.now()<scope.expiresMs-5000,'permit expired');assert(++requests<=2800,'request cap exceeded');};
  const probe=async path=>{bounded();return fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(8000)});};
@@ -103,26 +110,29 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
   assert(latencyStats(latency.map(x=>x.ms)).p95Ms<=2000,'initial browser synchronization exceeded p95');
   assert(participants.slice(1).every((x,i)=>x.pushes>counts[i+1]),'expected invalidation frames not observed');
   await wait(()=>diagnostics.summarize().logical.clients.every(x=>x.verifiedHandshakes>=1),'independent handshake observations incomplete',5000);
-  const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;journal.append('sustain-start',{atMs:time()});
+  const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;collectSample('start');journal.append('sustain-start',{atMs:time()});
   while(now()-begin<600000){
    assert(Date.now()<scope.expiresMs-5000,'permit expired');
    assert(!budgetFailure,'browser WebSocket admission exceeded budget');
-   const info=diagnostics.summarize().physical;observed.push({atMs:Math.round(now()-begin),minimum:info.minimumSimultaneous});
+   const info=diagnostics.summarize().physical;collectSample('now');
    assert.equal(info.minimumSimultaneous,25,'physical continuity lost');
    assert.equal(info.saturated,false,'capture coverage lost');
    await delay(Math.min(500,Math.max(0,600000-(now()-begin))));
   }
-  physical=diagnostics.finishWindow();windowOpen=false;assert(physical.strictPass,'strict physical continuity not verified');
+  physical=diagnostics.finishWindow();windowOpen=false;collectSample('end');assert(physical.strictPass,'strict physical continuity not verified');
   const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
   assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
   outcome='PASS';
  }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{
-  if(windowOpen)physical=diagnostics.finishWindow();
+  if(windowOpen){physical=diagnostics.finishWindow();try{collectSample('end');}catch{sampleCoverage=false;}}
   const diagnostic=diagnostics.summarize();
-  writeFileSync(resolve(directory,'browser.json'),JSON.stringify({meta,outcome,physical,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic},null,2),{mode:0o600,flush:true});
+  browserReceipt={binding,meta,outcome,physical:physical?{...physical,saturated:physical.saturated||!sampleCoverage}:null,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic,
+   clients:participants.filter(Boolean).map(x=>({clientId:x.clientId,contextId:'context-'+x.clientId})),
+   disruptions:diagnostic.events.filter(x=>x.event==='close'&&x.source==='physical'&&x.channel==='lobby').map(x=>({kind:'socket_close',atMs:x.tMs}))};
+  writeFileSync(resolve(directory,'browser.json'),JSON.stringify({...browserReceipt,browserGate:qualifyBrowser(browserReceipt)},null,2),{mode:0o600,flush:true});
   journal.finish(outcome);
   await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
  }
- return {browserScenario:'PASS',physical,logicalRecovery,latency,providerAdmission:'NOT_EVALUATED'};
+ return {browserScenario:'PASS',receipt:browserReceipt,providerAdmission:'NOT_EVALUATED'};
 }

@@ -19,3 +19,24 @@ The old direct GitHub-hosted provider runner is a precedent, not authorization o
 The reusable staged scenario has no executable network-capable CLI or default host. An independently trusted control plane must supply an owner-authorized canonical signed permit, exact GitHub repository/actor/controlled workflow/run and attempt, provider resource ownership with isolated D1/DO identities, exact artifact alignment, zero-cost/resource evidence, a verified cleanup procedure and an atomic one-shot claim. The checkout being tested must not define its own trust anchor. The repository does not enable a live trigger or enroll a key; an existing independently trusted control plane is not currently verified. Do not change permissions or reuse the spent staging authorization. A new isolated transaction needs separate owner approval after the readiness record is reviewed.
 
 The historical governance validator is retained. The transport fixture workflow is an additional regression asset, not a bypass around its prior hosted, release and rollback gates.
+
+## Trusted execution preflight
+
+The browser receipt now includes physically observed socket IDs per distinct test
+context, a monotonic sample series, disconnection events and the observer's
+sticky window result. The verifier consumes this receipt rather than assuming
+that positive samples alone prove continuity; a provider result must match the
+transaction, exact source and staging version independently. Absent or mismatched
+measurements remain NOT_AVAILABLE. This adapter does not assert release admission;
+rollback, successor-specific live regressions, cleanup and production are separate.
+
+A credential-free candidate push demonstrably queues fixtures, not a live run.
+The existing DOT-only private journal can claim an approved transaction using
+revision checks, but that private state is not independently presented to a
+runner by an authenticated existing invocation. Handing the candidate that private
+state, a provider token, or a self-issued proof would not close the gap. None was
+done. Neither an Ed25519 service nor a new infrastructure dependency is required
+by this assessment; a verified equivalent handoff could satisfy the controls.
+The existing conventional GitHub workflows on main do not run this live driver.
+Retired staging remains absent; its two DO analytics series were absent even
+when identical filters returned production data. See the [preflight record](PREFLIGHT_20261208.md).

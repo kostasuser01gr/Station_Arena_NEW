@@ -110,3 +110,14 @@ test('allowlisted provider correlation and last event category do not expose hea
  assert.equal(snap.logical.clients[0].lastReceivedEvent.kind,'lobby-dirty');
  assert.equal(snap.logical.clients[0].logicalReconnectAttempts,1);
 });
+test('physical samples identify actual tracked sockets without exposing source keys',()=>{
+ let ticks=0;
+ const s=createBrowserDiagnostics({clients:1,clock:()=>ticks}),c=s.ids[0];
+ s.record(c,'handshake',{source:'physical',channel:'lobby',key:'not-a-public-id',status:101});
+ assert.equal(s.beginWindow(),1);
+ assert.deepEqual(s.samplePhysical('start'),{atMs:0,connected:[{clientId:c,connectionId:c+'-p1'}]});
+ ticks=500;s.record(c,'close',{source:'physical',channel:'lobby',key:'not-a-public-id'});
+ assert.deepEqual(s.samplePhysical(),{atMs:500,connected:[]});
+ assert.equal(s.finishWindow().strictPass,false);
+ assert.deepEqual(s.samplePhysical('end'),{atMs:500,connected:[]});
+});

@@ -48,3 +48,15 @@ test('staged scenario cannot call anything without the independent authority',as
  await assert.rejects(collectAuthorizedBrowserEvidence({authority:{waitForExpectedIngress:async()=>{ingress++;}},chromium,directory:'/not-created'}),/unconfigured/);
  assert.equal(launch,0);assert.equal(ingress,0);
 });
+test('live capture receipt is wired into the strict gate without minting provider evidence',async()=>{
+ const {qualifyBrowser}=await import('./boundary.mjs'),g=good();
+ const binding={transaction:'test-private-transaction',source:'1'.repeat(40),stagingVersion:'synthetic-fixture'};
+ const browser={...g,binding,outcome:'PASS',physical:{startMs:g.window.startMs,endMs:g.window.endMs,elapsedMs:600000,windowClosed:true,strictPass:true,saturated:false,interruptedClientsOrEpisodes:0}};
+ const synthetic={...g.provider,...binding};
+ assert(qualifyBrowser(browser,{fixture:true,provider:synthetic}).pass);
+ const missing=qualifyBrowser(browser);assert(!missing.pass);assert(missing.failures.includes('TELEMETRY_NOT_AVAILABLE'));
+ assert(!qualifyBrowser(browser,{fixture:true,provider:{...synthetic,stagingVersion:'foreign'}}).pass);
+ const interrupted={...browser,physical:{...browser.physical,interruptedClientsOrEpisodes:1}};
+ assert(!qualifyBrowser(interrupted,{fixture:true,provider:synthetic}).pass);
+ assert(!qualifyBrowser({...browser,outcome:'FAIL'},{fixture:true,provider:synthetic}).pass);
+});

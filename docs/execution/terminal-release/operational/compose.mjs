@@ -8,6 +8,9 @@ import {makeBoundedOperations,inspectOperationalPlan} from './bounded-operations
 import {makeNativeDocsTransport} from './native-docs-transport.mjs';
 import {makePrivateRegistry} from './private-registry.mjs';
 import {makePrivateOperationalStore,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
+import {bindCloudflareSettlement} from './provider-inventory.mjs';
+import {uploadExactAssetBuckets} from './dot-assets.mjs';
+import {bindSuccessorProbes} from './successor-probes.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -22,9 +25,20 @@ export function createReviewedPackageReader(readArchive){
  return createPrivatePackageReader({readArchive,release,workerPins:frozenV2,servedAssets:frozenV2ServedAssets});
 }
 
-export function composeStagingOperators({port,packages,readArchive,clock=Date.now,operationControl}){
+export function composeStagingOperators({port,packages,readArchive,clock=Date.now,operationControl,providerTransport}){
  if(packages==null&&typeof readArchive==='function')packages=createReviewedPackageReader(readArchive);
- check(caps.every(name=>typeof port?.[name]==='function')&&typeof packages?.read==='function','transaction ports are not operationally connected');
+ check(typeof packages?.read==='function','transaction ports are not operationally connected');
+ if(providerTransport){
+  const {request,fetchAsset,readOwner,fetcher,observe,queryD1}=providerTransport;
+  check([request,fetchAsset,readOwner,fetcher,observe,queryD1].every(f=>typeof f==='function'),'concrete provider transports missing');
+  const probes=bindSuccessorProbes({fetcher,observe,queryD1,clock});
+  port={...port,uploadAssets:async(t,target,role,context)=>{
+   const a=await packages.read(role);
+   check(a?.packageSha256===release[role==='managed'?'managedZip':'rollbackZip'],'private package SHA not verified');
+   return uploadExactAssetBuckets({transaction:t,target,files:a.files,expectedDigests:a.expectedDigests,request,fetchAsset,readOwner:c=>readOwner(t,target,c),clock,operationContext:context});
+  },runSuccessorScenarios:(t,context)=>probes.runSuccessorScenarios(t,context)};
+ }
+ check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
  const rawPort=port;let bounded;
  // Fixture execution preserves the existing synthetic interface. Actual provider
  // execution requires one immutable, journal-backed controller before preflight.
@@ -117,7 +131,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
 
 // Both records use the same private native document and revision guard. No
 // live journal is created here; its immutable admitted plan must already exist.
-export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,clock=Date.now}){
+export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,clock=Date.now}){
  const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
  const registry=makePrivateRegistry(binding);
  const transaction=await registry.read(id);
@@ -131,16 +145,21 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  const current=await store.read(id);
  check(current.record.executor===null,'operational executor already held');
  const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
- return {registry,operationControl:{plan,journal,verifyMutation,reconcilePending}};
+ const settlement=bindCloudflareSettlement({request:cloudflareRequest});
+ // The exact Cloudflare identity/ingress cases always use independent GET
+ // verification. A failure is never replaced with a caller-provided success.
+ const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
+ const reconcile=(op,ctx)=>settlement.supports(op.port)?settlement.reconcilePending(op,ctx):reconcilePending(op,ctx);
+ return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile}};
 }
-export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution},id){
+export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution,providerTransport},id){
  if(privateExecution){
   check(!registry&&!operationControl,'ambiguous private execution binding');
   // Validate the full existing port set before touching the private lease.
-  check(caps.every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios'].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
   return (async()=>{
-   const bound=await bindPrivateExecution({...privateExecution,id,clock});
-   const ops=composeStagingOperators({port,packages,readArchive,clock,operationControl:bound.operationControl});
+   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request});
+   const ops=composeStagingOperators({port,packages,readArchive,clock,operationControl:bound.operationControl,providerTransport});
    await bound.operationControl.journal.claimExecutor();
    let result,primary;
    try{result=await executeStagingLifecycle({registry:bound.registry,ops,clock},id)}catch(error){primary=error}
@@ -152,7 +171,7 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
    return result;
   })();
  }
- return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock,operationControl}),clock},id);
+ return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock,operationControl,providerTransport}),clock},id);
 }
 
 // Read-only companion, explicitly downstream from a separately admitted release.

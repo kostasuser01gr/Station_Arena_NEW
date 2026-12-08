@@ -79,7 +79,7 @@ export function bindCloudflareSettlement({request}){
   const closed=ownedWorker&&w[0].subdomain?.enabled===false&&w[0].subdomain?.previews_enabled===false&&inventory.domains.every(x=>x.service!==n.workerName);
   let applied=false;
   switch(op.port){
-   case 'stageWorker': applied=closed&&result?.workerId===wid;break;
+   case 'stageWorker': applied=closed&&result?.workerId===wid&&Number.isSafeInteger(t.startedAt)&&Date.parse(w[0].created_on)>=t.startedAt;break;
    case 'stageDatabase': applied=ownedWorker&&uuid.test(did??'')&&did!==p.d1Id&&d.length===1&&d[0].uuid===did&&result?.d1Id===did&&Number.isSafeInteger(t.startedAt)&&Date.parse(d[0].created_at)>=t.startedAt;break;
    case 'disableIngress':case 'disableExactIngress':{
     if(!closed)break;

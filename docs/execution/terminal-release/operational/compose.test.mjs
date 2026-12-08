@@ -5,6 +5,8 @@ import {resolve} from 'node:path';
 import {composeStagingOperators,executeBoundStaging,bindPrivateExecution} from './compose.mjs';
 import {regressionNames,release} from './lifecycle.mjs';
 import {frozenV2} from './staging-upload.mjs';
+import {boundedPortNames} from './bounded-operations.mjs';
+import {makeInitialOperationalRecord} from './durable-operational-journal.mjs';
 
 const hid=x=>x.repeat(32);
 const uid=x=>[8,4,4,4,12].map(n=>x.repeat(n)).join('-');
@@ -85,4 +87,28 @@ test('native private execution refuses unadmitted existing lifecycle before a le
  let writes=0;const docId='private-fixture',tabId='t.0',record={id,owner:'CHATGPT',phase:'AUTHORIZED',attempts:0};
  const docs={documentId:docId,tabId,getDocument:async()=>({result:{documentId:docId,revisionId:'1',tabs:[{tabId,body:{content:[{paragraph:{elements:[{textRun:{content:'SA-V2-LIFECYCLE '+id+' '+JSON.stringify(record)+'\n'}}]}}]}}]}}),getFileMetadata:async()=>({result:{id:docId,mime_type:'application/vnd.google-apps.document',shared:false,permissions:[{role:'owner'}]}}),batchUpdateDocument:async()=>{writes++;assert.fail('write before admission')}};
  await assert.rejects(bindPrivateExecution({docs,id,executorId:dig('1'),verifyMutation:assert.fail,reconcilePending:assert.fail}),/not the unconsumed owner-authorized/);assert.equal(writes,0);
+});
+
+test('native Docs registry and atomic journal compose into a metered independent settlement path',async()=>{
+ const ids=hid,H=dig,t=2000000,origin='https://station-arena-isolated-567abc.kostasfoskolakis19.workers.dev';
+ const auth={id,owner:'CHATGPT',ownerApproval:'fixture-only',revision:'0',phase:'AUTHORIZED',attempts:0,authorizedTransactions:1,maxAdditionalEur:0,residualCleanupRiskAccepted:true,exposureTargetMs:1200000,authorizedUntil:t+1900000,cleanupDeadline:t+1900000,mode:'FIXTURE',release,production:{accountId:ids('1'),workerId:ids('2'),d1Id:uid('2'),doId:ids('3'),deploymentId:uid('4'),versionId:uid('5'),historyDigest:H('2')},intent:{workerName:'station-arena-isolated-567abc',d1Name:'station-arena-synthetic-567abc',origin,transactionTag:id.toLowerCase()},plannedWorkflow:{repositoryId:1483780054,actorId:75499796,workflowId:445267989,workflowPath:'.github/workflows/arena-live-isolated.yml',ref:'refs/heads/candidate/resource-efficient-use-20261208',reviewedHead:'a'.repeat(40)},quota:{provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:true,collectionPlan:{runtimeDeadlineMs:t+1500000,collectionDeadlineMs:t+1650000,cleanupReserveMs:250000,minLagMs:1000,maxReadMs:10000}},budget:{workerRequests:2800,d1RowsRead:100000,d1RowsWritten:2000,doRequests:1000,doGbSeconds:1000,browserBudget:{aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450,websocket:{connections:100,inbound:1000,outbound:1000,perClientConnections:4,perClientInbound:40,perClientOutbound:40}}}};
+ const lanes=['normal','recovery','collection','cleanup'],resources=['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'];
+ const plan={recoveryReserveMs:1000,journalTimeoutMs:100,lanes:Object.fromEntries(lanes.map(k=>[k,20])),ports:Object.fromEntries(boundedPortNames.map(k=>[k,{maxCalls:4,timeoutMs:100,unitCaps:Object.fromEntries(resources.map(x=>[x,10]))}])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(p=>[p,100]))]))};
+ const tx={...auth,mode:'PROVIDER',budget:{...auth.budget,operationalPlan:plan}};delete tx.revision;
+ const journalRecord=makeInitialOperationalRecord({transaction:tx,plan});
+ let lines=['SA-V2-LIFECYCLE '+id+' '+JSON.stringify(tx),'SA-V2-OPERATION-JOURNAL '+id+' '+JSON.stringify(journalRecord)],rev=1,writes=0,reads=0,charged=0;
+ const docs={documentId:'private-fixture',tabId:'t.0',getDocument:async()=>({result:{documentId:'private-fixture',revisionId:String(rev),tabs:[{tabId:'t.0',body:{content:lines.map(line=>({paragraph:{elements:[{textRun:{content:line+'\n'}}]}}))}}]}}),getFileMetadata:async()=>({result:{id:'private-fixture',mime_type:'application/vnd.google-apps.document',shared:false,permissions:[{role:'owner'}]}}),batchUpdateDocument:async q=>{assert.equal(q.write_control.requiredRevisionId,String(rev));const x=q.requests[0].replaceAllText,i=lines.indexOf(x.containsText.text);assert.ok(i>=0);lines[i]=x.replaceText;writes++;rev++;return {result:{replies:[{replaceAllText:{occurrencesChanged:1}}]}}}};
+ const wid=hid('6'),did=uid('7'),p=tx.production,wn=tx.intent.workerName;
+ const data={workers:[{id:p.workerId,name:'station-arena-new'},{id:wid,name:wn,tags:[tx.intent.transactionTag],created_on:new Date(t+1).toISOString(),subdomain:{enabled:false,previews_enabled:false}}],d1:[{uuid:p.d1Id,name:'prod'},{uuid:did,name:tx.intent.d1Name,created_at:new Date(t+2).toISOString()}],objects:[{id:p.doId,script:'station-arena-new'}],domains:[]};
+ const request=async q=>{assert.equal(q.method,'GET');reads++;assert.equal(reads,charged);const k=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=data[k];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}}};
+ const bound=await bindPrivateExecution({docs,id,executorId:dig('1'),verifyMutation:assert.fail,reconcilePending:assert.fail,cloudflareRequest:request,clock:()=>t});
+ assert.equal(writes,0);assert.equal((await bound.registry.read(id)).attempts,0);
+ const journal=bound.operationControl.journal;await journal.claimExecutor();
+ const op={transaction:id,operationId:dig('a'),phase:'CLAIMED',port:'stageWorker',lane:'normal',state:'INTENT'};
+ await journal.reserveMutation(op);
+ const observed=await bound.operationControl.verifyMutation(op,{workerId:wid},{transaction:{...tx,phase:'CLAIMED',attempts:1,startedAt:t},account:k=>{assert.equal(k,'cloudflareApi');charged++}});
+ assert.equal(observed.outcome,'APPLIED');assert.equal(reads,4);
+ await journal.finish({...op,state:'VERIFIED',outcome:observed.outcome});assert.equal((await journal.evidence()).calls.stageWorker,1);
+ await journal.releaseExecutor();assert.equal((await bound.registry.read(id)).attempts,0);
+ assert.equal(JSON.parse(lines[1].slice(('SA-V2-OPERATION-JOURNAL '+id+' ').length)).executor,null);
 });

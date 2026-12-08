@@ -1,0 +1,156 @@
+import {randomUUID,randomBytes,createHash} from 'node:crypto';
+import {regressionNames,release} from './lifecycle.mjs';
+
+const check=(x,m)=>{if(!x)throw Error(m)};
+const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const roomId=/^[0-9a-f]{24}$/;
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const cookie=/^__Host-[A-Za-z0-9_-]+=[a-f0-9]{64}$/;
+export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
+ check([fetcher,observe,queryD1,clock].every(f=>typeof f==='function'),'live successor probe operations unavailable');
+ const credentials=new Map();
+ function guard(t){
+  const suffix=t.intent?.workerName?.match(/^station-arena-isolated-([a-f0-9]{6,16})$/)?.[1];
+  check(suffix&&t.intent.origin==='https://'+t.intent.workerName+'.kostasfoskolakis19.workers.dev'&&
+   typeof t.id==='string'&&t.id.startsWith('SA-V2-LIVE-')&&t.release?.appSource===release.appSource&&
+   t.workerId&&t.workerId!==t.production?.workerId&&uuid.test(t.d1Id??'')&&t.d1Id!==t.production?.d1Id&&
+   t.doId&&t.doId!==t.production?.doId&&t.attempts===1,'invalid isolated regression transaction');
+ }
+ async function scope(t,version,publicNeeded){
+  guard(t);
+  check(clock()+8000<Math.min(t.exposureEndsAt,t.cleanupDeadline),'insufficient authorized probe time');
+  const o=await observe(t);
+  check(o?.transaction===t.id&&o.workerId===t.workerId&&o.accountId===t.production.accountId&&o.d1Id===t.d1Id&&
+   o.doId===t.doId&&o.versionId===version&&o.syntheticOnly===true&&o.independentOwnerAndBindings===true&&
+   o.noOtherIngress===true&&o.previewsEnabled===false&&(!publicNeeded||o.hostnameEnabled===true),'independent provider probe scope changed');
+ }
+ const api=async(t,version,path,{data,c,status=200}={})=>{
+  check(/^(?:register\/prepare|login|me|resume|v8\/arena-lobbies\/[0-9a-f]{24}(?:\/(?:adopt|presence|ready|rematch|round))?|rooms\/[0-9a-f]{24}\/answer|practice\/(?:new|answer)|exams\/start|exams\/[a-f0-9-]{36}(?:\/answer)?)$/.test(path),'unsupported probe path');
+  check(c===undefined||cookie.test(c),'invalid probe session');
+  await scope(t,version,true);
+  const url=t.intent.origin+'/api/'+path;
+  const r=await fetcher(url,{method:data===undefined?'GET':'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000),
+   headers:{...(data===undefined?{}:{Origin:t.intent.origin,'Content-Type':'application/json'}),...(c?{Cookie:c}:{})},
+   body:data===undefined?undefined:JSON.stringify(data)});
+  check(r?.status===status&&r.redirected===false&&r.url===url,'unexpected isolated HTTP response for '+path.split('/')[0]);
+  const raw=await r.text();check(raw.length<750000,'isolated API response exceeds bound');
+  const obj=JSON.parse(raw);
+  return {obj,session:r.headers.get('set-cookie')?.split(';')[0]};
+ };
+ const q=async(t,sql,...params)=>{
+  // The caller supplies only the fixed, parameterized statements below. A
+  // separate connector verifies exact D1 identity immediately before execution.
+  await scope(t,t.managedVersion,false);
+  const r=await queryD1(t,sql,params);
+  check(r?.success===true&&Array.isArray(r.results)&&r.results.length<=1000,'D1 probe result unavailable');
+  return r.results;
+ };
+ const register=async(t,name)=>{
+  const {session}=await api(t,t.managedVersion,'register/prepare',{data:{}});
+  check(cookie.test(session??''),'registration cookie unavailable');
+  const w=await api(t,t.managedVersion,'login',{data:{name},c:session});
+  check(cookie.test(w.session??'')&&uuid.test(w.obj?.profile?.id??''),'synthetic registration receipt invalid');
+  return {c:w.session,id:w.obj.profile.id};
+ };
+ const runSuccessorScenarios=async t=>{
+  guard(t);check(t.phase==='BROWSER_VERIFIED'&&!credentials.has(t.id),'regression phase already used or not eligible');
+  const bank=await q(t,"SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id");
+  check(bank.length===8&&bank.every(x=>x.enabled===1),'exact synthetic fixture bank missing');
+  const [a,b]=await Promise.all([register(t,'Synthetic DOT probe Alpha'),register(t,'Synthetic DOT probe Beta')]);
+  const code=randomBytes(12).toString('hex'),root='v8/arena-lobbies/'+code,expired=clock()-86460000;
+  const post=async(path,data,who=a,status=200)=>(await api(t,t.managedVersion,path,{data,c:who.c,status})).obj;
+  const get=async(path,who=a,status=200)=>(await api(t,t.managedVersion,path,{c:who.c,status})).obj;
+  const facts={};
+  const pass=(k,obj)=>facts[k]={pass:true,evidenceHash:digest(obj)};
+  const ready=async epoch=>{for(const who of [a,b]){await post(root+'/presence',{},who);await post(root+'/ready',{epoch},who);}};
+  try{
+   await q(t,"INSERT INTO rooms(id,host,created,status,round,deadline) VALUES(?,?,?,'active',1,?)",code,a.id,expired,expired);
+   await q(t,'INSERT INTO members(room_id,player_id) VALUES(?,?),(?,?)',code,a.id,code,b.id);
+   const historical=await q(t,'SELECT * FROM rooms WHERE id=?',code);check(historical.length===1,'expired room fixture missing');
+   const lobby=await post(root+'/adopt',{});check(lobby.code===code&&lobby.legacyBusy===0,'expired match still blocks lobby');
+   await ready(lobby.readyEpoch);
+   const rematch=await post(root+'/rematch',{revision:lobby.revision,operationId:randomUUID()});
+   check(rematch.code===code&&roomId.test(rematch.matchId??'')&&rematch.matchId!==code,'same-code rematch did not create an isolated match');
+   const legacy=await q(t,'SELECT state FROM arena_matches WHERE id=?',code);
+   check(legacy[0]?.state==='abandoned','old match container not abandoned');
+   pass('expiredLegacyRematch',{sameLobby:true,newMatch:true,oldWrapper:legacy[0].state});
+   const match=rematch.matchId;
+   const action=(act,round,generation,who=a,status=200,operationId=randomUUID())=>post(root+'/round',{operationId,matchId:match,action:act,round,generation},who,status);
+   const opened=await action('open',0,0);
+   check(opened.round===1&&opened.generation===1,'new round did not open');
+   const oldQ=(await q(t,'SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',match))[0]?.question_id;
+   const other=bank.find(x=>x.id!==oldQ)?.id;
+   check(bank.some(x=>x.id===oldQ)&&other,'round selected outside synthetic bank');
+   const overdue=clock()-1000;
+   await q(t,'UPDATE rooms SET deadline=? WHERE id=?',overdue,match);
+   await q(t,'UPDATE arena_match_round_lifecycle SET deadline=? WHERE match_id=? AND round=1',overdue,match);
+   const paused=await action('deadline',1,1,b);check(paused.phase==='paused','unanswered round did not pause');
+   await q(t,"UPDATE questions SET enabled=0 WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*'");
+   await ready(paused.readyEpoch);
+   const op=randomUUID(),unavailable=await action('resume',1,1,a,409,op);
+   check(unavailable.code==='QUESTION_BANK_UNAVAILABLE'&&(await get(root)).phase==='paused','empty bank should preserve the paused round');
+   pass('emptyBankPauses',{code:unavailable.code,phase:'paused'});
+   await q(t,"UPDATE questions SET enabled=1 WHERE id=? AND source GLOB 'SYNTHETIC-*'",other);
+   const reopened=await action('resume',1,1,a,200,op), replay=await action('resume',1,1,a,200,op);
+   const fresh=(await q(t,'SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',match))[0]?.question_id;
+   check(reopened.round===1&&reopened.generation===2&&replay.generation===2&&fresh===other,'same-round replacement failed');
+   pass('withdrawnRoundRecovery',{sameRound:true,generation:2,replacementVerified:true});
+   const answer={round:1,generation:2,option:'a'};
+   await post('rooms/'+match+'/answer',answer,b);await post('rooms/'+match+'/answer',answer,b);
+   const answers=(await q(t,'SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1 AND player_id=?',match,b.id))[0]?.n;
+   const events=(await q(t,'SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',match,'arena-round:'+op))[0]?.n;
+   const scoring=(await q(t,'SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',match,'answer:1:'+b.id))[0]?.n;
+   check(answers===1&&events===1&&scoring===1,'duplicate room score or event');
+   pass('idempotentScoreAndEvents',{answers,events,scoring});
+   const restored=await get(root,b),profile=await get('me',b);
+   check(restored.code===code&&restored.matchId===match&&restored.generation===2&&profile.profile?.id===b.id,'same authenticated state not recoverable');
+   pass('exactStateRecovery',{exactLobby:true,exactMatch:true,exactProfile:true,round:restored.round,generation:restored.generation});
+   await q(t,"UPDATE questions SET enabled=1 WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*'");
+   const practice=await post('practice/new',{operationId:randomUUID()},a);
+   check(uuid.test(practice.id??''),'practice receipt invalid');
+   const pq=(await q(t,'SELECT question_id FROM practice WHERE id=?',practice.id))[0]?.question_id;
+   check(bank.some(x=>x.id===pq),'practice selected a non-synthetic question');
+   await q(t,"UPDATE questions SET enabled=0 WHERE id=? AND source GLOB 'SYNTHETIC-*'",pq);
+   const blocked=await post('practice/answer',{id:practice.id,option:'a'},a,409);
+   check(blocked.code==='QUESTION_WITHDRAWN'&&(await q(t,'SELECT COUNT(*) n FROM attempts WHERE id=?',practice.id))[0]?.n===0,'withdrawn practice caused scoring');
+   pass('practiceEligibility',{code:blocked.code,attempts:0});
+   await q(t,"UPDATE questions SET enabled=1 WHERE id=? AND source GLOB 'SYNTHETIC-*'",pq);
+   const exam=await post('exams/start',{},a);check(uuid.test(exam.id??''),'exam receipt invalid');
+   await post('exams/'+exam.id+'/answer',{position:1,option:'a'});
+   const eq=(await q(t,'SELECT question_id FROM exam_items WHERE exam_id=? AND position=2',exam.id))[0]?.question_id;
+   check(bank.some(x=>x.id===eq),'exam selected a non-synthetic question');
+   await q(t,"UPDATE questions SET enabled=0 WHERE id=? AND source GLOB 'SYNTHETIC-*'",eq);
+   await get('exams/'+exam.id,a,409);
+   check((await get('resume')).examId===null,'withdrawn exam still blocks practice/resume');
+   const next=await post('exams/start',{},a);
+   const existing=(await q(t,'SELECT COUNT(*) n FROM exam_answers WHERE exam_id=?',exam.id))[0]?.n;
+   check(next.id!==exam.id&&existing===1,'historical exam answers or replacement differ');
+   pass('examEligibility',{originalAnswers:existing,replaced:true});
+   await q(t,"UPDATE questions SET enabled=1 WHERE id=? AND source GLOB 'SYNTHETIC-*'",eq);
+   const after=await q(t,'SELECT * FROM rooms WHERE id=?',code);
+   const restoredBank=await q(t,"SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id");
+   check(digest(after)===digest(historical)&&digest(restoredBank)===digest(bank)&&
+    (await q(t,'PRAGMA foreign_key_check')).length===0,'historical fixture integrity differs');
+   pass('historyUnchanged',{exactLegacyFixture:true,exactQuestionBank:true,foreignKeyFailures:0});
+   check(regressionNames.every(k=>facts[k]?.pass===true),'missing regression');
+   credentials.set(t.id,{code,match,c:b.c,profile:b.id});
+   return {transaction:t.id,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:t.managedVersion,syntheticOnly:true,scenarios:facts};
+  }catch(e){credentials.delete(t.id);throw e;}
+ };
+ // Run while the same authorized staging hostname is temporarily accessible
+ // and before lifting the fence. The invocation port owns closing ingress.
+ const fencedRuntimeProbe=async(t,version,role)=>{
+  check(role==='rollback'||role==='managed','exact fenced runtime role required');
+  const d=credentials.get(t.id);check(d,'authenticated synthetic runtime state missing');
+  const lobby=(await api(t,version,'v8/arena-lobbies/'+d.code,{c:d.c})).obj;
+  const who=(await api(t,version,'me',{c:d.c})).obj;
+  const denied=(await api(t,version,'rooms/'+d.match+'/answer',{c:d.c,data:{round:lobby.round,generation:lobby.generation,option:'a'},status:503})).obj;
+  const exact=await api(t,version,'v8/arena-lobbies/'+d.code,{c:d.c});
+  const safeDenial=role==='rollback'?denied.code==='MULTIPLAYER_READ_ONLY':
+   denied.code==='ARENA_TEMPORARILY_UNAVAILABLE'||(denied.code===undefined&&denied.error==='Service temporarily unavailable');
+  check(lobby.code===d.code&&lobby.matchId===d.match&&who.profile?.id===d.profile&&safeDenial&&
+   ['code','matchId','round','generation','phase','revision'].every(k=>exact.obj[k]===lobby[k]),'fenced runtime cannot read exact state or deny writes');
+  return {versionId:version,exactLobby:true,exactMatch:true,exactProfile:true,readOnlyVerified:true};
+ };
+ return {runSuccessorScenarios,fencedRuntimeProbe};
+}

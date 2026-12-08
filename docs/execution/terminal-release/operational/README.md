@@ -93,3 +93,22 @@ independent readbacks and the actual successor regression and switch probes.
 Unknown partial allocations require independently proven exact identities in
 the private registry, not a destructive retry. The production transition remains
 governed by the existing independent release journal, not by staging code.
+
+The existing encrypted admission is attached as a subclaim to the single
+lifecycle record, after DOT claims the staging attempt and independently binds
+its exact run. The same record and revision guard prevent another grant. It is
+not another staging allowance. `provider-inventory.mjs` walks Cloudflare's
+actual pagination envelope, rejects missing/duplicate/changing records, and
+examines all current active version bindings before a cleanup port can accept
+that inventory. Neither of these operations grants provider write access.
+
+`successor-probes.mjs` binds the eight actual HTTP and D1 regression scenarios
+to independently observed versions of the same isolated transaction. Its
+scoped fetcher rejects redirects, wrong hosts, wrong phases and missing fence
+evidence. The pinned Workerd test privately uses the exact managed and
+rollback ZIP modules, exercises all eight categories and verifies the
+authenticated same-match read path and write denial after switching to
+rollback and again after returning to managed while still fenced. This is a
+connected local runtime check, not a Cloudflare result or the 25-browser test.
+The controller still has to supply the authenticated provider ports and
+validate the production-boundary receipts before any release promotion.

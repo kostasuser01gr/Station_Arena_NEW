@@ -2,6 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {release,executeStagingLifecycle,regressionNames,inspectAuthorization} from './lifecycle.mjs';
 import {frozenV2} from './staging-upload.mjs';
+import {makeAdmission,makeControllerKey,prepareLiveRunner,redeemLiveGrant} from './two-phase.mjs';
+import {permitBytes} from '../transport/admission.mjs';
+import {createHash} from 'node:crypto';
 
 const uid=n=>n.repeat(8)+'-'+n.repeat(4)+'-'+n.repeat(4)+'-'+n.repeat(4)+'-'+n.repeat(12);
 const ids=n=>n.repeat(32);
@@ -10,7 +13,7 @@ const t=2_000_000;
 const origin='https://station-arena-isolated-567abc.kostasfoskolakis19.workers.dev';
 const id='SA-V2-LIVE-FIXTURE-ABC123';
 const auth={id,owner:'DOT',ownerApproval:'fixture-only',revision:'0',phase:'AUTHORIZED',attempts:0,authorizedTransactions:1,maxAdditionalEur:0,residualCleanupRiskAccepted:true,exposureTargetMs:1200000,authorizedUntil:t+1900000,cleanupDeadline:t+1900000,mode:'FIXTURE',release,production:{accountId:ids('1'),workerId:ids('2'),d1Id:uid('2'),doId:ids('3'),deploymentId:uid('4'),versionId:uid('5'),historyDigest:H('2')},intent:{workerName:'station-arena-isolated-567abc',d1Name:'station-arena-synthetic-567abc',origin,transactionTag:id.toLowerCase()},plannedWorkflow:{repositoryId:1483780054,actorId:75499796,workflowId:445267989,workflowPath:'.github/workflows/arena-live-isolated.yml',ref:'refs/heads/candidate/constitutional-v2-20261208',reviewedHead:'a'.repeat(40)},quota:{provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:true},budget:{workerRequests:2800,d1RowsRead:100000,d1RowsWritten:2000,doRequests:1000,doGbSeconds:1000}};
-function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,overBudget=false}={}){
+function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,overBudget=false, liveController=null, onLiveActivate=null}={}){
  let entry={...structuredClone(auth),phase,...change},calls=[],clock=t,stage={transaction:id,accountId:auth.production.accountId,workerName:auth.intent.workerName,workerTag:auth.intent.transactionTag,noOtherIngress:true,previewsEnabled:false,hostnameEnabled:false,d1Name:auth.intent.d1Name,syntheticOnly:true,sqliteClass:'StationArenaRoomEvents',trafficPercent:100,independentOwnerAndBindings:true};
  const at=n=>{clock+=n};const get=()=>structuredClone(entry);
  const registry={read:async()=>get(),compareAndSet:async(id,revision,next)=>{if(entry.revision!==revision||id!==entry.id)return null;entry={...structuredClone(next),revision:String(Number(revision)+1)};return entry.revision}};
@@ -25,8 +28,8 @@ function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTel
   stageDatabase:record('stageDatabase',()=>{stage.d1Id=uid('7');return {...stage};}),
   deployManaged:record('deployManaged',()=>{Object.assign(stage,{doId:ids('8'),initializations:1,migrationTag:'sa-arena-staging-sqlite-v1'});activateVersion(uid('a'),uid('a'),frozenV2.managed);return {...stage};}),
   initializeSynthetic:record('initializeSynthetic',row=>({...bind(row),syntheticOnly:true,fixtureQuestionCount:8})),
-  prepareRunner:record('prepareRunner',row=>({...row.plannedWorkflow,source:'github_actions',parent:row.plannedWorkflow.reviewedHead,head:'b'.repeat(40),runId:12,readyArtifactId:18,readyArtifactHash:H('3'),triggeringActorId:75499796,attempt:1,soleAddedPath:'.arena-live/start.json',transaction:id})),
-  activateOnce:record('activateOnce',()=>{assert.equal(++recall.runs,1);stage.hostnameEnabled=true}),
+  prepareRunner:record('prepareRunner',row=>({...row.plannedWorkflow,source:'github_actions',parent:row.plannedWorkflow.reviewedHead,head:'b'.repeat(40),runId:12,readyArtifactId:18,readyArtifactHash:H('3'),triggeringActorId:75499796,attempt:1,soleAddedPath:'.arena-live/start.json',transaction:id,...(liveController?{controllerKey:liveController.publicKey}:{})})),
+  activateOnce:record('activateOnce',async(row,registry)=>{assert.equal(++recall.runs,1);if(onLiveActivate)await onLiveActivate(row,registry);stage.hostnameEnabled=true}),
   browserEvidence:record('browserEvidence',()=>{at(614000);const clients=Array.from({length:25},(_,i)=>({clientId:'c'+String(i).padStart(2,'0'),contextId:'context'+i}));const connected=clients.map((x,i)=>({clientId:x.clientId,connectionId:'physical'+i}));return {origin,artifactVerified:true,runId:12,attempt:1,receipt:{
     binding:{transaction:id,source:release.appSource,stagingVersion:stage.versionId},meta:{postWindowReloadVerified:true},outcome:'PASS',physical:{startMs:1000,endMs:601000,elapsedMs:600000,windowClosed:true,strictPass:true,saturated:false,interruptedClientsOrEpisodes:0},
     clients,samples:Array.from({length:601},(_,i)=>({atMs:1000+i*1000,connected:i===11&&browserGap?connected.slice(1):connected})),disruptions:[],latency:clients.map(x=>({clientId:x.clientId,ms:200})),logicalRecovery:[{clientId:clients[0].clientId,durationMs:974,exactState:true}]
@@ -75,4 +78,29 @@ test('binding drift, socket gap, missing scoped metrics and excessive costs rema
 test('missing adapters fail before the private registry or provider is accessed',async()=>{
  await assert.rejects(executeStagingLifecycle({ops:{},registry:null},id),/missing executable operator/);
  assert.equal(inspectAuthorization(auth,t),true);
+});
+
+
+test('existing encrypted handoff attaches to the consumed lifecycle row once',async()=>{
+ const liveController=makeControllerKey();
+ const h=harness({change:{mode:'PROVIDER'},liveController,fail:'browserEvidence',onLiveActivate:async(row,registry)=>{
+   const run={repositoryId:row.runner.repositoryId,actorId:row.runner.actorId,event:'push',attempt:1,
+     runId:row.runner.runId,workflowId:row.runner.workflowId,ref:row.runner.ref,head:row.runner.head,workflowPath:row.runner.workflowPath};
+   const p=prepareLiveRunner({run,transaction:id,controllerKey:liveController.publicKey,nowMs:t});
+   const control={purpose:'LIVE_ISOLATED_V2',transaction:id,controllerKey:liveController.publicKey,run,
+    artifactId:row.runner.readyArtifactId,deadlineMs:row.exposureEndsAt,release};
+   const observeRun=async()=>({run,artifactId:control.artifactId,readyHash:createHash('sha256').update(permitBytes(p.ready)).digest('hex'),preparationReady:true});
+   const observeStage=async()=>({isolationVerified:true,ingressDisabled:true,noAliases:true,cleanupReady:true,quotaAdmitted:true,
+    exactArtifactReadbackVerified:true,productionUnchanged:true,transaction:id,activationWindowEndsMs:row.exposureEndsAt,actualDeploymentId:row.managedDeployment,
+    staging:{accountId:row.production.accountId,workerId:row.workerId,d1Id:row.d1Id,doId:row.doId,versionId:row.managedVersion,deploymentId:row.managedDeployment,origin},
+    production:row.production});
+   const args={ready:p.ready,control,key:liveController.privateKey,observeRun,observeStage,registry,nowMs:t};
+   const good=await makeAdmission(args);
+   assert.equal(redeemLiveGrant(p.accept(good,t),t).transaction,id);
+   await assert.rejects(makeAdmission(args),/handoff is not available/);
+ }});
+ const result=await h.run();
+ assert.equal(result.phase,'CLEANED');assert.equal(result.providerAdmission,false);
+ assert.equal(h.get().attempts,1);assert.equal(h.get().runnerAdmission.runId,12);
+ assert.equal(h.calls.filter(x=>x==='stageWorker').length,1);
 });

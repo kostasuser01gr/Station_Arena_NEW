@@ -40,7 +40,7 @@ export function composeStagingOperators({port,packages,clock=Date.now}){
   },
   initializeSynthetic:t=>port.initializeSynthetic(t),
   prepareRunner:t=>port.prepareRunner(t),
-  activateOnce:t=>port.activateOnce(t),
+  activateOnce:(t,grantRegistry)=>port.activateOnce(t,grantRegistry),
   async browserEvidence(t){
    const x=await port.getBrowserArtifact(t);
    return bindHostedBrowserReceipt({transaction:t,...x});

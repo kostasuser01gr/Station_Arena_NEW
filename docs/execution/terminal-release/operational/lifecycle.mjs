@@ -16,6 +16,7 @@ const hex=/^[a-f0-9]{32}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const tag=/^[a-f0-9]{64}$/;
 const tx=/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/;
+const liveScope='LIVE_ISOLATED_V2';
 const base='https://';
 const suffix='.kostasfoskolakis19.workers.dev';
 const eq=(a,b)=>a!=null&&b!=null&&hash(a)===hash(b);
@@ -66,7 +67,8 @@ function checkedRun(p,x){
   x.workflowId===w.workflowId&&x.workflowPath===w.workflowPath&&x.ref===w.ref&&x.attempt===1&&
   Number.isSafeInteger(x.runId)&&x.runId>0&&Number.isSafeInteger(x.readyArtifactId)&&x.readyArtifactId>0&&
   tag.test(x.readyArtifactHash??'')&&x.parent===w.reviewedHead&&sha.test(x.head??'')&&x.head!==x.parent&&
-  x.soleAddedPath==='.arena-live/start.json'&&x.transaction===p.id,'wrong runner or preparation receipt');
+  x.soleAddedPath==='.arena-live/start.json'&&x.transaction===p.id&&
+  (p.mode!=='PROVIDER'||/^[A-Za-z0-9_-]{59}$/.test(x.controllerKey??'')),'wrong runner or preparation receipt');
 }
 function bindEvidence(p,x,label){
  check(x?.transaction===p.id&&x.appSource===p.release.appSource&&x.workerId===p.workerId&&
@@ -92,6 +94,31 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   check(row?.revision===revision&&eq({...row,revision:before.revision},next),'independent registry readback mismatch');
  };
  const call=(name,...args)=>ops[name](input(),...args);
+ // Projection for the already-reviewed encrypted handoff. This records a
+ // subclaim on the lifecycle row; it never creates or consumes another
+ // staging authorization. The controller must not publish or open ingress
+ // until the existing makeAdmission() has used this compareAndClaim.
+ const grantRegistry=Object.freeze({
+  async read(idFromRunner){
+   check(row.mode==='PROVIDER'&&idFromRunner===id&&row.phase==='EXPOSURE_DECLARED'&&row.attempts===1&&
+    !row.runnerAdmission&&clock()<row.exposureEndsAt,'runner handoff is not available in this transaction');
+   const fresh=await registry.read(id);
+   check(eq(fresh,row),'private lifecycle changed before browser grant');
+   return {state:'AUTHORIZED',scope:liveScope,revision:row.revision,release:row.release,
+    controllerKey:row.runner.controllerKey,ownerApproval:row.ownerApproval,boundRunId:row.runner.runId,
+    boundAttempt:row.runner.attempt,boundHead:row.runner.head};
+  },
+  async compareAndClaim(idFromRunner,revision,claim){
+   const b=row.runner,k=claim?.run;
+   if(row.mode!=='PROVIDER'||idFromRunner!==id||row.phase!=='EXPOSURE_DECLARED'||row.attempts!==1||row.runnerAdmission||
+    revision!==row.revision||claim?.revision!==revision||claim?.state!=='CLAIMED'||claim.ownerApproval!==row.ownerApproval||
+    claim.expires!==row.exposureEndsAt||clock()>=claim.expires||!tag.test(claim.readyHash??'')||!tag.test(claim.scopeHash??'')||
+    !k||k.runId!==b.runId||k.attempt!==1||k.head!==b.head||k.repositoryId!==b.repositoryId||k.actorId!==b.actorId||
+    k.event!=='push'||k.workflowId!==b.workflowId||k.ref!==b.ref||k.workflowPath!==b.workflowPath)return false;
+   await step('EXPOSURE_DECLARED',{runnerAdmission:{runId:k.runId,attempt:k.attempt,head:k.head,readyHash:claim.readyHash,scopeHash:claim.scopeHash,expires:claim.expires}});
+   return true;
+  }
+ });
  const distant=ms=>check(clock()+ms<=Math.min(row.authorizedUntil,row.cleanupDeadline,row.exposureEndsAt??Infinity),'bounded release window exhausted');
  const pre=await call('verifyPreflight');
  check(pre?.mode===row.mode&&flags(pre,['admitted','archivePairVerified','baselineVerified','cleanupReady','runnerAvailable','adaptersExecutable']), 'operational preflight incomplete');
@@ -121,7 +148,8 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   distant(840000);
   const opensAt=clock(), exposureEndsAt=Math.min(opensAt+1200000,row.authorizedUntil,row.cleanupDeadline);
   await step(stages[5],{exposureStartsAt:opensAt,exposureEndsAt});
-  distant(1000);await call('activateOnce');
+  distant(1000);await call('activateOnce',grantRegistry);
+  check(row.mode!=='PROVIDER'||row.runnerAdmission?.runId===row.runner.runId,'runner did not consume the lifecycle-owned handoff');
   check(identity(row,await call('observe'),{full:true,closed:false}).hostnameEnabled===true,'exact ingress handshake absent');
   browser=await call('browserEvidence');
   check(browser?.origin===row.intent.origin&&browser.runId===row.runner.runId&&browser.attempt===1&&browser.artifactVerified===true&&

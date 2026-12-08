@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {frozenV2} from './staging-upload.mjs';
+import {frozenV2,serializeV2StagingUpload} from './staging-upload.mjs';
 import {frozenV2ServedAssets,readProductionParity,switchVerifiedStaging,verifyProductionReadback,verifyStagingReadback,readDownloadedModuleHash,bindStagingProviderOperations} from './provider-readback.mjs';
 
 const uid=c=>[8,4,4,4,12].map(n=>c.repeat(n)).join('-');
@@ -174,4 +174,58 @@ test('exact private bundle multipart and primary SQL receipts traverse direct st
  assert.equal(mutations,2);assert.equal(requests,charges);assert.ok(d1Charges>0);
  failPrimary=true;await assert.rejects(ops.reconcilePending({...op,port:'releaseFence'},{...context,transaction:fwd}),/primary D1/);
  assert.equal(mutations,2);
+});
+
+test('direct initial upload and initialization use exact private archives, real SQLite schema and independently verified readbacks',{skip:!packageRoot},async()=>{
+ const {DatabaseSync}=await import('node:sqlite');
+ const {createHash}=await import('node:crypto');
+ const {release}=await import('./lifecycle.mjs');
+ const id='SA-V2-LIVE-FIXTURE-ABC123',tag=id.toLowerCase(),wn=expected.name;
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'D1_BOUND',release,production,workerId:expected.workerId,d1Id:expected.d1Id,intent:{workerName:wn,d1Name:'station-arena-synthetic-123abc',origin:'https://'+wn+'.kostasfoskolakis19.workers.dev',transactionTag:tag},startedAt:1,cleanupDeadline:10000,authorizedUntil:10000,budget:{d1RowsRead:100000,d1RowsWritten:1000}};
+ const planFiles=role=>({role,source:release.appSource,packageSha256:release[role==='managed'?'managedZip':'rollbackZip'],moduleBytes:readPkg(role,'bundle/index.js'),headersBytes:readPkg(role,'assets/_headers'),
+  migrations:[],schemaCompanions:[]});
+ const {readdirSync}=await import('node:fs');
+ const a=planFiles('managed'),sql=path=>{const bytes=readPkg('managed',path);return {path,bytes,sha256:createHash('sha256').update(bytes).digest('hex')}};
+ a.migrations=readdirSync(resolve(packageRoot,'managed','migrations')).sort().map(p=>sql('migrations/'+p));
+ a.schemaCompanions=['deployment/arena-managed-write-fence.candidate.sql','deployment/arena-match-model.candidate.sql'].map(sql);
+ const db=new DatabaseSync(':memory:');
+ let deployed=false,puts=0,requests=0,charged=0,statements=0,spent=0;
+ const iw={id:t.workerId,name:wn,tags:[tag],created_on:new Date(2).toISOString(),deployed_on:null,subdomain:{enabled:false,previews_enabled:false}};
+ const objects=[{id:production.doId,script:'station-arena-new'}];
+ const inv={workers:[{id:production.workerId,name:'station-arena-new'},iw],d1:[{uuid:production.d1Id,name:'prod'},{uuid:t.d1Id,name:t.intent.d1Name,created_at:new Date(2).toISOString()}],objects,domains:[]};
+ const context={deadlineMs:10000,account:(k,n=1)=>{if(k==='cloudflareApi')charged+=n;else if(k==='d1Operations')spent+=n;else assert.fail(k);}};
+ const request=async q=>{
+  requests++;assert.equal(requests,charged);
+  if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:false,previews_enabled:false}};
+  if(q.path.endsWith('/deployments'))return {success:true,result:{deployments:deployed?[{id:uid('7'),versions:[{version_id:uid('8'),percentage:100}]}]:[]}};
+  if(q.path.includes('/versions/'))return {success:true,result:{id:uid('8'),annotations:{'workers/tag':'sa-v2-123abc-managed'},resources:{bindings:runtime(expected).bindings}}};
+  if(q.path.endsWith('/scripts/'+wn)){
+   if(q.method==='PUT'){
+    puts++;const m=JSON.parse(await q.body.get('metadata').text());assert.deepEqual(m.tags,[tag]);assert.deepEqual(m.migrations,{new_tag:'sa-arena-staging-sqlite-v1',new_sqlite_classes:['StationArenaRoomEvents']});
+    assert.deepEqual(Buffer.from(await q.body.get('index.js').arrayBuffer()),a.moduleBytes);
+    deployed=true;iw.deployed_on=new Date(3).toISOString();objects.push({id:expected.doId,script:wn,class:'StationArenaRoomEvents',use_sqlite:true});return {success:true,result:{}};
+   }
+   return '--fixture-boundary\r\nContent-Disposition: form-data; name="index.js"\r\n\r\n'+a.moduleBytes.toString('utf8')+'\r\n--fixture-boundary--\r\n';
+  }
+  if(q.path.endsWith('/query')){
+   assert.ok(q.path.includes(t.d1Id));assert.ok(!q.path.includes(production.d1Id));
+   const batch=q.body.batch??[q.body];statements+=batch.length;
+   const result=batch.map(x=>{const s=db.prepare(x.sql),results=s.all(...(x.params??[])).map(r=>({...r}));
+    return {success:true,results,meta:{served_by_primary:true,rows_read:1,rows_written:/^(INSERT|UPDATE|CREATE|ALTER)/i.test(x.sql)?1:0,changes:0}};});
+   return {success:true,result};
+  }
+  const k=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=inv[k];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}};
+ };
+ try{
+  const ops=bindStagingProviderOperations({request,packages:{read:async role=>{assert.equal(role,'managed');return a}},clock:()=>10});
+  const upload=serializeV2StagingUpload({phase:'first-deploy',authorized:true,expected,production,observed:{...expected,ownershipVerified:true,hostnameEnabled:false,previewsEnabled:false,otherIngressCount:0,deploymentCount:0,doId:null,migrationTag:null},
+   versionTag:'sa-v2-123abc-managed',assetReceipt:{workerId:t.workerId,completionJwt:'test-only'},moduleBytes:a.moduleBytes,headersBytes:a.headersBytes});
+  const receipt=await ops.uploadWorker(t,expected,upload,context);assert.equal(receipt.doId,expected.doId);
+  assert.equal((await ops.verifyMutation({transaction:id,operationId:'upload',phase:'D1_BOUND',port:'uploadWorker'},receipt,{...context,transaction:t})).outcome,'APPLIED');
+  const tx={...t,phase:'MANAGED_BOUND',doId:expected.doId,managedVersion:uid('8')};
+  const seeded=await ops.initializeSynthetic(tx,context);assert.equal(seeded.fixtureQuestionCount,8);
+  assert.equal((await ops.verifyMutation({transaction:id,operationId:'seed',phase:'MANAGED_BOUND',port:'initializeSynthetic'},seeded,{...context,transaction:tx})).outcome,'APPLIED');
+  await assert.rejects(ops.initializeSynthetic(tx,context),/empty independently bound/);assert.equal(puts,1);assert.equal(requests,charged);assert.equal(statements,spent);
+  assert.equal(db.prepare('SELECT COUNT(*) n FROM questions').get().n,8);
+ }finally{db.close()}
 });

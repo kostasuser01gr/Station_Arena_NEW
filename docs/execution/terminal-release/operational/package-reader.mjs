@@ -46,9 +46,9 @@ export function createPrivatePackageReader({readArchive,release,workerPins,serve
  const archiveAssets=Object.fromEntries(Object.entries(assets).map(([p,h])=>[p==='/'?'assets/index.html':'assets'+p,h]));
  const expected=new Set(['README.txt','verification/MANIFEST.json','bundle/index.js','assets/_headers',...Object.keys(archiveAssets),...migrations,...companions]);
  check(expected.size===29,'unexpected package contract');
- return Object.freeze({async read(role){
+ return Object.freeze({async read(role,operationContext){
   check(roles.has(role),'invalid package role');
-  const raw=await readArchive({role,name:packageNames[role],bytes:packageSizes[role]});
+  const raw=await readArchive({role,name:packageNames[role],bytes:packageSizes[role]},operationContext);
   check(raw instanceof Uint8Array&&raw.byteLength===packageSizes[role],'wrong private archive size');
   const archive=Buffer.from(raw),packageSha256=sha(archive);
   check(packageSha256===pins[role==='managed'?'managedZip':'rollbackZip'],'private package SHA not verified');

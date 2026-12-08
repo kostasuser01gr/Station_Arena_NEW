@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {frozenV2,serializeV2StagingUpload,verifyUploadScope} from './staging-upload.mjs';
 import {productionSmoke} from '../../../../scripts/production-smoke.mjs';
 import {readCloudflareInventory} from './provider-inventory.mjs';
+import {migrationStatements} from '../../../../integration/v7-migrations.mjs';
 
 const workerId=/^[a-f0-9]{32}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -147,10 +148,11 @@ export async function readDownloadedModuleHash(raw){
 // The caller supplies the existing authenticated request transport. There
 // are no credentials, retries, production mutation paths or synthetic
 // acceptance flags in this implementation.
-export function bindStagingProviderOperations({request,clock=Date.now}){
+export function bindStagingProviderOperations({request,packages,clock=Date.now}){
  check(typeof request==='function'&&typeof clock==='function','authenticated provider request unavailable');
- const names=new Set(['uploadWorker','fence','releaseFence']);
+ const names=new Set(['uploadWorker','fence','releaseFence',...(packages?['initializeSynthetic']:[])]);
  const usage=new Map();
+ const schemaPlans=new Map();
  function guard(t,c){
   const n=t?.intent,pr=t?.production;
   check(scopeId.test(t?.id??'')&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&t.release?.appSource===frozenV2.source&&
@@ -200,20 +202,22 @@ export function bindStagingProviderOperations({request,clock=Date.now}){
   return {versionId:id,deploymentId:a.id,doId,moduleHash};
  }
  const validRows=r=>Number.isSafeInteger(r)&&r>=0;
- async function query(t,c,sql,{write=false}={}){
+ async function queryBatch(t,c,statements,{write=false}={}){
   guard(t,c);
   check(Number.isFinite(t.budget?.d1RowsRead)&&t.budget.d1RowsRead>0&&Number.isFinite(t.budget?.d1RowsWritten)&&t.budget.d1RowsWritten>0,'D1 row budgets are not admitted');
-  c.account('d1Operations');
-  const x=await send(t,c,'POST','/d1/database/'+t.d1Id+'/query',{sql});
+  check(Array.isArray(statements)&&statements.length>0&&statements.length<=100&&statements.every(x=>typeof x.sql==='string'&&x.sql.length>0&&x.sql.length<=100000&&(!x.params||Array.isArray(x.params))),'invalid bounded D1 statement batch');
+  c.account('d1Operations',statements.length);
+  const x=await send(t,c,'POST','/d1/database/'+t.d1Id+'/query',statements.length===1?statements[0]:{batch:statements});
   const rows=x?.result;
-  check(x?.success===true&&Array.isArray(rows)&&rows.length===1&&rows[0].success===true&&Array.isArray(rows[0].results)&&
-   rows[0].meta?.served_by_primary===true&&validRows(rows[0].meta.rows_read)&&validRows(rows[0].meta.rows_written)&&
-   (write||rows[0].meta.rows_written===0),'unverified primary D1 query receipt');
-  const m=rows[0].meta,used=usage.get(t.id)??{rowsRead:0,rowsWritten:0};
-  used.rowsRead+=m.rows_read;used.rowsWritten+=m.rows_written;usage.set(t.id,used);
+  check(x?.success===true&&Array.isArray(rows)&&rows.length===statements.length&&rows.every(r=>r.success===true&&Array.isArray(r.results)&&
+   r.meta?.served_by_primary===true&&validRows(r.meta.rows_read)&&validRows(r.meta.rows_written)&&(write||r.meta.rows_written===0)),'unverified primary D1 query receipt');
+  const used=usage.get(t.id)??{rowsRead:0,rowsWritten:0};
+  for(const r of rows){used.rowsRead+=r.meta.rows_read;used.rowsWritten+=r.meta.rows_written;}
+  usage.set(t.id,used);
   check(used.rowsRead<=t.budget.d1RowsRead&&used.rowsWritten<=t.budget.d1RowsWritten,'observed direct D1 row usage exceeded admitted limit');
-  return rows[0];
+  return rows;
  }
+ const query=async(t,c,sql,options)=>(await queryBatch(t,c,[{sql}],options))[0];
  const fenceState=async(t,c)=>{
   const r=await query(t,c,'SELECT frozen,epoch FROM arena_write_fence WHERE singleton=1');
   check(r.results.length===1&&[0,1].includes(r.results[0].frozen)&&validRows(r.results[0].epoch),'exact fence state unavailable');
@@ -283,6 +287,53 @@ export function bindStagingProviderOperations({request,clock=Date.now}){
   check(state.frozen===0&&state.epoch===2&&await history(t,c)===t.rollbackStateHash,'released fence or history differs');
   return {verified:true,epoch:2,versionId:restored.versionId,historyDigest:t.rollbackStateHash};
  }
+ const bank=Array.from({length:8},(_,i)=>({id:'sa-v2-synth-'+i,category:'synthetic',difficulty:1,
+  prompt:JSON.stringify({en:'Synthetic',el:'Synthetic'}),options:JSON.stringify([{id:'a',text:{en:'A',el:'A'}},{id:'b',text:{en:'B',el:'B'}}]),answer:'a',
+  explanation:JSON.stringify({en:'Synthetic',el:'Synthetic'}),source:'SYNTHETIC-FIXTURE',enabled:1}));
+ const schemaRows=async(t,c)=>(await query(t,c,"SELECT type,name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' AND name NOT IN ('_cf_KV','d1_migrations') ORDER BY type,name")).results;
+ async function schemaPlan(t,c){
+  if(schemaPlans.has(t.id))return schemaPlans.get(t.id);
+  check(typeof packages?.read==='function','verified private schema archive unavailable');
+  const a=await packages.read('managed',c);
+  check(a?.packageSha256===t.release.managedZip&&a.source===frozenV2.source&&a.role==='managed'&&
+   Array.isArray(a.migrations)&&a.migrations.length===14&&Array.isArray(a.schemaCompanions)&&a.schemaCompanions.length===2,'immutable migration package differs');
+  const entries=[...a.migrations,...['deployment/arena-match-model.candidate.sql','deployment/arena-managed-write-fence.candidate.sql'].map(path=>a.schemaCompanions.find(x=>x.path===path))];
+  const schema=[],groups=[];
+  for(const e of entries){
+   check(e&&e.bytes instanceof Uint8Array&&hash(e.bytes)===e.sha256,'migration bytes not verified');
+   const sql=new TextDecoder('utf-8',{fatal:true}).decode(e.bytes);
+   const statements=migrationStatements(sql);
+   check(statements.length>0&&statements.length<=100,'migration statement inventory invalid');
+   groups.push(statements.map(sql=>({sql})));
+   for(const s of statements){const m=s.match(/^CREATE\s+(?:UNIQUE\s+)?(TABLE|INDEX|VIEW|TRIGGER)\s+(?:IF NOT EXISTS\s+)?([a-z0-9_]+)/i);if(m)schema.push(m[1].toLowerCase()+':'+m[2]);}
+  }
+  check(schema.length===101&&new Set(schema).size===schema.length,'exact frozen schema inventory differs');
+  const plan={groups,schema:schema.sort()};schemaPlans.set(t.id,plan);return plan;
+ }
+ async function verifySynthetic(t,c){
+  await active(t,c,'managed',t.managedVersion);
+  const plan=await schemaPlan(t,c);
+  const observed=(await schemaRows(t,c)).map(x=>x.type+':'+x.name).sort();
+  check(JSON.stringify(observed)===JSON.stringify(plan.schema),'synthetic schema inventory incomplete');
+  const q=(await query(t,c,'SELECT * FROM questions ORDER BY id')).results;
+  check(JSON.stringify(q.map(canonicalRow))===JSON.stringify(bank.map(canonicalRow)),'synthetic question bank differs');
+  const f=await fenceState(t,c);
+  check(f.frozen===0&&f.epoch===0,'initial fence is not open at epoch zero');
+  const clean=await queryBatch(t,c,[{sql:'SELECT COUNT(*) AS n FROM players'},{sql:'SELECT COUNT(*) AS n FROM rooms'},{sql:'SELECT COUNT(*) AS n FROM attempts'},{sql:'PRAGMA foreign_key_check'}]);
+  check(clean.slice(0,3).every(x=>x.results.length===1&&x.results[0].n===0)&&clean[3].results.length===0,'database is not a clean synthetic fixture');
+  return {transaction:t.id,appSource:frozenV2.source,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:t.managedVersion,syntheticOnly:true,fixtureQuestionCount:8};
+ }
+ async function initializeSynthetic(t,c){
+  check(t?.phase==='MANAGED_BOUND','incorrect synthetic initialization phase');
+  await active(t,c,'managed',t.managedVersion);
+  check((await schemaRows(t,c)).length===0,'initialization requires an empty independently bound staging D1');
+  const plan=await schemaPlan(t,c);
+  for(const group of plan.groups)await queryBatch(t,c,group,{write:true});
+  const seed=bank.map(q=>({sql:'INSERT INTO questions(id,category,difficulty,prompt,options,answer,explanation,source,enabled) VALUES(?,?,1,?,?,?,?,?,1)',
+   params:[q.id,q.category,q.prompt,q.options,q.answer,q.explanation,q.source]}));
+  await queryBatch(t,c,seed,{write:true});
+  return verifySynthetic(t,c);
+ }
  async function settle(op,result,c){
   const t=c?.transaction;
   guard(t,c);
@@ -292,6 +343,9 @@ export function bindStagingProviderOperations({request,clock=Date.now}){
    const a=await active(t,c,tag,result?.versionId);
    if(result)check(a.deploymentId===result.deploymentId&&a.doId===result.doId,'upload receipt differs from independent readback');
    check(tag==='managed'||a.versionId!==(tag==='rollback'?t.managedVersion:t.rollbackVersion),'upload did not advance exact version');
+  }else if(op.port==='initializeSynthetic'){
+   const a=await verifySynthetic(t,c);
+   if(result)check(JSON.stringify(a)===JSON.stringify(result),'synthetic initialization receipt differs');
   }else{
    const freeze=op.port==='fence';
    await active(t,c,freeze?'managed':'forward',freeze?t.managedVersion:result?.versionId);
@@ -303,6 +357,6 @@ export function bindStagingProviderOperations({request,clock=Date.now}){
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
  }
- return Object.freeze({uploadWorker,fence,releaseFence,supports:name=>names.has(name),verifyMutation:settle,
+ return Object.freeze({uploadWorker,fence,releaseFence,initializeSynthetic,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

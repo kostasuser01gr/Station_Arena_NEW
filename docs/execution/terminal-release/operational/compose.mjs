@@ -41,7 +41,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  }
  if(operationControl?.stagingProvider){
   const s=operationControl.stagingProvider;
-  port={...port,uploadWorker:s.uploadWorker,fence:s.fence,releaseFence:s.releaseFence};
+  port={...port,uploadWorker:s.uploadWorker,fence:s.fence,releaseFence:s.releaseFence,...(s.supports('initializeSynthetic')?{initializeSynthetic:s.initializeSynthetic}:{})};
  }
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
  const suppliedPort=port;
@@ -140,7 +140,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
 
 // Both records use the same private native document and revision guard. No
 // live journal is created here; its immutable admitted plan must already exist.
-export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,clock=Date.now}){
+export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,packages,clock=Date.now}){
  const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
  const registry=makePrivateRegistry(binding);
  const transaction=await registry.read(id);
@@ -155,7 +155,7 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  check(current.record.executor===null,'operational executor already held');
  const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
- const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,clock});
+ const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,clock});
  // The exact Cloudflare identity/ingress cases always use independent GET
  // verification. A failure is never replaced with a caller-provided success.
  const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):stagingProvider.supports(op.port)?stagingProvider.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
@@ -175,10 +175,11 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
  if(privateExecution){
   check(!registry&&!operationControl,'ambiguous private execution binding');
   // Validate the full existing port set before touching the private lease.
-  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence'].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic'].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
   return (async()=>{
-   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request});
-   const ops=composeStagingOperators({port,packages,readArchive,clock,operationControl:bound.operationControl,providerTransport});
+   const packageReader=packages??createReviewedPackageReader(readArchive);
+   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request,packages:packageReader});
+   const ops=composeStagingOperators({port,packages:packageReader,clock,operationControl:bound.operationControl,providerTransport});
    await bound.operationControl.journal.claimExecutor();
    let result,primary;
    try{result=await executeStagingLifecycle({registry:bound.registry,ops,clock},id)}catch(error){primary=error}

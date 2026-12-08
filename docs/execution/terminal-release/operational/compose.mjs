@@ -1,10 +1,13 @@
 import {bindHostedBrowserReceipt,collectScopedTelemetry} from './observations.mjs';
 import {cleanupExact} from './exact-cleanup.mjs';
 import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets} from './provider-readback.mjs';
-import {executeStagingLifecycle,regressionNames,release} from './lifecycle.mjs';
+import {executeStagingLifecycle,regressionNames,release,inspectAuthorization} from './lifecycle.mjs';
 import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
 import {createPrivatePackageReader} from './package-reader.mjs';
-import {makeBoundedOperations} from './bounded-operations.mjs';
+import {makeBoundedOperations,inspectOperationalPlan} from './bounded-operations.mjs';
+import {makeNativeDocsTransport} from './native-docs-transport.mjs';
+import {makePrivateRegistry} from './private-registry.mjs';
+import {makePrivateOperationalStore,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -112,7 +115,43 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  };
 }
 
-export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl},id){
+// Both records use the same private native document and revision guard. No
+// live journal is created here; its immutable admitted plan must already exist.
+export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,clock=Date.now}){
+ const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
+ const registry=makePrivateRegistry(binding);
+ const transaction=await registry.read(id);
+ inspectAuthorization(transaction,clock());
+ const plan=transaction.budget.operationalPlan;
+ inspectOperationalPlan(transaction,plan,clock());
+ check(typeof verifyMutation==='function'&&typeof reconcilePending==='function','provider settlement verifiers missing');
+ const store=makePrivateOperationalStore(binding);
+ // Read the exact pre-existing journal before obtaining a lease. An absent,
+ // unbound or already leased record cannot dispatch even a preflight port.
+ const current=await store.read(id);
+ check(current.record.executor===null,'operational executor already held');
+ const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
+ return {registry,operationControl:{plan,journal,verifyMutation,reconcilePending}};
+}
+export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution},id){
+ if(privateExecution){
+  check(!registry&&!operationControl,'ambiguous private execution binding');
+  // Validate the full existing port set before touching the private lease.
+  check(caps.every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  return (async()=>{
+   const bound=await bindPrivateExecution({...privateExecution,id,clock});
+   const ops=composeStagingOperators({port,packages,readArchive,clock,operationControl:bound.operationControl});
+   await bound.operationControl.journal.claimExecutor();
+   let result,primary;
+   try{result=await executeStagingLifecycle({registry:bound.registry,ops,clock},id)}catch(error){primary=error}
+   try{await bound.operationControl.journal.releaseExecutor()}catch(error){
+    if(primary)throw new AggregateError([primary,error],'execution failed and private lease retained');
+    throw error;
+   }
+   if(primary)throw primary;
+   return result;
+  })();
+ }
  return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock,operationControl}),clock},id);
 }
 

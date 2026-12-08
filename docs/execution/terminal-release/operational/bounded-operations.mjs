@@ -68,7 +68,18 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
   check(Array.isArray(pending)&&pending.length<=mutationPorts.length,'invalid pending operation inventory');
   for(const entry of pending){
    check(entry?.transaction===id&&typeof entry.operationId==='string'&&mutationPorts.includes(entry.port),'foreign pending operation');
-   const proof=await bounded(p,plan.journalTimeoutMs,signal=>reconcilePending(entry,{signal,deadlineMs:ends[p],transaction:tForReconciliation}));
+   const name='observe',spec=plan.ports[name];
+   check(counts[p]<plan.lanes[p]&&calls[name]<spec.maxCalls,'reconciliation observation budget exhausted');
+   counts[p]++;calls[name]++;
+   const op={transaction:id,operationId:digest({transaction:id,phase:tForReconciliation.phase,port:name,reconcile:entry.operationId}),phase:tForReconciliation.phase,port:name,lane:p};
+   const ticket=typeof journal.reserveCall==='function'?await durable(p,signal=>journal.reserveCall({...op,signal})):null;
+   if(ticket)check(ticket.transaction===id&&ticket.operationId===op.operationId&&ticket.persisted===true&&resources.every(k=>Number.isSafeInteger(ticket.unitCaps?.[k])&&ticket.unitCaps[k]>=0),'reconciliation reservation not verified');
+   const spent=Object.create(null);
+   const proof=await bounded(p,spec.timeoutMs,signal=>reconcilePending(entry,{signal,deadlineMs:ends[p],transaction:tForReconciliation,account:(kind,n=1)=>{
+    check(!signal.aborted,'reconciliation context closed');
+    if(ticket){check(resources.includes(kind)&&integer(n)&&(spent[kind]??0)+n<=ticket.unitCaps[kind],'reconciliation unit budget exhausted');spent[kind]=(spent[kind]??0)+n;}
+    return account(p,kind,n);
+   }}));
    check(proof?.operationId===entry.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&['APPLIED','NOT_APPLIED'].includes(proof.outcome),'unresolved provider mutation; no repeat or destructive cleanup');
    const done=await durable(p,signal=>journal.finish({...entry,state:'RECONCILED',outcome:proof.outcome,signal}));
    check(receipt(entry,'RECONCILED',done),'reconciliation not durable');
@@ -111,7 +122,7 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
     invoked=true;
     return Promise.resolve().then(()=>port[name](t,...args,context(signal))).finally(()=>activeMutations.delete(op.operationId));
    });
-   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{signal,deadlineMs:ends[p],transaction:t}));
+   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{...context(signal),transaction:t}));
    check(proof?.operationId===op.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&proof.outcome==='APPLIED','mutation independently unverified');
    const finished=await durable(p,signal=>journal.finish({...op,state:'VERIFIED',outcome:'APPLIED',signal}));
    check(receipt(op,'VERIFIED',finished),'mutation verification not durable');

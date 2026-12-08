@@ -93,3 +93,8 @@ test('actual bounded mutation path uses single atomic reservation before provide
  await x.port.stageWorker(tx);assert.equal(sends,1);assert.equal(atomic,1);
  await assert.rejects(x.port.stageWorker(tx),/duplicate/);assert.equal(sends,1);
 });
+
+test('independent mutation verification consumes the original reserved unit allowance',async()=>{
+ let verification=0;const x=fixture({verify:async(op,r,c)=>{verification++;c.account('cloudflareApi');return {transaction:tx.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'}}});
+ await x.port.stageWorker(tx);assert.equal(verification,1);assert.equal(x.evidence().units.cloudflareApi.normal,2);
+});

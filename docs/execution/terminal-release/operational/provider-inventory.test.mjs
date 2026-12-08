@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readCloudflareInventory} from './provider-inventory.mjs';
+import {readCloudflareInventory,bindCloudflareSettlement} from './provider-inventory.mjs';
 const a='a'.repeat(32),v='00000000-0000-0000-0000-000000000001',d='00000000-0000-0000-0000-000000000002';
 function fixture({drift=false,badPage=false,badVersion=false}={}){
  let hits=[],root='/accounts/'+a, paged={
@@ -31,4 +31,25 @@ test('walks actual Cloudflare pagination envelope and reads every active version
 });
 test('refuses duplicate IDs, changed second observation and wrong active version readback',async()=>{
  for(const bad of [{badPage:true},{badVersion:true},{drift:true}])await assert.rejects(fixture(bad).run());
+});
+
+test('actual inventory boundary debits before each GET and refuses excess',async()=>{
+ let calls=0,charges=0;await assert.rejects(readCloudflareInventory({accountId:a,request:async()=>{calls++;return {success:true,result:[],result_info:{page:1,per_page:30,count:0,total_count:0}}},readActive:false,operationContext:{account:k=>{assert.equal(k,'cloudflareApi');if(++charges>2)throw Error('budget exhausted')}}}),/budget exhausted/);
+ assert.equal(calls,2);
+});
+test('settlement uses exact provider inventory and rejects unknown creation and wrong identity',async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',w='b'.repeat(32),pd='e'.repeat(32),d1='11111111-1111-1111-1111-111111111111',d2='22222222-2222-2222-2222-222222222222',wn='station-arena-isolated-567abc';
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,startedAt:1000,workerId:w,d1Id:d2,production:{accountId:a,workerId:pd,d1Id:d1,doId:'f'.repeat(32)},intent:{workerName:wn,d1Name:'station-arena-synthetic-567abc',transactionTag:id.toLowerCase()}};
+ let rows={workers:[{id:pd,name:'station-arena-new'},{id:w,name:wn,tags:[id.toLowerCase()],subdomain:{enabled:false,previews_enabled:false}}],d1:[{uuid:d1,name:'prod'},{uuid:d2,name:t.intent.d1Name,created_at:new Date(1001).toISOString()}],objects:[{id:t.production.doId,script:'station-arena-new'}],domains:[]},calls=0,debits=0;
+ const request=async q=>{calls++;assert.equal(q.method,'GET');if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:false,previews_enabled:false}};const key=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=rows[key];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}}};
+ const v=bindCloudflareSettlement({request}),ctx={transaction:t,account:()=>debits++},op=port=>({transaction:id,operationId:port,port});
+ assert.equal((await v.verifyMutation(op('stageWorker'),{workerId:w},ctx)).outcome,'APPLIED');
+ assert.equal((await v.verifyMutation(op('stageDatabase'),{d1Id:d2},ctx)).settled,true);
+ assert.equal((await v.verifyMutation(op('disableIngress'),{},ctx)).independent,true);
+ await assert.rejects(v.verifyMutation(op('stageWorker'),{workerId:pd},ctx),/not independently observed/);
+ await assert.rejects(v.reconcilePending(op('stageDatabase'),{...ctx,transaction:{...t,d1Id:null}}),/not independently observed/);
+ rows.workers=rows.workers.slice(0,1);rows.d1=rows.d1.slice(0,1);
+ assert.equal((await v.reconcilePending(op('deleteExactWorker'),ctx)).settled,true);
+ assert.equal((await v.reconcilePending(op('deleteExactD1'),ctx)).settled,true);
+ assert.equal(calls,debits);assert.equal(v.supports('uploadAssets'),false);
 });

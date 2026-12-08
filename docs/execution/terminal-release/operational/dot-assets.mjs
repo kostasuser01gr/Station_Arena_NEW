@@ -1,7 +1,7 @@
 // Direct binding for the existing Cloudflare connector's authenticated manifest
 // request plus the provider-issued, upload-only bearer. The callback never logs
 // requests, asset bytes, upload authorization or the completion bearer.
-export async function uploadExactAssetBuckets({transaction:t,target,files,expectedDigests,request,fetchAsset,readOwner,clock=Date.now}){
+export async function uploadExactAssetBuckets({transaction:t,target,files,expectedDigests,request,fetchAsset,readOwner,clock=Date.now,operationContext}){
  const check=(v,m)=>{if(!v)throw Error(m)};
  const hex=/^[a-f0-9]{32}$/;
  const jwt=/^[A-Za-z0-9_-]{1,2048}\.[A-Za-z0-9_-]{1,8192}\.[A-Za-z0-9_-]{1,2048}$/;
@@ -13,10 +13,12 @@ export async function uploadExactAssetBuckets({transaction:t,target,files,expect
   hex.test(target.accountId??'')&&target.accountId===t.production?.accountId&&t.workerId!==t.production?.workerId&&
   Array.isArray(files)&&files.length===9&&Object.keys(expectedDigests??{}).length===9&&
   [request,fetchAsset,readOwner].every(x=>typeof x==='function'),'not the claimed isolated upload');
+ check(typeof operationContext?.account==='function'&&!operationContext.signal?.aborted,'asset transport accounting required');
+ const charge=()=>{check(!operationContext.signal?.aborted,'asset transport context closed');operationContext.account('cloudflareApi');};
  const now=()=>check(clock()+10000<Math.min(t.cleanupDeadline,t.authorizedUntil,t.exposureEndsAt??Infinity),'insufficient isolated upload time');
  const proof=async()=>{
   now();
-  const o=await readOwner();
+  const o=await readOwner(operationContext);
   check(o?.id===target.workerId&&o.accountId===target.accountId&&o.name===target.name&&
    o.tag===t.intent.transactionTag&&t.intent.transactionTag===t.id.toLowerCase()&&
    o.hostEnabled===false&&o.previewsEnabled===false&&o.otherIngressCount===0&&o.claimRevision===t.revision,'staging still private ownership could not be verified');
@@ -43,7 +45,8 @@ export async function uploadExactAssetBuckets({transaction:t,target,files,expect
  }
  await proof();
  const base='/accounts/'+target.accountId+'/workers';
- const session=await request({method:'POST',path:base+'/scripts/'+target.name+'/assets-upload-session',body:{manifest}});
+ charge();
+ const session=await request({method:'POST',path:base+'/scripts/'+target.name+'/assets-upload-session',body:{manifest}},operationContext);
  const b=session?.result;
  check(session?.success===true&&jwt.test(b?.jwt??'')&&Array.isArray(b.buckets)&&b.buckets.length<=files.length&&
   b.buckets.every(x=>Array.isArray(x)&&x.length>0&&x.every(k=>entries.has(k)))&&
@@ -59,7 +62,8 @@ export async function uploadExactAssetBuckets({transaction:t,target,files,expect
    body.append(key,new Blob([f.base64],{type:f.mime}),key);
   }
   const url='https://api.cloudflare.com/client/v4'+base+'/assets/upload?base64=true';
-  const r=await fetchAsset(url,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+b.jwt},body});
+  charge();
+  const r=await fetchAsset(url,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+b.jwt},body},operationContext);
   const final=i===b.buckets.length-1;
   check(r?.redirected===false&&r.url===url&&r.status===(final?201:202),'provider asset batch transport failed; do not retry an uncertain upload');
   const data=await r.json();

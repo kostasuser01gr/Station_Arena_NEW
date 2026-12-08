@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {composeStagingOperators,executeBoundStaging} from './compose.mjs';
+import {composeStagingOperators,executeBoundStaging,bindPrivateExecution} from './compose.mjs';
 import {regressionNames,release} from './lifecycle.mjs';
 import {frozenV2} from './staging-upload.mjs';
 
@@ -79,4 +79,10 @@ test('reviewed composition binds the actual release reader before any provider o
  const {createReviewedPackageReader}=await import('./compose.mjs');
  const r=createReviewedPackageReader(async request=>{assert.equal(request.role,'managed');assert.equal(request.name,'Station-Arena-managed-bdb4f03e.zip');return Buffer.alloc(request.bytes)});
  await assert.rejects(r.read('managed'),/SHA/);
+});
+
+test('native private execution refuses unadmitted existing lifecycle before a lease or provider call',async()=>{
+ let writes=0;const docId='private-fixture',tabId='t.0',record={id,owner:'CHATGPT',phase:'AUTHORIZED',attempts:0};
+ const docs={documentId:docId,tabId,getDocument:async()=>({result:{documentId:docId,revisionId:'1',tabs:[{tabId,body:{content:[{paragraph:{elements:[{textRun:{content:'SA-V2-LIFECYCLE '+id+' '+JSON.stringify(record)+'\n'}}]}}]}}]}}),getFileMetadata:async()=>({result:{id:docId,mime_type:'application/vnd.google-apps.document',shared:false,permissions:[{role:'owner'}]}}),batchUpdateDocument:async()=>{writes++;assert.fail('write before admission')}};
+ await assert.rejects(bindPrivateExecution({docs,id,executorId:dig('1'),verifyMutation:assert.fail,reconcilePending:assert.fail}),/not the unconsumed owner-authorized/);assert.equal(writes,0);
 });

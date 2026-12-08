@@ -1,11 +1,11 @@
 // The same read-only implementation can execute behind Cloudflare's existing
 // authenticated executor. No API credentials, account IDs or resource IDs live here.
-export async function readCloudflareInventory({accountId,request,pageSize=30,readActive=true}){
+export async function readCloudflareInventory({accountId,request,pageSize=30,readActive=true,operationContext}){
  const check=(v,m)=>{if(!v)throw Error(m)};
  check(/^[a-f0-9]{32}$/.test(accountId??'')&&typeof request==='function'&&
   Number.isSafeInteger(pageSize)&&pageSize>0&&pageSize<=100,'provider account or pagination options invalid');
  const prefix='/accounts/'+accountId;
- const read=(path,query)=>request({method:'GET',path:prefix+path,query});
+ const read=(path,query)=>{if(operationContext){check(typeof operationContext.account==='function'&&!operationContext.signal?.aborted,'inventory accounting unavailable or expired');operationContext.account('cloudflareApi');}return request({method:'GET',path:prefix+path,query},operationContext);};
  const all=async(path,key,extra={})=>{
   const result=[], seen=new Set();let total;
   for(let page=1;page<=150;page++){
@@ -56,4 +56,43 @@ export async function readCloudflareInventory({accountId,request,pageSize=30,rea
     r.updated_on??null,r.deployed_on??null,r.script??null]).map(a=>JSON.stringify(a)).sort()]));
  check(fingerprint(await basics())===fingerprint(s),'inventory changed while reading active bindings');
  return {...s,active,completeInventory:true,completeBindings:true};
+}
+
+// Independent provider GET settlement for the operations whose effects are
+// observable by exact resource identity. An unknown create is not adopted
+// by name, and a missing resource is never interpreted as an unapplied create.
+export function bindCloudflareSettlement({request}){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const names=new Set(['stageWorker','stageDatabase','disableIngress','disableExactIngress','deleteExactWorker','deleteExactD1']);
+ const hex=/^[a-f0-9]{32}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+ check(typeof request==='function','authenticated Cloudflare transport missing');
+ async function observe(op,result,context){
+  const t=context?.transaction,p=t?.production,n=t?.intent;
+  check(names.has(op?.port)&&op.transaction===t?.id&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&hex.test(p?.accountId??'')&&
+   /^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&n.d1Name==='station-arena-synthetic-'+n.workerName.split('-').at(-1)&&n.transactionTag===t.id.toLowerCase()&&
+   typeof context.account==='function'&&!context.signal?.aborted,'settlement scope or accounting unavailable');
+  const inventory=await readCloudflareInventory({accountId:p.accountId,request,readActive:false,operationContext:context});
+  const w=inventory.workers.filter(x=>x.name===n.workerName),d=inventory.d1.filter(x=>x.name===n.d1Name);
+  check(inventory.completeInventory===true&&w.length<=1&&d.length<=1&&inventory.workers.some(x=>x.id===p.workerId)&&inventory.d1.some(x=>x.uuid===p.d1Id)&&inventory.objects.some(x=>x.id===p.doId),'independent inventory or production identity differs');
+  const wid=t.workerId??result?.workerId,did=t.d1Id??result?.d1Id;
+  const ownedWorker=hex.test(wid??'')&&wid!==p.workerId&&w.length===1&&w[0].id===wid&&Array.isArray(w[0].tags)&&w[0].tags.includes(n.transactionTag);
+  const closed=ownedWorker&&w[0].subdomain?.enabled===false&&w[0].subdomain?.previews_enabled===false&&inventory.domains.every(x=>x.service!==n.workerName);
+  let applied=false;
+  switch(op.port){
+   case 'stageWorker': applied=closed&&result?.workerId===wid;break;
+   case 'stageDatabase': applied=ownedWorker&&uuid.test(did??'')&&did!==p.d1Id&&d.length===1&&d[0].uuid===did&&result?.d1Id===did&&Number.isSafeInteger(t.startedAt)&&Date.parse(d[0].created_at)>=t.startedAt;break;
+   case 'disableIngress':case 'disableExactIngress':{
+    if(!closed)break;
+    context.account('cloudflareApi');
+    const x=await request({method:'GET',path:'/accounts/'+p.accountId+'/workers/scripts/'+n.workerName+'/subdomain'},context);
+    applied=x?.success===true&&x.result?.enabled===false&&x.result?.previews_enabled===false;break;
+   }
+   case 'deleteExactWorker':applied=hex.test(t.workerId??'')&&t.workerId!==p.workerId&&w.length===0&&inventory.workers.every(x=>x.id!==t.workerId)&&inventory.objects.every(x=>x.script!==n.workerName&&x.id!==t.doId);break;
+   case 'deleteExactD1':applied=uuid.test(t.d1Id??'')&&t.d1Id!==p.d1Id&&d.length===0&&inventory.d1.every(x=>x.uuid!==t.d1Id)&&w.length===0;break;
+  }
+  check(applied,'exact provider mutation effect not independently observed');
+  return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
+ }
+ return Object.freeze({supports:port=>names.has(port),verifyMutation:observe,
+  reconcilePending:(op,context)=>observe(op,{workerId:context.transaction.workerId,d1Id:context.transaction.d1Id},context)});
 }

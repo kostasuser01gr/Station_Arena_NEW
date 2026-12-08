@@ -14,52 +14,57 @@ export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
   check(suffix&&t.intent.origin==='https://'+t.intent.workerName+'.kostasfoskolakis19.workers.dev'&&
    typeof t.id==='string'&&t.id.startsWith('SA-V2-LIVE-')&&t.release?.appSource===release.appSource&&
    t.workerId&&t.workerId!==t.production?.workerId&&uuid.test(t.d1Id??'')&&t.d1Id!==t.production?.d1Id&&
-   t.doId&&t.doId!==t.production?.doId&&t.attempts===1,'invalid isolated regression transaction');
+   t.doId&&t.doId!==t.production?.doId&&t.attempts===1&&['PROVIDER','FIXTURE'].includes(t.mode),'invalid isolated regression transaction');
  }
- async function scope(t,version,publicNeeded){
+ const meter=(t,c,kind)=>{if(t.mode==='PROVIDER'){check(typeof c?.account==='function'&&!c.signal?.aborted,'probe transport accounting required');c.account(kind);}};
+ async function scope(t,version,publicNeeded,context){
   guard(t);
   check(clock()+8000<Math.min(t.exposureEndsAt,t.cleanupDeadline),'insufficient authorized probe time');
-  const o=await observe(t);
+  if(t.mode==='PROVIDER')check(typeof context?.account==='function'&&!context.signal?.aborted,'probe transport accounting required');
+  const o=await observe(t,context);
   check(o?.transaction===t.id&&o.workerId===t.workerId&&o.accountId===t.production.accountId&&o.d1Id===t.d1Id&&
    o.doId===t.doId&&o.versionId===version&&o.syntheticOnly===true&&o.independentOwnerAndBindings===true&&
    o.noOtherIngress===true&&o.previewsEnabled===false&&(!publicNeeded||o.hostnameEnabled===true),'independent provider probe scope changed');
  }
- const api=async(t,version,path,{data,c,status=200}={})=>{
+ const api=async(t,version,path,{data,c,status=200}={},context)=>{
   check(/^(?:register\/prepare|login|me|resume|v8\/arena-lobbies\/[0-9a-f]{24}(?:\/(?:adopt|presence|ready|rematch|round))?|rooms\/[0-9a-f]{24}\/answer|practice\/(?:new|answer)|exams\/start|exams\/[a-f0-9-]{36}(?:\/answer)?)$/.test(path),'unsupported probe path');
   check(c===undefined||cookie.test(c),'invalid probe session');
-  await scope(t,version,true);
+  await scope(t,version,true,context);
+  meter(t,context,'workerHttp');
   const url=t.intent.origin+'/api/'+path;
   const r=await fetcher(url,{method:data===undefined?'GET':'POST',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000),
    headers:{...(data===undefined?{}:{Origin:t.intent.origin,'Content-Type':'application/json'}),...(c?{Cookie:c}:{})},
-   body:data===undefined?undefined:JSON.stringify(data)});
+   body:data===undefined?undefined:JSON.stringify(data)},context);
   check(r?.status===status&&r.redirected===false&&r.url===url,'unexpected isolated HTTP response for '+path.split('/')[0]);
   const raw=await r.text();check(raw.length<750000,'isolated API response exceeds bound');
   const obj=JSON.parse(raw);
   return {obj,session:r.headers.get('set-cookie')?.split(';')[0]};
  };
- const q=async(t,sql,...params)=>{
+ const query=async(t,context,sql,...params)=>{
   // The caller supplies only the fixed, parameterized statements below. A
   // separate connector verifies exact D1 identity immediately before execution.
-  await scope(t,t.managedVersion,false);
-  const r=await queryD1(t,sql,params);
+  await scope(t,t.managedVersion,false,context);
+  meter(t,context,'cloudflareApi');meter(t,context,'d1Operations');
+  const r=await queryD1(t,sql,params,context);
   check(r?.success===true&&Array.isArray(r.results)&&r.results.length<=1000,'D1 probe result unavailable');
   return r.results;
  };
- const register=async(t,name)=>{
-  const {session}=await api(t,t.managedVersion,'register/prepare',{data:{}});
+ const register=async(t,name,context)=>{
+  const {session}=await api(t,t.managedVersion,'register/prepare',{data:{}},context);
   check(cookie.test(session??''),'registration cookie unavailable');
-  const w=await api(t,t.managedVersion,'login',{data:{name},c:session});
+  const w=await api(t,t.managedVersion,'login',{data:{name},c:session},context);
   check(cookie.test(w.session??'')&&uuid.test(w.obj?.profile?.id??''),'synthetic registration receipt invalid');
   return {c:w.session,id:w.obj.profile.id};
  };
- const runSuccessorScenarios=async t=>{
+ const runSuccessorScenarios=async(t,context)=>{
   guard(t);check(t.phase==='BROWSER_VERIFIED'&&!credentials.has(t.id),'regression phase already used or not eligible');
+  const q=(t,sql,...params)=>query(t,context,sql,...params);
   const bank=await q(t,"SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id");
   check(bank.length===8&&bank.every(x=>x.enabled===1),'exact synthetic fixture bank missing');
-  const [a,b]=await Promise.all([register(t,'Synthetic DOT probe Alpha'),register(t,'Synthetic DOT probe Beta')]);
+  const [a,b]=await Promise.all([register(t,'Synthetic DOT probe Alpha',context),register(t,'Synthetic DOT probe Beta',context)]);
   const code=randomBytes(12).toString('hex'),root='v8/arena-lobbies/'+code,expired=clock()-86460000;
-  const post=async(path,data,who=a,status=200)=>(await api(t,t.managedVersion,path,{data,c:who.c,status})).obj;
-  const get=async(path,who=a,status=200)=>(await api(t,t.managedVersion,path,{c:who.c,status})).obj;
+  const post=async(path,data,who=a,status=200)=>(await api(t,t.managedVersion,path,{data,c:who.c,status},context)).obj;
+  const get=async(path,who=a,status=200)=>(await api(t,t.managedVersion,path,{c:who.c,status},context)).obj;
   const facts={};
   const pass=(k,obj)=>facts[k]={pass:true,evidenceHash:digest(obj)};
   const ready=async epoch=>{for(const who of [a,b]){await post(root+'/presence',{},who);await post(root+'/ready',{epoch},who);}};
@@ -139,13 +144,13 @@ export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
  };
  // Run while the same authorized staging hostname is temporarily accessible
  // and before lifting the fence. The invocation port owns closing ingress.
- const fencedRuntimeProbe=async(t,version,role)=>{
+ const fencedRuntimeProbe=async(t,version,role,context)=>{
   check(role==='rollback'||role==='managed','exact fenced runtime role required');
   const d=credentials.get(t.id);check(d,'authenticated synthetic runtime state missing');
-  const lobby=(await api(t,version,'v8/arena-lobbies/'+d.code,{c:d.c})).obj;
-  const who=(await api(t,version,'me',{c:d.c})).obj;
-  const denied=(await api(t,version,'rooms/'+d.match+'/answer',{c:d.c,data:{round:lobby.round,generation:lobby.generation,option:'a'},status:503})).obj;
-  const exact=await api(t,version,'v8/arena-lobbies/'+d.code,{c:d.c});
+  const lobby=(await api(t,version,'v8/arena-lobbies/'+d.code,{c:d.c},context)).obj;
+  const who=(await api(t,version,'me',{c:d.c},context)).obj;
+  const denied=(await api(t,version,'rooms/'+d.match+'/answer',{c:d.c,data:{round:lobby.round,generation:lobby.generation,option:'a'},status:503},context)).obj;
+  const exact=await api(t,version,'v8/arena-lobbies/'+d.code,{c:d.c},context);
   const safeDenial=role==='rollback'?denied.code==='MULTIPLAYER_READ_ONLY':
    denied.code==='ARENA_TEMPORARILY_UNAVAILABLE'||(denied.code===undefined&&denied.error==='Service temporarily unavailable');
   check(lobby.code===d.code&&lobby.matchId===d.match&&who.profile?.id===d.profile&&safeDenial&&

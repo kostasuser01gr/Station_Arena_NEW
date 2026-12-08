@@ -9,7 +9,7 @@ import {release,regressionNames} from './lifecycle.mjs';
 import {migrationStatements} from '../../../../integration/v7-migrations.mjs';
 const a=x=>x.repeat(32);
 const uid=x=>[8,4,4,4,12].map(n=>x.repeat(n)).join('-');
-const tx={id:'SA-V2-LIVE-FIXTURE-ABC123',phase:'BROWSER_VERIFIED',attempts:1,release,workerId:a('a'),d1Id:uid('b'),doId:a('c'),managedVersion:uid('d'),
+const tx={mode:'FIXTURE',id:'SA-V2-LIVE-FIXTURE-ABC123',phase:'BROWSER_VERIFIED',attempts:1,release,workerId:a('a'),d1Id:uid('b'),doId:a('c'),managedVersion:uid('d'),
  production:{accountId:a('1'),workerId:a('2'),d1Id:uid('2'),doId:a('2')},intent:{
  workerName:'station-arena-isolated-567abc',origin:'https://station-arena-isolated-567abc.kostasfoskolakis19.workers.dev'},
  exposureEndsAt:Date.now()+240000,cleanupDeadline:Date.now()+250000};
@@ -72,4 +72,11 @@ test('same successor port drives all eight assertions through the pinned V2 bund
   assert.equal(forward.exactMatch,true);assert.equal(forward.exactProfile,true);
  
  }finally{await mf.dispose();rmSync(scratch,{recursive:true,force:true});}
+});
+
+test('provider probe must account before any real D1 or HTTP call',async()=>{
+ let observations=0,queries=0;const p=bindSuccessorProbes({fetcher:assert.fail,observe:async t=>{observations++;return {transaction:t.id,workerId:t.workerId,accountId:t.production.accountId,d1Id:t.d1Id,doId:t.doId,versionId:t.managedVersion,syntheticOnly:true,independentOwnerAndBindings:true,noOtherIngress:true,previewsEnabled:false}},queryD1:async()=>{queries++;return {success:true,results:[]}}});
+ await assert.rejects(p.runSuccessorScenarios({...tx,mode:'PROVIDER'}),/accounting required/);assert.equal(observations,0);
+ const units=[];await assert.rejects(p.runSuccessorScenarios({...tx,mode:'PROVIDER'},{account:k=>{units.push(k);if(k==='d1Operations')throw Error('budget exhausted')}}),/budget exhausted/);
+ assert.deepEqual(units,['cloudflareApi','d1Operations']);assert.equal(queries,0);
 });

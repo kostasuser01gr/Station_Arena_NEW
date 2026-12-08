@@ -3,6 +3,9 @@ import {permitBytes} from '../transport/admission.mjs';
 
 const REPO=1483780054, ACTOR=75499796, CAP_MS=20*60_000, HOLD_MS=600_000;
 const readyMaxAge=5*60_000, label='station-arena/v2/two-phase/v1';
+export const LIVE_WORKFLOW='.github/workflows/arena-live-isolated.yml';
+const livePurpose='LIVE_ISOLATED_V2';
+const liveGrants=new WeakMap();
 const digest=/^[a-f0-9]{64}$/, sha=/^[a-f0-9]{40}$/, resource=/^[a-f0-9]{32}$/, uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const check=(x,error)=>{if(!x)throw Error(error)};
 const hex=(x)=>createHash('sha256').update(x).digest('hex');
@@ -38,11 +41,13 @@ function decoded(x,n){
 export function makeControllerKey(){
  const k=generateKeyPairSync('ed25519');return {privateKey:k.privateKey,publicKey:publicDer(k.publicKey)};
 }
-export function prepareRunner({run,transaction,controllerKey,nowMs}){
+function prepare({run,transaction,controllerKey,nowMs},live){
+ if(live)check(run?.workflowPath===LIVE_WORKFLOW&&/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/.test(transaction??''),'live preparation identity invalid');
+ else check(run?.workflowPath!==LIVE_WORKFLOW,'fixture cannot arm the live workflow');
  identity(run);keyOf(controllerKey,'ed25519');
  check(typeof transaction==='string'&&/^[A-Z0-9-]{12,64}$/.test(transaction)&&isTime(nowMs),'invalid start');
  const k=generateKeyPairSync('x25519');
- const ready=Object.freeze({schema:1,transaction,run:Object.freeze({...run}),receiverKey:publicDer(k.publicKey),controllerKey,nonce:randomBytes(32).toString('hex'),readyAt:nowMs});
+ const ready=Object.freeze({schema:1,...(live?{purpose:livePurpose}:{}),transaction,run:Object.freeze({...run}),receiverKey:publicDer(k.publicKey),controllerKey,nonce:randomBytes(32).toString('hex'),readyAt:nowMs});
  let used=false;
  return {ready,accept(receipt,clock){
   check(!used,'receipt already used');
@@ -54,13 +59,34 @@ export function prepareRunner({run,transaction,controllerKey,nowMs}){
   const body=JSON.parse(Buffer.concat([dec.update(decoded(receipt.ciphertext)),dec.final()]));
   check(equal(body.run,run)&&body.transaction===transaction&&body.nonce===ready.nonce,'sealed execution binding mismatch');
   resourceScope(body.staging,body.production);release(body.release);
+  if(live){
+   check(body.purpose===livePurpose&&resourceAccountMatch(body.staging,body.production)&&receipt.expires-clock>=800000,'live purpose, account or duration mismatch');
+   const handle=Object.freeze(Object.create(null));
+   liveGrants.set(handle,{...body,expiresMs:receipt.expires});
+   used=true;return handle;
+  }
+  check(body.purpose===undefined,'invalid fixture purpose');
   used=true;return body;
  }};
 }
+export function prepareRunner(options){return prepare(options,false);}
+export function prepareLiveRunner(options){return prepare(options,true);}
+function resourceAccountMatch(stage,prod){
+ return resource.test(stage?.accountId??'')&&stage.accountId===prod?.accountId;
+}
+export function redeemLiveGrant(handle,clock=Date.now()){
+ const grant=handle&&liveGrants.get(handle);
+ check(grant,'live authority unconfigured or already redeemed');
+ liveGrants.delete(handle);
+ check(isTime(clock)&&grant.expiresMs-clock>=780000,'live grant stale at driver entry');
+ return grant;
+}
 export async function makeAdmission({ready,control,key,observeRun,observeStage,registry,nowMs}){
  identity(ready?.run);
+ const live=ready?.purpose===livePurpose;
+ check(live?ready.run.workflowPath===LIVE_WORKFLOW&&control?.purpose===livePurpose&&/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/.test(ready.transaction):ready?.purpose===undefined&&ready.run.workflowPath!==LIVE_WORKFLOW&&control?.purpose===undefined,'fixture and live controller purposes differ');
  check(ready.schema===1&&control&&control.transaction===ready.transaction&&control.controllerKey===ready.controllerKey&&equal(control.run,ready.run)&&digest.test(ready.nonce??''),'controller plan and exact run mismatch');
- check(isTime(nowMs)&&isTime(ready.readyAt)&&nowMs>=ready.readyAt&&nowMs-ready.readyAt<=readyMaxAge&&isTime(control.deadlineMs)&&control.deadlineMs-nowMs>=HOLD_MS&&control.deadlineMs-nowMs<=CAP_MS,'readiness or deadline stale');
+ check(isTime(nowMs)&&isTime(ready.readyAt)&&nowMs>=ready.readyAt&&nowMs-ready.readyAt<=readyMaxAge&&isTime(control.deadlineMs)&&control.deadlineMs-nowMs>=(live?840000:HOLD_MS)&&control.deadlineMs-nowMs<=CAP_MS,'readiness or deadline stale');
  check(key.asymmetricKeyType==='ed25519'&&publicDer(createPublicKey(key))===control.controllerKey,'wrong private controller key');
  // Adapters must independently read hosted artifact ownership and provider
  // bindings. A ready payload alone is not authoritative. No registry network or
@@ -68,10 +94,11 @@ export async function makeAdmission({ready,control,key,observeRun,observeStage,r
  const observed=await observeRun(control.run,control.artifactId);
  check(isTime(control.artifactId)&&control.artifactId>0&&equal(observed?.run,control.run)&&observed?.artifactId===control.artifactId&&observed?.readyHash===hash(ready)&&observed?.preparationReady===true,'unverified GitHub preparation receipt');
  const plan=await registry.read(control.transaction);
- check(plan?.state==='AUTHORIZED'&&plan.revision!=null&&equal(plan.release,control.release)&&plan.controllerKey===control.controllerKey,'claim missing, used, or unauthorized');
+ check(plan?.state==='AUTHORIZED'&&plan.revision!=null&&equal(plan.release,control.release)&&plan.controllerKey===control.controllerKey&&(!live||plan.scope===livePurpose)&&(!live||plan.boundRunId===control.run.runId&&plan.boundAttempt===control.run.attempt&&plan.boundHead===control.run.head),'claim missing, used, or unauthorized');
  const stage=await observeStage(control.transaction);
  check(stage?.isolationVerified===true&&stage?.ingressDisabled===true&&stage?.noAliases===true&&stage?.cleanupReady===true&&stage?.quotaAdmitted===true,'independent staging preflight incomplete');
  resourceScope(stage.staging,stage.production);release(control.release);
+ if(live)check(resourceAccountMatch(stage.staging,stage.production)&&stage.exactArtifactReadbackVerified===true&&stage.productionUnchanged===true&&stage.transaction===control.transaction&&stage.activationWindowEndsMs===control.deadlineMs&&stage.actualDeploymentId===stage.staging.deploymentId&&uuid.test(stage.actualDeploymentId??''),'live provider readback not proven');
  const readyHash=hash(ready), claim={state:'CLAIMED',run:control.run,readyHash,revision:plan.revision,
   expires:control.deadlineMs,scopeHash:hash({staging:stage.staging,production:stage.production}),ownerApproval:plan.ownerApproval};
  check(typeof claim.ownerApproval==='string'&&claim.ownerApproval.length>0&&await registry.compareAndClaim(control.transaction,plan.revision,claim)===true,'already claimed or private registry conflict');
@@ -80,7 +107,7 @@ export async function makeAdmission({ready,control,key,observeRun,observeStage,r
  const sender=generateKeyPairSync('x25519'),iv=randomBytes(12);
  const aes=createCipheriv('aes-256-gcm',keyMaterial(sender.privateKey,keyOf(ready.receiverKey,'x25519'),readyHash),iv);
  aes.setAAD(Buffer.from(label));
- const ciphertext=Buffer.concat([aes.update(permitBytes({transaction:control.transaction,nonce:ready.nonce,run:control.run,staging:stage.staging,production:stage.production,release:control.release})),aes.final()]);
+ const ciphertext=Buffer.concat([aes.update(permitBytes({...(live?{purpose:livePurpose}:{}),transaction:control.transaction,nonce:ready.nonce,run:control.run,staging:stage.staging,production:stage.production,release:control.release})),aes.final()]);
  const receipt={schema:1,readyHash,notBefore:nowMs,expires:control.deadlineMs,senderKey:publicDer(sender.publicKey),iv:wire(iv),ciphertext:wire(ciphertext),tag:wire(aes.getAuthTag())};
  return {...receipt,signature:wire(sign(null,permitBytes(receipt),key))};
 }

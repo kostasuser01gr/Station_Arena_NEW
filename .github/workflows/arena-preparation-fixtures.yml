@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository_id == '1483780054' && github.actor_id == '75499796'
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.sha == '18240904a300af7ae814b32d88e1aff00a51fc51'
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:

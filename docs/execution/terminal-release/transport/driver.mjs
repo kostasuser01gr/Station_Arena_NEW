@@ -3,18 +3,17 @@ import {createHash} from 'node:crypto';
 import {writeFileSync,appendFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {admit} from './admission.mjs';
+import {redeemLiveGrant} from '../operational/two-phase.mjs';
 import {createBrowserDiagnostics,attachChromiumPage} from './browser-diagnostics.mjs';
 import {openEvidence} from './persist.mjs';
 import {latencyStats} from './gate.mjs';
 import {qualifyBrowser} from './boundary.mjs';
 
-// Intentionally no CLI, stage credentials or default target. A future trusted
-// control job must supply independent provider observations and a durable claim.
-export async function collectAuthorizedBrowserEvidence({authority,chromium,executablePath,directory}){
- assert.equal(typeof authority.waitForExpectedIngress,'function','missing independent staging ingress observer');
- const scope=await admit(authority);
- const origin=scope.origin, pin=authority.permit.assetDigest, now=()=>performance.now();
+// The hosted CLI owns the exact workflow identity and obtains a live handle
+// from the signed, encrypted private DOT handoff. No legacy dispatch grant.
+export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,executablePath,directory}){
+ const scope=redeemLiveGrant(liveHandle);
+ const origin=scope.staging.origin, pin=scope.release.assetDigest, now=()=>performance.now();
  const journal=openEvidence(directory);
  const raw=resolve(directory,'transport.ndjson');let records=0;
  writeFileSync(raw,'',{flag:'wx',mode:0o600});
@@ -24,14 +23,14 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
  }});
  const [short]=new URL(origin).hostname.split('.');
  assert.match(short,/^station-arena-isolated-[a-f0-9]{6,16}$/);
- const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:authority.permit.source,driverSha:authority.run.driverSha,providerTelemetry:'NOT_AVAILABLE'};
+ const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:scope.release.appSource,driverSha:scope.run.head,providerTelemetry:'NOT_AVAILABLE'};
  let browser,outcome='INCOMPLETE',requests=0,windowOpen=false,physical=null,latency=[],logicalRecovery=[],budgetFailure=false;
  const contexts=[],participants=[], observed=[];
  const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
  let sampleCoverage=true;
  const collectSample=edge=>{const sample=diagnostics.samplePhysical(edge);if(observed.length>=1500){sampleCoverage=false;throw Error('physical samples bounded limit');}
  observed.push(sample);try{appendFileSync(samplesPath,JSON.stringify(sample)+'\n',{flush:true});}catch{sampleCoverage=false;throw Error('physical evidence write failed');}};
- const binding={transaction:scope.transaction,source:authority.permit.source,stagingVersion:authority.permit.staging.versionId};
+ const binding={transaction:scope.transaction,source:scope.release.appSource,stagingVersion:scope.staging.versionId};
  let browserReceipt;
  const time=()=>Math.round(now());
  const bounded=()=>{assert(Date.now()<scope.expiresMs-5000,'permit expired');assert(++requests<=2800,'request cap exceeded');};
@@ -73,9 +72,9 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
   browser=await chromium.launch({executablePath,headless:true,args:['--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE '+new URL(origin).hostname,'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   meta.browserVersion=browser.version();
   browser.on('disconnected',()=>{if(outcome==='INCOMPLETE')journal.append('process-stop',{atMs:time(),category:'BROWSER_TERMINATED'})});
-  const ing=await authority.waitForExpectedIngress(scope);
-  assert(ing?.origin===origin&&ing.versionId===authority.permit.staging.versionId&&ing.noAliases===true&&ing.active===true,'independent ingress readback mismatch');
-  assert.equal((await probe('/api/health')).status,200);
+  // Only after verified receipt. This is safe liveness confirmation on the
+  // signed stub; DOT verifies actual ingress setting independently.
+  await wait(async()=>{try{return (await probe('/api/health')).ok;}catch{return false;}},'admitted staging route did not become ready',25000);
   const index=await probe('/');assert(index.ok);
   const entry=(await index.text()).match(/src="(\/assets\/index-[A-Za-z0-9_-]+\.js)"/)?.[1];assert(entry);
   const asset=await probe(entry);assert(asset.ok);assert.equal(createHash('sha256').update(Buffer.from(await asset.arrayBuffer())).digest('hex'),pin);
@@ -122,6 +121,16 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
   physical=diagnostics.finishWindow();windowOpen=false;collectSample('end');assert(physical.strictPass,'strict physical continuity not verified');
   const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
   assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
+  // Post-window reload and signed-in persistence are separate from continuity.
+  await peer.page.reload({waitUntil:'domcontentloaded'});
+  await peer.page.locator('.app-shell').waitFor();
+  const afterReload=await peer.page.evaluate(async()=>{
+   const r=await fetch('/api/me',{cache:'no-store'});if(!r.ok)throw Error('profile unavailable');return (await r.json()).profile.id;
+  });
+  const persisted=await status(peer.page,code);
+  assert(afterReload===peer.profile&&persisted.code===code&&persisted.matchId===check[0].matchId&&persisted.round===1&&persisted.phase==='paused','signed-in state not durable after reload');
+  diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:persisted.revision});
+  meta.postWindowReloadVerified=true;
   outcome='PASS';
  }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{

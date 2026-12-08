@@ -1,0 +1,63 @@
+name: Arena live isolated browser handoff
+on:
+  push:
+    branches: ['candidate/constitutional-v2-20261208']
+    paths: ['.arena-live/start.json']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare read-only hosted browser with no Cloudflare credentials
+        run: |
+          set -euo pipefail
+          npm --prefix "$RUNNER_TEMP/arena-live-modules" install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.62.1
+          command -v google-chrome
+      - name: Publish only ephemeral readiness before accepting a live grant
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/arena-live"
+          export SA_CHROME_PATH="$(command -v google-chrome)"
+          export SA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/arena-live-modules/node_modules/playwright/index.js"
+          env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy timeout -k 8s 1500s node docs/execution/terminal-release/operational/hosted-live.mjs "$RUNNER_TEMP/arena-live" > "$RUNNER_TEMP/arena-live/private.log" 2>&1 < /dev/null &
+          for i in {1..20}; do
+            if test -s "$RUNNER_TEMP/arena-live/ready.json"; then exit 0; fi
+            sleep 1
+          done
+          echo "Live readiness not established"
+          exit 1
+      - name: Expose exact-attempt public readiness only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-live-ready-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arena-live/ready.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Await browser-only outcome, never mark provider admission
+        run: |
+          set -euo pipefail
+          for i in {1..300}; do
+            if test -s "$RUNNER_TEMP/arena-live/outcome.json"; then
+              node -e 'const r=require(process.env.RUNNER_TEMP+"/arena-live/outcome.json"); if(r.scope!=="BROWSER_ONLY"||r.releaseAdmission!=="NOT_EVALUATED"||!r.success) process.exit(1); console.log(JSON.stringify(r));'
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Preserve bounded sanitized transport observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-live-sanitized-${{ github.run_id }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/arena-live/evidence
+          retention-days: 7
+          if-no-files-found: ignore

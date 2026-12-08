@@ -1,0 +1,83 @@
+name: Arena Core read-only production audit
+on:
+  push:
+    branches: [audit/core-readonly-20261208]
+    paths: ['.github/workflows/arena-core-readonly-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.repository == 'kostasuser01gr/Station_Arena_NEW' && github.actor == 'kostasuser01gr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - name: Bounded public startup, performance and accessibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --save-exact playwright@1.62.1 axe-core@4.11.4
+          export CHROME_BIN="$(command -v google-chrome)"
+          cat > arena-readonly.mjs <<'ARENA_JS'
+          import { chromium } from "playwright";
+          import { createRequire } from "node:module";
+          import assert from "node:assert/strict";
+          const req=createRequire(import.meta.url);
+          const axe=req.resolve("axe-core/axe.min.js");
+          const origin="https://station-arena-new.kostasfoskolakis19.workers.dev";
+          const allow=new Set(["/","/api/me","/api/health","/assets/index-80OsFrUz.css","/assets/index-BOAhS2o_.js","/favicon.png","/manifest.webmanifest","/offline.html","/pwa-icon-192.png","/pwa-icon-512.png","/sa-offline-sw.js"]);
+          const TAGS=["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22a","wcag22aa"];
+          const browser=await chromium.launch({executablePath:process.env.CHROME_BIN,args:["--disable-background-networking","--disable-component-update"]});
+          let requests=0, disallowed=0, attemptsToMutate=0; const inflight=[], journeys=[], accessible=[], errors=[], responses={};
+          const started=Date.now();
+          const timer=setTimeout(()=>{console.error("hard audit deadline");process.exit(87)}, 11*60*1000);
+          const widths=[320,375,390,430,768,1024,1280,1440,1920];
+          const metrics=(xs)=>{const a=xs.filter(x=>typeof x==="number").sort((x,y)=>x-y);return {n:a.length,p50:a[Math.ceil(a.length*.50)-1]??null,p95:a[Math.ceil(a.length*.95)-1]??null,max:a.at(-1)??null}};
+          try{
+           const cases=Array.from({length:25},(_,i)=>({i,locale:i%2?"en":"el",width:widths[Math.floor(i/2)%widths.length]}));
+           const run=async ({i,locale,width})=>{
+             const ctx=await browser.newContext({locale:locale==="el"?"el-GR":"en-US",viewport:{width,height:900},reducedMotion:i%3===0?"reduce":"no-preference",serviceWorkers:"block"});inflight.push(ctx);
+             await ctx.routeWebSocket("**/*", s=>s.close());
+             await ctx.route("**/*",async r=>{const q=r.request(),u=new URL(q.url());if(q.method()!=="GET"&&q.method()!=="HEAD"){attemptsToMutate++;return r.abort()}if(u.origin!==origin||!allow.has(u.pathname)||u.search){disallowed++;return r.abort()}if(++requests>530)return r.abort();return r.continue();});
+             const page=await ctx.newPage();page.on("pageerror",()=>errors.push(i));page.on("response",r=>{const u=new URL(r.url());const k=u.pathname+" "+r.status();responses[k]=(responses[k]??0)+1;});
+             const t=Date.now();const [doc,me]=await Promise.all([page.goto(origin,{waitUntil:"load",timeout:25000}),page.waitForResponse(r=>new URL(r.url()).pathname==="/api/me",{timeout:25000})]);
+             assert.equal(doc.status(),200);assert.equal(me.status(),401);assert.equal((await ctx.cookies()).length,0);
+             await page.locator("#entry-language").selectOption(locale);
+             await page.locator("main.entry h1").waitFor();
+             assert.equal(await page.locator("html").getAttribute("lang"),locale);
+             const idle=await page.evaluate(()=>{const n=performance.getEntriesByType("navigation")[0];const ps=Object.fromEntries(performance.getEntriesByType("paint").map(x=>[x.name,Math.round(x.startTime)]));return {ttfb:Math.round(n.responseStart-n.startTime),dcl:Math.round(n.domContentLoadedEventEnd-n.startTime),load:Math.round(n.loadEventEnd-n.startTime),fcp:ps["first-contentful-paint"]??null,overflow:document.documentElement.scrollWidth>innerWidth};});
+             journeys.push({i,locale,width,ready_ms:Date.now()-t,...idle});
+             assert.equal(await page.locator("details.recovery-panel").getAttribute("open"),null);
+             if(i<18){
+                await page.addScriptTag({path:axe});
+                const scan=async state=>{const a=await page.evaluate(async tags=>await window.axe.run({runOnly:{type:"tag",values:tags}}),TAGS);
+                  const compact=q=>q.map(v=>({id:v.id,impact:v.impact,wcag:v.tags.filter(x=>x.startsWith("wcag")),targets:v.nodes.map(n=>n.target).slice(0,20)}));
+                  accessible.push({locale,width,state,passes:a.passes.length,inapplicable:a.inapplicable.length,violations:compact(a.violations),needs_review:compact(a.incomplete)});
+                };
+                await scan("collapsed");
+                await page.locator("details.recovery-panel summary").focus();
+                await page.keyboard.press("Enter");
+                assert.notEqual(await page.locator("details.recovery-panel").getAttribute("open"),null);
+                await page.keyboard.press("Tab");
+                assert.equal(await page.evaluate(()=>document.activeElement?.id),"recovery-code");
+                await scan("expanded");
+             }
+             return {page,ctx};
+           };
+           const settled=await Promise.allSettled(cases.map(run));const errorsSafe=settled.flatMap((x,i)=>x.status==="rejected"?[{i,message:String(x.reason).slice(0,250)}]:[]);
+           const opened=settled.filter(x=>x.status==="fulfilled").map(x=>x.value);
+           console.log("ARENA_PUBLIC_PHASE "+JSON.stringify({opened:opened.length,errors:errorsSafe,requests}));
+           let duration=0;const endStatus=[];
+           if(opened.length===25 && attemptsToMutate===0 && requests<530){
+             const heldStart=Date.now();await new Promise(r=>setTimeout(r,600000));
+             duration=Date.now()-heldStart;
+             for(const v of opened){const s=await v.page.locator("#entry-language").isVisible();endStatus.push(s);}
+             const h=await opened[0].page.evaluate(async()=>{const r=await fetch("/api/health",{credentials:"omit",cache:"no-store"});return r.status});assert.equal(h,200);
+           }
+           const out={mode:"anonymous_public_only_no_participant_sessions",axe_version:req("axe-core/package.json").version,chromium:browser.version(),utc:new Date().toISOString(),startup:{requested:25,successful:opened.length,independent_networks:false,windows_same_process:true,public_tabs_held_ms:duration,visible_public_tabs_at_end:endStatus.filter(Boolean).length,requests,disallowed,blocked_non_read_attempts:attemptsToMutate,page_errors:errors.length,failures:errorsSafe,http:responses,ttfb_ms:metrics(journeys.map(x=>x.ttfb)),dcl_ms:metrics(journeys.map(x=>x.dcl)),load_ms:metrics(journeys.map(x=>x.load)),fcp_ms:metrics(journeys.map(x=>x.fcp)),ready_ms:metrics(journeys.map(x=>x.ready_ms)),overflow:journeys.filter(x=>x.overflow)},accessibility:accessible,elapsed_ms:Date.now()-started};
+           console.log("ARENA_AUDIT_RESULT "+JSON.stringify(out));
+           assert.equal(opened.length,25);assert.equal(attemptsToMutate,0);assert.equal(requests<=530,true);assert.equal(duration>=600000,true);assert.equal(accessible.length,36);
+          }finally{clearTimeout(timer);await Promise.allSettled(inflight.map(c=>c.close()));await browser.close();}
+          
+          ARENA_JS
+          node arena-readonly.mjs

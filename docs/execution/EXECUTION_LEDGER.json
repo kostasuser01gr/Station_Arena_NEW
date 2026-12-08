@@ -2744,59 +2744,69 @@
     "recorded_date": "2026-12-05",
     "qualification": "Historical record metadata retained; historical events are unchanged."
   },
-  "original_record_scope": "HISTORICAL_V6; current admission is exclusively current_incident_reconciliation",
+  "original_record_scope": "All pre-existing top-level records are historical V6 snapshots unless explicitly named otherwise. Current release status is exclusively current_incident_reconciliation; historical NO_GO/status fields are not current.",
   "current_incident_reconciliation": {
-    "scope": "CURRENT_MULTIPLAYER_INCIDENT",
-    "source_trace": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
-    "verified_baseline": "46695f9014f428118b5079829d976bb31145cb85",
-    "verified_baseline_ci": [
-      47822472226,
-      47822472265
-    ],
-    "active_production_source": "4538a10505de03dbdd7541fe577d45ba1d91e20d",
-    "production_ready": false,
-    "admission": "NO_GO_PERMANENT_CANDIDATE",
-    "next_eligible_action": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
-    "vercel": "CANCELLED_BY_OWNER",
-    "latest_verified_baseline": {
-      "source": "1245e308a4a39de92a4eea5be696a10bcb60e2ec",
-      "browser_ci": 47849196936,
-      "runtime_ci": 47849196681,
-      "preflight_ci": 47849196572,
-      "natural_browser_sync_ms": {
-        "chromium": 30007,
-        "webkit": 30030
-      },
-      "production": false
+    "scope": "CURRENT_STATION_ARENA_CORE_RELEASE",
+    "recorded_date": "2026-12-08",
+    "production_gate": "PASS_WITHIN_AUTHORIZED_CORE_SCOPE",
+    "production_ready": true,
+    "admission": "VERIFIED_WITHIN_AUTHORIZED_CORE_SCOPE",
+    "active_production_source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+    "provider_deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+    "provider_version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+    "traffic_percentage": 100,
+    "production": {
+      "state": "ACTIVE_AT_100_PERCENT",
+      "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+      "provider_version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+      "provider_deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+      "traffic_percent": 100,
+      "edge_run": 48004314817,
+      "exact_assets": 9,
+      "security_headers_verified": true,
+      "health_http": 200,
+      "anonymous_profile_http": 401,
+      "historical_fingerprints": "UNCHANGED_IN_AUDITED_SCOPE",
+      "foreign_key_violations": 0,
+      "enabled_questions": 196
     },
-    "final_reliability_ledger": {
-      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
-      "defects": [
-        "API-200-INVALID-JSON",
-        "API-401-NULL-JSON",
-        "MR-EXACT-RECOVERY",
-        "MR-PAIRED-ROLLBACK",
-        "MR-SYNC-LATENCY"
-      ],
-      "candidate_hosted_status": "BASELINE_RECORDED; EXACT_REPAIR_HOSTED_PENDING",
-      "production_changed": false,
-      "production_evidence": "Current live emergency deployment 2cfffd2a-807e-4cc5-8662-8dbb6b9c008c at 100%; no activation."
-    },
-    "current_ci_reference": {
-      "record": "docs/execution/INCIDENT_REQUIREMENT_TRACE.json",
-      "source": "3ac51a5341c0789d3535d89f9028881c4ccf0013",
-      "workerd": 47861557484,
-      "preflight": 47861557466,
-      "browser": 47861557507,
-      "result": "PASS_ALL_APPLICABLE_HOSTED_SYNTHETIC"
-    },
-    "current_cloudflare_admission": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
+    "release_evidence": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+    "current_cloudflare_admission": "PASS_ISOLATED_PROVIDER_AND_PRODUCTION_PARITY",
     "core_provider_execution": {
-      "status": "NO_GO_VERSION_UPLOAD_REJECTED_STAGING_CLEANED",
-      "record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.authorized_staging_result",
-      "next": "The only authorized synthetic transaction concluded with verified cleanup after Cloudflare rejected both Worker version upload surfaces (HTTP 403; standard API error 100406). No staging hostname activation, database fixtures, live browser acceptance, provider rollback, production deployment, or main synchronization occurred. Diagnose the existing provider's rejection before any separately authorized staging transaction; never retry the consumed transaction.",
-      "cleanup_transaction_record": "docs/execution/BLOCKER_REGISTRY.json#current_incident_reconciliation.core_provider_admission.cleanup_transaction"
+      "status": "COMPLETE",
+      "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+      "staging_transactions_remaining": 0,
+      "cleanup_verified": true,
+      "next": "NONE_WITHIN_CURRENT_AUTHORIZATION"
     },
+    "current_open_blockers": [],
+    "outstanding_acceptance": [
+      {
+        "id": "PRODUCTION_PARTICIPANT_LOAD_AND_CONTINUITY",
+        "status": "NOT_PERFORMED_NOT_WAIVED",
+        "qualification": "No 25-participant load test and no real returning-participant continuity observation on the active production deployment. Isolated Cloudflare staging met the authorized release capacity gate but does not certify either production observation. No execution under the documentation-only seal."
+      }
+    ],
+    "verification_limitations": [
+      {
+        "id": "MANUAL_ASSISTIVE_DEVICE_COVERAGE",
+        "status": "NOT_EVIDENCED",
+        "scope": "No final-release manual assistive-device or full interactive production review evidenced; if separately required, not waived. Hosted bilingual Chromium/WebKit, presentation and PWA evidence retained."
+      },
+      {
+        "id": "PROVIDER_DISCONNECT_REQUEST_CORRELATION",
+        "status": "NOT_AUTHORIZED_NOT_EVIDENCED",
+        "scope": "Historical provider disconnect termination categories are preserved; no request-level causal correlation."
+      },
+      {
+        "id": "ACCOUNT_WIDE_BILLING_VISIBILITY",
+        "status": "UNVERIFIED_NON_GATING_UNDER_APPROVED_R23_METHOD",
+        "scope": "Bounded project-specific admission uses the documented Free baseline and measured usage; no independent account-wide Billing Read or zero-invoice certification."
+      }
+    ],
+    "next_eligible_action": "NONE_WITHIN_CURRENT_AUTHORIZATION",
+    "vercel": "CANCELLED_BY_OWNER",
+    "independent_administration": "EXCLUDED_FROM_CORE_SCOPE",
     "core_provider_release_terminal": {
       "record": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
       "status": "VERIFIED_WITHIN_AUTHORIZED_CORE_SCOPE",
@@ -2813,7 +2823,33 @@
       "production_real_participant_load": "NOT_RUN_NO_REAL_RECORD_MUTATION",
       "administration": "EXCLUDED",
       "vercel": "EXCLUDED",
-      "next": "NONE"
-    }
+      "next": "NONE_WITHIN_CURRENT_AUTHORIZATION"
+    },
+    "historical_evidence": {
+      "baseline_commit": "9e3e2d3df854ba0cb0bf6d8b43f963869464b750",
+      "prior_incident_snapshot": "https://github.com/kostasuser01gr/Station_Arena_NEW/blob/9e3e2d3df854ba0cb0bf6d8b43f963869464b750/docs/execution/EXECUTION_LEDGER.json",
+      "designation": "Prior emergency protection, failed 100406 transaction and abandoned Preview admission alternatives are historical, not current blockers. Historical V6 and prior Git records are unchanged."
+    },
+    "events": [
+      {
+        "event": "CORRECTED_STAGING_AND_CLEANUP_VERIFIED",
+        "evidence": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+        "ci": 48001840800
+      },
+      {
+        "event": "PRODUCTION_DEPLOYED_AND_READ_ONLY_PARITY_VERIFIED",
+        "evidence": "docs/execution/CORE_PROVIDER_STAGING_ACCEPTANCE_20261208.json",
+        "ci": 48004314817
+      },
+      {
+        "event": "MAIN_SYNCHRONIZED_VIA_PR_5",
+        "commit": "2cbb5848d2a162f7b3a92f9827c559896c4be561"
+      },
+      {
+        "event": "DOCUMENTATION_ONLY_CANONICAL_SEAL",
+        "parent": "9e3e2d3df854ba0cb0bf6d8b43f963869464b750",
+        "production_mutations": 0
+      }
+    ]
   }
 }

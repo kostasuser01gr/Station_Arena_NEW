@@ -2,7 +2,7 @@ import {frozenV2} from './staging-upload.mjs';
 import {assessCapability,assessTransactionTelemetry} from './telemetry.mjs';
 import {qualifyBrowser} from '../transport/boundary.mjs';
 import {hash} from '../policy.mjs';
-import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt} from './observations.mjs';
+import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt,inspectCollectionPlan,validateCollectionReceipt} from './observations.mjs';
 
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
@@ -48,7 +48,10 @@ export function inspectAuthorization(p,now){
  check(assessCapability(p.quota).pass&&p.budget?.workerRequests===2800&&Number.isFinite(p.budget?.d1RowsRead)&&p.budget.d1RowsRead>0&&
   Number.isFinite(p.budget?.d1RowsWritten)&&p.budget.d1RowsWritten>0&&Number.isFinite(p.budget?.doRequests)&&p.budget.doRequests>0&&
   Number.isFinite(p.budget?.doGbSeconds)&&p.budget.doGbSeconds>0,'unverified bounded consumption budget');
- if(p.mode==='PROVIDER')canonicalBrowserBudget(p.budget.browserBudget);
+ if(p.mode==='PROVIDER'){
+  canonicalBrowserBudget(p.budget.browserBudget);
+  check(now+900000<=inspectCollectionPlan(p).runtimeDeadlineMs,'insufficient admitted runtime window');
+ }
  return true;
 }
 
@@ -126,9 +129,11 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    return true;
   }
  });
- const distant=ms=>check(clock()+ms<=Math.min(row.authorizedUntil,row.cleanupDeadline,row.exposureEndsAt??Infinity),'bounded release window exhausted');
+ const runtimeLimit=()=>row.mode==='PROVIDER'?inspectCollectionPlan(row).runtimeDeadlineMs:row.cleanupDeadline;
+ const distant=ms=>check(clock()+ms<=Math.min(row.authorizedUntil,runtimeLimit(),row.exposureEndsAt??Infinity),'bounded release window exhausted');
  const pre=await call('verifyPreflight');
  check(pre?.mode===row.mode&&flags(pre,['admitted','archivePairVerified','baselineVerified','cleanupReady','runnerAvailable','adaptersExecutable']), 'operational preflight incomplete');
+ inspectAuthorization(row,clock());
  await step(stages[0],{attempts:1,startedAt:clock()}); // CAS, before any provider mutation.
  let failure, cleanup, metrics, browser, processor;
  // Keep exact, independently observed identities until the durable write is
@@ -156,10 +161,10 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   distant(1000);const fixtures=await call('initializeSynthetic');
   bindEvidence(row,fixtures,'fixture');
   check(fixtures.syntheticOnly===true&&fixtures.fixtureQuestionCount>=8,'fixture provenance or count incomplete');
-  const runner=await call('prepareRunner');checkedRun(row,runner);
+  distant(840000);const runner=await call('prepareRunner');checkedRun(row,runner);
   await step(stages[4],{runner});
   distant(840000);
-  const opensAt=clock(), exposureEndsAt=Math.min(opensAt+1200000,row.authorizedUntil,row.cleanupDeadline);
+  const opensAt=clock(), exposureEndsAt=Math.min(opensAt+1200000,row.authorizedUntil,runtimeLimit());
   await step(stages[5],{exposureStartsAt:opensAt,exposureEndsAt});
   distant(1000);await call('activateOnce',grantRegistry);
   check(row.mode!=='PROVIDER'||row.runnerAdmission?.runId===row.runner.runId,'runner did not consume the lifecycle-owned handoff');
@@ -191,7 +196,11 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    f.moduleHash===frozenV2.managed&&f.initializations===1&&flags(restored,['historyPreserved','fenceReleased','stateRecovered'])&&
    tag.test(restored.stateHash??'')&&restored.stateHash===row.rollbackStateHash,'forward did not restore the same fenced state');
   await step(stages[10],{forwardVersion:f.versionId});
-  metrics=await call('telemetry');
+  distant(0);metrics=await call('telemetry');
+   if(row.mode==='PROVIDER'){
+    const upper=validateCollectionReceipt(row,metrics);
+    check(clock()<inspectCollectionPlan(row).collectionDeadlineMs&&Object.entries(upper).every(([k,v])=>v<=row.budget[k]),'telemetry deadline or confidence interval exceeds admitted budget');
+   }
   const t=assessTransactionTelemetry({...metrics,cleanupVerified:false,deletedAt:row.cleanupDeadline},{transaction:id,namespaceId:row.doId,versionId:row.managedVersion});
   check(metrics?.ingressClosedAt===row.ingressClosedAt&&metrics?.startedAt===row.exposureStartsAt&&metrics?.receiptAt<=clock()&&
    t.missing.every(x=>x==='CLEANUP_NOT_VERIFIED'),'transaction-scoped provider telemetry unavailable');

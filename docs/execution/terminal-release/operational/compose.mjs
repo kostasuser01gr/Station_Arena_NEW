@@ -77,7 +77,7 @@ export function composeStagingOperators({port,packages,clock=Date.now}){
    check(released?.versionId===restored.versionId&&released.historyDigest===restored.historyDigest&&released.verified===true,'forward fence not safely released');
    return {...restored,historyPreserved:true,stateRecovered:true,fenceReleased:true,stateHash:restored.historyDigest};
   },
-  telemetry:t=>collectScopedTelemetry({transaction:t,graphql:r=>port.graphql(t,r),readDeploymentIntervals:x=>port.readDeploymentIntervals(x),clock}),
+  telemetry:t=>collectScopedTelemetry({transaction:t,graphql:(r,options)=>port.graphql(t,r,options),readDeploymentIntervals:(x,options)=>port.readDeploymentIntervals(x,options),clock}),
   cleanup:t=>cleanupExact({context:{
    transaction:t.id,accountId:t.production.accountId,cleanupDeadlineMs:t.cleanupDeadline,production:t.production,
    staging:{hostname:t.intent.origin,worker:t.workerId?{id:t.workerId,name:t.intent.workerName,tag:t.intent.transactionTag}:null,

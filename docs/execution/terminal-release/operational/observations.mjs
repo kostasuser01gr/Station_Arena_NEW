@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {setTimeout as sleep} from 'node:timers/promises';
 import {makeBrowserBudget} from '../transport/browser-budget.mjs';
 import {permitBytes} from '../transport/admission.mjs';
 
@@ -56,48 +57,117 @@ export function bindHostedBrowserReceipt({transaction,run,artifact,artifactBytes
  return {origin:transaction.intent.origin,runId:r.runId,attempt:r.attempt,artifactVerified:true,receipt:{...receipt,binding}};
 }
 
+// The immutable preflight policy reserves time for cleanup. Its values must
+// be admitted from real operational evidence, not inferred from analytics.
+const positiveMs=n=>Number.isSafeInteger(n)&&n>0;
+const maxTimer=2147483647;
+export function inspectCollectionPlan(t){
+ const p=t?.quota?.collectionPlan;
+ check(p&&['runtimeDeadlineMs','collectionDeadlineMs','cleanupReserveMs','minLagMs','maxReadMs'].every(k=>positiveMs(p[k]))&&
+  p.maxReadMs<=maxTimer&&p.minLagMs<=maxTimer&&positiveMs(t.authorizedUntil)&&positiveMs(t.cleanupDeadline)&&
+  p.runtimeDeadlineMs+Math.max(p.minLagMs,p.maxReadMs)+p.maxReadMs<p.collectionDeadlineMs&&
+  p.collectionDeadlineMs+p.cleanupReserveMs<=t.cleanupDeadline&&t.cleanupDeadline<=t.authorizedUntil,
+  'unadmitted telemetry collection deadline or cleanup reserve');
+ return p;
+}
+
 const query=`query StationArenaScoped($a:string!,$w:string!,$d:string!,$n:string!,$s:Time!,$e:Time!){
  viewer{accounts(filter:{accountTag:$a}){
-  w:workersInvocationsAdaptive(limit:1,filter:{scriptName:$w,datetime_geq:$s,datetime_lt:$e}){sum{requests}}
-  d:d1AnalyticsAdaptiveGroups(limit:1,filter:{databaseId:$d,datetime_geq:$s,datetime_lt:$e}){sum{rowsRead rowsWritten}}
-  r:durableObjectsInvocationsAdaptiveGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{requests}}
-  p:durableObjectsPeriodicGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{duration}}
+  w:workersInvocationsAdaptive(limit:1,filter:{scriptName:$w,datetime_geq:$s,datetime_lt:$e}){sum{requests} avg{sampleInterval} confidence(level:0.95){sum{requests{estimate lower upper sampleSize}}}}
+  d:d1AnalyticsAdaptiveGroups(limit:1,filter:{databaseId:$d,datetime_geq:$s,datetime_lt:$e}){sum{rowsRead rowsWritten} avg{sampleInterval} confidence(level:0.95){sum{rowsRead{estimate lower upper sampleSize} rowsWritten{estimate lower upper sampleSize}}}}
+  r:durableObjectsInvocationsAdaptiveGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{requests} avg{sampleInterval} confidence(level:0.95){sum{requests{estimate lower upper sampleSize}}}}
+  p:durableObjectsPeriodicGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{duration} avg{sampleInterval} confidence(level:0.95){sum{duration{estimate lower upper sampleSize}}}}
  }}
 }`;
+const metricFields={workerRequests:['w','requests'],d1RowsRead:['d','rowsRead'],d1RowsWritten:['d','rowsWritten'],doRequests:['r','requests'],doGbSeconds:['p','duration']};
+function validateSample(value,e,name){
+ check(isCount(value)&&Number.isFinite(e?.sampleInterval)&&e.sampleInterval>=1&&
+  e.estimate===value&&Number.isFinite(e.lower)&&e.lower<=value&&isCount(e.upper)&&e.upper>=value&&
+  Number.isSafeInteger(e.sampleSize)&&e.sampleSize>=0&&(value===0||e.sampleSize>0),'missing or invalid sampling evidence '+name);
+ return e.upper;
+}
 function slice(x){
  const list=x?.data?.viewer?.accounts;
  check(!x?.errors?.length&&Array.isArray(list)&&list.length===1,'analytics returned errors or wrong account count');
- const field=(k,name)=>{
+ const values={},sampling={};
+ for(const [name,[k,field]] of Object.entries(metricFields)){
   const groups=list[0][k];
-  check(Array.isArray(groups)&&groups.length===1&&isCount(groups[0]?.sum?.[name]),'missing or invalid scoped '+k+'.'+name);
-  return groups[0].sum[name];
- };
- return {workerRequests:field('w','requests'),d1RowsRead:field('d','rowsRead'),d1RowsWritten:field('d','rowsWritten'),doRequests:field('r','requests'),doGbSeconds:field('p','duration')};
+  check(Array.isArray(groups)&&groups.length===1&&isCount(groups[0]?.sum?.[field]),'missing or invalid scoped '+k+'.'+field);
+  const g=groups[0],value=g.sum[field],c=g.confidence?.sum?.[field];
+  const e={sampleInterval:g.avg?.sampleInterval,estimate:c?.estimate,lower:c?.lower,upper:c?.upper,sampleSize:c?.sampleSize};
+  validateSample(value,e,name);values[name]=value;sampling[name]=e;
+ }
+ return {values,sampling};
 }
 
-export async function collectScopedTelemetry({transaction:t,graphql,readDeploymentIntervals,clock=Date.now}){
- const ms=n=>Number.isSafeInteger(n)&&n>0;
+// This qualifies the observed receipt, not ingestion completeness or a
+// deterministic billing bound. Preflight still requires independent admission.
+export function validateCollectionReceipt(t,r){
+ const p=inspectCollectionPlan(t),c=r?.collection;
+ check(c?.confidenceLevel===0.95&&positiveMs(c.cutoffAt)&&positiveMs(c.queryStartedAt)&&positiveMs(r?.receiptAt)&&
+  c.cutoffAt>=t.ingressClosedAt&&c.cutoffAt<=p.runtimeDeadlineMs&&
+  c.queryStartedAt>=c.cutoffAt+p.minLagMs&&r.receiptAt>=c.queryStartedAt&&
+  r.receiptAt<p.collectionDeadlineMs&&r.receiptAt-c.queryStartedAt<p.maxReadMs&&
+  c.scope==='managed_activation_to_fixed_cutoff_not_full_transaction',
+  'telemetry receipt exceeded collection deadline or lacks qualified window');
+ const w={workerRequests:r.workerRequests,d1RowsRead:r.d1RowsRead,d1RowsWritten:r.d1RowsWritten,doRequests:r.requests?.value,doGbSeconds:r.duration?.value},upper={};
+ for(const k of Object.keys(metricFields)){
+  validateSample(w[k],r.sampling?.window?.[k],k);
+  upper[k]=validateSample(r.aggregate?.[k],r.sampling?.aggregate?.[k],k);
+  check(r.aggregate[k]>=w[k],'inconsistent aggregate and managed-period usage');
+ }
+ return upper;
+}
+
+export async function collectScopedTelemetry({transaction:t,graphql,readDeploymentIntervals,clock=Date.now,wait=(ms,signal)=>sleep(ms,undefined,{signal})}){
+ const ms=positiveMs,p=inspectCollectionPlan(t);
  check(typeof graphql==='function'&&typeof readDeploymentIntervals==='function'&&hex.test(t.production?.accountId??'')&&
   uuid.test(t.d1Id??'')&&t.d1Id!==t.production.d1Id&&hex.test(t.doId??'')&&t.doId!==t.production.doId&&
   /^station-arena-isolated-[a-f0-9]{6,16}$/.test(t.intent?.workerName??'')&&
   ms(t.exposureStartsAt)&&ms(t.ingressClosedAt)&&t.exposureStartsAt<t.ingressClosedAt,'invalid telemetry request scope');
- const interval=await readDeploymentIntervals(t);
  const cutoff=clock();
- check(cutoff<t.cleanupDeadline&&interval?.workerId===t.workerId&&interval?.d1Id===t.d1Id&&interval?.doId===t.doId&&
+ check(ms(cutoff)&&cutoff<=p.runtimeDeadlineMs&&cutoff+Math.max(p.minLagMs,p.maxReadMs)+p.maxReadMs<p.collectionDeadlineMs,
+  'insufficient time before protected cleanup reserve');
+ // Only read-only ports use this race. Abort is a transport cancellation
+ // request, not proof the remote service stopped. No mutation is retried.
+ const boundedRead=async(fn,maxMs)=>{
+  const started=clock(),timeout=Math.min(maxMs,p.collectionDeadlineMs-started,maxTimer);
+  check(ms(started)&&ms(timeout),'telemetry collection deadline exceeded');
+  const controller=new AbortController();let timer;
+  try{
+   const result=await Promise.race([
+    new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('telemetry read timeout'));},timeout);}),
+    Promise.resolve().then(()=>fn(controller.signal,started+timeout))
+   ]);
+   check(clock()<p.collectionDeadlineMs&&clock()-started<maxMs,'telemetry collection deadline exceeded');
+   return result;
+  }finally{clearTimeout(timer);controller.abort();}
+ };
+ const interval=await boundedRead((signal,deadlineMs)=>readDeploymentIntervals(t,{signal,deadlineMs}),p.maxReadMs);
+ check(interval?.workerId===t.workerId&&interval?.d1Id===t.d1Id&&interval?.doId===t.doId&&
   interval.managedVersion===t.managedVersion&&interval.ingressDisabled===true&&
   ms(interval.firstManagedActivatedAt)&&interval.firstManagedActivatedAt<=t.exposureStartsAt&&
   ms(interval.rollbackActivatedAt)&&t.ingressClosedAt<=interval.rollbackActivatedAt&&
   ms(interval.forwardActivatedAt)&&interval.rollbackActivatedAt<interval.forwardActivatedAt&&
   interval.forwardActivatedAt<=cutoff&&interval.forwardVersion===t.forwardVersion,'provider deployment times or isolated bindings do not prove scope');
- const queryWindow=(s,e)=>graphql({query,variables:{a:t.production.accountId,w:t.intent.workerName,d:t.d1Id,n:t.doId,s:new Date(s).toISOString(),e:new Date(e).toISOString()}});
- const [windowRaw,totalRaw]=await Promise.all([queryWindow(t.exposureStartsAt,t.ingressClosedAt),queryWindow(interval.firstManagedActivatedAt,cutoff)]);
- const window=slice(windowRaw),total=slice(totalRaw);
- check(Object.keys(window).every(k=>total[k]>=window[k]),'inconsistent aggregate and managed-period usage');
- const receiptAt=clock();check(receiptAt<t.cleanupDeadline,'analytics response exceeded cleanup deadline');
- return {provider:'cloudflare_graphql',transaction:t.id,namespaceId:t.doId,versionId:t.managedVersion,
+ const remainingLag=cutoff+p.minLagMs-clock();
+ if(remainingLag>0)await boundedRead(signal=>wait(remainingLag,signal),p.collectionDeadlineMs-clock());
+ const queryStartedAt=clock();
+ check(queryStartedAt>=cutoff+p.minLagMs&&queryStartedAt+p.maxReadMs<p.collectionDeadlineMs,'insufficient time for bounded analytics read');
+ const queryWindow=(s,e,signal,deadlineMs)=>graphql({query,variables:{a:t.production.accountId,w:t.intent.workerName,d:t.d1Id,n:t.doId,s:new Date(s).toISOString(),e:new Date(e).toISOString()}},{signal,deadlineMs});
+ const [windowRaw,totalRaw]=await boundedRead((signal,deadlineMs)=>Promise.all([
+  queryWindow(t.exposureStartsAt,t.ingressClosedAt,signal,deadlineMs),
+  queryWindow(interval.firstManagedActivatedAt,cutoff,signal,deadlineMs)
+ ]),p.maxReadMs);
+ const w=slice(windowRaw),a=slice(totalRaw),window=w.values,total=a.values,receiptAt=clock();
+ const result={provider:'cloudflare_graphql',transaction:t.id,namespaceId:t.doId,versionId:t.managedVersion,
   versionAttribution:'deployment_interval_join_not_namespace_version_meter',
   startedAt:t.exposureStartsAt,ingressClosedAt:t.ingressClosedAt,receiptAt,
   workerRequests:window.workerRequests,d1RowsRead:window.d1RowsRead,d1RowsWritten:window.d1RowsWritten,
   requests:{status:'OBSERVED',unit:'raw_provider_requests',value:window.doRequests},
-  duration:{status:'OBSERVED',unit:'GB*s',value:window.doGbSeconds},aggregate:total};
+  duration:{status:'OBSERVED',unit:'GB*s',value:window.doGbSeconds},aggregate:total,
+  collection:{confidenceLevel:0.95,cutoffAt:cutoff,queryStartedAt,scope:'managed_activation_to_fixed_cutoff_not_full_transaction'},
+  sampling:{window:w.sampling,aggregate:a.sampling}};
+ validateCollectionReceipt(t,result);
+ return result;
 }

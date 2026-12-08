@@ -122,3 +122,24 @@ observed new resource ID is also kept in the current cleanup scope if a private
 checkpoint fails, so a failed CAS does not discard the exact known IDs.
 Creation outcomes that could not be independently observed still fail closed;
 the controller must not infer ownership by name.
+
+## Protected collection window (preflight contract)
+
+In PROVIDER mode, the existing immutable private quota record must carry
+`collectionPlan` with integer millisecond fields `runtimeDeadlineMs`,
+`collectionDeadlineMs`, `cleanupReserveMs`, `minLagMs`, and `maxReadMs`.
+The actual controller must justify these values and separately admit cleanup,
+transport capability, quotas and cost. No live defaults or new authority are
+introduced. The lifecycle caps runtime/exposure at the runtime deadline; it
+does not claim that a hung external mutation can be forcibly cancelled.
+Read-only interval and analytics ports receive a cancellation signal and
+deadline. The collector fixes its observation cutoff, waits the admitted lag,
+limits read time, rejects missing sampling evidence and preserves confidence
+intervals. Timeout is not proof of provider-side cancellation or ingestion
+completeness. The aggregate window still begins at managed activation and is
+not full transaction accounting. The confidence upper value is an additional
+conservative rejection check, never a deterministic billing ceiling. Actual
+provider adapter deadlines, allocation-through-cleanup budgets, ingestion
+qualification and sufficient cleanup reserve remain independent admission
+conditions. No live runner activation or provider writes are part of these
+tests.

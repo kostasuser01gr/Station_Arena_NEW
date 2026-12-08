@@ -40,8 +40,9 @@ export function deviceRequestsDataSaving(value: Navigator): boolean {
 }
 
 // Legacy fallback only: healthy WebSocket rooms never invoke this governor.
-export function roomFallbackGovernor(now:()=>number,active:boolean,jitter:()=>number=()=>0){
- let due=now()+(active?5000:15000),pending=false,failures=0;
+export function roomFallbackGovernor(now:()=>number,jitter:()=>number=()=>0){
+ // The first foreground refresh must not wait an entire idle interval.
+ let due=now()+5000,pending=false,failures=0;
  return {
   delay(){return Math.max(0,due-now())},
   tryStart(online:boolean,visible:boolean){
@@ -51,7 +52,7 @@ export function roomFallbackGovernor(now:()=>number,active:boolean,jitter:()=>nu
   finish(active:boolean,pressure?:{retryAfterMs?:number}){
    if(!pending)return;
    pending=false;
-   if(!pressure){failures=0;due=now()+(active?5000:15000);return}
+   if(!pressure){failures=0;due=now()+(active?5000:10000);return}
    failures=Math.min(5,failures+1);
    const hint=Number.isFinite(pressure.retryAfterMs)?Math.max(0,pressure.retryAfterMs??0):0;
    const offset=Math.max(0,Math.min(999,jitter()));

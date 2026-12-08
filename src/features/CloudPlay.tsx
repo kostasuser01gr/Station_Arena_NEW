@@ -65,7 +65,7 @@ useEffect(()=>{setSelected([])},[roomId,roundNumber]);
 useEffect(()=>{
  if(!roomId||paused||room?.status==='finished'||realtime)return;
  let stopped=false,inFlight=false,terminal=false,timer:number|undefined;
- const governor=roomFallbackGovernor(()=>Date.now(),room?.status==='active'&&room.deadline>(room.serverNow??Date.now()),()=>Math.floor(Math.random()*1000));
+ const governor=roomFallbackGovernor(()=>Date.now(),()=>Math.floor(Math.random()*1000));
  const foreground=()=>!stopped&&!terminal&&!document.hidden&&navigator.onLine;
  const schedule=()=>{
   window.clearTimeout(timer);
@@ -88,7 +88,9 @@ useEffect(()=>{
    }else{
     // Bounded-cadence recovery only for GET; never replay a participant mutation.
     governor.finish(false,{retryAfterMs:e instanceof ApiError?e.retryAfterMs:undefined});
-    setError(el?'Ο συγχρονισμός θα συνεχιστεί όταν είναι διαθέσιμη η σύνδεση ή οι πόροι.':'Synchronization will resume when the connection or resources are available.');
+    setError(e instanceof ApiError&&[429,503].includes(e.status)
+     ?(el?'Προσωρινός περιορισμός πόρων. Ο συγχρονισμός θα δοκιμαστεί ξανά.':'Temporary resource pressure. Synchronization will retry.')
+     :(el?'Ο συγχρονισμός θα συνεχιστεί όταν είναι διαθέσιμη η σύνδεση.':'Synchronization will resume when the connection is available.'));
    }
   }finally{inFlight=false;schedule()}
  }

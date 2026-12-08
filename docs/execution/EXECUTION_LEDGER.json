@@ -2850,6 +2850,16 @@
         "parent": "9e3e2d3df854ba0cb0bf6d8b43f963869464b750",
         "production_mutations": 0
       }
-    ]
+    ],
+    "independent_post_release_audit": {
+      "record": "docs/execution/POST_RELEASE_CORE_AUDIT_20261208.json",
+      "status": "AUDIT_COMPLETE_QUALIFIED",
+      "public_browser_run": 48007414687,
+      "production_read_only": true,
+      "previous_release_gates_unchanged": true,
+      "real_production_participant_load": "NOT_PERFORMED_NOT_WAIVED",
+      "real_returning_participant": "NOT_OBSERVED",
+      "native_AT": "NOT_PERFORMED"
+    }
   }
 }

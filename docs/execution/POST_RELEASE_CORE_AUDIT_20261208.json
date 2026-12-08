@@ -1,0 +1,64 @@
+{
+  "status": "AUDIT_COMPLETE_QUALIFIED; DEPLOYED_CORE_SCOPE_UNCHANGED",
+  "source": "cb2a9bc490eb43695667f4640146b40fbfb7ba95",
+  "pre_audit_main": "4b9823f86c29c5417e135985077e1a745401d541",
+  "production": {
+    "deployment": "9596382d-b242-4a9a-a8ea-e93ef79dd8ca",
+    "version": "507ba6ee-2477-4e86-907f-5ccdd6bf512a",
+    "traffic_percent": 100,
+    "worker_module_hash": "13b50e07a69be6a51ae75c09cffb6f868dd74320ef5ce2b2b647f42366595172",
+    "bindings_verified": true,
+    "provider_unchanged_after_audit": true
+  },
+  "current_evidence": {
+    "production_public_browser": {
+      "run": 48007414687,
+      "first_attempt": 48007205951,
+      "authenticated": false,
+      "public_contexts": 25,
+      "sustained_held_public_contexts": 25,
+      "sustained_ms": 600001,
+      "game_concurrency": false,
+      "sustained_public_http_test": "PASS",
+      "mutating_application_requests_observed": 0
+    },
+    "database": {
+      "scope": "READ_ONLY_AGGREGATE",
+      "quick_check": "PASS",
+      "foreign_key_violations": 0,
+      "duplicate_scoring_keys": 0,
+      "actual_cache_aggregate_mismatches": 0
+    },
+    "accessibility": {
+      "public_automated_axe_scans": 36,
+      "synthetic_protected_fixture_axe_scans": 82,
+      "forced_colors_qualification": "Automated contrast failure in one emulated protected Settings fixture; no full WCAG certification."
+    },
+    "frozen_manifest": {
+      "checked": 202,
+      "mismatches": 0
+    },
+    "historical_isolated_cloudflare": {
+      "run": 48001840800,
+      "browser_clients": 25,
+      "duration_ms": 601781,
+      "propagation_p95_ms": 873,
+      "not_production_participant_load": true
+    }
+  },
+  "outstanding_acceptance": {
+    "production_participant_load": "NOT_PERFORMED_NOT_WAIVED",
+    "real_returning_participant": "NOT_OBSERVED",
+    "full_WCAG22_and_human_AT": "NOT_CERTIFIED",
+    "account_wide_billing": "NOT_VERIFIED",
+    "source_observations": "Private dossier retains prioritized findings and direct evidence."
+  },
+  "mutation_policy": {
+    "application_writes": 0,
+    "production_data_writes": 0,
+    "staging_resources_created": 0,
+    "new_infrastructure": 0,
+    "recurring_monitoring": false
+  },
+  "private_dossier": "Full Greek report, navigable PDF, evidence JSON and exact-source inventory persisted in the existing owner-restricted Drive hierarchy."
+}

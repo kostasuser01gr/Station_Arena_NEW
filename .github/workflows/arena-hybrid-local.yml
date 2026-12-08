@@ -1,0 +1,48 @@
+name: Arena hybrid local acceptance (zero provider traffic)
+on:
+  push:
+    branches: ['candidate/v2-hybrid-loopback-387635d']
+    paths: ['.github/arena-hybrid-local.mjs', '.github/workflows/arena-hybrid-local.yml']
+permissions:
+  contents: read
+concurrency:
+  group: arena-hybrid-local-387635d
+  cancel-in-progress: false
+jobs:
+  local:
+    if: github.repository_id == '1483780054' && github.event.repository.private == false && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify isolation and frozen source
+        run: |
+          set -euo pipefail
+          test ! -f .arena-live/start.json
+          test ! -f .arena-live/receipt.json
+          test "$(git rev-parse HEAD^)" = '387635d5f223a094d6b164de305788d14bbd6a0c'
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 8aa2f67061a76a11d43e85bc2275c445dbab00d7e14dbc453f35802dd9fb01ed
+          node --check .github/arena-hybrid-local.mjs
+      - name: Build from frozen lockfile and install existing pinned test runtimes
+        run: |
+          set -euo pipefail
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 run build
+          npm install --prefix "$RUNNER_TEMP/arena-hybrid-runtime" --ignore-scripts --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta playwright@1.62.1
+          command -v google-chrome
+      - name: Run local HTTPS Workerd and 25 independent Chromium contexts
+        run: |
+          set -euo pipefail
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/arena-hybrid-runtime']})")"
+          export SA_PLAYWRIGHT_MODULE="$RUNNER_TEMP/arena-hybrid-runtime/node_modules/playwright/index.js"
+          export SA_CHROME_PATH="$(command -v google-chrome)"
+          env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy node .github/arena-hybrid-local.mjs
+      - name: Evidence boundary
+        if: always()
+        run: echo "LOCAL_WORKERD_ONLY; no Cloudflare resource allocation, no production admission, no artifacts or persistent runner."

@@ -22,13 +22,13 @@ export function routeChannel(url,origin){
  }catch{}
  return null;
 }
-export function eventRevision(payload){
+function frameSummary(payload){
  if(typeof payload!=='string'||payload.length>4096)return null;
- try{const x=JSON.parse(payload);
-  if(!x||!KINDS.has(x.kind))return null;
-  return boundedInt(x.revision,0,Number.MAX_SAFE_INTEGER);
- }catch{return null;}
+ try{const x=JSON.parse(payload);return x&&KINDS.has(x.kind)?{kind:x.kind,revision:boundedInt(x.revision,0,Number.MAX_SAFE_INTEGER)}:null;}
+ catch{return null;}
 }
+export const eventRevision=payload=>frameSummary(payload)?.revision??null;
+export function providerRay(v){return typeof v==='string'&&/^[a-f0-9]{16}-[A-Z]{3}$/.test(v)?v:null;}
 function percentile(values,ratio){
  const a=values.slice().sort((x,y)=>x-y);
  return a.length?a[Math.ceil(a.length*ratio)-1]:null;
@@ -39,7 +39,7 @@ export function createBrowserDiagnostics({
  if(!boundedInt(clients,1,25)||!boundedInt(maxEvents,8,5000)||!boundedInt(knownSocketLimit,4,128)||!CHANNELS.has(channel)||(onEvent!==undefined&&typeof onEvent!=='function'))throw new Error('Invalid diagnostic limits');
  const start=clock(),ids=Array.from({length:clients},(_,i)=>'c'+String(i+1).padStart(2,'0')),clientSet=new Set(ids);
  const state=new Map(ids.map(id=>[id,{physical:new Set(),native:new Set(),lastRevision:null,logicalMismatches:0,
-  handshakes:0,nativeCloses:0,coverageLost:false,gapAt:null,recoveryAt:null,maxRecoveryMs:null,recoveryCount:0,
+  handshakes:0,nativeCloses:0,coverageLost:false,lastEvent:null,recoveryAttempts:0,gapAt:null,recoveryAt:null,maxRecoveryMs:null,recoveryCount:0,
   sockets:new Map(),counter:0}]));
  const ring=Array(maxEvents);let cursor=0,total=0,last=0,window=null;
  const elapsed=()=>{last=Math.max(last,Math.round(clock()-start),0);return last;};
@@ -69,7 +69,7 @@ export function createBrowserDiagnostics({
    const status=boundedInt(fields.status,100,599);
    if(status!==null)row.status=status;
    if(event==='handshake_sent')metadata.handshakeSent=t;
-   if(event==='handshake')row.handshakeMs=t-(metadata.handshakeSent??metadata.seen);
+   if(event==='handshake'){row.handshakeMs=t-(metadata.handshakeSent??metadata.seen);const ray=providerRay(fields.ray);if(ray)row.ray=ray;}
    if(event==='close'){
     const code=boundedInt(fields.code,0,4999);if(code!==null)row.code=code;
     if(typeof fields.wasClean==='boolean')row.wasClean=fields.wasClean;
@@ -98,8 +98,9 @@ export function createBrowserDiagnostics({
     s.lastRevision=Math.max(s.lastRevision??0,revision);
    }
   }
+  if(source===PHYSICAL&&event==='revision'&&KINDS.has(fields.kind)){row.kind=fields.kind;s.lastEvent={kind:row.kind,atMs:t};}
   if(READY_STATES.has(fields.state))row.state=fields.state;
-  if(event==='recovering'&&s.recoveryAt===null)s.recoveryAt=t;
+  if(event==='recovering'){s.recoveryAttempts++;if(s.recoveryAt===null)s.recoveryAt=t;}
   if(event==='recovered'&&s.recoveryAt!==null){
    s.recoveryCount++;s.maxRecoveryMs=Math.max(s.maxRecoveryMs??0,t-s.recoveryAt);s.recoveryAt=null;
   }
@@ -128,7 +129,7 @@ export function createBrowserDiagnostics({
   const retained=Math.min(total,maxEvents);
   const individual=ids.map(client=>{const s=state.get(client);return {client,verifiedHandshakes:s.handshakes,
    nativeCloseEvents:s.nativeCloses,diagnosticCoverageLost:s.coverageLost,logicalRevisionHighWatermark:s.lastRevision,logicalRevisionRegressions:s.logicalMismatches,
-   logicalRecoveries:s.recoveryCount,logicalMaxRecoveryMs:s.maxRecoveryMs,logicalRecoveryOpen:s.recoveryAt!==null};});
+   lastReceivedEvent:s.lastEvent,logicalReconnectAttempts:s.recoveryAttempts,logicalRecoveries:s.recoveryCount,logicalMaxRecoveryMs:s.maxRecoveryMs,logicalRecoveryOpen:s.recoveryAt!==null};});
   const strict=window?{channel,elapsedMs:window.durationMs??Math.max(0,last-window.begin),minimumSimultaneous:window.min,expectedSimultaneous:clients,
    interruptedClientsOrEpisodes:window.gaps,maxGapMs:window.maxGapMs,saturated:window.saturated,
    windowClosed:window.ended,strictPass:window.ended&&window.durationMs>=600000&&window.min===clients&&window.gaps===0&&!window.saturated}:null;
@@ -160,7 +161,8 @@ export async function attachChromiumPage({context,page,origin,client,sink,maxTra
  });
  bind('Network.webSocketHandshakeResponseReceived',x=>{
   const channel=requests.get(x.requestId);if(!channel)return;
-  capture('handshake',x.requestId,channel,{status:x.response?.status});
+  const headers=x.response?.headers??{};const ray=Object.entries(headers).find(([name])=>name.toLowerCase()==='cf-ray')?.[1];
+  capture('handshake',x.requestId,channel,{status:x.response?.status,ray});
  });
  bind('Network.webSocketClosed',x=>{
   const channel=requests.get(x.requestId);if(!channel)return;
@@ -172,9 +174,9 @@ export async function attachChromiumPage({context,page,origin,client,sink,maxTra
  bind('Network.webSocketFrameReceived',x=>{
   const channel=requests.get(x.requestId);
   if(!channel||x.response?.opcode!==1)return;
-  const revision=eventRevision(x.response?.payloadData);
+  const f=frameSummary(x.response?.payloadData);
   // Network frames are observations, not the application rendering/acknowledgement.
-  if(revision!==null)sink.record(client,'revision',{source:PHYSICAL,channel,revision});
+  if(f)capture('revision',x.requestId,channel,{revision:f.revision,kind:f.kind});
  });
  const listen=(event,dispatch)=>{pageListeners.push([event,dispatch]);page.on(event,dispatch);};
  let alive=true;

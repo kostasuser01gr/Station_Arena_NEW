@@ -41,3 +41,10 @@ test('even correctly signed scope mistakes fail closed',async()=>{
   await assert.rejects(admit(fixture(x)),err);
  }
 });
+test('staged scenario cannot call anything without the independent authority',async()=>{
+ const {collectAuthorizedBrowserEvidence}=await import('./driver.mjs');
+ let launch=0,ingress=0;
+ const chromium={launch:async()=>{launch++;}};
+ await assert.rejects(collectAuthorizedBrowserEvidence({authority:{waitForExpectedIngress:async()=>{ingress++;}},chromium,directory:'/not-created'}),/unconfigured/);
+ assert.equal(launch,0);assert.equal(ingress,0);
+});

@@ -50,6 +50,7 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
   });
   p.on('pageerror',()=>journal.append('observation',{clientId,atMs:time(),category:'BROWSER_ERROR'}));
   p.on('requestfailed',()=>journal.append('observation',{clientId,atMs:time(),category:'NETWORK_FAILURE'}));
+  p.on('crash',()=>journal.append('process-stop',{clientId,atMs:time(),category:'PAGE_TERMINATED'}));
   const loaded=await p.goto(origin,{waitUntil:'domcontentloaded'});assert.equal(new URL(loaded.url()).origin,origin);
   await p.locator('#entry-language').selectOption('el');
   await p.locator('#player-name').fill('Synthetic Arena Verify '+String.fromCharCode(65+i));
@@ -115,7 +116,7 @@ export async function collectAuthorizedBrowserEvidence({authority,chromium,execu
   const check=await Promise.all(participants.map(async x=>{const s=await status(x.page,code);diagnostics.record(x.clientId,'snapshot',{source:'runner',revision:s.revision});return s;}));
   assert(check.every(s=>s.code===code&&s.round===1&&s.phase==='paused'&&s.matchId===check[0].matchId),'authoritative room state diverged');
   outcome='PASS';
- }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw error;}
+ }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{
   if(windowOpen)physical=diagnostics.finishWindow();
   const diagnostic=diagnostics.summarize();

@@ -98,3 +98,15 @@ test('synchronous observation callback receives only sanitized retained rows, an
  assert(!captured.includes('fixture-key'));assert(!captured.includes('fixture-secret'));
  assert(Object.isFrozen(disk[0]));
 });
+test('allowlisted provider correlation and last event category do not expose header content',()=>{
+ const s=createBrowserDiagnostics({clients:1}),c=s.ids[0];
+ s.record(c,'handshake',{source:'physical',channel:'lobby',key:'fixture-one',status:101,ray:'a66a4df5ee16d5d7-DFW'});
+ s.record(c,'handshake',{source:'physical',channel:'lobby',key:'fixture-two',status:101,ray:'do-not-log-this-header'});
+ s.record(c,'revision',{source:'physical',channel:'lobby',key:'fixture-one',kind:'lobby-dirty'});
+ s.record(c,'recovering',{source:'runner'});s.record(c,'recovered',{source:'runner'});
+ const snap=s.summarize();
+ assert.equal(snap.events[0].ray,'a66a4df5ee16d5d7-DFW');
+ assert(!JSON.stringify(snap).includes('do-not-log-this-header'));
+ assert.equal(snap.logical.clients[0].lastReceivedEvent.kind,'lobby-dirty');
+ assert.equal(snap.logical.clients[0].logicalReconnectAttempts,1);
+});

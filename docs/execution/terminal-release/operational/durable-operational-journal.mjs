@@ -88,7 +88,7 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
  };
  return Object.freeze({
-  async claimExecutor(){return mutate(r=>{check(r.executor===null&&!r.recovery,'executor already held or retired');r.executor=executorId;return true})},
+  async claimExecutor(){return mutate(r=>{check(r.executor===null&&!r.recovery,'executor already held or retired');if(plan.recovery)check(executorId===githubExecutorIdentity(plan.recovery.primary),'executor does not match pinned primary');r.executor=executorId;return true})},
   async claimRecoveryExecutor(){
    const p=plan.recovery;
    check(p&&typeof observeRun==='function'&&typeof clock==='function'&&clock()<transaction.cleanupDeadline&&clock()<transaction.authorizedUntil&&

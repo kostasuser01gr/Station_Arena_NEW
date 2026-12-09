@@ -286,12 +286,13 @@ export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}
   const baseline=await readProductionBaseline(t,c);
   check(hash(baseline)===hash(t.production),'production baseline differs');
   const r=await observeRunner(t,c),recovery=await observeRecovery(t,c),admission=await observeAdmission(t,c);
-  const w=t.plannedWorkflow;
+  const w=t.plannedWorkflow,controllerSha=t.budget.operationalPlan.recovery?.primary?.head;
+  check(/^[a-f0-9]{40}$/.test(controllerSha??''),'protected controller SHA missing');
   check(r?.repositoryId===w.repositoryId&&r.workflowId===w.workflowId&&r.reviewedHead===w.reviewedHead&&r.workflowPath===w.workflowPath&&
    r.ref===w.ref&&r.active===true&&r.unarmed===true,'existing live browser runner unavailable');
-  check(recovery?.transaction===t.id&&recovery.controllerSha===w.reviewedHead&&recovery.independent===true&&recovery.ready===true&&
+  check(recovery?.transaction===t.id&&recovery.controllerSha===controllerSha&&recovery.independent===true&&recovery.ready===true&&
    recovery.deadlineMs===t.cleanupDeadline&&recovery.journalBound===true&&recovery.terminationVerified===true,'independent recovery admission missing');
-  check(admission?.transaction===t.id&&admission.controllerSha===w.reviewedHead&&admission.planHash===hash(t.budget.operationalPlan)&&
+  check(admission?.transaction===t.id&&admission.controllerSha===controllerSha&&admission.planHash===hash(t.budget.operationalPlan)&&
    admission.resourceAdmitted===true&&admission.telemetryAdmitted===true&&admission.additionalEur===0&&admission.cleanupReserveVerified===true&&
    admission.transportsExecutable===true&&!c.signal.aborted&&clock()<c.deadlineMs,'resource, telemetry or transport admission unavailable');
   return {mode:'PROVIDER',admitted:true,archivePairVerified:true,baselineVerified:true,cleanupReady:true,runnerAvailable:true,adaptersExecutable:true};
@@ -320,7 +321,8 @@ export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDi
  check(projected.cleanupEligible,'unresolved provider outcome; no blind recovery');
  inspectOperationalPlan({...t,phase:'CLEANUP_PENDING'},plan,clock(),{recoveryOnly:true});
  const journal=makeDurableOperationalJournal({store,transaction:t,plan,executorId,observeRun,clock});
- await journal.claimRecoveryExecutor();
+ const claimed=await journal.claimRecoveryExecutor();
+ check(hash(claimed)===hash(projected),'recovery allocation changed during takeover');
  const content=({revision,...rest})=>rest;
  let fresh=await registry.read(id);
  check(hash(content(fresh))===hash(content(t)),'lifecycle changed during recovery takeover');

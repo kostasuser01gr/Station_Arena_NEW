@@ -1,22 +1,22 @@
 name: Station Arena reviewed resource release byte materialization
 on:
   push:
-    branches: ['release-materialize/bdb4f03e']
+    branches: ['release-materialize/56af2b14']
     paths: ['.github/workflows/arena-resource-materialize.yml']
 permissions:
   contents: read
 concurrency:
-  group: arena-resource-materialize-bdb4f03e
+  group: arena-resource-materialize-56af2b14
   cancel-in-progress: false
 jobs:
   materialize:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && github.repository_id == '1483780054' && github.actor_id == '75499796'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: bdb4f03ed4df511aab5cbaad0088ae33399b6680
+          ref: 56af2b148a605f15bfa3193b2240fd64bd1b731c
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -26,146 +26,55 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "bdb4f03ed4df511aab5cbaad0088ae33399b6680"
-          git merge-base --is-ancestor f9599edaf6744d18ba28ab3767c7fdde03a4e2cd bdb4f03ed4df511aab5cbaad0088ae33399b6680
+          test "$(git rev-parse HEAD)" = "56af2b148a605f15bfa3193b2240fd64bd1b731c"
           root="$RUNNER_TEMP/sa-resource-materialize"
-          mkdir -p "$root"/{old,new}
-          git archive f9599edaf6744d18ba28ab3767c7fdde03a4e2cd | tar -xf - -C "$root/old"
-          git archive bdb4f03ed4df511aab5cbaad0088ae33399b6680 | tar -xf - -C "$root/new"
-          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
-          export SA_ARENA_NO_PROVISION=1
-          for name in old new; do
-            cd "$root/$name"
-            node --input-type=module <<'JS'
-            import fs from 'node:fs';import crypto from 'node:crypto';
-            const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json'));
-            for(const [p,h] of Object.entries(manifest))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('source manifest mismatch: '+p);
-          JS
-            cp deployment/package.json package.json
-            cp deployment/pnpm-lock.yaml pnpm-lock.yaml
-            npx --yes pnpm@10.11.0 install --frozen-lockfile
-            cp deployment/vite.config.ts vite.config.ts
-            cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
-            unset SA_ARENA_ROLLBACK_DRY_RUN
-            npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
-            mv .cloudflare/output/v1/workers/default "$root/$name-managed"
-            rm -rf .cloudflare/output/v1
-            export SA_ARENA_ROLLBACK_DRY_RUN=1
-            npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
-            mv .cloudflare/output/v1/workers/default "$root/$name-rollback"
-          done
-          python3 <<'PY'
-          import pathlib as P, hashlib as H, json, zipfile, struct, gzip, base64, os
-          root=P.Path(os.environ['RUNNER_TEMP'])/'sa-resource-materialize'
-          source='bdb4f03ed4df511aab5cbaad0088ae33399b6680'
-          oldsource='f9599edaf6744d18ba28ab3767c7fdde03a4e2cd'
-          new_expected=json.loads('{"assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/assets/index-6AvDKHQk.js":"553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9","assets/assets/index-B6rE59F6.css":"5afc8bbe461feb2f80e14af69e798a4a912667b111b83dd5eb33c9f72c10256b","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/index.html":"26e22afe1418358c436bf3f8d601f9a7d894922d0da1b6b7dfdce92830f90304","assets/manifest.webmanifest":"f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675","assets/offline.html":"079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9","assets/pwa-icon-192.png":"271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742","assets/pwa-icon-512.png":"2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf","assets/sa-offline-sw.js":"b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f","bundle/index.js":"c5741e0aa0b01cc996d256599fe2663e19da6180f37c2b6836bfb846feac6db1"}')
-          old_expected=json.loads('{"assets/assets/index-ByQ9VrBZ.js":"04bdcebdfb5de51169e5cb1f836b81961277203ab0ebf21223b283cac158784c","assets/assets/index-DcQTE6SW.css":"c526a4151a34e54741f053d3da1ec23f28c0d0e67ff770db0d985b90e52d5aec","assets/index.html":"643e68660f951fe4dbade490dbda7a8e1d539e0fe7afe2bf523ffd80e2b7a313","bundle/index.js":"1698879cefcb13b0a0e69bc0411f7138f19e5e2292eec8535c4ecbc72045bef9","assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/manifest.webmanifest":"f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675","assets/offline.html":"079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9","assets/pwa-icon-192.png":"271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742","assets/pwa-icon-512.png":"2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf","assets/sa-offline-sw.js":"b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f"}')
-          sql_expected=json.loads('{"migrations/0000_isolation.sql":"51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa","migrations/0001.sql":"8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0","migrations/0002.sql":"5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16","migrations/0003_daily_budget_day.sql":"3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5","migrations/0004_room_event_journal.sql":"f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317","migrations/0005_participant_provenance.sql":"efbdd6c0615b2a59f935e669903349eb1616dc4db9b2b49c3b107e5b177cef1b","migrations/0006_recovery.sql":"9b20aa2bc22a298afa0a1867615f58ba9da2c5d460a01ab2e24a7e2a1e775304","migrations/0007_incremental_totals.sql":"0f40b24737f960751fe46b5eb0005c5f063145ace8c18bb2e6075be77ad78efa","migrations/0008_v8_registry.sql":"edf728e6ca309cd7ef09e71c8d24bd4a1625cc0c6f55eb36e6b77b54816c7f6b","migrations/0009_v8_personal.sql":"1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115","migrations/0010_v8_team.sql":"e301f3b335115b8038fabf8119dbb03a600719fa6c6fa19865f26120c293a74e","migrations/0011_v8_legacy_links.sql":"cd9cc5266dfa8bad744a4f22468e1ff4892ba892ee157915762bdaa6df637115","migrations/0012_v8_individual_challenges.sql":"c898f5da19d879e717a2be888a9dd3d9ed15e07463dc333d5922fe200ebd837d","migrations/0013_authenticated_activity_burst.sql":"8a930364a21bb600c255d3048bd8bebe03a17f9defa61663b42fc18671dc825f","deployment/arena-managed-write-fence.candidate.sql":"ad45b35c17275a25215366596c25bfb9b65763f2a12f1f103265daf28b37a76d","deployment/arena-match-model.candidate.sql":"2f9fd61249c505b74316d56b36c29febfc627c4f5a0b21a7d1f56e3f464b402a"}')
-          hashb=lambda b:H.sha256(b).hexdigest()
-          def check(condition,message):
-           if not condition: raise RuntimeError(message)
-          def read_tree(dir,expected):
-           files={p.relative_to(dir).as_posix():p.read_bytes() for p in (dir/'assets').rglob('*') if p.is_file()}
-           files['bundle/index.js']=(dir/'bundle/index.js').read_bytes()
-           check(set(files)==set(expected),'unexpected build file boundary')
-           for name,b in files.items():check(hashb(b)==expected[name],'build digest drift '+name)
-           return files
-          old_files=read_tree(root/'old-managed',old_expected)
-          old_rollback=read_tree(root/'old-rollback',{**old_expected,'bundle/index.js':'6001508dcf65537398d21673a2f1a92f1ab45fcb9985fc0681ba87a327d3afd9'})
-          new_files=read_tree(root/'new-managed',new_expected)
-          new_rollback=read_tree(root/'new-rollback',{**new_expected,'bundle/index.js':'934db7b1cba09d4f2ba9525543260fede045b848dcab6507759adf0a3913df04'})
-          for name,sha in sql_expected.items():
-           b=(root/'new'/name).read_bytes()
-           check(hashb(b)==sha,'SQL input drift '+name)
-           new_files[name]=b;new_rollback[name]=b
-           if name!='migrations/0013_authenticated_activity_burst.sql':
-            oldb=(root/'old'/name).read_bytes()
-            check(hashb(oldb)==sha,'unexpected old SQL drift '+name)
-            old_files[name]=oldb;old_rollback[name]=oldb
-          def delta(old,new):
-           # A bounded, deterministic copy/literal delta. No third-party executable.
-           idx={}
-           for i in range(0,max(0,len(old)-15)):
-            k=old[i:i+16]
-            if k not in idx:idx[k]=[]
-            if len(idx[k])<4:idx[k].append(i)
-           out=[];literal=bytearray();i=0
-           def flush():
-            if literal:out.append(b'L'+struct.pack('>I',len(literal))+literal);literal.clear()
-           while i<len(new):
-            best=(0,0)
-            for pos in idx.get(new[i:i+16],[]):
-             n=16
-             while i+n<len(new) and pos+n<len(old) and new[i+n]==old[pos+n]:n+=1
-             if n>best[1]:best=(pos,n)
-            if best[1]>=16:
-             flush();out.append(b'C'+struct.pack('>II',*best));i+=best[1]
-            else:literal.append(new[i]);i+=1
-           flush();return b''.join(out)
-          def undelta(old,patch):
-           i=0;out=bytearray()
-           while i<len(patch):
-            tag=patch[i:i+1];i+=1
-            if tag==b'C':
-             p,n=struct.unpack_from('>II',patch,i);i+=8;check(p+n<=len(old),'copy bounds');out.extend(old[p:p+n])
-            elif tag==b'L':
-             n,=struct.unpack_from('>I',patch,i);i+=4;check(i+n<=len(patch),'literal bounds');out.extend(patch[i:i+n]);i+=n
-            else:raise RuntimeError('invalid delta')
-           return bytes(out)
-          def zip_bytes(path,files):
-           with zipfile.ZipFile(path,'w',compression=zipfile.ZIP_STORED) as z:
-            for name,b in sorted(files.items()):
-             info=zipfile.ZipInfo(name,(1980,1,1,0,0,0));info.create_system=3;info.external_attr=0o100644<<16
-             z.writestr(info,b)
-           with zipfile.ZipFile(path) as z:
-            check(z.testzip() is None and set(z.namelist())==set(files),'archive integrity')
-            for name,b in files.items():check(z.read(name)==b,'archive content drift')
-           return path.read_bytes()
-          records={};pool={};packages={}
-          for role,prev,files in [('managed',old_files,new_files),('rollback',old_rollback,new_rollback)]:
-           manifest={'source':source,'role':role,'hosted_preflight_run':48090506721,'node':'24.22.3','pnpm':'10.11.0','cf':'1.0.0-rc.1','source_manifest_entries':211,'artifact_assets_count':10,'configs_explicitly_excluded':True,'scope':'credential-free byte materialization; no provider binding, upload or release','files':{p:{'bytes':len(b),'sha256':hashb(b)} for p,b in sorted(files.items())}}
-           files['verification/MANIFEST.json']=(json.dumps(manifest,sort_keys=True,indent=2)+'\n').encode()
-           files['README.txt']=(f'Station Arena {role}, exact reviewed source {source}; byte evidence only. No credentials or provider data. Do not blanket-replay migrations against production. Independent admission and verified rollback required.\n').encode()
-           path=root/f'Station-Arena-{role}-bdb4f03e.zip'
-           archive=zip_bytes(path,files)
-           packages[role]={'file':path.name,'sha256':hashb(archive),'bytes':len(archive),'entries':len(files),'bundle_sha256':hashb(files['bundle/index.js'])}
-           records[role]={}
-           for name,b in sorted(files.items()):
-            oldname=name
-            if name.startswith('assets/assets/') and name not in prev:
-             matches=[p for p in prev if p.startswith('assets/assets/') and p.rsplit('.',1)[-1]==name.rsplit('.',1)[-1]]
-             check(len(matches)==1,'ambiguous asset reference');oldname=matches[0]
-            prior=prev.get(oldname,b'')
-            d=hashb(b)
-            if prior==b:entry={'kind':'reuse','old':oldname,'old_sha256':hashb(prior)}
-            else:
-             patch=delta(prior,b);check(undelta(prior,patch)==b,'delta roundtrip')
-             k=hashb(patch)
-             pool[k]=base64.b64encode(patch).decode()
-             entry={'kind':'delta','old':oldname if oldname in prev else None,'old_sha256':hashb(prior),'delta':k}
-            records[role][name]={**entry,'sha256':d,'bytes':len(b)}
-          payload={'schema':1,'source':source,'base_source':oldsource,'packages':packages,'records':records,'pool':pool}
-          raw=gzip.compress(json.dumps(payload,separators=(',',':'),sort_keys=True).encode(),mtime=0)
-          check(len(raw)<600000,'bounded encrypted transport exceeded')
-          (root/'transfer.gz').write_bytes(raw)
-          print('SA_RESOURCE_PACKAGES '+json.dumps(packages,separators=(',',':'),sort_keys=True))
-          print('SA_RESOURCE_DELTA_BYTES '+str(len(raw)))
-          
-          PY
+          mkdir -p "$root/src"
+          git archive HEAD | tar -xf - -C "$root/src"
+          cd "$root/src"
           node --input-type=module <<'JS'
           import fs from 'node:fs';import crypto from 'node:crypto';
-          const root=process.env.RUNNER_TEMP+'/sa-resource-materialize';
-          const plain=fs.readFileSync(root+'/transfer.gz');
-          const key=crypto.randomBytes(32),iv=crypto.randomBytes(12);
-          const pub=crypto.createPublicKey({key:Buffer.from('MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqwE52gr//ybCoI8Iim/QRDIkKWiFoRWgCAXWqJ3U8LWDpm5cF7nZZUCfmVbprRwMzYiZ8W0RAuEe6opnrNsO8KT8/N5NyAHmYBVOwS6vk9XnWPZ+uyOq8C/4ZHfgQGIUoDDznG9Y4u9s1qfGpVRpBzBIqgiHdnq7aBbNKjOrlIdpo8tYc9faqmeJ+CZLbn7d1Vv+HreR9emtrr+y5WMqrz4N0rmYdTo/deSayxyoeP+pFFvwwVVaTAhLECN+c6sjUzOPuulphKOkjy+4KtwfZpY9+3+rbg0J3gBKuPtsyK5/7zGQhlRPc0MK0kiw+PIoiK48KiO3nTa+OZXiMbh9gwIDAQAB','base64'),type:'spki',format:'der'});
-          const enc=crypto.createCipheriv('aes-256-gcm',key,iv);
-          enc.setAAD(Buffer.from('bdb4f03ed4df511aab5cbaad0088ae33399b6680'));
-          const cipher=Buffer.concat([enc.update(plain),enc.final()]);
-          const wrapped=crypto.publicEncrypt({key:pub,oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING},key);
-          const blob=Buffer.concat([wrapped,iv,enc.getAuthTag(),cipher]),encoded=blob.toString('base64');
-          const chunks=encoded.match(/.{1,4096}/g);
-          console.log('SA_RESOURCE_TRANSFER '+chunks.length+' '+crypto.createHash('sha256').update(blob).digest('hex')+' '+blob.length);
-          chunks.forEach((v,i)=>console.log('SA_RESOURCE_CHUNK '+i+' '+v));
+          const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json'));
+          for(const [p,h] of Object.entries(manifest))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('source manifest mismatch: '+p);
           JS
-          echo "No provider mutation, no Actions artifact storage. Encrypted transfer of public-source-derived byte differences only."
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          cp deployment/vite.config.ts vite.config.ts
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          unset SA_ARENA_ROLLBACK_DRY_RUN
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          mv .cloudflare/output/v1/workers/default "$root/managed"
+          rm -rf .cloudflare/output/v1
+          export SA_ARENA_ROLLBACK_DRY_RUN=1
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          mv .cloudflare/output/v1/workers/default "$root/rollback"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import crypto from 'node:crypto';import zlib from 'node:zlib';
+          const root=process.env.RUNNER_TEMP+'/sa-resource-materialize';
+          const source='56af2b148a605f15bfa3193b2240fd64bd1b731c', expected={"assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/assets/index-6AvDKHQk.js":"553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9","assets/assets/index-B6rE59F6.css":"5afc8bbe461feb2f80e14af69e798a4a912667b111b83dd5eb33c9f72c10256b","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/index.html":"26e22afe1418358c436bf3f8d601f9a7d894922d0da1b6b7dfdce92830f90304","assets/manifest.webmanifest":"f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675","assets/offline.html":"079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9","assets/pwa-icon-192.png":"271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742","assets/pwa-icon-512.png":"2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf","assets/sa-offline-sw.js":"b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f"};
+          const bundles={managed:'ff9250c6e3fb980865a43122357854368a1c5c72edbc261991df4d2bea0fce7c',rollback:'98a828d043e19708f3c6ac5b1ed90a2e2ace8c4ad082bb8b8db8dbba47132164'};
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),check=(v,m)=>{if(!v)throw Error(m)};
+          const walk=(d,p='')=>fs.readdirSync(d+'/'+p,{withFileTypes:true}).flatMap(e=>{const f=p+e.name;check(!e.isSymbolicLink(),'symlink');return e.isDirectory()?walk(d,f+'/'):e.isFile()?[f]:(()=>{throw Error('unexpected type')})();}).sort();
+          const files={};
+          for(const role of Object.keys(bundles)){
+            const folder=root+'/'+role;
+            check(JSON.stringify(walk(folder,'assets/'))===JSON.stringify(Object.keys(expected).sort()),'asset inventory drift');
+            for(const [path,h] of Object.entries(expected))check(hash(fs.readFileSync(folder+'/'+path))===h,'asset drift');
+            const b=fs.readFileSync(folder+'/bundle/index.js');
+            check(hash(b)===bundles[role],'preflight module drift');
+            files[role]={sha256:hash(b),bytes:b.length,data:b.toString('base64')};
+          }
+          const plain=zlib.gzipSync(Buffer.from(JSON.stringify({schema:1,source,files,assetHashes:expected})),{level:9});
+          check(plain.length<200000,'bounded transfer');
+          const pub=crypto.createPublicKey({key:Buffer.from('MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7K0rexstCJ3Du74cltjk6xmafMsynKyxxoR63wFp7E7ltcQ02IbQZy7NEdJbnpf/MiRlrHk1bZHSJCTMdlUx41fuhCZ8Fqhb2a07CHaxAOyf1Aj+exUm2kTLDO9gdsLF4+fkpENwd7KE3ATulRFeG5E+QIb34eYKRWNVDK7nSjJpnVp6gWSYfenRyVXXEm1YSrjhWbsrGmOzOmcPlNzEFrniQep7eZ+Bp1MRSzeON35yO/fAAA4YtbG7lBbDCjfamvP3MvmFRoU93YL7dnZHNuN7kTLnLWSfa48G2avxb5gUaHztMQwQat2JobHXQ8OWhe9ylZv+SqkeKwar1XTj2wIDAQAB','base64'),type:'spki',format:'der'});
+          const key=crypto.randomBytes(32),iv=crypto.randomBytes(12),enc=crypto.createCipheriv('aes-256-gcm',key,iv);
+          enc.setAAD(Buffer.from(source));const cipher=Buffer.concat([enc.update(plain),enc.final()]);
+          const wrapped=crypto.publicEncrypt({key:pub,oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING},key);
+          const blob=Buffer.concat([wrapped,iv,enc.getAuthTag(),cipher]),chunks=blob.toString('base64').match(/.{1,4096}/g);
+          console.log('SA_DEVICE_TRANSFER '+chunks.length+' '+hash(blob)+' '+blob.length);
+          chunks.forEach((v,i)=>console.log('SA_DEVICE_CHUNK '+i+' '+v));
+          console.log(JSON.stringify({source,modules:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,{bytes:v.bytes,sha256:v.sha256}])),assetsVerified:Object.keys(expected).length,providerWrites:0,artifactStorage:0}));
+          JS

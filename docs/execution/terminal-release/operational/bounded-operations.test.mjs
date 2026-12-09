@@ -4,7 +4,8 @@ import {boundedPortNames,makeBoundedOperations,inspectOperationalPlan} from './b
 import {composeStagingOperators} from './compose.mjs';
 const lanes=['normal','recovery','collection','cleanup'];
 const plan={recoveryReserveMs:1000,journalTimeoutMs:20,lanes:Object.fromEntries(lanes.map(k=>[k,20])),ports:Object.fromEntries(boundedPortNames.map(k=>[k,{maxCalls:4,timeoutMs:40}])),units:Object.fromEntries(['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'].map(k=>[k,Object.fromEntries(lanes.map(p=>[p,10]))]))};
-const tx={id:'SA-V2-LIVE-FIXTURE-ABC123',mode:'PROVIDER',phase:'AUTHORIZED',authorizedUntil:9000,cleanupDeadline:9000,quota:{collectionPlan:{runtimeDeadlineMs:6000,collectionDeadlineMs:7000,cleanupReserveMs:2000}},budget:{workerRequests:2800,operationalPlan:plan}};
+const browserBudget={aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450};
+const tx={id:'SA-V2-LIVE-FIXTURE-ABC123',mode:'PROVIDER',phase:'AUTHORIZED',authorizedUntil:9000,cleanupDeadline:9000,quota:{collectionPlan:{runtimeDeadlineMs:6000,collectionDeadlineMs:7000,cleanupReserveMs:2000}},budget:{workerRequests:2800,browserBudget,operationalPlan:plan}};
 function fixture({overrides={},verify,resolve,record=()=>{},clock=()=>1000}={}){
  const entries=new Map();const port=Object.fromEntries(boundedPortNames.map(k=>[k,async(t,...args)=>{record(k);args.at(-1).account('cloudflareApi');return {ok:true}}]));
  Object.assign(port,overrides);
@@ -18,6 +19,19 @@ test('missing immutable plan, reserves or unit caps fail closed',()=>{
  assert.throws(()=>inspectOperationalPlan(tx,plan,5000),/reserved/);
  const p=structuredClone(plan);delete p.units.d1Operations;
  assert.throws(()=>inspectOperationalPlan({...tx,budget:{...tx.budget,operationalPlan:p}},p,1000),/incomplete/);
+});
+test('primary and independent recovery share the signed browser HTTP partition',()=>{
+ const admitted=structuredClone(plan);
+ Object.assign(admitted.units.workerHttp,{normal:700,recovery:100,collection:150,cleanup:200});
+ const primary={...tx,budget:{...tx.budget,operationalPlan:admitted}};
+ const recovery={...primary,phase:'CLEANUP_PENDING'},recoveryOptions={recoveryOnly:true};
+ assert.equal(inspectOperationalPlan(primary,admitted,1000),true);
+ assert.equal(inspectOperationalPlan(recovery,admitted,7500,recoveryOptions),true);
+ admitted.units.workerHttp.normal++;
+ assert.throws(()=>inspectOperationalPlan(primary,admitted,1000),/allowances overlap/);
+ admitted.units.workerHttp.normal--;
+ admitted.units.workerHttp.cleanup++;
+ assert.throws(()=>inspectOperationalPlan(recovery,admitted,7500,recoveryOptions),/allowances overlap/);
 });
 test('controller counts operations and units; durable intent and independent receipt precede success',async()=>{
  const x=fixture();await x.port.observe(tx);await x.port.stageWorker(tx);

@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {makeBrowserBudget} from '../transport/browser-budget.mjs';
 
 // Controller-side accounting only. Provider usage, external ingress and
 // billing ceilings remain independently admitted by the existing lifecycle.
@@ -31,7 +32,10 @@ export function inspectOperationalPlan(t,plan,now,{recoveryOnly=false}={}){
  for(const k of phases)check(integer(plan.lanes[k]),'invalid lane budget '+k);
  for(const k of boundedPortNames)check(integer(plan.ports[k]?.maxCalls)&&integer(plan.ports[k]?.timeoutMs)&&plan.ports[k].timeoutMs<=maxTimer,'invalid port budget '+k);
  for(const k of resources)check(exactKeys(plan.units[k],phases)&&phases.every(p=>integer(plan.units[k][p])),'invalid unit budget '+k);
- check(plan.units.workerHttp.normal+plan.units.workerHttp.recovery+plan.units.workerHttp.collection+plan.units.workerHttp.cleanup<=t.budget.workerRequests,'controller HTTP allowance exceeds transaction budget');
+ const browser=t.budget.browserBudget,http=plan.units.workerHttp;
+ makeBrowserBudget(browser,1,()=>0);
+ check(browser.aggregate===t.budget.workerRequests&&http.normal<=browser.nonBrowser&&
+  http.recovery+http.collection+http.cleanup<=browser.reserve,'controller and browser allowances overlap');
  return true;
 }
 export function makeBoundedOperations({transaction,plan,port,journal,verifyMutation,reconcilePending,clock=Date.now,recoveryOnly=false}){

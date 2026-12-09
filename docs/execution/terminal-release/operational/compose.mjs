@@ -96,8 +96,6 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
   if(!bounded){
    check(name==='verifyPreflight'&&operationControl&&typeof operationControl.journal?.reserveCall==='function'&&typeof operationControl.journal?.reserveMutation==='function','bounded provider operation control required before claim');
    inspectWebSocketBudget(t.budget?.browserBudget?.websocket);
-   const http=operationControl.plan?.units?.workerHttp,b=t.budget.browserBudget;
-   check(http&&http.normal<=b.nonBrowser&&http.recovery+http.collection+http.cleanup<=b.reserve,'controller and browser allowances overlap');
    bounded=makeBoundedOperations({...operationControl,transaction:t,port:rawPort,clock});
   }
   return bounded.port[name](t,...args);

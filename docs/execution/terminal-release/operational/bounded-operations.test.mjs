@@ -59,10 +59,10 @@ test('normal reserve cannot be borrowed; recovery and cleanup have separate lane
  assert.equal(x.evidence().counts.normal,0);assert.equal(x.evidence().counts.recovery,1);assert.equal(x.evidence().counts.cleanup,1);
 });
 test('provider composition requires bound control before the provider preflight',async()=>{
- let touched=0;const raw=Object.fromEntries(boundedPortNames.map(k=>[k,async()=>{touched++}]));
- const pkg={read:async role=>({packageSha256:role==='managed'?'a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12':'2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d'})};
+ let touched=0,archiveReads=0;const raw=Object.fromEntries(boundedPortNames.map(k=>[k,async()=>{touched++}]));
+ const pkg={read:async role=>(archiveReads++,{packageSha256:role==='managed'?'a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12':'2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d'})};
  const ops=composeStagingOperators({port:raw,packages:pkg});
- await assert.rejects(ops.verifyPreflight(tx),/bounded provider operation control required/);assert.equal(touched,0);
+ await assert.rejects(ops.verifyPreflight(tx),/bounded provider operation control required/);assert.equal(touched,0);assert.equal(archiveReads,0);
 });
 
 test('different mutation identities cannot race while the first journal read awaits',async()=>{

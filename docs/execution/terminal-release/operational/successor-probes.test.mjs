@@ -61,6 +61,8 @@ test('same successor port drives all eight assertions through the pinned V2 bund
   assert.equal(result.syntheticOnly,true);
   assert.deepEqual(Object.keys(result.scenarios).sort(),[...regressionNames].sort());
   assert.ok(Object.values(result.scenarios).every(x=>x.pass===true&&/^[a-f0-9]{64}$/.test(x.evidenceHash)));
+  const independentlySettled=await port.verifySuccessorSettlement(tx,result);assert.deepEqual(independentlySettled,result);
+  await assert.rejects(port.verifySuccessorSettlement(tx,{...result,syntheticOnly:false}),/changed/);
   await assert.rejects(port.runSuccessorScenarios(tx),/already used/);
   const writeFence=await db.prepare("UPDATE arena_write_fence SET frozen=1,epoch=epoch+1 WHERE singleton=1 AND frozen=0 AND epoch=0 RETURNING epoch").first();
   assert.equal(writeFence.epoch,1);

@@ -3,6 +3,7 @@ import {frozenV2,serializeV2StagingUpload,verifyUploadScope} from './staging-upl
 import {productionSmoke} from '../../../../scripts/production-smoke.mjs';
 import {readCloudflareInventory} from './provider-inventory.mjs';
 import {migrationStatements} from '../../../../integration/v7-migrations.mjs';
+import {bindSuccessorProbes} from './successor-probes.mjs';
 
 const workerId=/^[a-f0-9]{32}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -148,9 +149,9 @@ export async function readDownloadedModuleHash(raw){
 // The caller supplies the existing authenticated request transport. There
 // are no credentials, retries, production mutation paths or synthetic
 // acceptance flags in this implementation.
-export function bindStagingProviderOperations({request,packages,clock=Date.now}){
+export function bindStagingProviderOperations({request,packages,fetcher,clock=Date.now}){
  check(typeof request==='function'&&typeof clock==='function','authenticated provider request unavailable');
- const names=new Set(['uploadWorker','fence','releaseFence',...(packages?['initializeSynthetic']:[])]);
+ const names=new Set(['uploadWorker','fence','releaseFence',...(packages?['initializeSynthetic']:[]),...(typeof fetcher==='function'?['runSuccessorScenarios','rollbackProbe','forwardProbe']:[])]);
  const usage=new Map();
  const schemaPlans=new Map();
  function guard(t,c){
@@ -171,35 +172,35 @@ export function bindStagingProviderOperations({request,packages,clock=Date.now})
   const a=guard(t,c);c.account('cloudflareApi');
   return request({method,path:a+path,...(body===undefined?{}:{body})},c);
  }
- async function closed(t,c,{initial=false}={}){
+ async function closed(t,c,{initial=false,open=false}={}){
   guard(t,c);
   const x=await readCloudflareInventory({accountId:t.production.accountId,request,readActive:false,operationContext:c});
   const w=x.workers.filter(v=>v.name===t.intent.workerName),d=x.d1.filter(v=>v.name===t.intent.d1Name),o=x.objects.filter(v=>v.script===t.intent.workerName);
   check(x.completeInventory===true&&w.length===1&&d.length===1&&w[0].id===t.workerId&&d[0].uuid===t.d1Id&&
    w[0].tags?.includes(t.intent.transactionTag)&&Date.parse(w[0].created_on)>=t.startedAt&&Date.parse(d[0].created_at)>=t.startedAt&&
-   w[0].subdomain?.enabled===false&&w[0].subdomain?.previews_enabled===false&&x.domains.every(v=>v.service!==t.intent.workerName)&&
+   w[0].subdomain?.enabled===open&&w[0].subdomain?.previews_enabled===false&&x.domains.every(v=>v.service!==t.intent.workerName)&&
    x.workers.some(v=>v.id===t.production.workerId)&&x.d1.some(v=>v.uuid===t.production.d1Id)&&x.objects.some(v=>v.id===t.production.doId),
    'independent closed staging inventory differs');
   const ingress=await send(t,c,'GET',script(t)+'/subdomain');
-  check(ingress?.success===true&&ingress.result?.enabled===false&&ingress.result?.previews_enabled===false,'provider ingress is not closed');
+  check(ingress?.success===true&&ingress.result?.enabled===open&&ingress.result?.previews_enabled===false,'provider ingress does not match required state');
   if(initial){check(o.length===0&&w[0].deployed_on===null,'unsafe repeated initialization');return {doId:null};}
   check(o.length===1&&o[0].class===klass&&o[0].use_sqlite===true&&workerId.test(o[0].id??'')&&o[0].id!==t.production.doId&&(!t.doId||t.doId===o[0].id),'isolated SQLite namespace differs');
   return {doId:o[0].id};
  }
- async function active(t,c,tag,expectedVersion){
-  const {doId}=await closed(t,c);
+ async function active(t,c,tag,expectedVersion,{open=false,verifyModule=true}={}){
+  const {doId}=await closed(t,c,{open});
   const d=await send(t,c,'GET',script(t)+'/deployments');
   const a=d?.result?.deployments?.[0],v=a?.versions;
   check(d?.success===true&&uuid.test(a?.id??'')&&Array.isArray(v)&&v.length===1&&v[0].percentage===100&&uuid.test(v[0].version_id??'')&&(!expectedVersion||v[0].version_id===expectedVersion),'exact active deployment not observed');
   const id=v[0].version_id,raw=await send(t,c,'GET',script(t)+'/versions/'+id);
   check(raw?.success===true&&raw.result?.id===id&&raw.result.annotations?.['workers/tag']===versionTag(t,tag),'active version tag differs');
   exactBindings(raw.result.resources?.bindings,{name:t.intent.workerName,d1Id:t.d1Id,doId});
-  const moduleHash=await readDownloadedModuleHash(await send(t,c,'GET',script(t)));
-  check(moduleHash===frozenV2[fixedRole(tag)],'active module bytes differ from frozen release');
+  const moduleHash=verifyModule?await readDownloadedModuleHash(await send(t,c,'GET',script(t))):null;
+  if(verifyModule)check(moduleHash===frozenV2[fixedRole(tag)],'active module bytes differ from frozen release');
   // A second deployment read brackets the content observation.
   const after=await send(t,c,'GET',script(t)+'/deployments'),z=after?.result?.deployments?.[0];
   check(after?.success===true&&z?.id===a.id&&z.versions?.length===1&&z.versions[0].version_id===id&&z.versions[0].percentage===100,'staging deployment changed during module readback');
-  return {versionId:id,deploymentId:a.id,doId,moduleHash};
+  return {versionId:id,deploymentId:a.id,doId,moduleHash,bindings:raw.result.resources.bindings};
  }
  const validRows=r=>Number.isSafeInteger(r)&&r>=0;
  async function queryBatch(t,c,statements,{write=false}={}){
@@ -334,6 +335,85 @@ export function bindStagingProviderOperations({request,packages,clock=Date.now})
   await queryBatch(t,c,seed,{write:true});
   return verifySynthetic(t,c);
  }
+ // Complete the already-existing probe paths on the authenticated REST
+ // transport. The runtime HTTP callback is restricted to the same isolated
+ // hostname by bindSuccessorProbes; every nested provider read is metered.
+ const probeTag=t=>t.phase==='BROWSER_VERIFIED'?'managed':t.phase==='INGRESS_DISABLED'?'rollback':t.phase==='ROLLBACK_VERIFIED'?'forward':null;
+ const probeReceipts=new Map();
+ const probeSql=new Set([
+  "SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id",
+  "INSERT INTO rooms(id,host,created,status,round,deadline) VALUES(?,?,?,'active',1,?)",
+  'INSERT INTO members(room_id,player_id) VALUES(?,?),(?,?)','SELECT * FROM rooms WHERE id=?','SELECT state FROM arena_matches WHERE id=?',
+  'SELECT question_id FROM room_rounds WHERE room_id=? AND round=1','UPDATE rooms SET deadline=? WHERE id=?',
+  'UPDATE arena_match_round_lifecycle SET deadline=? WHERE match_id=? AND round=1',
+  "UPDATE questions SET enabled=0 WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*'",
+  "UPDATE questions SET enabled=1 WHERE id=? AND source GLOB 'SYNTHETIC-*'",
+  'SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1 AND player_id=?','SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',
+  "UPDATE questions SET enabled=1 WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*'",
+  'SELECT question_id FROM practice WHERE id=?',"UPDATE questions SET enabled=0 WHERE id=? AND source GLOB 'SYNTHETIC-*'",
+  'SELECT COUNT(*) n FROM attempts WHERE id=?','SELECT question_id FROM exam_items WHERE exam_id=? AND position=2',
+  'SELECT COUNT(*) n FROM exam_answers WHERE exam_id=?','SELECT id FROM exams WHERE id=?','PRAGMA foreign_key_check'
+ ]);
+ const probes=typeof fetcher==='function'?bindSuccessorProbes({fetcher,clock,queryD1Metered:true,
+  observe:async(t,c)=>{
+   const tag=probeTag(t);check(tag,'unexpected probe phase');
+   const a=await active(t,c,tag,tag==='managed'?t.managedVersion:undefined,{open:true,verifyModule:false});
+   return {transaction:t.id,workerId:t.workerId,accountId:t.production.accountId,d1Id:t.d1Id,doId:a.doId,
+    versionId:a.versionId,syntheticOnly:true,independentOwnerAndBindings:true,noOtherIngress:true,previewsEnabled:false,hostnameEnabled:true};
+  },
+  queryD1:async(t,sql,params,c)=>{
+   check(t.phase==='BROWSER_VERIFIED'&&probeSql.has(sql)&&Array.isArray(params)&&params.length<=4,'unapproved successor D1 statement');
+   const r=(await queryBatch(t,c,[{sql,params}],{write:/^(INSERT|UPDATE) /i.test(sql)}))[0];
+   return {success:true,results:r.results};
+  }
+ }):null;
+ async function readStaging(t,target,c){
+  check(target?.name===t.intent.workerName&&target.accountId===t.production.accountId&&target.workerId===t.workerId&&target.d1Id===t.d1Id,'staging read target differs');
+  const common={name:target.name,accountId:target.accountId,workerId:target.workerId,d1Id:target.d1Id,ownershipVerified:true,hostnameEnabled:false,previewsEnabled:false,otherIngressCount:0};
+  if(t.phase==='D1_BOUND'){
+   await closed(t,c,{initial:true});
+   return {...common,deploymentCount:0,doId:null,migrationTag:null};
+  }
+  check(['INGRESS_DISABLED','ROLLBACK_VERIFIED'].includes(t.phase)&&target.doId===t.doId&&uuid.test(target.versionId??''),'unexpected staging switch read');
+  const tag=t.phase==='INGRESS_DISABLED'?(target.versionId===t.managedVersion?'managed':'rollback'):(target.versionId===t.rollbackVersion?'rollback':'forward');
+  const a=await active(t,c,tag,target.versionId),f=await fenceState(t,c);
+  return {...common,doId:a.doId,versionId:a.versionId,deploymentId:a.deploymentId,trafficPercent:100,doSqlite:true,doOwnerWorkerId:t.workerId,
+   deploymentCount:1,migrationTag,writeFenceVerified:f.frozen===1&&f.epoch===1,moduleSha256:a.moduleHash,bindings:a.bindings,historyDigest:await history(t,c)};
+ }
+ async function runSuccessorScenarios(t,c){
+  check(probes&&t.phase==='BROWSER_VERIFIED','successor provider probes unavailable');
+  await active(t,c,'managed',t.managedVersion,{open:true});
+  return probes.runSuccessorScenarios(t,c);
+ }
+ async function setProbeIngress(t,c,enabled){
+  const x=await send(t,c,'POST',script(t)+'/subdomain',{enabled,previews_enabled:false});
+  check(x?.success===true,'provider did not acknowledge probe ingress transition');
+  await closed(t,c,{open:enabled});
+ }
+ async function fencedProbe(t,restored,c,role){
+  const tag=role==='rollback'?'rollback':'forward',phase=role==='rollback'?'INGRESS_DISABLED':'ROLLBACK_VERIFIED';
+  check(probes&&t.phase===phase&&uuid.test(restored?.versionId??'')&&digest.test(restored?.historyDigest??'')&&
+   Number.isSafeInteger(t.exposureEndsAt)&&clock()+60000<Math.min(t.exposureEndsAt,t.cleanupDeadline,t.authorizedUntil,c.deadlineMs),'fenced probe scope or exposure reserve invalid');
+  const before=await active(t,c,tag,restored.versionId),f=await fenceState(t,c);
+  check(before.deploymentId===restored.deploymentId&&f.frozen===1&&f.epoch===1&&await history(t,c)===restored.historyDigest,'fenced probe baseline differs');
+  let result,primary;
+  // Same hostname, same absolute exposure deadline; no second staging grant.
+  // Never reopen previews. A failed operation does not count as acceptance.
+  try{
+   await setProbeIngress(t,c,true);
+   result=await probes.fencedRuntimeProbe(t,restored.versionId,role,c);
+   check(result?.readOnlyVerified===true&&result.versionId===restored.versionId,'fenced runtime result differs');
+  }catch(e){primary=e;}
+  try{await setProbeIngress(t,c,false);}catch(e){throw primary?new AggregateError([primary,e],'fenced probe and ingress closure failed'):e;}
+  if(primary)throw primary;
+  const after=await active(t,c,tag,restored.versionId),end=await fenceState(t,c);
+  check(after.deploymentId===before.deploymentId&&end.frozen===1&&end.epoch===1&&await history(t,c)===restored.historyDigest,'fenced probe changed historical state');
+  const receipt={versionId:restored.versionId,historyDigest:restored.historyDigest,fenceVerified:true,readOnlyVerified:true,publicAccessReclosed:true,
+   ...(role==='managed'?{stateRecovered:true}:{})};
+  probeReceipts.set(t.id+':'+tag,structuredClone(receipt));return receipt;
+ }
+ const rollbackProbe=(t,r,c)=>fencedProbe(t,r,c,'rollback');
+ const forwardProbe=(t,r,c)=>fencedProbe(t,r,c,'managed');
  async function settle(op,result,c){
   const t=c?.transaction;
   guard(t,c);
@@ -343,6 +423,15 @@ export function bindStagingProviderOperations({request,packages,clock=Date.now})
    const a=await active(t,c,tag,result?.versionId);
    if(result)check(a.deploymentId===result.deploymentId&&a.doId===result.doId,'upload receipt differs from independent readback');
    check(tag==='managed'||a.versionId!==(tag==='rollback'?t.managedVersion:t.rollbackVersion),'upload did not advance exact version');
+  }else if(op.port==='runSuccessorScenarios'){
+   check(probes,'successor settlement transport unavailable');
+   await active(t,c,'managed',t.managedVersion,{open:true});
+   await probes.verifySuccessorSettlement(t,result,c);
+  }else if(op.port==='rollbackProbe'||op.port==='forwardProbe'){
+   const tag=op.port==='rollbackProbe'?'rollback':'forward',proof=probeReceipts.get(t.id+':'+tag);
+   check(proof&&(!result||JSON.stringify(proof)===JSON.stringify(result)),'completed fenced probe receipt unavailable');
+   await active(t,c,tag,proof.versionId);
+   const f=await fenceState(t,c);check(f.frozen===1&&f.epoch===1&&await history(t,c)===proof.historyDigest,'independent fenced probe postconditions differ');
   }else if(op.port==='initializeSynthetic'){
    const a=await verifySynthetic(t,c);
    if(result)check(JSON.stringify(a)===JSON.stringify(result),'synthetic initialization receipt differs');
@@ -357,6 +446,6 @@ export function bindStagingProviderOperations({request,packages,clock=Date.now})
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
  }
- return Object.freeze({uploadWorker,fence,releaseFence,initializeSynthetic,supports:name=>names.has(name),verifyMutation:settle,
+ return Object.freeze({uploadWorker,fence,releaseFence,initializeSynthetic,readStaging,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

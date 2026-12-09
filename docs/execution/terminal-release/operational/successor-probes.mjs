@@ -6,7 +6,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const roomId=/^[0-9a-f]{24}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const cookie=/^__Host-[A-Za-z0-9_-]+=[a-f0-9]{64}$/;
-export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
+export function bindSuccessorProbes({fetcher,observe,queryD1,queryD1Metered=false,clock=Date.now}){
  check([fetcher,observe,queryD1,clock].every(f=>typeof f==='function'),'live successor probe operations unavailable');
  const credentials=new Map();
  function guard(t){
@@ -44,7 +44,7 @@ export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
   // The caller supplies only the fixed, parameterized statements below. A
   // separate connector verifies exact D1 identity immediately before execution.
   await scope(t,t.managedVersion,false,context);
-  meter(t,context,'cloudflareApi');meter(t,context,'d1Operations');
+  if(!queryD1Metered){meter(t,context,'cloudflareApi');meter(t,context,'d1Operations');}
   const r=await queryD1(t,sql,params,context);
   check(r?.success===true&&Array.isArray(r.results)&&r.results.length<=1000,'D1 probe result unavailable');
   return r.results;
@@ -138,9 +138,32 @@ export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
     (await q(t,'PRAGMA foreign_key_check')).length===0,'historical fixture integrity differs');
    pass('historyUnchanged',{exactLegacyFixture:true,exactQuestionBank:true,foreignKeyFailures:0});
    check(regressionNames.every(k=>facts[k]?.pass===true),'missing regression');
-   credentials.set(t.id,{code,match,c:b.c,profile:b.id});
-   return {transaction:t.id,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:t.managedVersion,syntheticOnly:true,scenarios:facts};
+   const result={transaction:t.id,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:t.managedVersion,syntheticOnly:true,scenarios:facts};
+   credentials.set(t.id,{code,match,c:b.c,profile:b.id,legacyDigest:digest(historical),bankDigest:digest(bank),other,operation:op,practiceId:practice.id,examId:exam.id,replacementExamId:next.id,result:structuredClone(result)});
+   return result;
   }catch(e){credentials.delete(t.id);throw e;}
+ };
+ // Independent primary readback of durable regression postconditions.
+ // Transient failures/denials were checked by the actual authenticated HTTP
+ // responses above; no mutation or test scenario is replayed for settlement.
+ const verifySuccessorSettlement=async(t,result,context)=>{
+  guard(t);check(t.phase==='BROWSER_VERIFIED','wrong regression settlement phase');
+  const d=credentials.get(t.id);check(d&&(!result||digest(result)===digest(d.result)),'completed regression evidence unavailable or changed');
+  const q=(sql,...params)=>query(t,context,sql,...params);
+  const bank=await q("SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id");
+  const history=await q('SELECT * FROM rooms WHERE id=?',d.code);
+  const legacy=await q('SELECT state FROM arena_matches WHERE id=?',d.code);
+  const round=await q('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',d.match);
+  const answers=await q('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1 AND player_id=?',d.match,d.profile);
+  const events=await q('SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',d.match,'arena-round:'+d.operation);
+  const scoring=await q('SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',d.match,'answer:1:'+d.profile);
+  const practice=await q('SELECT COUNT(*) n FROM attempts WHERE id=?',d.practiceId);
+  const exam=await q('SELECT COUNT(*) n FROM exam_answers WHERE exam_id=?',d.examId);
+  const replacement=await q('SELECT id FROM exams WHERE id=?',d.replacementExamId);
+  check(digest(bank)===d.bankDigest&&digest(history)===d.legacyDigest&&legacy[0]?.state==='abandoned'&&round[0]?.question_id===d.other&&
+   answers[0]?.n===1&&events[0]?.n===1&&scoring[0]?.n===1&&practice[0]?.n===0&&exam[0]?.n===1&&replacement[0]?.id===d.replacementExamId&&
+   (await q('PRAGMA foreign_key_check')).length===0,'independent durable successor postconditions differ');
+  return structuredClone(d.result);
  };
  // Run while the same authorized staging hostname is temporarily accessible
  // and before lifting the fence. The invocation port owns closing ingress.
@@ -157,5 +180,5 @@ export function bindSuccessorProbes({fetcher,observe,queryD1,clock=Date.now}){
    ['code','matchId','round','generation','phase','revision'].every(k=>exact.obj[k]===lobby[k]),'fenced runtime cannot read exact state or deny writes');
   return {versionId:version,exactLobby:true,exactMatch:true,exactProfile:true,readOnlyVerified:true};
  };
- return {runSuccessorScenarios,fencedRuntimeProbe};
+ return {runSuccessorScenarios,verifySuccessorSettlement,fencedRuntimeProbe};
 }

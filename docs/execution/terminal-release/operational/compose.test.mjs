@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {composeStagingOperators,executeBoundStaging,bindPrivateExecution} from './compose.mjs';
+import {composeStagingOperators,executeBoundStaging,bindPrivateExecution,makePreflightPackageCache} from './compose.mjs';
 import {regressionNames,release} from './lifecycle.mjs';
 import {frozenV2} from './staging-upload.mjs';
 import {boundedPortNames} from './bounded-operations.mjs';
@@ -123,4 +123,17 @@ test('native Docs registry and atomic journal compose into a metered independent
  await assert.rejects(executeBoundStaging({port:ports,packages,clock:()=>t,privateExecution:{docs,executorId:dig('2'),verifyMutation:assert.fail,reconcilePending:assert.fail},providerTransport:{request,fetchAsset:assert.fail,readOwner:assert.fail,fetcher:assert.fail,observe:assert.fail,queryD1:assert.fail}},id),/operational preflight incomplete/);
  assert.equal(preflightCalls,1);assert.equal((await bound.registry.read(id)).attempts,0);
  assert.equal(JSON.parse(lines[1].slice(('SA-V2-OPERATION-JOURNAL '+id+' ').length)).executor,null);
+});
+
+test('provider archive pair is loaded once only after the nested reservation, then isolated from consumer mutation',async()=>{
+ const events=[],source={read:async(role,ctx)=>{assert.equal(ctx.operationId,'preflight');events.push(role);return {packageSha256:release[role==='managed'?'managedZip':'rollbackZip'],moduleBytes:Buffer.from([1,2,3])}}};
+ const cache=makePreflightPackageCache(source);
+ await assert.rejects(cache.read('managed'),/not preflight-verified/);
+ const context={operationId:'preflight',account:k=>{assert.equal(k,'driveApi');events.push(k)}};
+ await cache.preload(context);const a=await cache.read('managed');a.moduleBytes[0]=255;
+ assert.deepEqual([...((await cache.read('managed')).moduleBytes)],[1,2,3]);
+ assert.deepEqual(events,['driveApi','managed','driveApi','rollback']);
+ await assert.rejects(cache.preload(context),/not admitted/);
+ const bad=makePreflightPackageCache({read:assert.fail});await assert.rejects(bad.preload({account:()=>{throw Error('budget exhausted')}}),/budget exhausted/);
+ await assert.rejects(bad.read('managed'),/not preflight-verified/);
 });

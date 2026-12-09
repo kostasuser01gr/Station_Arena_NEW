@@ -229,3 +229,12 @@ test('direct initial upload and initialization use exact private archives, real 
   assert.equal(db.prepare('SELECT COUNT(*) n FROM questions').get().n,8);
  }finally{db.close()}
 });
+
+test('fenced runtime ports never open ingress with missing exposure reserve or foreign target',async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'INGRESS_DISABLED',release:{appSource:frozenV2.source},production,workerId:expected.workerId,d1Id:expected.d1Id,doId:expected.doId,intent:{workerName:expected.name,d1Name:'station-arena-synthetic-123abc',origin:'https://'+expected.name+'.kostasfoskolakis19.workers.dev',transactionTag:id.toLowerCase()},startedAt:1,cleanupDeadline:10000,authorizedUntil:10000,exposureEndsAt:9000};
+ const ops=bindStagingProviderOperations({request:assert.fail,fetcher:assert.fail,clock:()=>10});
+ const context={deadlineMs:10000,account:assert.fail};
+ assert.equal(ops.supports('runSuccessorScenarios'),true);assert.equal(ops.supports('rollbackProbe'),true);assert.equal(ops.supports('forwardProbe'),true);
+ await assert.rejects(ops.rollbackProbe(t,{versionId:uid('1'),historyDigest:'a'.repeat(64)},context),/exposure reserve/);
+ await assert.rejects(ops.forwardProbe({...t,phase:'ROLLBACK_VERIFIED'},{versionId:uid('2'),historyDigest:'a'.repeat(64)},context),/exposure reserve/);
+});

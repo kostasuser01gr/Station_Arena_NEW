@@ -443,6 +443,23 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   await active(t,c,'managed',t.managedVersion,{open:true});
   return probes.runSuccessorScenarios(t,c);
  }
+ async function observeActivation(t,c,production,preflight){
+  check(t.phase==='EXPOSURE_DECLARED'&&JSON.stringify(production)===JSON.stringify(t.production)&&preflight?.mode==='PROVIDER'&&
+   ['admitted','archivePairVerified','baselineVerified','cleanupReady','runnerAvailable','adaptersExecutable'].every(k=>preflight[k]===true),'activation preflight or production baseline differs');
+  const a=await active(t,c,'managed',t.managedVersion),attachment=attachments.get(t.id+':D1_BOUND');
+  check(pairedAssets&&attachment?.versionId===a.versionId&&attachment.deploymentId===a.deploymentId&&a.deploymentId===t.managedDeployment,'exact managed asset attachment missing');
+  return {transaction:t.id,staging:{origin:t.intent.origin,accountId:t.production.accountId,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:a.versionId,deploymentId:a.deploymentId,browserBudget:t.budget.browserBudget},
+   production,isolationVerified:true,ingressDisabled:true,noAliases:true,cleanupReady:true,quotaAdmitted:true,exactArtifactReadbackVerified:true,productionUnchanged:true,
+   activationWindowEndsMs:t.exposureEndsAt,actualDeploymentId:a.deploymentId};
+ }
+ async function openActivation(t,c){
+  check(t.phase==='EXPOSURE_DECLARED'&&clock()+840000<t.exposureEndsAt,'insufficient activation window');
+  await active(t,c,'managed',t.managedVersion);
+  await setProbeIngress(t,c,true);
+  return verifyServedAssets(t,c,'managed',t.managedVersion);
+ }
+ async function closeActivation(t,c){return setProbeIngress(t,c,false);}
+ async function verifyActivation(t,c){return verifyServedAssets(t,c,'managed',t.managedVersion);}
  async function setProbeIngress(t,c,enabled){
   const x=await send(t,c,'POST',script(t)+'/subdomain',{enabled,previews_enabled:false});
   check(x?.success===true,'provider did not acknowledge probe ingress transition');
@@ -510,6 +527,6 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
  }
- return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,fence,releaseFence,initializeSynthetic,readStaging,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
+ return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

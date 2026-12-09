@@ -70,7 +70,7 @@ test('exact old production baseline independently reproduced; altered history fa
  const p=fixtureProvider(),context={signal:new AbortController().signal,deadlineMs:now+30000,account:()=>{}};
  const baseline=bindProductionBaseline({...p,clock:()=>now});
  assert.deepEqual(await baseline(auth,context),production);
- await assert.rejects(bindProductionBaseline({...p,clock:()=>now,readHistoryDigest:async()=>({databaseId:production.d1Id,readOnly:true,digest:'0'.repeat(64)})})(auth,context),/history/);
+ await assert.rejects(bindProductionBaseline({...p,clock:()=>now,readHistoryDigest:async()=>({databaseId:production.d1Id,readOnly:true,digest:'0'.repeat(64)})})(auth,context),/historical scope/);
  assert.equal(p.writes.length,0);
 });
 test('protected preflight requires exact controller distinct from browser pin and independently observed admission',async()=>{

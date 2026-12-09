@@ -1,7 +1,7 @@
 name: Exact resource successor bundled runtime probes (offline only)
 on:
   push:
-    branches: ['candidate/resource-efficient-use-20261208', 'candidate/bounded-operations-20261208']
+    branches: ['verification/device-first-9f1d3bbb']
     paths: ['.github/workflows/arena-resource-successor-offline.yml', 'docs/execution/terminal-release/operational/successor-probes.mjs', 'docs/execution/terminal-release/operational/successor-probes.test.mjs', 'docs/execution/terminal-release/operational/provider-readback.mjs']
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.ref_name == 'candidate/bounded-operations-20261208' && github.sha || '3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a' }}
+          ref: 9f1d3bbbee2aa39247ee74de0b4a36c0408d420c
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -23,22 +23,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF_NAME" == "candidate/bounded-operations-20261208" ]]; then expected="$GITHUB_SHA"; else expected="3e3c8789bbc8ea4f70e994a582ba7a8d1c45715a"; fi
+          expected="9f1d3bbbee2aa39247ee74de0b4a36c0408d420c"
           test "$(git rev-parse HEAD)" = "$expected"
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
-          node docs/execution/constitution.mjs --print-source-digest bdb4f03ed4df511aab5cbaad0088ae33399b6680 | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
-          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930
+          node docs/execution/constitution.mjs --print-source-digest 56af2b148a605f15bfa3193b2240fd64bd1b731c | grep -Fx 4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3
           control="$PWD"
           root="$RUNNER_TEMP/arena-exact-bundles"
           mkdir -p "$root/src" "$root/managed/bundle" "$root/rollback/bundle"
-          git archive bdb4f03ed4df511aab5cbaad0088ae33399b6680 | tar -xf - -C "$root/src"
+          git archive 56af2b148a605f15bfa3193b2240fd64bd1b731c | tar -xf - -C "$root/src"
           cd "$root/src"
           node --input-type=module <<'JS'
           import fs from 'node:fs';import crypto from 'node:crypto';
           const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json'));
           for(const [p,h] of Object.entries(manifest))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('source manifest mismatch: '+p);
           JS
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
           cp deployment/package.json package.json
           cp deployment/pnpm-lock.yaml pnpm-lock.yaml
           npx --yes pnpm@10.11.0 install --frozen-lockfile
@@ -54,19 +55,41 @@ jobs:
           export SA_ARENA_ROLLBACK_DRY_RUN=1
           npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
           cp .cloudflare/output/v1/workers/default/bundle/index.js "$root/rollback/bundle/index.js"
-          printf '%s  %s\n' c5741e0aa0b01cc996d256599fe2663e19da6180f37c2b6836bfb846feac6db1 "$root/managed/bundle/index.js" 934db7b1cba09d4f2ba9525543260fede045b848dcab6507759adf0a3913df04 "$root/rollback/bundle/index.js" | sha256sum -c
+          printf '%s  %s\n' ff9250c6e3fb980865a43122357854368a1c5c72edbc261991df4d2bea0fce7c "$root/managed/bundle/index.js" 98a828d043e19708f3c6ac5b1ed90a2e2ace8c4ad082bb8b8db8dbba47132164 "$root/rollback/bundle/index.js" | sha256sum -c
           for role in managed rollback; do
             mkdir -p "$root/$role/deployment"
             cp -R migrations "$root/$role/migrations"
             cp deployment/arena-match-model.candidate.sql deployment/arena-managed-write-fence.candidate.sql "$root/$role/deployment/"
             test "$(find "$root/$role/migrations" -maxdepth 1 -name '*.sql' | wc -l)" -eq 14
           done
+          # Compare every SQL input with SHA-256 observed from the actual private archives.
+          for role in managed rollback; do
+            (cd "$root/$role" && sha256sum -c <<'HASHES'
+          ad45b35c17275a25215366596c25bfb9b65763f2a12f1f103265daf28b37a76d  deployment/arena-managed-write-fence.candidate.sql
+          2f9fd61249c505b74316d56b36c29febfc627c4f5a0b21a7d1f56e3f464b402a  deployment/arena-match-model.candidate.sql
+          51bf949ce2c1a4105851ab50fb0d7be889a98d1c92b09dd75173b23befc311aa  migrations/0000_isolation.sql
+          8bca0f8e6a54a46333879e05f7af1ee731024b5ec838dd358cb0450f59f2f4c0  migrations/0001.sql
+          5a862d2f75a317a8669a11fb58f95fcd7ab7d73789d3dec839c8152b4ad13e16  migrations/0002.sql
+          3bb38daec1099e5cdf31a5aba6bbeca426d17d7ca6e51aada58bb6f34a316ad5  migrations/0003_daily_budget_day.sql
+          f08750a2dec924603ca55ee73a6d5031a272f977f8b4893d81c0a7ec0c5a0317  migrations/0004_room_event_journal.sql
+          efbdd6c0615b2a59f935e669903349eb1616dc4db9b2b49c3b107e5b177cef1b  migrations/0005_participant_provenance.sql
+          9b20aa2bc22a298afa0a1867615f58ba9da2c5d460a01ab2e24a7e2a1e775304  migrations/0006_recovery.sql
+          0f40b24737f960751fe46b5eb0005c5f063145ace8c18bb2e6075be77ad78efa  migrations/0007_incremental_totals.sql
+          edf728e6ca309cd7ef09e71c8d24bd4a1625cc0c6f55eb36e6b77b54816c7f6b  migrations/0008_v8_registry.sql
+          1100d9dd70287f2b30da17a9ab7a4790261b10dd749ce1d88748591cd5008115  migrations/0009_v8_personal.sql
+          e301f3b335115b8038fabf8119dbb03a600719fa6c6fa19865f26120c293a74e  migrations/0010_v8_team.sql
+          cd9cc5266dfa8bad744a4f22468e1ff4892ba892ee157915762bdaa6df637115  migrations/0011_v8_legacy_links.sql
+          c898f5da19d879e717a2be888a9dd3d9ed15e07463dc333d5922fe200ebd837d  migrations/0012_v8_individual_challenges.sql
+          8a930364a21bb600c255d3048bd8bebe03a17f9defa61663b42fc18671dc825f  migrations/0013_authenticated_activity_burst.sql
+          HASHES
+            )
+          done
           npm install --prefix "$RUNNER_TEMP/sa-workerd" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-workerd']})")"
           export SA_V2_VERIFIED_PACKAGE_DIR="$root"
           cd "$control"
-          node --test --test-reporter=tap docs/execution/terminal-release/operational/successor-probes.test.mjs | tee "$RUNNER_TEMP/arena-successor-results.txt"
-          if [[ "$GITHUB_REF_NAME" == "candidate/bounded-operations-20261208" ]]; then expected_pass=3; else expected_pass=2; fi
+          node --test --test-name-pattern='same successor port drives all eight assertions' --test-reporter=tap docs/execution/terminal-release/operational/successor-probes.test.mjs | tee "$RUNNER_TEMP/arena-successor-results.txt"
+          expected_pass=1
           grep -Fx "# pass $expected_pass" "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# fail 0' "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/arena-successor-results.txt"

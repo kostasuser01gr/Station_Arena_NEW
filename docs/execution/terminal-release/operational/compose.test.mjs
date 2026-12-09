@@ -79,7 +79,7 @@ test('actual archive bytes travel through the same operational first/rollback/fo
 
 test('reviewed composition binds the actual release reader before any provider operation',async()=>{
  const {createReviewedPackageReader}=await import('./compose.mjs');
- const r=createReviewedPackageReader(async request=>{assert.equal(request.role,'managed');assert.equal(request.name,'Station-Arena-managed-bdb4f03e.zip');return Buffer.alloc(request.bytes)});
+ const r=createReviewedPackageReader(async request=>{assert.equal(request.role,'managed');assert.equal(request.name,'Station-Arena-managed-56af2b14.zip');return Buffer.alloc(request.bytes)});
  await assert.rejects(r.read('managed'),/SHA/);
 });
 

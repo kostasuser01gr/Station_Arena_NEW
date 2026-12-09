@@ -9,8 +9,8 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const roles=new Set(['managed','rollback']);
 const migrations=['0000_isolation.sql','0001.sql','0002.sql','0003_daily_budget_day.sql','0004_room_event_journal.sql','0005_participant_provenance.sql','0006_recovery.sql','0007_incremental_totals.sql','0008_v8_registry.sql','0009_v8_personal.sql','0010_v8_team.sql','0011_v8_legacy_links.sql','0012_v8_individual_challenges.sql','0013_authenticated_activity_burst.sql'].map(p=>'migrations/'+p);
 const companions=['deployment/arena-managed-write-fence.candidate.sql','deployment/arena-match-model.candidate.sql'];
-const packageNames={managed:'Station-Arena-managed-bdb4f03e.zip',rollback:'Station-Arena-rollback-bdb4f03e.zip'};
-const packageSizes={managed:627753,rollback:628813};
+const packageNames={managed:'Station-Arena-managed-56af2b14.zip',rollback:'Station-Arena-rollback-56af2b14.zip'};
+const packageSizes={managed:627668,rollback:628728};
 const mime={html:'text/html',js:'application/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'};
 const table=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0;});
 function crc32(bytes){let n=0xffffffff;for(const b of bytes)n=(n>>>8)^table[(n^b)&255];return (n^0xffffffff)>>>0;}
@@ -40,7 +40,7 @@ function decodeStoredZip(b,expected){
 // Pins are supplied only by the reviewed controller, never derived from an
 // untrusted package. The outer lifecycle still verifies the returned ZIP hash.
 export function createPrivatePackageReader({readArchive,release,workerPins,servedAssets}){
- check(typeof readArchive==='function'&&release?.appSource==='bdb4f03ed4df511aab5cbaad0088ae33399b6680'&&workerPins?.source===release.appSource&&[release.behaviorDigest,release.managedZip,release.rollbackZip,release.assetDigest,workerPins.managed,workerPins.rollback,workerPins.headers].every(v=>digest.test(v??''))&&release.managedZip!==release.rollbackZip&&workerPins.managed!==workerPins.rollback,'unrecognized reviewed package identity');
+ check(typeof readArchive==='function'&&release?.appSource==='56af2b148a605f15bfa3193b2240fd64bd1b731c'&&workerPins?.source===release.appSource&&[release.behaviorDigest,release.managedZip,release.rollbackZip,release.assetDigest,workerPins.managed,workerPins.rollback,workerPins.headers].every(v=>digest.test(v??''))&&release.managedZip!==release.rollbackZip&&workerPins.managed!==workerPins.rollback,'unrecognized reviewed package identity');
  const pins=Object.freeze({...release}),worker=Object.freeze({...workerPins}),assets=Object.freeze({...servedAssets});
  check(Object.keys(assets).length===9&&Object.hasOwn(assets,'/')&&Object.entries(assets).every(([p,h])=>/^\/(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]*$/.test(p)&&!p.split('/').includes('..')&&digest.test(h))&&Object.entries(assets).some(([p,h])=>p.endsWith('.js')&&h===pins.assetDigest),'unrecognized served asset pins');
  const archiveAssets=Object.fromEntries(Object.entries(assets).map(([p,h])=>[p==='/'?'assets/index.html':'assets'+p,h]));
@@ -53,7 +53,7 @@ export function createPrivatePackageReader({readArchive,release,workerPins,serve
   const archive=Buffer.from(raw),packageSha256=sha(archive);
   check(packageSha256===pins[role==='managed'?'managedZip':'rollbackZip'],'private package SHA not verified');
   const files=decodeStoredZip(archive,expected),manifest=JSON.parse(files.get('verification/MANIFEST.json').toString('utf8'));
-  check(manifest.source===pins.appSource&&manifest.role===role&&manifest.source_manifest_entries===211&&manifest.artifact_assets_count===10&&manifest.hosted_preflight_run===48090506721&&manifest.configs_explicitly_excluded===true&&manifest.scope==='credential-free byte materialization; no provider binding, upload or release','package manifest provenance mismatch');
+  check(manifest.source===pins.appSource&&manifest.role===role&&manifest.source_manifest_entries===211&&manifest.artifact_assets_count===10&&manifest.hosted_preflight_run===48256065988&&manifest.hosted_materialization_run===48256605868&&manifest.configs_explicitly_excluded===true&&manifest.scope==='credential-free byte materialization from exact source; no provider binding, upload or release','package manifest provenance mismatch');
   check(equalKeys(Object.keys(manifest.files??{}),[...expected].filter(p=>!['README.txt','verification/MANIFEST.json'].includes(p))),'package manifest inventory mismatch');
   for(const [p,entry] of Object.entries(manifest.files))check(entry.bytes===files.get(p).length&&entry.sha256===sha(files.get(p)),'package entry SHA mismatch: '+p);
   const moduleBytes=files.get('bundle/index.js'),headersBytes=files.get('assets/_headers');

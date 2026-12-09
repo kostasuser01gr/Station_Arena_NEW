@@ -74,7 +74,7 @@ test('normal reserve cannot be borrowed; recovery and cleanup have separate lane
 });
 test('provider composition requires bound control before the provider preflight',async()=>{
  let touched=0,archiveReads=0;const raw=Object.fromEntries(boundedPortNames.map(k=>[k,async()=>{touched++}]));
- const pkg={read:async role=>(archiveReads++,{packageSha256:role==='managed'?'a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12':'2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d'})};
+ const pkg={read:async role=>(archiveReads++,{packageSha256:role==='managed'?'26d24161ec534895d8c8b3cbfb7c1788ed828eec2d8a03085f5dc53433f1ec21':'e31218d74040874c7a214d985bf745824180e49922ea84e5dde55abc2398ad9b'})};
  const ops=composeStagingOperators({port:raw,packages:pkg});
  await assert.rejects(ops.verifyPreflight(tx),/bounded provider operation control required/);assert.equal(touched,0);assert.equal(archiveReads,0);
 });

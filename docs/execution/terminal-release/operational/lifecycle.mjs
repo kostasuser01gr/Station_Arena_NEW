@@ -8,9 +8,9 @@ import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
  appSource:frozenV2.source,
- behaviorDigest:'9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930',
- managedZip:'a659b5b865d9d76324cdb176f7ba8d5d1f953dc36d6e3a5b42da78ac7dfa8e12',
- rollbackZip:'2860c985c49d119f7cd425a02736b3450c210578fce12c3dcddc85d01fcffe4d',
+ behaviorDigest:'4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3',
+ managedZip:'26d24161ec534895d8c8b3cbfb7c1788ed828eec2d8a03085f5dc53433f1ec21',
+ rollbackZip:'e31218d74040874c7a214d985bf745824180e49922ea84e5dde55abc2398ad9b',
  assetDigest:'553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9'
 });
 const sha=/^[a-f0-9]{40}$/;

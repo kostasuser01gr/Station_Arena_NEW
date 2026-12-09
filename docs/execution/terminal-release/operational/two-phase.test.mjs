@@ -67,6 +67,20 @@ test('actual telemetry has independently observed values and correct close-to-cl
  assert(!assessTransactionTelemetry({...e,requests:{status:'NOT_AVAILABLE',unit:'raw_provider_requests',value:0}},scoped).pass);
  assert(!assessTransactionTelemetry(e,{...scoped,namespaceId:'different'}).pass);
 });
+test('R23 admits historically evidenced Free limits and explicitly unknown DO usage',()=>{
+ const basis={method:'R23_PROJECT_ATTRIBUTABLE_ZERO_COST_20261206',planEvidence:'HISTORICAL_SAME_ACCOUNT_WORKERS_FREE',
+  residualSharedFreeQuotaAvailabilityRiskAccepted:true,billingActivation:false,
+  observed:{workerUpper:221,d1RowsRead:14292,d1RowsWritten:0,d1Databases:7,doRequests:null,doGbSeconds:null}};
+ const cap={provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,
+  requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',
+  samplingQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:false,r23QuotaAdmission:basis};
+ const budget={workerRequests:2800,d1RowsRead:1000000,d1RowsWritten:25000,doRequests:10000,doGbSeconds:3000};
+ assert.equal(assessCapability(cap,budget).pass,true);
+ assert.deepEqual(assessCapability(cap,{...budget,doGbSeconds:13001}).missing,['BOUNDED_QUOTA']);
+ assert.deepEqual(assessCapability({...cap,r23QuotaAdmission:{...basis,residualSharedFreeQuotaAvailabilityRiskAccepted:false}},budget).missing,['BOUNDED_QUOTA']);
+ assert.deepEqual(assessCapability({...cap,r23QuotaAdmission:{...basis,observed:{...basis.observed,d1RowsRead:4900000}}},budget).missing,['BOUNDED_QUOTA']);
+ assert.equal(basis.observed.doRequests,null);
+});
 
 test('direct metered GitHub start/receipt handoff preserves exact commit scope and consumes one private grant',async()=>{
  const id='SA-V2-LIVE-FIXTURE-ABC123',ref='refs/heads/candidate/device-first-20261209',branch=ref.slice(11),workflowPath='.github/workflows/arena-live-isolated.yml';

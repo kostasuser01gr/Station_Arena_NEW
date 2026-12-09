@@ -46,7 +46,7 @@ export function inspectAuthorization(p,now){
  check(/^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&
   /^station-arena-synthetic-[a-f0-9]{6,16}$/.test(n?.d1Name??'')&&
   n.d1Name==='station-arena-synthetic-'+n.workerName.split('-').at(-1)&&n.origin===base+n.workerName+suffix&&n.transactionTag===p.id.toLowerCase(),'invalid allocation intent');
- check(assessCapability(p.quota).pass&&p.budget?.workerRequests===2800&&Number.isFinite(p.budget?.d1RowsRead)&&p.budget.d1RowsRead>0&&
+ check(assessCapability(p.quota,p.budget).pass&&p.budget?.workerRequests===2800&&Number.isFinite(p.budget?.d1RowsRead)&&p.budget.d1RowsRead>0&&
   Number.isFinite(p.budget?.d1RowsWritten)&&p.budget.d1RowsWritten>0&&Number.isFinite(p.budget?.doRequests)&&p.budget.doRequests>0&&
   Number.isFinite(p.budget?.doGbSeconds)&&p.budget.doGbSeconds>0,'unverified bounded consumption budget');
  if(p.mode==='PROVIDER'){

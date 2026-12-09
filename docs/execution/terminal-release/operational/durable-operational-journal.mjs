@@ -100,14 +100,36 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   async finish(e){exactOp(e);check((e.state==='VERIFIED'&&e.outcome==='APPLIED')||(e.state==='RECONCILED'&&['APPLIED','NOT_APPLIED'].includes(e.outcome)),'invalid settlement');
    return mutate(r=>{own(r);const p=r.mutations[e.operationId];
     check(p?.state==='INTENT'&&p.port===e.port&&p.phase===e.phase&&p.lane===e.lane,'unknown or already settled intent');
-    const field=p.port==='stageWorker'?'workerId':p.port==='stageDatabase'?'d1Id':null;
+    const field=p.port==='stageWorker'?'workerId':p.port==='stageDatabase'?'d1Id':p.port==='uploadWorker'&&p.phase==='D1_BOUND'?'doId':null;
     const receipt=e.allocationReceipt;
     if(field&&e.outcome==='APPLIED'&&(transaction.production||receipt)){
-     const id=receipt?.[field],pattern=field==='workerId'?/^[a-f0-9]{32}$/:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+     const id=receipt?.[field],pattern=field!=='d1Id'?/^[a-f0-9]{32}$/:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
      check(keys(receipt,[field])&&pattern.test(id??'')&&id!==transaction.production?.[field],'exact independently verified allocation receipt required');
     }else check(receipt===undefined,'unexpected allocation receipt');
     const next={...p,state:e.state,outcome:e.outcome,...(receipt?{allocationReceipt:copy(receipt)}:{})};r.mutations[e.operationId]=next;return {...next,persisted:true};
    })},
   async evidence(){const s=await read();own(s.record);return copy(s.record)}
  });
+}
+
+// Recovery can use only exact IDs already independently settled in the
+// existing journal. No name lookup, no provider mutation, no lease takeover.
+export function inspectRecoveryAllocation({transaction:t,record:r}){
+ check(t?.id===r?.transaction&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&r.controller===t.plannedWorkflow?.reviewedHead&&
+  t.budget?.operationalPlan&&r.planHash===hash(t.budget.operationalPlan)&&r.mutations&&r.mutationReservations,'recovery journal scope differs');
+ const ids={},unresolved=[];
+ const fields={stageWorker:'workerId',stageDatabase:'d1Id',uploadWorker:'doId'};
+ for(const [key,e] of Object.entries(r.mutations)){
+  check(key===e.operationId&&e.transaction===t.id&&r.mutationReservations[key]?.operationId===key,'recovery mutation reservation differs');
+  if(e.state==='INTENT'){unresolved.push(key);continue;}
+  check(['VERIFIED','RECONCILED'].includes(e.state)&&['APPLIED','NOT_APPLIED'].includes(e.outcome),'invalid recovery settlement');
+  const field=fields[e.port];
+  if(!field||e.port==='uploadWorker'&&e.phase!=='D1_BOUND'||e.outcome!=='APPLIED')continue;
+  const v=e.allocationReceipt?.[field],pattern=field==='d1Id'?/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/:/^[a-f0-9]{32}$/;
+  check(pattern.test(v??'')&&v!==t.production?.[field]&&(!ids[field]||ids[field]===v)&&(!t[field]||t[field]===v),'recovery allocation identity differs');
+  ids[field]=v;
+ }
+ for(const key of Object.keys(r.mutationReservations))if(!Object.hasOwn(r.mutations,key))unresolved.push(key);
+ for(const field of Object.values(fields))check(!t[field]||ids[field]===t[field],'lifecycle identity lacks durable settlement');
+ return {transaction:t.id,identities:ids,unresolved,cleanupEligible:unresolved.length===0,leaseHeld:r.executor!==null,scope:'EXACT_SETTLED_IDENTITIES_ONLY'};
 }

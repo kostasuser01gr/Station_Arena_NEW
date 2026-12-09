@@ -577,8 +577,47 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
    if(result)check(result.verified===true&&result.historyDigest===hd&&result.epoch===state.epoch,'fence receipt differs');
    if(!freeze)check(hd===t.rollbackStateHash,'reopened history differs');
   }
-  return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
+  return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED',
+   ...(op.port==='uploadWorker'&&op.phase==='D1_BOUND'&&result?{allocationReceipt:{doId:result.doId}}:{})};
  }
  return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,observeBoundRuntime,readDeploymentIntervals,disableIngress,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
+}
+
+// Existing Core production baseline. Read-only and bracketed around the
+// independently reproduced historical digest. Never reuse the V2 release
+// module hash as the old production baseline or echo the recorded digest.
+export function bindProductionBaseline({request,readHistoryDigest,clock=Date.now}){
+ check(typeof request==='function'&&typeof readHistoryDigest==='function','production baseline transports unavailable');
+ return async(t,c)=>{
+  const p=t?.production;
+  check(t?.mode==='PROVIDER'&&t.owner==='CHATGPT'&&scopeId.test(t.id??'')&&
+   workerId.test(p?.accountId??'')&&workerId.test(p.workerId??'')&&uuid.test(p.d1Id??'')&&workerId.test(p.doId??'')&&
+   uuid.test(p.versionId??'')&&uuid.test(p.deploymentId??'')&&digest.test(p.historyDigest??'')&&
+   typeof c?.account==='function'&&c.signal instanceof AbortSignal&&!c.signal.aborted&&
+   Number.isSafeInteger(c.deadlineMs)&&clock()<Math.min(c.deadlineMs,t.authorizedUntil,t.cleanupDeadline),'production observation scope unavailable');
+  const read=async()=>{
+   const x=await readCloudflareInventory({accountId:p.accountId,request,readActive:true,operationContext:c});
+   const w=x.workers.filter(v=>v.id===p.workerId&&v.name==='station-arena-new'),a=x.active.filter(v=>v.id===p.workerId&&v.name==='station-arena-new');
+   const d=x.d1.filter(v=>v.uuid===p.d1Id),o=x.objects.filter(v=>v.id===p.doId&&v.script==='station-arena-new'&&v.class===klass&&v.use_sqlite===true);
+   check(x.completeInventory&&x.completeBindings&&w.length===1&&a.length===1&&d.length===1&&o.length===1&&
+    a[0].deploymentId===p.deploymentId&&a[0].versions.length===1&&a[0].versions[0].versionId===p.versionId&&a[0].versions[0].trafficPercent===100,'production identity or traffic changed');
+   const bindings=a[0].versions[0].bindings;
+   const db=bindings.filter(v=>v.name==='DB'&&v.type==='d1'),events=bindings.filter(v=>v.name==='ROOM_EVENTS'&&v.type==='durable_object_namespace');
+   check(bindings.length===4&&db.length===1&&(db[0].databaseId??db[0].id)===p.d1Id&&events.length===1&&
+    (events[0].namespaceId??events[0].id)===p.doId&&bindings.some(v=>v.name==='ASSETS'&&v.type==='assets')&&
+    bindings.some(v=>v.name==='SA_ARENA_MODEL'&&v.type==='plain_text'),'production active bindings differ');
+   return {accountId:p.accountId,workerId:w[0].id,d1Id:d[0].uuid,doId:o[0].id,versionId:a[0].versions[0].versionId,deploymentId:a[0].deploymentId};
+  };
+  const first=await read();
+  // This is the pre-existing scoped history read procedure, not a supplied
+  // success flag. Its exact scope and canonical serialization must be admitted.
+  // Never send production row contents into an artifact or log.
+  const observed=await readHistoryDigest({accountId:first.accountId,databaseId:first.d1Id,transaction:t.id},c);
+  check(observed?.databaseId===first.d1Id&&observed.readOnly===true&&digest.test(observed.digest??'')&&
+   observed.digest===p.historyDigest,'production historical scope not independently reproduced');
+  const after=await read();
+  check(JSON.stringify(first)===JSON.stringify(after)&&!c.signal.aborted&&clock()<c.deadlineMs,'production baseline changed during history observation');
+  return {...after,historyDigest:observed.digest};
+ };
 }

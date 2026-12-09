@@ -195,12 +195,14 @@ export async function collectScopedTelemetry({transaction:t,graphql,readDeployme
  const queryStartedAt=clock();
  check(queryStartedAt>=cutoff+p.minLagMs&&queryStartedAt+p.maxReadMs<p.collectionDeadlineMs,'insufficient time for bounded analytics read');
  const queryWindow=(s,e,signal,deadlineMs)=>graphql({query,variables:{a:t.production.accountId,w:t.intent.workerName,d:t.d1Id,n:t.doId,s:new Date(s).toISOString(),e:new Date(e).toISOString()}},{signal,deadlineMs});
- const [windowRaw,totalRaw]=await boundedRead((signal,deadlineMs)=>Promise.all([
-  queryWindow(t.exposureStartsAt,t.ingressClosedAt,signal,deadlineMs),
-  // The claim is persisted before any allocation or migration. Query all
-  // three exact resource identities from that boundary, while they still exist.
-  queryWindow(t.startedAt,cutoff,signal,deadlineMs)
- ]),p.maxReadMs);
+ const [windowRaw,totalRaw]=await boundedRead(async(signal,deadlineMs)=>{
+  // Two parallel calls contend for the same durable Docs CAS. Serialize
+  // within the existing shared collection deadline; do not extend the reserve.
+  const first=await queryWindow(t.exposureStartsAt,t.ingressClosedAt,signal,deadlineMs);
+  check(!signal.aborted&&clock()<deadlineMs,'analytics collection deadline exceeded');
+  const second=await queryWindow(t.startedAt,cutoff,signal,deadlineMs);
+  return [first,second];
+ },p.maxReadMs);
  const w=slice(windowRaw),a=slice(totalRaw),window=w.values,total=a.values,receiptAt=clock();
  const result={provider:'cloudflare_graphql',transaction:t.id,namespaceId:t.doId,versionId:t.managedVersion,
   versionAttribution:'deployment_interval_join_not_namespace_version_meter',

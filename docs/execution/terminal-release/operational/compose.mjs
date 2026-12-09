@@ -1,6 +1,6 @@
 import {bindHostedBrowserReceipt,collectScopedTelemetry,bindScopedGraphql} from './observations.mjs';
 import {cleanupExact} from './exact-cleanup.mjs';
-import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets,bindStagingProviderOperations} from './provider-readback.mjs';
+import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets,bindStagingProviderOperations,bindProductionBaseline} from './provider-readback.mjs';
 import {executeStagingLifecycle,regressionNames,release,inspectAuthorization} from './lifecycle.mjs';
 import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
 import {createPrivatePackageReader} from './package-reader.mjs';
@@ -75,6 +75,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  }
  if(operationControl?.allocation){const a=operationControl.allocation;port={...port,stageWorker:a.stageWorker,stageDatabase:a.stageDatabase,observe:a.observe};}
  if(operationControl?.cleanup)port={...port,...operationControl.cleanup};
+ if(operationControl?.preflight)port={...port,...operationControl.preflight};
  if(operationControl?.handoff){const h=operationControl.handoff;port={...port,prepareRunner:h.prepareRunner,activateOnce:h.activateOnce,getBrowserArtifact:h.getBrowserArtifact};}
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
  const portBeforePreflight=port.verifyPreflight;
@@ -182,7 +183,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
 
 // Both records use the same private native document and revision guard. No
 // live journal is created here; its immutable admitted plan must already exist.
-export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,githubTransport,readProductionBaseline,clock=Date.now}){
+export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,githubTransport,readProductionBaseline,protectedRuntime,clock=Date.now}){
  const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
  const registry=makePrivateRegistry(binding);
  const transaction=await registry.read(id);
@@ -212,6 +213,8 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
   return stagingProvider.observeBoundRuntime(t,context);
  }};
  const cleanup=typeof fetcher==='function'?bindCloudflareCleanup({request:cloudflareRequest,fetcher,clock}):null;
+ const preflightPorts=protectedRuntime?bindProtectedPreflight({request:cloudflareRequest,protectedRuntime,clock}):null;
+ if(preflightPorts)readProductionBaseline=preflightPorts.readProductionBaseline;
  let preflight;
  const recordPreflight=(t,proof)=>{check(t.id===id,'preflight scope differs');preflight=structuredClone(proof)};
  const handoff=githubTransport?bindLiveHandoff({...githubTransport,clock,observeStage:async(t,c)=>stagingProvider.observeActivation(t,c,await readProductionBaseline(t,c),preflight),openIngress:stagingProvider.openActivation,closeIngress:stagingProvider.closeActivation,verifyIngress:stagingProvider.verifyActivation}):null;
@@ -238,13 +241,13 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
   check(!context.signal?.aborted&&fresh.revision!=null&&hash(content(fresh))===hash(content(t)),'private lifecycle changed during journal reservation');
   return fresh;
  };
- return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction,stagingProvider,allocation,cleanup,handoff,recordPreflight}};
+ return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction,stagingProvider,allocation,cleanup,preflight:preflightPorts,handoff,recordPreflight}};
 }
 export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution,providerTransport,githubTransport},id){
  if(privateExecution){
   check(!registry&&!operationControl,'ambiguous private execution binding');
   // Validate the full existing port set before touching the private lease.
-  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic','rollbackProbe','forwardProbe','readStaging','readDeploymentIntervals','disableIngress','graphql','stageWorker','stageDatabase','observe','readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1',...(githubTransport?['prepareRunner','activateOnce','getBrowserArtifact']:[])].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic','rollbackProbe','forwardProbe','readStaging','readDeploymentIntervals','disableIngress','graphql','stageWorker','stageDatabase','observe','readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1',...(privateExecution.protectedRuntime?['verifyPreflight','readProductionBaseline']:[]),...(githubTransport?['prepareRunner','activateOnce','getBrowserArtifact']:[])].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
   return (async()=>{
    const packageReader=packages??createReviewedPackageReader(readArchive);
    const packageCache=makePreflightPackageCache(packageReader);
@@ -267,4 +270,31 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
 // Read-only companion, explicitly downstream from a separately admitted release.
 export function observeAdmittedProduction({expected,port,fetcher,source,fingerprint}){
  return readProductionParity({expected,readProvider:x=>port.readProduction(x),fetcher,source,fingerprint});
+}
+
+// Preparation-only host binding. All readiness observations must be obtained
+// from the actual protected runtime. This cannot grant the transaction.
+export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}){
+ const {readHistoryDigest,observeRunner,observeRecovery,observeAdmission}=protectedRuntime??{};
+ check([request,readHistoryDigest,observeRunner,observeRecovery,observeAdmission].every(f=>typeof f==='function'),'protected runtime observations unavailable');
+ const readProductionBaseline=bindProductionBaseline({request,readHistoryDigest,clock});
+ async function verifyPreflight(t,managed,rollback,c){
+  inspectAuthorization(t,clock());inspectOperationalPlan(t,t.budget.operationalPlan,clock());
+  check(typeof c?.account==='function'&&c.signal instanceof AbortSignal&&!c.signal.aborted&&
+   managed?.packageSha256===release.managedZip&&rollback?.packageSha256===release.rollbackZip&&
+   managed.source===release.appSource&&rollback.source===release.appSource,'private archive pair or reservation differs');
+  const baseline=await readProductionBaseline(t,c);
+  check(hash(baseline)===hash(t.production),'production baseline differs');
+  const r=await observeRunner(t,c),recovery=await observeRecovery(t,c),admission=await observeAdmission(t,c);
+  const w=t.plannedWorkflow;
+  check(r?.repositoryId===w.repositoryId&&r.workflowId===w.workflowId&&r.reviewedHead===w.reviewedHead&&r.workflowPath===w.workflowPath&&
+   r.ref===w.ref&&r.active===true&&r.unarmed===true,'existing live browser runner unavailable');
+  check(recovery?.transaction===t.id&&recovery.controllerSha===w.reviewedHead&&recovery.independent===true&&recovery.ready===true&&
+   recovery.deadlineMs===t.cleanupDeadline&&recovery.journalBound===true&&recovery.terminationVerified===true,'independent recovery admission missing');
+  check(admission?.transaction===t.id&&admission.controllerSha===w.reviewedHead&&admission.planHash===hash(t.budget.operationalPlan)&&
+   admission.resourceAdmitted===true&&admission.telemetryAdmitted===true&&admission.additionalEur===0&&admission.cleanupReserveVerified===true&&
+   admission.transportsExecutable===true&&!c.signal.aborted&&clock()<c.deadlineMs,'resource, telemetry or transport admission unavailable');
+  return {mode:'PROVIDER',admitted:true,archivePairVerified:true,baselineVerified:true,cleanupReady:true,runnerAvailable:true,adaptersExecutable:true};
+ }
+ return Object.freeze({verifyPreflight,readProductionBaseline});
 }

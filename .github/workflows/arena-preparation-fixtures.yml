@@ -52,3 +52,45 @@ jobs:
           done
           echo "No exact-run fixture grant; no target contacted"
           exit 1
+
+  transport:
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1' && github.ref == 'refs/heads/candidate/device-first-20261209' && github.event.head_commit.message == 'Qualify split HTTP and D1 transport without staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prepare read-only HTTP and synthetic literal request
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/arena-transport-proof"
+          timeout -k 5s 270s node docs/execution/terminal-release/operational/transport-qualification.mjs "$RUNNER_TEMP/arena-transport-proof" > "$RUNNER_TEMP/arena-transport-proof/private.log" 2>&1 < /dev/null &
+          for i in {1..20}; do
+            if test -s "$RUNNER_TEMP/arena-transport-proof/request.json"; then exit 0; fi
+            sleep 1
+          done
+          echo "No read-only HTTP transport request"
+          exit 1
+      - name: Publish only synthetic nonce and exact run identity
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-transport-proof-${{ github.run_id }}-attempt-1
+          path: ${{ runner.temp }}/arena-transport-proof/request.json
+          retention-days: 1
+          if-no-files-found: error
+      - name: Verify signed direct connector response and final HTTP
+        run: |
+          set -euo pipefail
+          for i in {1..60}; do
+            if test -s "$RUNNER_TEMP/arena-transport-proof/outcome.json"; then
+              cat "$RUNNER_TEMP/arena-transport-proof/outcome.json"
+              exit 0
+            fi
+            sleep 4
+          done
+          echo "No verified connector response"
+          exit 1

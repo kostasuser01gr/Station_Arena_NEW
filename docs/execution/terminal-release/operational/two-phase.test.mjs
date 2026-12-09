@@ -52,9 +52,11 @@ test('production bindings or open ingress cannot obtain a grant',async()=>{
  assert.equal(x.state().state,'AUTHORIZED');
 });
 test('no change to existing live admission when no independent control is configured',async()=>assert.rejects(admit({}),/unconfigured/));
-test('capability preflight does not require metrics from future namespace; final does',()=>{
- const cap={provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:true};
- assert.equal(assessCapability(cap).pass,true);assert.equal(assessCapability({...cap,quotaHeadroomVerified:false}).pass,false);
+test('preflight accepts a bounded collection plan while final acceptance requires observed metrics',()=>{
+ const cap={provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:false,boundedCollectionPlan:true,quotaHeadroomVerified:true};
+ assert.equal(assessCapability(cap).pass,true);
+ assert.deepEqual(assessCapability({...cap,boundedCollectionPlan:false}).missing,['COLLECTION_PROCEDURE']);
+ assert.deepEqual(assessCapability({...cap,quotaHeadroomVerified:false}).missing,['BOUNDED_QUOTA']);
  assert.equal(assessTransactionTelemetry(null,null).pass,false);
 });
 test('actual telemetry has independently observed values and correct close-to-cleanup order',()=>{

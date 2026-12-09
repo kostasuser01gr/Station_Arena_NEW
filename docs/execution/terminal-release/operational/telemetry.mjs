@@ -11,7 +11,9 @@ export function assessCapability(e){
  const missing=[];
  if(e?.provider!=='cloudflare_graphql'||e.namespaceFilterVerified!==true||e.authenticationVerified!==true)missing.push('ANALYTICS_SCOPE');
  if(e?.requestDataset!=='durableObjectsInvocationsAdaptiveGroups'||e?.durationDataset!=='durableObjectsPeriodicGroups'||e?.durationUnit!=='GB*s')missing.push('DATASETS_OR_UNITS');
- if(e?.samplingQualified!==true||e?.delayQualified!==true||e?.boundedCollectionPlan!==true)missing.push('COLLECTION_PROCEDURE');
+ // Historical samples establish read capability. The collection plan limits
+ // how long the live run can wait, while final acceptance validates its receipt.
+ if(e?.samplingQualified!==true||e?.boundedCollectionPlan!==true)missing.push('COLLECTION_PROCEDURE');
  if(e?.quotaHeadroomVerified!==true)missing.push('BOUNDED_QUOTA');
  return {pass:missing.length===0,missing,actualTransactionMeasurements:'NOT_REQUIRED_AT_CAPABILITY_PHASE'};
 }

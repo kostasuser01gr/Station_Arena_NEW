@@ -94,3 +94,23 @@ jobs:
           done
           echo "No verified connector response"
           exit 1
+
+  readback-regression:
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.ref == 'refs/heads/candidate/device-first-20261209' && github.event.head_commit.message == 'Test exact-target provider readback optimization'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify changed operational readbacks only
+        run: |
+          set -euo pipefail
+          test ! -f .arena-live/start.json
+          test ! -f .arena-live/receipt.json
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          node --test docs/execution/terminal-release/operational/{provider-inventory,provider-readback,successor-probes}.test.mjs
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3

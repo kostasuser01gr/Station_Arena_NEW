@@ -99,8 +99,8 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
   ticket=await durable(p,signal=>journal.reserveCall({...op,signal}));
   check(ticket?.transaction===id&&ticket.operationId===op.operationId&&ticket.persisted===true&&resources.every(k=>Number.isSafeInteger(ticket.unitCaps?.[k])&&ticket.unitCaps[k]>=0),'durable call reservation not verified');
  };
- const context=signal=>Object.freeze({signal,deadlineMs:ends[p],operationId:op.operationId,account:(kind,n=1)=>{check(!signal.aborted,'operation context closed');if(ticket){check(resources.includes(kind)&&integer(n)&&(spent[kind]??0)+n<=ticket.unitCaps[kind],'reserved per-call unit budget exhausted: '+kind);spent[kind]=(spent[kind]??0)+n;}return account(p,kind,n)}});
-  if(!mutation){await reserveCall();return bounded(p,spec.timeoutMs,signal=>port[name](t,...args,context(signal)));}
+ const context=(signal,timeoutMs)=>Object.freeze({signal,deadlineMs:Math.min(ends[p],clock()+timeoutMs),operationId:op.operationId,account:(kind,n=1)=>{check(!signal.aborted,'operation context closed');if(ticket){check(resources.includes(kind)&&integer(n)&&(spent[kind]??0)+n<=ticket.unitCaps[kind],'reserved per-call unit budget exhausted: '+kind);spent[kind]=(spent[kind]??0)+n;}return account(p,kind,n)}});
+  if(!mutation){await reserveCall();return bounded(p,spec.timeoutMs,signal=>port[name](t,...args,context(signal,spec.timeoutMs)));}
   check(!seen.has(op.operationId)&&!mutationBusy&&activeMutations.size===0,'duplicate or concurrent mutation denied');
   mutationBusy=true;seen.add(op.operationId);
   let reserved=false,invoked=false;
@@ -120,9 +120,9 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
    reserved=true;activeMutations.add(op.operationId);
    const result=await bounded(p,spec.timeoutMs,signal=>{
     invoked=true;
-    return Promise.resolve().then(()=>port[name](t,...args,context(signal))).finally(()=>activeMutations.delete(op.operationId));
+    return Promise.resolve().then(()=>port[name](t,...args,context(signal,spec.timeoutMs))).finally(()=>activeMutations.delete(op.operationId));
    });
-   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{...context(signal),transaction:t}));
+   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{...context(signal,plan.journalTimeoutMs),transaction:t}));
    check(proof?.operationId===op.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&proof.outcome==='APPLIED','mutation independently unverified');
    const finished=await durable(p,signal=>journal.finish({...op,state:'VERIFIED',outcome:'APPLIED',signal}));
    check(receipt(op,'VERIFIED',finished),'mutation verification not durable');

@@ -2,7 +2,7 @@ name: Exact resource successor bundled runtime probes (offline only)
 on:
   push:
     branches: ['candidate/resource-efficient-use-20261208', 'candidate/bounded-operations-20261208']
-    paths: ['.github/workflows/arena-resource-successor-offline.yml']
+    paths: ['.github/workflows/arena-resource-successor-offline.yml', 'docs/execution/terminal-release/operational/successor-probes.mjs', 'docs/execution/terminal-release/operational/successor-probes.test.mjs', 'docs/execution/terminal-release/operational/provider-readback.mjs']
 permissions:
   contents: read
 jobs:
@@ -70,4 +70,4 @@ jobs:
           grep -Fx "# pass $expected_pass" "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# fail 0' "$RUNNER_TEMP/arena-successor-results.txt"
           grep -Fx '# skipped 0' "$RUNNER_TEMP/arena-successor-results.txt"
-          echo "Exact managed and rollback modules; isolated Miniflare only; no provider writes or artifact storage."
+          echo "Exact managed and rollback modules; metered direct provider adapter with simulated REST envelopes and real isolated Miniflare; no provider writes or artifact storage."

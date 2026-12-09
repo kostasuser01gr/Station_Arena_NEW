@@ -21,6 +21,18 @@ const first=(db,sql,...params)=>query(db,sql,...params).first();
 const all=async(db,sql,...params)=>(await query(db,sql,...params).all()).results;
 const run=(db,sql,...params)=>query(db,sql,...params).run();
 const now=()=>Date.now();
+// Shared authenticated mutation pressure guard. Never a daily usage quota.
+async function reserveAuthenticatedMutation(db,playerId){
+ const t=now(),windowMs=60000,burst=120;
+ const result=await run(db,`INSERT INTO authenticated_activity_burst(player_id,window_start,mutations) VALUES(?,?,1)
+  ON CONFLICT(player_id) DO UPDATE SET
+  window_start=CASE WHEN window_start<=?-? THEN excluded.window_start ELSE window_start END,
+  mutations=CASE WHEN window_start<=?-? THEN 1 ELSE mutations+1 END
+  WHERE window_start<=?-? OR mutations<?`,playerId,t,t,windowMs,t,windowMs,t,windowMs,burst);
+ if(!result.meta.changes)fail(429,'Temporarily busy; retry shortly','ACTIVITY_BURST_PRESSURE');
+}
+function httpErrorResponse(e){return json({error:e.message,...(e.code?{code:e.code}:{})},e.status,e.code==='ACTIVITY_BURST_PRESSURE'?{'Retry-After':'60'}:{})}
+
 const cookie=(r)=>r.headers.get('Cookie')?.match(/(?:^|;\s*)__Host-sa_new_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 const sessionCookie=(v,age)=>`__Host-sa_new_session=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
 function text(v,max=100){if(typeof v!=='string'||!v.trim()||v.length>max)fail(400,'Invalid input');return v.trim()}
@@ -248,13 +260,7 @@ export default {async fetch(r,env){try{
  // Limit abusive bursts, not a participant's total daily learning or play.
  // One bounded row per participant; no reset task and no daily lockout.
  if(r.method==='POST'&&path!=='/api/logout'){
-  const t=now(),windowMs=60000,burst=120;
-  const q=await run(db,`INSERT INTO authenticated_activity_burst(player_id,window_start,mutations) VALUES(?,?,1)
-   ON CONFLICT(player_id) DO UPDATE SET
-   window_start=CASE WHEN window_start<=?-? THEN excluded.window_start ELSE window_start END,
-   mutations=CASE WHEN window_start<=?-? THEN 1 ELSE mutations+1 END
-   WHERE window_start<=?-? OR mutations<?`,p.id,t,t,windowMs,t,windowMs,t,windowMs,burst);
-  if(!q.meta.changes)return json({error:'Temporarily busy; retry shortly',code:'ACTIVITY_BURST_PRESSURE'},429,{'Retry-After':'60'});
+  await reserveAuthenticatedMutation(db,p.id);
  }
 
  if(path==='/api/recovery/issue'&&r.method==='POST'){
@@ -349,7 +355,7 @@ ORDER BY a.created DESC,a.id DESC`,p.id);const enabled=await all(db,`SELECT q.id
  }
  }
  fail(404,'Not found');
- }catch(e){if(e instanceof HttpError)return json({error:e.message,...(e.code?{code:e.code}:{})},e.status);return json({error:'Service temporarily unavailable'},503)}}};
+ }catch(e){if(e instanceof HttpError)return httpErrorResponse(e);return json({error:'Service temporarily unavailable'},503)}}};
 
 // Internal helpers used only by the authenticated room event gateway.
-export {auth,verifyDatabase,snapshot,advanceRoom,body,cookie,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation};
+export {reserveAuthenticatedMutation,httpErrorResponse,auth,verifyDatabase,snapshot,advanceRoom,body,cookie,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation};

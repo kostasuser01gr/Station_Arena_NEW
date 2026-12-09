@@ -1,15 +1,13 @@
 import { ROOM_IDLE_MS } from './room-lifecycle.mjs';
 // Authoritative private workspace routes; never return raw answers or credentials.
-import {verifyDatabase,auth,body,cookie,hash,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation,viableExamSql} from './index.mjs';
+import {reserveAuthenticatedMutation,httpErrorResponse,verifyDatabase,auth,body,cookie,hash,json,HttpError,publicQuestion,pick,pickMistake,pickSpaced,enforcePracticeIsolation,viableExamSql} from './index.mjs';
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 const first=(db,sql,...args)=>q(db,sql,...args).first();
 const all=async(db,sql,...args)=>(await q(db,sql,...args).all()).results;
 const fail=(s,m)=>{throw new HttpError(s,m)};
 export const isOperationId=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(x);
 export async function reserveMutation(db,id){
- const day=new Date().toISOString().slice(0,10);
- const r=await q(db,'INSERT INTO daily_budget VALUES(?,?,1) ON CONFLICT(player_id,day) DO UPDATE SET mutations=mutations+1 WHERE mutations<250',id,day).run();
- if(!r.meta.changes)fail(429,'Daily activity limit reached');
+ return reserveAuthenticatedMutation(db,id);
 }
 export async function readPreferences(db,id){
  const p=await first(db,'SELECT locale,theme,daily_goal,avatar,share_contributions,revision,updated_at FROM v8_preferences WHERE player_id=?',id);
@@ -97,5 +95,5 @@ export async function v8Personal(request,env){
       ((a.ordinal IS NULL OR a.ordinal=1 AND a.state='playing') AND r.status<>'finished' AND MAX(r.created,r.deadline)>?))
     ORDER BY r.created DESC,r.id DESC LIMIT 1`:"SELECT r.id,r.status,r.deadline FROM rooms r JOIN members m ON r.id=m.room_id WHERE m.player_id=? AND r.status<>'finished' AND MAX(r.created,r.deadline)>? ORDER BY r.created DESC,r.id DESC LIMIT 1",p.id,t-ROOM_IDLE_MS)]);
   return json({practice:exam?null:practiceDto(practice),exam,room,observedAt:t});
- }catch(e){if(e instanceof HttpError)return json({error:e.message,...(e.code?{code:e.code}:{})},e.status);return json({error:'Service temporarily unavailable'},503)}
+ }catch(e){if(e instanceof HttpError)return httpErrorResponse(e);return json({error:'Service temporarily unavailable'},503)}
 }

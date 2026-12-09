@@ -1,6 +1,6 @@
 // Registry-gated collaboration. Real/test scope derives only from verified provenance.
 // No cross-profile history, scores, credentials, answers, or individual performance leaderboard.
-import {verifyDatabase,auth,body,cookie,hash,json,HttpError} from './index.mjs';
+import {httpErrorResponse,verifyDatabase,auth,body,cookie,hash,json,HttpError} from './index.mjs';
 import {isOperationId,reserveMutation} from './v8-personal.mjs';
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 const first=(db,sql,...args)=>q(db,sql,...args).first();
@@ -101,5 +101,5 @@ export async function v8Team(request,env,marker=null){
   if(m.marker&&!await first(db,'SELECT 1 FROM v8_team_items i WHERE i.id=? AND i.audience=?'+boundary('i.creator_id',m),match[1],m.scope))fail(404,'Team item unavailable');
   const b=await body(request);
   return await participation(db,p,m,match[1],b);
- }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}
+ }catch(e){if(e instanceof HttpError)return httpErrorResponse(e);return json({error:'Service temporarily unavailable'},503)}
 }

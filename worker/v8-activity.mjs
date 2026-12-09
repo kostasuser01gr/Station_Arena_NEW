@@ -1,6 +1,6 @@
 import { ROOM_IDLE_MS } from './room-lifecycle.mjs';
 // Read-only unified historical lifecycle and one idempotent personal challenge mutation.
-import {verifyDatabase,auth,body,cookie,hash,json,HttpError} from './index.mjs';
+import {httpErrorResponse,verifyDatabase,auth,body,cookie,hash,json,HttpError} from './index.mjs';
 import {isOperationId,reserveMutation} from './v8-personal.mjs';
 const q=(db,sql,...args)=>db.prepare(sql).bind(...args);
 const first=(db,sql,...args)=>q(db,sql,...args).first();
@@ -68,5 +68,5 @@ export async function v8Activity(request,env){
   if(request.method==='POST'&&request.headers.get('Origin')!==url.origin)fail(403,'Origin rejected');
   if(!cookie(request))fail(401,'Sign in required');const db=env.DB;await verifyDatabase(db);const p=await auth(request,db);
   return recovery?await recoverArena(db,p,url):path.endsWith('/start')?await start(db,p,await body(request)):await archive(db,p,url,managed);
- }catch(e){if(e instanceof HttpError)return json({error:e.message},e.status);return json({error:'Service temporarily unavailable'},503)}
+ }catch(e){if(e instanceof HttpError)return httpErrorResponse(e);return json({error:'Service temporarily unavailable'},503)}
 }

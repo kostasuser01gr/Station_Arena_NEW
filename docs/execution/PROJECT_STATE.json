@@ -560,7 +560,7 @@
   "original_record_scope": "All pre-existing top-level records are historical V6 snapshots unless explicitly named otherwise. Current release status is exclusively current_incident_reconciliation; historical NO_GO/status fields are not current.",
   "constitutional_candidate": {
     "record": "docs/execution/CONSTITUTION_CANDIDATE.json",
-    "ref": "candidate/resource-efficient-use-20261208",
+    "ref": "candidate/device-first-20261209",
     "release_admission": "NO_GO",
     "historical_records_are_not_current_admission": true
   },

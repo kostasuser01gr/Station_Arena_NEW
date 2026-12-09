@@ -119,3 +119,28 @@ test('withdrawal between selection and write cannot create practice receipts, at
   assert.equal(count('exam_items'),5);
  }finally{sqlite.close()}
 });
+
+test('V8 private mutations share a short burst window, never a daily learning lockout',async()=>{
+ const {sqlite,ids,call}=await setup();try{
+  const a=await call('login',{name:'Demo One'});assert.equal(a.status,200);
+  const day=new Date().toISOString().slice(0,10);
+  sqlite.prepare('INSERT INTO daily_budget VALUES(?,?,250) ON CONFLICT(player_id,day) DO UPDATE SET mutations=250').run(ids[0],day);
+  const b={operationId:crypto.randomUUID(),expectedRevision:0,locale:'en',theme:'dark',dailyGoal:12,avatar:'blue',shareContributions:false};
+  const pref=await call('v8/preferences',b,a.cookie);assert.equal(pref.status,200);
+  const start=await call('practice/new',{operationId:crypto.randomUUID()},a.cookie);assert.equal(start.status,200);
+  assert.equal(sqlite.prepare('SELECT mutations FROM daily_budget WHERE player_id=? AND day=?').get(ids[0],day).mutations,250);
+  const row=sqlite.prepare('SELECT mutations FROM authenticated_activity_burst WHERE player_id=?').get(ids[0]);
+  assert.equal(row.mutations,2);
+  const replay=await call('v8/preferences',b,a.cookie);assert.equal(replay.status,200);assert.equal(replay.data.replayed,true);
+  assert.equal(sqlite.prepare('SELECT mutations FROM authenticated_activity_burst WHERE player_id=?').get(ids[0]).mutations,2);
+  sqlite.prepare('UPDATE authenticated_activity_burst SET window_start=?,mutations=119 WHERE player_id=?').run(Date.now(),ids[0]);
+  const next={...b,operationId:crypto.randomUUID(),expectedRevision:1};
+  assert.equal((await call('v8/preferences',next,a.cookie)).status,200);
+  const denied=await call('v8/preferences',{...next,operationId:crypto.randomUUID(),expectedRevision:2},a.cookie);
+  assert.equal(denied.status,429);assert.equal(denied.data.code,'ACTIVITY_BURST_PRESSURE');assert.equal(denied.headers.get('Retry-After'),'60');
+  assert.equal((await call('v8/history',undefined,a.cookie)).status,200);
+  sqlite.prepare('UPDATE authenticated_activity_burst SET window_start=0 WHERE player_id=?').run(ids[0]);
+  assert.equal((await call('v8/preferences',{...next,operationId:crypto.randomUUID(),expectedRevision:2},a.cookie)).status,200);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM authenticated_activity_burst WHERE player_id=?').get(ids[0]).n,1);
+ }finally{sqlite.close()}
+});

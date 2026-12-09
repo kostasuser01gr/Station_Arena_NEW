@@ -63,6 +63,9 @@ test('same successor port drives all eight assertions through the pinned V2 bund
   const context={deadlineMs:now+285000,account:(k,n=1)=>{if(k==='cloudflareApi')charges+=n;else if(k==='d1Operations')d1Charges+=n;else if(k==='workerHttp')workerCharges+=n;else assert.fail(k);}};
   const request=async q=>{
    requests++;assert.ok(requests<=charges,'unaccounted Cloudflare API call');
+   if(q.path==='/zones')return {success:true,result:[],result_info:{page:1,per_page:50,count:0,total_count:0}};
+   if(q.path.endsWith('/workers/workers/'+live.workerId))return {success:true,result:{...iw,references:{domains:[]}}};
+   if(q.path.endsWith('/d1/database/'+live.d1Id))return {success:true,result:inventory.d1[1]};
    if(q.path.endsWith('/subdomain')){
     if(q.method==='POST'){assert.deepEqual(q.body,{enabled:q.body.enabled,previews_enabled:false});host=q.body.enabled;iw.subdomain.enabled=host;ingressChanges++;}
     return {success:true,result:{enabled:host,previews_enabled:false}};

@@ -153,11 +153,14 @@ test('exact private bundle multipart and primary SQL receipts traverse direct st
   if(q.path.includes('/versions/'))return {success:true,result:{id:version,annotations:{'workers/tag':'sa-v2-123abc-'+kind},resources:{bindings}}};
   if(q.path.endsWith('/query')){
    assert.ok(q.path.includes(t.d1Id));assert.ok(!q.path.includes(production.d1Id));
-   let results=[],changes=0;
-   if(q.body.sql.startsWith('SELECT frozen'))results=[{frozen,epoch}];
-   else if(q.body.sql.startsWith('UPDATE arena_write_fence')){mutations++;frozen=epoch===0?1:0;epoch++;results=[{epoch}];changes=1;}
-   else assert.match(q.body.sql,/^SELECT \* FROM [a-z_]+ LIMIT 1001$/);
-   return {success:true,result:[{success:true,results,meta:{served_by_primary:!failPrimary,rows_read:1,rows_written:changes,changes}}]};
+   const batch=q.body.batch??[q.body];
+   return {success:true,result:batch.map(x=>{
+    let results=[],changes=0;
+    if(x.sql.startsWith('SELECT frozen'))results=[{frozen,epoch}];
+    else if(x.sql.startsWith('UPDATE arena_write_fence')){mutations++;frozen=epoch===0?1:0;epoch++;results=[{epoch}];changes=1;}
+    else assert.match(x.sql,/^SELECT \* FROM [a-z_]+ LIMIT 1001$/);
+    return {success:true,results,meta:{served_by_primary:!failPrimary,rows_read:1,rows_written:changes,changes}};
+   })};
   }
   if(q.path.endsWith('/scripts/'+wn)){assert.equal(q.method,'GET');const bytes=readPkg('managed','bundle/index.js').toString('utf8');return '--fixture-boundary\r\nContent-Disposition: form-data; name="index.js"\r\n\r\n'+bytes+'\r\n--fixture-boundary--\r\n';}
   const k=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=inventory[k];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}};

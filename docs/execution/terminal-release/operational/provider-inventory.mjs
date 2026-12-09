@@ -290,3 +290,44 @@ export function bindCloudflareCleanup({request,fetcher,clock=Date.now}){
  }
  return Object.freeze({readCleanupInventory,probeIngress,disableExactIngress,deleteExactWorker,deleteExactD1});
 }
+
+
+// A probe series already has a freshly observed complete isolated baseline.
+// Re-read mutable exact identities, ingress and current deployment for each
+// operation; reuse only the version's immutable binding evidence. Full
+// inventories still bracket each series and remain mandatory for cleanup.
+export async function readPinnedProbeTarget({transaction:t,baseline:b,request,operationContext:c,clock=Date.now}){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const hex=/^[a-f0-9]{32}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+ const p=t?.production,n=t?.intent;
+ check(t?.mode==='PROVIDER'&&t.owner==='CHATGPT'&&t.attempts===1&&/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/.test(t.id??'')&&
+  hex.test(p?.accountId??'')&&hex.test(t.workerId??'')&&uuid.test(t.d1Id??'')&&hex.test(t.doId??'')&&
+  t.workerId!==p.workerId&&t.d1Id!==p.d1Id&&t.doId!==p.doId&&
+  /^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&n.d1Name==='station-arena-synthetic-'+n.workerName.split('-').at(-1)&&
+  n.origin==='https://'+n.workerName+'.kostasfoskolakis19.workers.dev'&&n.transactionTag===t.id.toLowerCase()&&
+  b?.transaction===t.id&&b.phase===t.phase&&b.workerId===t.workerId&&b.d1Id===t.d1Id&&b.doId===t.doId&&
+  b.accountId===p.accountId&&uuid.test(b.versionId??'')&&uuid.test(b.deploymentId??'')&&Number.isSafeInteger(t.startedAt)&&
+  Number.isSafeInteger(c?.deadlineMs)&&clock()<Math.min(c.deadlineMs,t.authorizedUntil,t.cleanupDeadline,t.exposureEndsAt)&&
+  typeof c.account==='function'&&!c.signal?.aborted&&typeof request==='function','pinned probe identity or deadline differs');
+ const get=async path=>{
+  check(!c.signal?.aborted&&clock()<Math.min(c.deadlineMs,t.authorizedUntil,t.cleanupDeadline,t.exposureEndsAt),'pinned probe expired');
+  c.account('cloudflareApi');
+  const r=await request({method:'GET',path:'/accounts/'+p.accountId+path},c);
+  check(r?.success===true&&r.result,'targeted provider read unavailable');return r.result;
+ };
+ // Do not cache these mutable observations or use a name as the D1 target.
+ const w=await get('/workers/workers/'+t.workerId);
+ check(w.id===t.workerId&&w.name===n.workerName&&w.tags?.includes(n.transactionTag)&&Date.parse(w.created_on)>=t.startedAt&&
+  w.subdomain?.enabled===true&&w.subdomain?.previews_enabled===false&&Array.isArray(w.references?.domains)&&w.references.domains.length===0,
+  'targeted Worker ownership or ingress changed');
+ const d=await get('/d1/database/'+t.d1Id);
+ check(d.uuid===t.d1Id&&d.name===n.d1Name&&Date.parse(d.created_at)>=t.startedAt,'targeted D1 identity changed');
+ const script='/workers/scripts/'+n.workerName;
+ const ingress=await get(script+'/subdomain');
+ check(ingress.enabled===true&&ingress.previews_enabled===false,'targeted ingress changed');
+ const active=await get(script+'/deployments'),z=active.deployments?.[0];
+ check(z?.id===b.deploymentId&&z.versions?.length===1&&z.versions[0].version_id===b.versionId&&z.versions[0].percentage===100,
+  'targeted active deployment changed');
+ check(!c.signal?.aborted&&clock()<Math.min(c.deadlineMs,t.authorizedUntil,t.cleanupDeadline,t.exposureEndsAt),'pinned probe expired');
+ return {versionId:b.versionId,deploymentId:b.deploymentId,doId:b.doId};
+}

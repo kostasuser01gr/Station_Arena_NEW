@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {frozenV2,serializeV2StagingUpload,verifyUploadScope} from './staging-upload.mjs';
 import {productionSmoke} from '../../../../scripts/production-smoke.mjs';
-import {readCloudflareInventory} from './provider-inventory.mjs';
+import {readCloudflareInventory,readWorkerRoutes,readPinnedProbeTarget} from './provider-inventory.mjs';
 import {migrationStatements} from '../../../../integration/v7-migrations.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
@@ -238,8 +238,9 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
  };
  const history=async(t,c)=>{
   const all={};
-  for(const name of historyTables){
-   const r=await query(t,c,'SELECT * FROM '+name+' LIMIT 1001');
+  const rows=await queryBatch(t,c,historyTables.map(name=>({sql:'SELECT * FROM '+name+' LIMIT 1001'})));
+  for(const [i,name] of historyTables.entries()){
+   const r=rows[i];
    check(r.results.length<=1000,'bounded synthetic history snapshot incomplete');
    all[name]=r.results.map(canonicalRow).sort();
   }
@@ -366,10 +367,31 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   'SELECT COUNT(*) n FROM attempts WHERE id=?','SELECT question_id FROM exam_items WHERE exam_id=? AND position=2',
   'SELECT COUNT(*) n FROM exam_answers WHERE exam_id=?','SELECT id FROM exams WHERE id=?','PRAGMA foreign_key_check'
  ]);
+ // Full account/route observations bracket each probe series. The
+ // immutable version and binding proof is reusable only within that series.
+ const probeScopes=new Map();
+ async function probeBoundary(t,c,tag,version){
+  const a=await active(t,c,tag,version,{open:true,verifyModule:false});
+  const routes=await readWorkerRoutes({accountId:t.production.accountId,request,operationContext:c});
+  check(routes.every(r=>r.script!==t.intent.workerName),'unexpected staging zone route');
+  return a;
+ }
+ async function withProbeScope(t,c,tag,version,run){
+  check(!probeScopes.has(t.id),'concurrent probe series forbidden');
+  const first=await probeBoundary(t,c,tag,version);
+  probeScopes.set(t.id,{...first,transaction:t.id,phase:t.phase,accountId:t.production.accountId,workerId:t.workerId,d1Id:t.d1Id});
+  try{
+   const result=await run();
+   const last=await probeBoundary(t,c,tag,first.versionId);
+   check(last.deploymentId===first.deploymentId&&last.doId===first.doId,'probe series boundary changed');
+   return result;
+  }finally{probeScopes.delete(t.id);}
+ }
  const probes=typeof fetcher==='function'?bindSuccessorProbes({fetcher,clock,queryD1Metered:true,
   observe:async(t,c)=>{
    const tag=probeTag(t);check(tag,'unexpected probe phase');
-   const a=await active(t,c,tag,tag==='managed'?t.managedVersion:undefined,{open:true,verifyModule:false});
+   const b=probeScopes.get(t.id);check(b,'probe series boundary unavailable');
+   const a=await readPinnedProbeTarget({transaction:t,baseline:b,request,operationContext:c,clock});
    return {transaction:t.id,workerId:t.workerId,accountId:t.production.accountId,d1Id:t.d1Id,doId:a.doId,
     versionId:a.versionId,syntheticOnly:true,independentOwnerAndBindings:true,noOtherIngress:true,previewsEnabled:false,hostnameEnabled:true};
   },
@@ -377,6 +399,10 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
    check(t.phase==='BROWSER_VERIFIED'&&probeSql.has(sql)&&Array.isArray(params)&&params.length<=4,'unapproved successor D1 statement');
    const r=(await queryBatch(t,c,[{sql,params}],{write:/^(INSERT|UPDATE) /i.test(sql)}))[0];
    return {success:true,results:r.results};
+  },
+  queryD1Batch:async(t,statements,c)=>{
+   check(t.phase==='BROWSER_VERIFIED'&&Array.isArray(statements)&&statements.length===11&&statements.every(x=>probeSql.has(x.sql)&&/^(SELECT |PRAGMA foreign_key_check$)/.test(x.sql)&&Array.isArray(x.params)&&x.params.length<=4),'unapproved successor settlement batch');
+   return (await queryBatch(t,c,statements)).map(r=>({success:true,results:r.results}));
   }
  }):null;
  // All three deployment intervals are independently joined to exact
@@ -492,8 +518,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
  }
  async function runSuccessorScenarios(t,c){
   check(probes&&t.phase==='BROWSER_VERIFIED','successor provider probes unavailable');
-  await active(t,c,'managed',t.managedVersion,{open:true});
-  return probes.runSuccessorScenarios(t,c);
+  return withProbeScope(t,c,'managed',t.managedVersion,()=>probes.runSuccessorScenarios(t,c));
  }
  async function observeActivation(t,c,production,preflight){
   check(t.phase==='EXPOSURE_DECLARED'&&JSON.stringify(production)===JSON.stringify(t.production)&&preflight?.mode==='PROVIDER'&&
@@ -529,7 +554,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   try{
    await setProbeIngress(t,c,true);
    if(pairedAssets)assetProof=await verifyServedAssets(t,c,tag,restored.versionId);
-   result=await probes.fencedRuntimeProbe(t,restored.versionId,role,c);
+   result=await withProbeScope(t,c,tag,restored.versionId,()=>probes.fencedRuntimeProbe(t,restored.versionId,role,c));
    check(result?.readOnlyVerified===true&&result.versionId===restored.versionId,'fenced runtime result differs');
   }catch(e){primary=e;}
   try{await setProbeIngress(t,c,false);}catch(e){throw primary?new AggregateError([primary,e],'fenced probe and ingress closure failed'):e;}
@@ -558,8 +583,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
    }
   }else if(op.port==='runSuccessorScenarios'){
    check(probes,'successor settlement transport unavailable');
-   await active(t,c,'managed',t.managedVersion,{open:true});
-   await probes.verifySuccessorSettlement(t,result,c);
+   await withProbeScope(t,c,'managed',t.managedVersion,()=>probes.verifySuccessorSettlement(t,result,c));
   }else if(op.port==='rollbackProbe'||op.port==='forwardProbe'){
    const tag=op.port==='rollbackProbe'?'rollback':'forward',proof=probeReceipts.get(t.id+':'+tag);
    check(proof&&(!result||JSON.stringify(proof)===JSON.stringify(result))&&(!pairedAssets||proof.assetProof?.verifiedAssetCount===9&&proof.assetProof.versionId===proof.versionId),'completed fenced probe receipt unavailable');

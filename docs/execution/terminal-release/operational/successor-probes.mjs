@@ -6,7 +6,7 @@ const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const roomId=/^[0-9a-f]{24}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const cookie=/^__Host-[A-Za-z0-9_-]+=[a-f0-9]{64}$/;
-export function bindSuccessorProbes({fetcher,observe,queryD1,queryD1Metered=false,clock=Date.now}){
+export function bindSuccessorProbes({fetcher,observe,queryD1,queryD1Batch,queryD1Metered=false,clock=Date.now}){
  check([fetcher,observe,queryD1,clock].every(f=>typeof f==='function'),'live successor probe operations unavailable');
  const credentials=new Map();
  function guard(t){
@@ -149,20 +149,33 @@ export function bindSuccessorProbes({fetcher,observe,queryD1,queryD1Metered=fals
  const verifySuccessorSettlement=async(t,result,context)=>{
   guard(t);check(t.phase==='BROWSER_VERIFIED','wrong regression settlement phase');
   const d=credentials.get(t.id);check(d&&(!result||digest(result)===digest(d.result)),'completed regression evidence unavailable or changed');
-  const q=(sql,...params)=>query(t,context,sql,...params);
-  const bank=await q("SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id");
-  const history=await q('SELECT * FROM rooms WHERE id=?',d.code);
-  const legacy=await q('SELECT state FROM arena_matches WHERE id=?',d.code);
-  const round=await q('SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',d.match);
-  const answers=await q('SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1 AND player_id=?',d.match,d.profile);
-  const events=await q('SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',d.match,'arena-round:'+d.operation);
-  const scoring=await q('SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',d.match,'answer:1:'+d.profile);
-  const practice=await q('SELECT COUNT(*) n FROM attempts WHERE id=?',d.practiceId);
-  const exam=await q('SELECT COUNT(*) n FROM exam_answers WHERE exam_id=?',d.examId);
-  const replacement=await q('SELECT id FROM exams WHERE id=?',d.replacementExamId);
+  const statements=[
+   {sql:"SELECT id,enabled FROM questions WHERE id GLOB 'sa-v2-synth-[0-7]' AND source GLOB 'SYNTHETIC-*' ORDER BY id",params:[]},
+   {sql:'SELECT * FROM rooms WHERE id=?',params:[d.code]},
+   {sql:'SELECT state FROM arena_matches WHERE id=?',params:[d.code]},
+   {sql:'SELECT question_id FROM room_rounds WHERE room_id=? AND round=1',params:[d.match]},
+   {sql:'SELECT COUNT(*) n FROM attempts WHERE room_id=? AND round=1 AND player_id=?',params:[d.match,d.profile]},
+   {sql:'SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',params:[d.match,'arena-round:'+d.operation]},
+   {sql:'SELECT COUNT(*) n FROM room_events WHERE room_id=? AND operation=?',params:[d.match,'answer:1:'+d.profile]},
+   {sql:'SELECT COUNT(*) n FROM attempts WHERE id=?',params:[d.practiceId]},
+   {sql:'SELECT COUNT(*) n FROM exam_answers WHERE exam_id=?',params:[d.examId]},
+   {sql:'SELECT id FROM exams WHERE id=?',params:[d.replacementExamId]},
+   {sql:'PRAGMA foreign_key_check',params:[]}
+  ];
+  let rows;
+  if(typeof queryD1Batch==='function'){
+   await scope(t,t.managedVersion,false,context);
+   if(!queryD1Metered){meter(t,context,'cloudflareApi');for(const _ of statements)meter(t,context,'d1Operations');}
+   const r=await queryD1Batch(t,statements,context);
+   check(Array.isArray(r)&&r.length===statements.length&&r.every(x=>x?.success===true&&Array.isArray(x.results)&&x.results.length<=1000),'D1 settlement batch unavailable');
+   rows=r.map(x=>x.results);
+  }else{
+   rows=[];for(const x of statements)rows.push(await query(t,context,x.sql,...x.params));
+  }
+  const [bank,history,legacy,round,answers,events,scoring,practice,exam,replacement,foreignKeys]=rows;
   check(digest(bank)===d.bankDigest&&digest(history)===d.legacyDigest&&legacy[0]?.state==='abandoned'&&round[0]?.question_id===d.other&&
    answers[0]?.n===1&&events[0]?.n===1&&scoring[0]?.n===1&&practice[0]?.n===0&&exam[0]?.n===1&&replacement[0]?.id===d.replacementExamId&&
-   (await q('PRAGMA foreign_key_check')).length===0,'independent durable successor postconditions differ');
+   foreignKeys.length===0,'independent durable successor postconditions differ');
   return structuredClone(d.result);
  };
  // Run while the same authorized staging hostname is temporarily accessible

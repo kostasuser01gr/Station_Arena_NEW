@@ -108,3 +108,29 @@ test('route inventory refuses incomplete account scope',async()=>{
  const c={account:()=>{}};
  await assert.rejects(readWorkerRoutes({accountId:a,operationContext:c,request:async()=>({success:true,result:[{id:'b'.repeat(32),account:{id:'c'.repeat(32)}}],result_info:{page:1,per_page:50,count:1,total_count:1}})}),/foreign/);
 });
+
+
+test('targeted probe rereads four exact mutable resources, rejects changed identity or deployment, never scans account',async()=>{
+ const {readPinnedProbeTarget}=await import('./provider-inventory.mjs');
+ const h=c=>c.repeat(32),u=c=>[8,4,4,4,12].map(n=>c.repeat(n)).join('-'),id='SA-V2-LIVE-FIXTURE-ABC123';
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'BROWSER_VERIFIED',workerId:h('1'),d1Id:u('2'),doId:h('3'),startedAt:1,authorizedUntil:9000,cleanupDeadline:9000,exposureEndsAt:8000,
+  production:{accountId:h('a'),workerId:h('b'),d1Id:u('b'),doId:h('c')},intent:{workerName:'station-arena-isolated-123abc',d1Name:'station-arena-synthetic-123abc',origin:'https://station-arena-isolated-123abc.kostasfoskolakis19.workers.dev',transactionTag:id.toLowerCase()}};
+ const b={transaction:id,phase:t.phase,accountId:t.production.accountId,workerId:t.workerId,d1Id:t.d1Id,doId:t.doId,versionId:u('4'),deploymentId:u('5')};
+ let calls=[],charges=0,drift='';
+ const request=async q=>{
+  calls.push(q.path);assert.equal(q.method,'GET');assert.ok(q.path.startsWith('/accounts/'+t.production.accountId+'/'));
+  let result;
+  if(q.path.endsWith('/workers/workers/'+t.workerId))result={id:t.workerId,name:t.intent.workerName,tags:[t.intent.transactionTag],created_on:new Date(2).toISOString(),subdomain:{enabled:true,previews_enabled:false},references:{domains:drift==='domain'?[{}]:[]}};
+  else if(q.path.endsWith('/d1/database/'+t.d1Id))result={uuid:drift==='database'?t.production.d1Id:t.d1Id,name:t.intent.d1Name,created_at:new Date(2).toISOString()};
+  else if(q.path.endsWith('/subdomain'))result={enabled:true,previews_enabled:drift==='preview'};
+  else if(q.path.endsWith('/deployments'))result={deployments:[{id:b.deploymentId,versions:[{version_id:drift==='version'?u('6'):b.versionId,percentage:100}]}]};
+  else assert.fail('unexpected account inventory');
+  return {success:true,result};
+ };
+ const run=()=>readPinnedProbeTarget({transaction:t,baseline:b,request,operationContext:{deadlineMs:8000,account:k=>{assert.equal(k,'cloudflareApi');charges++;}},clock:()=>10});
+ for(let i=0;i<37;i++)assert.equal((await run()).versionId,b.versionId);
+ assert.equal(calls.length,148);assert.equal(charges,148);
+ for(const fault of ['database','domain','preview','version']){drift=fault;await assert.rejects(run(),/changed/);}
+ assert.equal(calls.length,charges);
+ await assert.rejects(readPinnedProbeTarget({transaction:{...t,d1Id:t.production.d1Id},baseline:b,request,operationContext:{deadlineMs:8000,account:assert.fail},clock:()=>10}),/identity/);
+});

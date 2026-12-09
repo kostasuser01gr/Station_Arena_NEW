@@ -5,7 +5,9 @@ import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 import {inflateRawSync} from 'node:zlib';
 import {setTimeout as delay} from 'node:timers/promises';
 
-const REPO=1483780054, ACTOR=75499796, CAP_MS=20*60_000, HOLD_MS=600_000;
+const REPO=1483780054, ACTOR=75499796, HOLD_MS=600_000;
+export const LIVE_MAX_EXPOSURE_MS=1_800_000;
+const maxReceiptLifetime=live=>live?LIVE_MAX_EXPOSURE_MS:1_200_000;
 const readyMaxAge=5*60_000, label='station-arena/v2/two-phase/v1';
 export const LIVE_WORKFLOW='.github/workflows/arena-live-isolated.yml';
 const livePurpose='LIVE_ISOLATED_V2';
@@ -55,7 +57,7 @@ function prepare({run,transaction,controllerKey,nowMs},live){
  let used=false;
  return {ready,accept(receipt,clock){
   check(!used,'receipt already used');
-  check(receipt?.schema===1&&receipt.readyHash===hash(ready)&&isTime(receipt.notBefore)&&isTime(receipt.expires)&&clock>=receipt.notBefore&&clock<receipt.expires&&receipt.expires-receipt.notBefore<=CAP_MS,'wrong-run or expired receipt');
+  check(receipt?.schema===1&&receipt.readyHash===hash(ready)&&isTime(receipt.notBefore)&&isTime(receipt.expires)&&clock>=receipt.notBefore&&clock<receipt.expires&&receipt.expires-receipt.notBefore<=maxReceiptLifetime(live),'wrong-run or expired receipt');
   const {signature,...publicReceipt}=receipt;
   check(verify(null,permitBytes(publicReceipt),keyOf(controllerKey,'ed25519'),decoded(signature,64)),'invalid independent controller signature');
   const k2=keyMaterial(k.privateKey,keyOf(publicReceipt.senderKey,'x25519'),receipt.readyHash);
@@ -91,7 +93,7 @@ export async function makeAdmission({ready,control,key,observeRun,observeStage,r
  const live=ready?.purpose===livePurpose;
  check(live?ready.run.workflowPath===LIVE_WORKFLOW&&control?.purpose===livePurpose&&/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/.test(ready.transaction):ready?.purpose===undefined&&ready.run.workflowPath!==LIVE_WORKFLOW&&control?.purpose===undefined,'fixture and live controller purposes differ');
  check(ready.schema===1&&control&&control.transaction===ready.transaction&&control.controllerKey===ready.controllerKey&&equal(control.run,ready.run)&&digest.test(ready.nonce??''),'controller plan and exact run mismatch');
- check(isTime(nowMs)&&isTime(ready.readyAt)&&nowMs>=ready.readyAt&&nowMs-ready.readyAt<=readyMaxAge&&isTime(control.deadlineMs)&&control.deadlineMs-nowMs>=(live?840000:HOLD_MS)&&control.deadlineMs-nowMs<=CAP_MS,'readiness or deadline stale');
+ check(isTime(nowMs)&&isTime(ready.readyAt)&&nowMs>=ready.readyAt&&nowMs-ready.readyAt<=readyMaxAge&&isTime(control.deadlineMs)&&control.deadlineMs-nowMs>=(live?840000:HOLD_MS)&&control.deadlineMs-nowMs<=maxReceiptLifetime(live),'readiness or deadline stale');
  check(key.asymmetricKeyType==='ed25519'&&publicDer(createPublicKey(key))===control.controllerKey,'wrong private controller key');
  // Adapters must independently read hosted artifact ownership and provider
  // bindings. A ready payload alone is not authoritative. No registry network or

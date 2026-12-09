@@ -43,7 +43,7 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
  check(boundedPortNames.every(k=>typeof port?.[k]==='function')&&['reserve','finish','pending'].every(k=>typeof journal?.[k]==='function')&&typeof verifyMutation==='function'&&typeof reconcilePending==='function','bounded executor adapters missing');
  plan=structuredClone(plan);transaction=structuredClone(transaction);
  const pin=digest(plan),id=transaction.id;
- const scopePin=t=>digest({id:t.id,owner:t.owner,mode:t.mode,release:t.release,production:t.production,intent:t.intent,plannedWorkflow:t.plannedWorkflow,quota:t.quota,budget:t.budget,authorizedUntil:t.authorizedUntil,cleanupDeadline:t.cleanupDeadline});
+ const scopePin=t=>digest({id:t.id,owner:t.owner,mode:t.mode,release:t.release,production:t.production,intent:t.intent,plannedWorkflow:t.plannedWorkflow,quota:t.quota,budget:t.budget,exposureTargetMs:t.exposureTargetMs,authorizedUntil:t.authorizedUntil,cleanupDeadline:t.cleanupDeadline});
  const immutableScope=scopePin(transaction);
  const counts=Object.fromEntries(phases.map(k=>[k,0])),calls=Object.fromEntries(boundedPortNames.map(k=>[k,0]));
  const units=Object.fromEntries(resources.map(k=>[k,Object.fromEntries(phases.map(p=>[p,0]))]));

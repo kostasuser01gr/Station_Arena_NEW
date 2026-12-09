@@ -4,6 +4,7 @@ import {qualifyBrowser} from '../transport/boundary.mjs';
 import {hash} from '../policy.mjs';
 import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt,inspectCollectionPlan,validateCollectionReceipt} from './observations.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
+import {LIVE_MAX_EXPOSURE_MS} from './two-phase.mjs';
 
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
@@ -25,14 +26,15 @@ const eq=(a,b)=>a!=null&&b!=null&&hash(a)===hash(b);
 const check=(v,m)=>{if(!v)throw Error(m)};
 const copy=a=>structuredClone(a);
 const exactTime=n=>Number.isSafeInteger(n)&&n>0;
-const immutable=['id','owner','ownerApproval','release','production','intent','plannedWorkflow','quota','mode','authorizedUntil','cleanupDeadline','budget'];
+const immutable=['id','owner','ownerApproval','release','production','intent','plannedWorkflow','quota','mode','authorizedUntil','cleanupDeadline','exposureTargetMs','budget'];
 const stages=['CLAIMED','WORKER_BOUND','D1_BOUND','MANAGED_BOUND','BROWSER_BOUND','EXPOSURE_DECLARED','BROWSER_VERIFIED','REGRESSIONS_VERIFIED','INGRESS_DISABLED','ROLLBACK_VERIFIED','FORWARD_VERIFIED','TELEMETRY_OBSERVED','CLEANUP_PENDING','CLEANED','PROVIDER_VERIFIED'];
 export const regressionNames=Object.freeze(['expiredLegacyRematch','withdrawnRoundRecovery','emptyBankPauses','practiceEligibility','examEligibility','idempotentScoreAndEvents','exactStateRecovery','historyUnchanged']);
 const flags=(o,n)=>n.every(k=>o?.[k]===true);
 
 export function inspectAuthorization(p,now){
  check(tx.test(p?.id??'')&&p.owner==='CHATGPT'&&typeof p.ownerApproval==='string'&&p.ownerApproval.length>0&&
-  p.phase==='AUTHORIZED'&&p.attempts===0&&p.authorizedTransactions===1&&p.maxAdditionalEur===0&&p.residualCleanupRiskAccepted===true&&p.exposureTargetMs===1200000,'not the unconsumed owner-authorized transaction');
+  p.phase==='AUTHORIZED'&&p.attempts===0&&p.authorizedTransactions===1&&p.maxAdditionalEur===0&&p.residualCleanupRiskAccepted===true&&
+  (p.mode==='PROVIDER'?exactTime(p.exposureTargetMs)&&p.exposureTargetMs>=1_200_000&&p.exposureTargetMs<=LIVE_MAX_EXPOSURE_MS:p.exposureTargetMs===1_200_000),'not the unconsumed owner-authorized transaction');
  check(exactTime(now)&&exactTime(p.authorizedUntil)&&exactTime(p.cleanupDeadline)&&
   now+900000<=Math.min(p.authorizedUntil,p.cleanupDeadline),'expired or insufficient authorization window');
  check(p.mode==='PROVIDER'||p.mode==='FIXTURE','explicit observation scope required');
@@ -169,7 +171,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   distant(840000);const runner=await call('prepareRunner');checkedRun(row,runner);
   await step(stages[4],{runner});
   distant(840000);
-  const opensAt=clock(), exposureEndsAt=Math.min(opensAt+1200000,row.authorizedUntil,runtimeLimit());
+  const opensAt=clock(), exposureEndsAt=Math.min(opensAt+row.exposureTargetMs,row.authorizedUntil,runtimeLimit());
   await step(stages[5],{exposureStartsAt:opensAt,exposureEndsAt});
   distant(1000);await call('activateOnce',grantRegistry);
   check(row.mode!=='PROVIDER'||row.runnerAdmission?.runId===row.runner.runId,'runner did not consume the lifecycle-owned handoff');
@@ -201,7 +203,10 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    f.moduleHash===frozenV2.managed&&f.initializations===1&&flags(restored,['historyPreserved','fenceReleased','stateRecovered'])&&
    tag.test(restored.stateHash??'')&&restored.stateHash===row.rollbackStateHash,'forward did not restore the same fenced state');
   await step(stages[10],{forwardVersion:f.versionId});
-  distant(0);metrics=await call('telemetry');
+  // Both fenced probes have reclosed public ingress. Collection follows its
+  // own admitted deadlines even if the public handoff has expired.
+  check(clock()<=Math.min(row.authorizedUntil,runtimeLimit()),'bounded runtime exhausted before collection');
+  metrics=await call('telemetry');
    if(row.mode==='PROVIDER'){
     const upper=validateCollectionReceipt(row,metrics);
     check(clock()<inspectCollectionPlan(row).collectionDeadlineMs&&Object.entries(upper).every(([k,v])=>v<=row.budget[k]),'telemetry deadline or confidence interval exceeds admitted budget');

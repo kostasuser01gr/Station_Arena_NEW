@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {permitBytes} from '../transport/admission.mjs';
 import {collectAuthorizedBrowserEvidence} from '../transport/driver.mjs';
-import {LIVE_WORKFLOW,makeAdmission,makeControllerKey,prepareRunner,prepareLiveRunner,redeemLiveGrant} from './two-phase.mjs';
+import {LIVE_MAX_EXPOSURE_MS,LIVE_WORKFLOW,makeAdmission,makeControllerKey,prepareRunner,prepareLiveRunner,redeemLiveGrant} from './two-phase.mjs';
 const hash=x=>createHash('sha256').update(permitBytes(x)).digest('hex');
 const now=Date.now, mode='LIVE_ISOLATED_V2';
 const tx='SA-V2-LIVE-FIXED-TEST-012345';
@@ -73,4 +73,16 @@ test('legacy HTTP-only browser budget cannot consume the live subclaim',async()=
  const {websocket,...legacy}=staging.browserBudget;
  await assert.rejects(makeAdmission({...x.args,registry:{...x.args.registry,read:async()=>({...x.row,browserBudget:legacy})},observeStage:async()=>({...stage,staging:{...stage.staging,browserBudget:legacy}})}),/WebSocket message budget required/);
  assert.equal(x.claimed(),false);
+});
+
+test('the revised live handoff lifetime is checked by both controller and hosted receiver',async()=>{
+ const x=setup(),stage=await x.args.observeStage();
+ const deadlineMs=x.args.nowMs+LIVE_MAX_EXPOSURE_MS;
+ const args={...x.args,control:{...x.args.control,deadlineMs},observeStage:async()=>({...stage,activationWindowEndsMs:deadlineMs})};
+ await assert.rejects(makeAdmission({...args,control:{...args.control,deadlineMs:deadlineMs+1}}),/deadline stale/);
+ assert.equal(x.claimed(),false);
+ const receipt=await makeAdmission(args);
+ assert.throws(()=>x.runner.accept({...receipt,expires:deadlineMs+1},args.nowMs),/expired receipt/);
+ const grant=redeemLiveGrant(x.runner.accept(receipt,args.nowMs),args.nowMs);
+ assert.equal(grant.expiresMs,deadlineMs);
 });

@@ -88,6 +88,36 @@ const query=`query StationArenaScoped($a:string!,$w:string!,$d:string!,$n:string
   p:durableObjectsPeriodicGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{duration} avg{sampleInterval} confidence(level:0.95){sum{duration{estimate lower upper sampleSize}}}}
  }}
 }`;
+// Raw read port for the existing bounded executor. Only the exact scoped
+// collection query is allowed; the outer operation owns the reservation.
+export function bindScopedGraphql({request,clock=Date.now}){
+ check(typeof request==='function'&&typeof clock==='function','authenticated analytics transport missing');
+ return async(t,body,options,c)=>{
+  const v=body?.variables;
+  check(t?.mode==='PROVIDER'&&t.owner==='CHATGPT'&&t.attempts===1&&t.phase==='FORWARD_VERIFIED'&&
+   body?.query===query&&v&&Object.keys(v).sort().join(',')==='a,d,e,n,s,w'&&
+   hex.test(t.production?.accountId??'')&&v.a===t.production.accountId&&
+   v.w===t.intent?.workerName&&/^station-arena-isolated-[a-f0-9]{6,16}$/.test(v.w)&&
+   uuid.test(v.d??'')&&v.d===t.d1Id&&v.d!==t.production.d1Id&&
+   hex.test(v.n??'')&&v.n===t.doId&&v.n!==t.production.doId,
+   'unapproved scoped analytics request');
+  const plan=inspectCollectionPlan(t),start=Date.parse(v.s),end=Date.parse(v.e);
+  check(Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&new Date(start).toISOString()===v.s&&new Date(end).toISOString()===v.e&&
+   start<end&&((start===t.exposureStartsAt&&end===t.ingressClosedAt)||
+   (start===t.startedAt&&end>=t.ingressClosedAt&&end<=plan.runtimeDeadlineMs)),
+   'unapproved analytics observation window');
+  const deadlineMs=Math.min(options?.deadlineMs,c?.deadlineMs,plan.collectionDeadlineMs,t.cleanupDeadline,t.authorizedUntil);
+  check(Number.isSafeInteger(deadlineMs)&&clock()<deadlineMs&&typeof c?.account==='function'&&
+   options?.signal instanceof AbortSignal&&c.signal instanceof AbortSignal&&!options.signal.aborted&&!c.signal.aborted,
+   'analytics reservation or deadline unavailable');
+  const signal=AbortSignal.any([options.signal,c.signal]);
+  c.account('cloudflareApi');
+  const response=await request({method:'POST',path:'/graphql',body},{...c,signal,deadlineMs});
+  check(!signal.aborted&&clock()<deadlineMs,'analytics response exceeded reservation');
+  return response;
+ };
+}
+
 const metricFields={workerRequests:['w','requests'],d1RowsRead:['d','rowsRead'],d1RowsWritten:['d','rowsWritten'],doRequests:['r','requests'],doGbSeconds:['p','duration']};
 function validateSample(value,e,name){
  check(isCount(value)&&Number.isFinite(e?.sampleInterval)&&e.sampleInterval>=1&&

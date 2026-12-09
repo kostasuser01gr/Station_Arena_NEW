@@ -283,3 +283,11 @@ test('paired asset settlement uses one existing Worker intent and independently 
  const observed=await ops.verifyServedAssets(scoped,context,'managed',uid('8'));assert.equal(observed.verifiedAssetCount,9);
  assert.equal(charges,requests+uploads);assert.equal(workerCharges,9);
 });
+
+test('interval and ingress ports reject invalid phase and unreserved calls before transport',async()=>{
+ const ops=bindStagingProviderOperations({request:assert.fail,clock:()=>10});
+ const a=new AbortController();
+ await assert.rejects(ops.readDeploymentIntervals({phase:'ROLLBACK_VERIFIED'},{deadlineMs:1000,signal:a.signal},{deadlineMs:1000,signal:a.signal,account:assert.fail}),/reservation/);
+ await assert.rejects(ops.readDeploymentIntervals({phase:'FORWARD_VERIFIED'},{deadlineMs:1000},{deadlineMs:1000,signal:a.signal,account:assert.fail}),/reservation/);
+ await assert.rejects(ops.disableIngress({phase:'AUTHORIZED'},{deadlineMs:1000,signal:a.signal,account:assert.fail}),/phase/);
+});

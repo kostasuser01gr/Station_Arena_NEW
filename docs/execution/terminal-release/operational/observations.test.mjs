@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {bindHostedBrowserReceipt,collectScopedTelemetry,canonicalBrowserBudget,validateCollectionReceipt,inspectCollectionPlan,reconcileBrowserBudgetReceipt} from './observations.mjs';
+import {bindHostedBrowserReceipt,collectScopedTelemetry,canonicalBrowserBudget,validateCollectionReceipt,inspectCollectionPlan,reconcileBrowserBudgetReceipt,bindScopedGraphql} from './observations.mjs';
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const h=c=>c.repeat(32);
 const uid=c=>[8,4,4,4,12].map(n=>c.repeat(n)).join('-');
@@ -111,4 +111,18 @@ test('aggregate receipt cannot omit pre-activation allocation or migrations',asy
  let calls=0;
  await assert.rejects(collect({transaction:{...transaction,startedAt:1100},graphql:async()=>{calls++;return analytics()}}),/do not prove scope/);
  assert.equal(calls,0);
+});
+
+test('real analytics transport only sends exact lifecycle query under reserved deadline',async()=>{
+ const t={...transaction,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'FORWARD_VERIFIED'};
+ const parent=new AbortController(),child=new AbortController();let calls=0,units=0,now=5900,body;
+ const raw=bindScopedGraphql({clock:()=>now,request:async(q,c)=>{calls++;assert.equal(q.path,'/graphql');assert.equal(q.method,'POST');assert.equal(c.deadlineMs,6500);assert.equal(c.signal.aborted,false);return analytics();}});
+ const c={deadlineMs:6600,signal:parent.signal,account:k=>{assert.equal(k,'cloudflareApi');units++}};
+ const result=await collect({transaction:t,graphql:async(b)=>{body=b;return raw(t,b,{deadlineMs:6500,signal:child.signal},c)}});
+ assert.equal(result.doId,undefined);assert.equal(result.namespaceId,t.doId);assert.equal(calls,2);assert.equal(units,2);
+ for(const b of [{...body,query:'query arbitrary'}, {...body,variables:{...body.variables,d:t.production.d1Id}}, {...body,variables:{...body.variables,s:new Date(1).toISOString()}}]){
+  await assert.rejects(raw(t,b,{deadlineMs:6500,signal:child.signal},c));
+ }
+ parent.abort();await assert.rejects(raw(t,body,{deadlineMs:6500,signal:child.signal},c),/reservation/);
+ assert.equal(calls,2);
 });

@@ -1,4 +1,4 @@
-import {bindHostedBrowserReceipt,collectScopedTelemetry} from './observations.mjs';
+import {bindHostedBrowserReceipt,collectScopedTelemetry,bindScopedGraphql} from './observations.mjs';
 import {cleanupExact} from './exact-cleanup.mjs';
 import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets,bindStagingProviderOperations} from './provider-readback.mjs';
 import {executeStagingLifecycle,regressionNames,release,inspectAuthorization} from './lifecycle.mjs';
@@ -68,7 +68,10 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  }
  if(operationControl?.stagingProvider){
   const s=operationControl.stagingProvider;
-  port={...port,uploadWorker:s.pairedAssets?s.uploadPair:s.uploadWorker,...(s.pairedAssets?{uploadAssets:()=>{throw Error('provider asset preparation requires the paired Worker mutation')}}:{}),fence:s.fence,releaseFence:s.releaseFence,...(s.supports('initializeSynthetic')?{initializeSynthetic:s.initializeSynthetic}:{}),...(s.supports('runSuccessorScenarios')?{runSuccessorScenarios:s.runSuccessorScenarios,rollbackProbe:s.rollbackProbe,forwardProbe:s.forwardProbe}:{}),...(s.readStaging?{readStaging:s.readStaging}:{})};
+  port={...port,uploadWorker:s.pairedAssets?s.uploadPair:s.uploadWorker,...(s.pairedAssets?{uploadAssets:()=>{throw Error('provider asset preparation requires the paired Worker mutation')}}:{}),fence:s.fence,releaseFence:s.releaseFence,...(s.supports('initializeSynthetic')?{initializeSynthetic:s.initializeSynthetic}:{}),...(s.supports('runSuccessorScenarios')?{runSuccessorScenarios:s.runSuccessorScenarios,rollbackProbe:s.rollbackProbe,forwardProbe:s.forwardProbe}:{}),...(s.readStaging?{readStaging:s.readStaging}:{}),
+   ...(s.readDeploymentIntervals?{readDeploymentIntervals:s.readDeploymentIntervals}:{}),
+   ...(s.disableIngress?{disableIngress:s.disableIngress}:{}),
+   ...(providerTransport?.request?{graphql:bindScopedGraphql({request:providerTransport.request,clock})}:{})};
  }
  if(operationControl?.handoff){const h=operationControl.handoff;port={...port,prepareRunner:h.prepareRunner,activateOnce:h.activateOnce,getBrowserArtifact:h.getBrowserArtifact};}
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
@@ -225,7 +228,7 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
  if(privateExecution){
   check(!registry&&!operationControl,'ambiguous private execution binding');
   // Validate the full existing port set before touching the private lease.
-  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic','rollbackProbe','forwardProbe','readStaging',...(githubTransport?['prepareRunner','activateOnce','getBrowserArtifact']:[])].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic','rollbackProbe','forwardProbe','readStaging','readDeploymentIntervals','disableIngress','graphql',...(githubTransport?['prepareRunner','activateOnce','getBrowserArtifact']:[])].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
   return (async()=>{
    const packageReader=packages??createReviewedPackageReader(readArchive);
    const packageCache=makePreflightPackageCache(packageReader);

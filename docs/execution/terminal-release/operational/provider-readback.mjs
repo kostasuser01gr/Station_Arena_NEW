@@ -379,6 +379,49 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
    return {success:true,results:r.results};
   }
  }):null;
+ // All three deployment intervals are independently joined to exact
+ // version IDs recorded by the existing lifecycle; no inferred timestamps.
+ async function readDeploymentIntervals(t,options,context){
+  const deadlineMs=Math.min(options?.deadlineMs,context?.deadlineMs);
+  check(t?.phase==='FORWARD_VERIFIED'&&Number.isSafeInteger(deadlineMs)&&
+   options?.signal instanceof AbortSignal&&context?.signal instanceof AbortSignal&&
+   !options.signal.aborted&&!context.signal.aborted,'deployment interval reservation unavailable');
+  const c={...context,deadlineMs,signal:AbortSignal.any([options.signal,context.signal])};
+  guard(t,c);
+  const versions=[t.managedVersion,t.rollbackVersion,t.forwardVersion];
+  check(versions.every(x=>uuid.test(x??''))&&new Set(versions).size===3&&uuid.test(t.managedDeployment??''),'deployment journal pins incomplete');
+  const a=await active(t,c,'forward',t.forwardVersion);
+  const history=await send(t,c,'GET',script(t)+'/deployments');
+  const rows=history?.result?.deployments;
+  check(history?.success===true&&Array.isArray(rows)&&rows.length===3&&rows[0].id===a.deploymentId,
+   'unexpected deployment interval inventory');
+  const ordered=[...rows].reverse();
+  const ids=new Set(),times=[];
+  for(let i=0;i<ordered.length;i++){
+   const d=ordered[i],v=d?.versions;
+   check(uuid.test(d?.id??'')&&!ids.has(d.id)&&Array.isArray(v)&&v.length===1&&v[0].percentage===100&&v[0].version_id===versions[i]&&
+    (i!==0||d.id===t.managedDeployment),'deployment interval identity differs');
+   ids.add(d.id);
+   const at=Date.parse(d.created_on);
+   check(Number.isSafeInteger(at)&&at>=t.startedAt&&(i===0||at>times[i-1]),'deployment activation time unavailable');
+   times.push(at);
+   const raw=await send(t,c,'GET',script(t)+'/versions/'+versions[i]);
+   check(raw?.success===true&&raw.result?.id===versions[i]&&raw.result.annotations?.['workers/tag']===versionTag(t,['managed','rollback','forward'][i]),'deployment interval version tag differs');
+   exactBindings(raw.result.resources?.bindings,{name:t.intent.workerName,d1Id:t.d1Id,doId:t.doId});
+  }
+  const last=await active(t,c,'forward',t.forwardVersion,{verifyModule:false});
+  check(last.deploymentId===a.deploymentId&&last.doId===a.doId&&!c.signal.aborted&&clock()<deadlineMs,'deployment interval changed during readback');
+  return {workerId:t.workerId,d1Id:t.d1Id,doId:a.doId,managedVersion:t.managedVersion,forwardVersion:t.forwardVersion,
+   firstManagedActivatedAt:times[0],rollbackActivatedAt:times[1],forwardActivatedAt:times[2],ingressDisabled:true};
+ }
+ async function disableIngress(t,c){
+  check(t?.phase==='REGRESSIONS_VERIFIED','unexpected normal ingress closure phase');
+  await active(t,c,'managed',t.managedVersion,{open:true});
+  await setProbeIngress(t,c,false);
+  const a=await active(t,c,'managed',t.managedVersion,{verifyModule:false});
+  check(a.deploymentId===t.managedDeployment,'managed deployment changed during ingress closure');
+  return {workerId:t.workerId,ingressDisabled:true};
+ }
  async function readStaging(t,target,c){
   check(target?.name===t.intent.workerName&&target.accountId===t.production.accountId&&target.workerId===t.workerId&&target.d1Id===t.d1Id,'staging read target differs');
   const common={name:target.name,accountId:target.accountId,workerId:target.workerId,d1Id:target.d1Id,ownershipVerified:true,hostnameEnabled:false,previewsEnabled:false,otherIngressCount:0};
@@ -527,6 +570,6 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
  }
- return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
+ return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,readDeploymentIntervals,disableIngress,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

@@ -85,7 +85,17 @@ const query=`query StationArenaScoped($a:string!,$w:string!,$d:string!,$n:string
   w:workersInvocationsAdaptive(limit:1,filter:{scriptName:$w,datetime_geq:$s,datetime_lt:$e}){sum{requests} avg{sampleInterval} confidence(level:0.95){sum{requests{estimate lower upper sampleSize}}}}
   d:d1AnalyticsAdaptiveGroups(limit:1,filter:{databaseId:$d,datetime_geq:$s,datetime_lt:$e}){sum{rowsRead rowsWritten} avg{sampleInterval} confidence(level:0.95){sum{rowsRead{estimate lower upper sampleSize} rowsWritten{estimate lower upper sampleSize}}}}
   r:durableObjectsInvocationsAdaptiveGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{requests} avg{sampleInterval} confidence(level:0.95){sum{requests{estimate lower upper sampleSize}}}}
-  p:durableObjectsPeriodicGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){sum{duration} avg{sampleInterval} confidence(level:0.95){sum{duration{estimate lower upper sampleSize}}}}
+  p:durableObjectsPeriodicGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){
+   sum{duration rowsRead rowsWritten outboundWebsocketMsgCount}
+   avg{sampleInterval}
+   confidence(level:0.95){sum{
+    duration{estimate lower upper sampleSize}
+    rowsRead{estimate lower upper sampleSize}
+    rowsWritten{estimate lower upper sampleSize}
+    outboundWebsocketMsgCount{estimate lower upper sampleSize}
+   }}
+  }
+  storage:durableObjectsSqlStorageGroups(limit:1,filter:{namespaceId:$n,datetime_geq:$s,datetime_lt:$e}){max{storedBytes}}
  }}
 }`;
 // Raw read port for the existing bounded executor. Only the exact scoped
@@ -119,24 +129,34 @@ export function bindScopedGraphql({request,clock=Date.now}){
 }
 
 const metricFields={workerRequests:['w','requests'],d1RowsRead:['d','rowsRead'],d1RowsWritten:['d','rowsWritten'],doRequests:['r','requests'],doGbSeconds:['p','duration']};
+const periodicFields=['rowsRead','rowsWritten','outboundWebsocketMsgCount'];
 function validateSample(value,e,name){
  check(isCount(value)&&Number.isFinite(e?.sampleInterval)&&e.sampleInterval>=1&&
   e.estimate===value&&Number.isFinite(e.lower)&&e.lower<=value&&isCount(e.upper)&&e.upper>=value&&
-  Number.isSafeInteger(e.sampleSize)&&e.sampleSize>=0&&(value===0||e.sampleSize>0),'missing or invalid sampling evidence '+name);
+  Number.isSafeInteger(e.sampleSize)&&e.sampleSize>0,'missing or invalid sampling evidence '+name);
  return e.upper;
+}
+function observedSum(account,alias,field,name){
+ const groups=account[alias];
+ check(Array.isArray(groups)&&groups.length===1&&isCount(groups[0]?.sum?.[field]),'missing or invalid scoped '+alias+'.'+field);
+ const g=groups[0],value=g.sum[field],c=g.confidence?.sum?.[field];
+ const sampling={sampleInterval:g.avg?.sampleInterval,estimate:c?.estimate,lower:c?.lower,upper:c?.upper,sampleSize:c?.sampleSize};
+ validateSample(value,sampling,name);
+ return {value,sampling};
 }
 function slice(x){
  const list=x?.data?.viewer?.accounts;
  check(!x?.errors?.length&&Array.isArray(list)&&list.length===1,'analytics returned errors or wrong account count');
- const values={},sampling={};
+ const account=list[0],values={},sampling={};
  for(const [name,[k,field]] of Object.entries(metricFields)){
-  const groups=list[0][k];
-  check(Array.isArray(groups)&&groups.length===1&&isCount(groups[0]?.sum?.[field]),'missing or invalid scoped '+k+'.'+field);
-  const g=groups[0],value=g.sum[field],c=g.confidence?.sum?.[field];
-  const e={sampleInterval:g.avg?.sampleInterval,estimate:c?.estimate,lower:c?.lower,upper:c?.upper,sampleSize:c?.sampleSize};
-  validateSample(value,e,name);values[name]=value;sampling[name]=e;
+  const observed=observedSum(account,k,field,name);
+  values[name]=observed.value;sampling[name]=observed.sampling;
  }
- return {values,sampling};
+ const periodic=Object.fromEntries(periodicFields.map(field=>[field,observedSum(account,'p',field,field)]));
+ const storage=account.storage,peakSampledBytes=storage?.[0]?.max?.storedBytes;
+ check(Array.isArray(storage)&&(storage.length===0||(storage.length===1&&Number.isSafeInteger(peakSampledBytes)&&peakSampledBytes>=0)),
+  'missing or invalid scoped DO storage');
+ return {values,sampling,doObservations:{periodic,peakSampledBytes:peakSampledBytes??null}};
 }
 
 // This qualifies the observed receipt, not ingestion completeness or a
@@ -155,6 +175,14 @@ export function validateCollectionReceipt(t,r){
   validateSample(w[k],r.sampling?.window?.[k],k);
   upper[k]=validateSample(r.aggregate?.[k],r.sampling?.aggregate?.[k],k);
   check(r.aggregate[k]>=w[k],'inconsistent aggregate and managed-period usage');
+ }
+ for(const scope of ['window','aggregate']){
+  const observation=r.doObservations?.[scope],peak=observation?.peakSampledBytes;
+  check(peak===null||(Number.isSafeInteger(peak)&&peak>=0),'invalid sampled DO storage receipt');
+  for(const field of periodicFields){
+   const metric=observation.periodic?.[field];
+   validateSample(metric?.value,metric?.sampling,field);
+  }
  }
  return upper;
 }
@@ -211,7 +239,10 @@ export async function collectScopedTelemetry({transaction:t,graphql,readDeployme
   requests:{status:'OBSERVED',unit:'raw_provider_requests',value:window.doRequests},
   duration:{status:'OBSERVED',unit:'GB*s',value:window.doGbSeconds},aggregate:total,
   collection:{confidenceLevel:0.95,aggregateStartsAt:t.startedAt,cutoffAt:cutoff,queryStartedAt,scope:'claim_to_fixed_pre_cleanup_cutoff'},
-  sampling:{window:w.sampling,aggregate:a.sampling}};
+  sampling:{window:w.sampling,aggregate:a.sampling},
+  // Hibernating inbound events are not measured by the periodic message counter.
+  // An empty storage series provides no sampled peak for this window.
+  doObservations:{window:w.doObservations,aggregate:a.doObservations}};
  validateCollectionReceipt(t,result);
  return result;
 }

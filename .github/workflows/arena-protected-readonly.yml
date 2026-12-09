@@ -1,0 +1,33 @@
+name: Arena protected read-only connectivity
+
+on:
+  push:
+    branches: ['candidate/bounded-operations-20261208']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  qualify:
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1' && github.sha == vars.ARENA_READONLY_APPROVED_SHA
+    environment: station-arena-v2-readonly
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Verify native read-only access from this runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARENA_READONLY_APPROVED_SHA: ${{ vars.ARENA_READONLY_APPROVED_SHA }}
+          ARENA_CF_ACCOUNT_ID: ${{ secrets.ARENA_CF_ACCOUNT_ID }}
+          ARENA_CF_METADATA_TOKEN: ${{ secrets.ARENA_CF_METADATA_TOKEN }}
+          ARENA_GOOGLE_DOCUMENT_ID: ${{ secrets.ARENA_GOOGLE_DOCUMENT_ID }}
+          ARENA_GOOGLE_READONLY_TOKEN: ${{ secrets.ARENA_GOOGLE_READONLY_TOKEN }}
+        run: node docs/execution/terminal-release/operational/protected-readonly.mjs

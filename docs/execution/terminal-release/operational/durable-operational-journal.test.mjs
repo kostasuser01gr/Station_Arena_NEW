@@ -22,6 +22,18 @@ test('CAS prevents concurrent executor claim and budget reset',async()=>{
  const x=harness(),a=x.create(),b=x.create('c');const r=await Promise.allSettled([a.claimExecutor(),b.claimExecutor()]);
  assert.equal(r.filter(v=>v.status==='fulfilled').length,1);assert.equal(r.filter(v=>v.status==='rejected').length,1);
 });
+test('cancelled reservation cannot proceed to a late journal CAS',async()=>{
+ const x=harness(),journal=x.create(),controller=new AbortController();
+ await journal.claimExecutor();
+ const originalRead=x.store.read,originalCas=x.store.compareAndSet;
+ let writes=0;
+ x.store.read=async(id,signal)=>{assert.equal(signal,controller.signal);controller.abort();return originalRead(id)};
+ x.store.compareAndSet=async(...args)=>{writes++;return originalCas(...args)};
+ await assert.rejects(journal.reserveMutation({...op(),state:'INTENT',signal:controller.signal}),{name:'AbortError'});
+ assert.equal(writes,0);
+ x.store.read=originalRead;
+ assert.deepEqual(await journal.pending({transaction:tx.id}),[]);
+});
 test('unknown outcome survives restart and blocks release, new mutation and new executor',async()=>{
  const x=harness(),a=x.create();await a.claimExecutor();await a.reserveCall(op());await a.reserve({...op(),state:'INTENT'});
  const restarted=x.create();assert.equal((await restarted.pending({transaction:tx.id})).length,1);

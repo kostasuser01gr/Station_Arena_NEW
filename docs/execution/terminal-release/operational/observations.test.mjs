@@ -34,7 +34,9 @@ const interval={workerId:transaction.workerId,d1Id:transaction.d1Id,doId:transac
  ingressDisabled:true,firstManagedActivatedAt:1000,rollbackActivatedAt:4500,forwardActivatedAt:4900,forwardVersion:transaction.forwardVersion};
 const group=(sum,sampleInterval=1)=>[{sum,avg:{sampleInterval},confidence:{sum:Object.fromEntries(Object.entries(sum).map(([k,v])=>[k,{estimate:v,lower:v,upper:v,sampleSize:1}]))}}];
 const analytics=(scale=1)=>({data:{viewer:{accounts:[{w:group({requests:3*scale}),d:group({rowsRead:12*scale,rowsWritten:2*scale}),
- r:group({requests:5*scale}),p:group({duration:.5*scale})}]}}});
+ r:group({requests:5*scale}),
+ p:group({duration:.5*scale,rowsRead:8*scale,rowsWritten:3*scale,outboundWebsocketMsgCount:12*scale}),
+ storage:[{max:{storedBytes:4096*scale}}]}]}}});
 const collect=(overrides={})=>{
  let now=5900;
  return collectScopedTelemetry({transaction,readDeploymentIntervals:async()=>interval,clock:()=>now,
@@ -53,6 +55,10 @@ test('queries exact Worker, database and namespace with independent managed inte
  assert.equal(r.collection.scope,'claim_to_fixed_pre_cleanup_cutoff');
  assert.equal(seen[1].e,new Date(5900).toISOString());assert.equal(r.collection.queryStartedAt,6000);
  assert.equal(r.sampling.aggregate.doRequests.sampleInterval,1);assert.equal(validateCollectionReceipt(transaction,r).doRequests,10);
+ assert.deepEqual(r.doObservations.window.periodic.rowsRead,{value:8,sampling:{sampleInterval:1,estimate:8,lower:8,upper:8,sampleSize:1}});
+ assert.equal(r.doObservations.aggregate.periodic.rowsWritten.value,6);
+ assert.equal(r.doObservations.aggregate.periodic.outboundWebsocketMsgCount.value,24);
+ assert.equal(r.doObservations.aggregate.peakSampledBytes,8192);
 });
 test('missing analytics or unverified deployment interval fails rather than substituting zero',async()=>{
  await assert.rejects(collect({graphql:async()=>({data:{viewer:{accounts:[{w:[]}]}}})}),/missing or invalid scoped/);
@@ -86,6 +92,19 @@ test('missing, unsupported or malformed dataset sampling evidence fails closed',
  assert.equal(r.sampling.window.workerRequests.sampleInterval,1.1);
  assert.equal(validateCollectionReceipt(transaction,r).workerRequests,4);
  assert.throws(()=>validateCollectionReceipt(transaction,{...r,sampling:undefined}),/sampling evidence/);
+});
+test('requires a sample to observe zero and retains absent SQL storage samples as unknown',async()=>{
+ const zeroAndUnknown=analytics(),account=zeroAndUnknown.data.viewer.accounts[0];
+ account.storage=[];
+ account.d=group({rowsRead:12,rowsWritten:0});
+ const r=await collect({graphql:async()=>zeroAndUnknown});
+ assert.equal(r.d1RowsWritten,0);
+ assert.equal(r.doObservations.window.peakSampledBytes,null);
+ account.d[0].confidence.sum.rowsWritten.sampleSize=0;
+ await assert.rejects(collect({graphql:async()=>zeroAndUnknown}),/sampling evidence d1RowsWritten/);
+ account.d[0].confidence.sum.rowsWritten.sampleSize=1;
+ account.storage=[{max:{storedBytes:null}}];
+ await assert.rejects(collect({graphql:async()=>zeroAndUnknown}),/missing or invalid scoped DO storage/);
 });
 test('hung read is bounded and signals cancellation; no extra attempt or provider mutation',async()=>{
  let calls=0,signals=[];

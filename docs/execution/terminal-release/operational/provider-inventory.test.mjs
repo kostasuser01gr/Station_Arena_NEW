@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readCloudflareInventory,bindCloudflareSettlement,bindCloudflareAllocation} from './provider-inventory.mjs';
+import {readCloudflareInventory,bindCloudflareSettlement,bindCloudflareAllocation,bindCloudflareCleanup,readWorkerRoutes} from './provider-inventory.mjs';
 const a='a'.repeat(32),v='00000000-0000-0000-0000-000000000001',d='00000000-0000-0000-0000-000000000002';
 function fixture({drift=false,badPage=false,badVersion=false}={}){
  let hits=[],root='/accounts/'+a, paged={
@@ -60,7 +60,7 @@ test('allocation ports create only isolated closed resources, charge before send
  const rows={workers:[{id:pd,name:'station-arena-new'}],d1:[{uuid:d1,name:'prod'}],objects:[{id:t.production.doId,script:'station-arena-new'}],domains:[]};let calls=0,debits=0,writes=0;
  const request=async q=>{assert.equal(++calls,debits);const key=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains';
   if(q.method==='POST'){writes++;const r=key==='workers'?{...q.body,id:w,created_on:new Date(1001).toISOString(),deployed_on:null}:{...q.body,uuid:d2,created_at:new Date(1001).toISOString()};rows[key].push(r);return {success:true,result:r};}
-  assert.equal(q.method,'GET');const result=rows[key];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}};
+  assert.equal(q.method,'GET');const result=q.path==='/zones'?[]:rows[key];return {success:true,result,result_info:{page:1,per_page:q.query?.per_page??30,count:result.length,total_count:result.length}};
  };
  const c={deadlineMs:8000,operationId:'a'.repeat(64),signal:new AbortController().signal,account:k=>{assert.equal(k,'cloudflareApi');debits++}};
  const ops=bindCloudflareAllocation({request,clock:()=>1002});
@@ -73,4 +73,38 @@ test('allocation ports create only isolated closed resources, charge before send
  await assert.rejects(ops.stageDatabase(td,c),/baseline differs/);
  await assert.rejects(ops.stageWorker(t,{...c,operationId:null}),/unreserved/);
  assert.equal(writes,2);assert.equal(calls,debits);
+});
+
+test('cleanup raw ports use exact IDs and independent inventory; external bindings and wrong IDs deny deletion',async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',w='b'.repeat(32),pd='e'.repeat(32),d1='11111111-1111-1111-1111-111111111111',d2='22222222-2222-2222-2222-222222222222',wn='station-arena-isolated-567abc',pn='station-arena-new',do1='f'.repeat(32),do2='c'.repeat(32);
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',phase:'CLEANUP_PENDING',attempts:1,startedAt:1000,cleanupDeadline:9000,authorizedUntil:9000,production:{accountId:a,workerId:pd,d1Id:d1,doId:do1,versionId:v,deploymentId:d},workerId:w,d1Id:d2,doId:do2,intent:{workerName:wn,d1Name:'station-arena-synthetic-567abc',origin:'https://'+wn+'.kostasfoskolakis19.workers.dev',transactionTag:id.toLowerCase()}};
+ const stage={id:w,name:wn,tags:[t.intent.transactionTag],created_on:new Date(1001).toISOString(),deployed_on:'confirmed',subdomain:{enabled:true,previews_enabled:false},references:{workers:[],domains:[],dispatch_namespace_outbounds:[],durable_objects:[],queues:[]}};
+ const rows={workers:[{id:pd,name:pn,deployed_on:'confirmed'},stage],d1:[{uuid:d1,name:'prod'},{uuid:d2,name:t.intent.d1Name,created_at:new Date(1001).toISOString()}],objects:[{id:do1,script:pn},{id:do2,script:wn,class:'StationArenaRoomEvents',use_sqlite:true}],domains:[]};let calls=0,charges=0,writes=[],foreign=false;
+ const request=async q=>{
+  calls++;const path=q.path;
+  if(q.method==='POST'){assert.ok(path.endsWith('/scripts/'+wn+'/subdomain'));stage.subdomain={enabled:false,previews_enabled:false};writes.push('close');return {success:true,result:{}};}
+  if(q.method==='DELETE'){if(path.endsWith('/workers/workers/'+w)){rows.workers=rows.workers.slice(0,1);rows.objects=rows.objects.slice(0,1);writes.push('worker');}else{assert.ok(path.endsWith('/d1/database/'+d2));rows.d1=rows.d1.slice(0,1);writes.push('d1');}return {success:true,result:{}};}
+  assert.equal(q.method,'GET');
+  if(path.endsWith('/workers/workers/'+w))return {success:true,result:stage};
+  if(path.endsWith('/subdomain'))return {success:true,result:stage.subdomain};
+  if(path.endsWith('/deployments'))return {success:true,result:{deployments:[{id:d,versions:[{version_id:v,percentage:100}]}]}};
+  if(path.endsWith('/versions/'+v)){const prod=path.includes('/scripts/'+pn+'/');return {success:true,result:{id:v,resources:{bindings:[{name:'DB',type:'d1',database_id:prod?(foreign?d2:d1):d2},{name:'ROOM_EVENTS',type:'durable_object_namespace',namespace_id:prod?do1:do2}]}}};}
+  const key=path.endsWith('/workers/workers')?'workers':path.endsWith('/d1/database')?'d1':path.endsWith('/namespaces')?'objects':'domains',result=path==='/zones'?[]:rows[key],per_page=q.query?.per_page??30;return {success:true,result,result_info:{page:1,per_page,count:result.length,total_count:result.length}};
+ };
+ const context={deadlineMs:8000,operationId:'a'.repeat(64),signal:new AbortController().signal,account:k=>{assert.ok(['cloudflareApi','workerHttp'].includes(k));charges++}};
+ const ops=bindCloudflareCleanup({request,clock:()=>1002,fetcher:async url=>({url,status:404,redirected:false,headers:new Map([['cf-ray','fixture']])})});
+ const wt={id:w,name:wn,tag:t.intent.transactionTag,accountId:a},dt={id:d2,name:t.intent.d1Name,accountId:a};
+ const cx={transaction:id,accountId:a,cleanupDeadlineMs:9000,staging:{hostname:t.intent.origin,worker:wt,d1:dt,do:{id:do2}}};
+ assert.equal((await ops.readCleanupInventory(t,cx,context)).worker.ingressEnabled,true);
+ await assert.rejects(ops.deleteExactWorker(t,wt,context),/preconditions/);
+ await assert.rejects(ops.deleteExactWorker(t,{...wt,id:pd},context),/exact recorded/);
+ await ops.disableExactIngress(t,wt,context);assert.equal((await ops.probeIngress(t,t.intent.origin,context)).providerDenial,true);
+ foreign=true;await assert.rejects(ops.deleteExactWorker(t,wt,context),/production active bindings/);foreign=false;
+ await assert.rejects(ops.deleteExactD1(t,dt,context),/preconditions/);
+ await ops.deleteExactWorker(t,wt,context);await ops.deleteExactD1(t,dt,context);
+ const after=await ops.readCleanupInventory(t,cx,context);assert.equal(after.worker,null);assert.equal(after.d1,null);assert.equal(after.do,null);assert.deepEqual(writes,['close','worker','d1']);assert.equal(charges,calls+1);
+});
+test('route inventory refuses incomplete account scope',async()=>{
+ const c={account:()=>{}};
+ await assert.rejects(readWorkerRoutes({accountId:a,operationContext:c,request:async()=>({success:true,result:[{id:'b'.repeat(32),account:{id:'c'.repeat(32)}}],result_info:{page:1,per_page:50,count:1,total_count:1}})}),/foreign/);
 });

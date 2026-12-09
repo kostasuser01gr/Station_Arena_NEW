@@ -256,7 +256,7 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
    await bound.operationControl.journal.claimExecutor();
    let result,primary;
    try{result=await executeStagingLifecycle({registry:bound.registry,ops,clock},id)}catch(error){primary=error}
-   try{await bound.operationControl.journal.releaseExecutor()}catch(error){
+   try{await finalizePrimaryLease({registry:bound.registry,journal:bound.operationControl.journal,id})}catch(error){
     if(primary)throw new AggregateError([primary,error],'execution failed and private lease retained');
     throw error;
    }
@@ -265,6 +265,20 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
   })();
  }
  return executeStagingLifecycle({registry,ops:composeStagingOperators({port,packages,readArchive,clock,operationControl,providerTransport}),clock},id);
+}
+
+// A completed provider operation is not a completed lifecycle. Retain the
+// exact primary lease when cleanup was not independently persisted. The
+// recovery runner needs that lease even if every mutation INTENT was settled.
+export async function finalizePrimaryLease({registry,journal,id}){
+ const t=await registry.read(id);
+ check(t?.id===id&&t.owner==='CHATGPT'&&t.mode==='PROVIDER','primary lease lifecycle scope differs');
+ const preclaim=t.phase==='AUTHORIZED'&&t.attempts===0;
+ const cleaned=['CLEANED','PROVIDER_VERIFIED'].includes(t.phase)&&t.attempts===1&&
+  hex.test(t.cleanupHash??'')&&Number.isSafeInteger(t.cleanedAt)&&t.cleanedAt>0;
+ check(preclaim||cleaned,'incomplete lifecycle; primary lease retained for independent recovery');
+ await journal.releaseExecutor();
+ return true;
 }
 
 // Read-only companion, explicitly downstream from a separately admitted release.

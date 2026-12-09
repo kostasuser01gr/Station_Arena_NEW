@@ -7,8 +7,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {hash} from '../policy.mjs';
 import {boundedPortNames} from './bounded-operations.mjs';
-import {makeInitialOperationalRecord,githubExecutorIdentity,inspectRecoveryAllocation} from './durable-operational-journal.mjs';
-import {recoverBoundStaging,bindProtectedPreflight} from './compose.mjs';
+import {makeInitialOperationalRecord,githubExecutorIdentity,inspectRecoveryAllocation,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
+import {recoverBoundStaging,bindProtectedPreflight,finalizePrimaryLease} from './compose.mjs';
 import {bindProductionBaseline} from './provider-readback.mjs';
 import {release} from './lifecycle.mjs';
 
@@ -107,4 +107,30 @@ test('killed primary process leaves durable exact IDs; independent recovery take
   assert.deepEqual(p.writes,['/accounts/'+production.accountId+'/workers/workers/'+wid,'/accounts/'+production.accountId+'/d1/database/'+did]);
   assert.equal(p.data.workers.length,1);assert.equal(p.data.d1.length,1);
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('primary cannot release a settled lease while lifecycle cleanup is incomplete',async()=>{
+ let record=makeInitialOperationalRecord({transaction:tx,plan}),rev=0;
+ const store={read:async()=>({revision:String(rev),record:structuredClone(record)}),compareAndSet:async(id,r,n)=>{if(r!==String(rev))return false;record=structuredClone(n);rev++;return true}};
+ const journal=makeDurableOperationalJournal({store,transaction:tx,plan,executorId:githubExecutorIdentity(primary)});
+ await journal.claimExecutor();
+ const alloc=op('stageWorker','CLAIMED','c');await journal.reserveMutation(alloc);
+ await journal.finish({...alloc,state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{workerId:wid}});
+ assert.equal((await journal.pending({transaction:id})).length,0);
+ for(const phase of ['WORKER_BOUND','CLEANUP_PENDING','CLEANED']){
+  await assert.rejects(finalizePrimaryLease({registry:{read:async()=>({...tx,phase})},journal,id}),/primary lease retained/);
+  assert.equal(record.executor,githubExecutorIdentity(primary));
+ }
+ const failRead={read:async()=>{throw Error('journal transport unavailable')}};
+ await assert.rejects(finalizePrimaryLease({registry:failRead,journal,id}),/unavailable/);
+ assert.equal(record.executor,githubExecutorIdentity(primary));
+ await finalizePrimaryLease({registry:{read:async()=>({...tx,phase:'CLEANED',cleanedAt:now,cleanupHash:hash({exact:true})})},journal,id});
+ assert.equal(record.executor,null);
+});
+test('controller journal pins protected executor head rather than separate browser head',()=>{
+ const record=makeInitialOperationalRecord({transaction:tx,plan});
+ assert.equal(record.controller,primary.head);assert.notEqual(record.controller,workflow.reviewedHead);
+ assert.throws(()=>inspectRecoveryAllocation({transaction:tx,record:{...record,controller:workflow.reviewedHead}}),/scope differs/);
+ const drift={...plan,recovery:{primary,recovery:{...recovery,head:'c'.repeat(40)}}};
+ assert.throws(()=>makeInitialOperationalRecord({transaction:{...tx,budget:{...budget,operationalPlan:drift}},plan:drift}),/controller pin/);
 });

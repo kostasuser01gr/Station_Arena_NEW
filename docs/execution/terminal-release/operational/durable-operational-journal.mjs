@@ -13,6 +13,14 @@ const resources=['cloudflareApi','githubApi','driveApi','workerHttp','websocketC
 const keys=(o,ks)=>o&&Object.keys(o).sort().join(',')===[...ks].sort().join(',');
 const equal=(a,b)=>hash(a)===hash(b);
 const marker=id=>'SA-V2-OPERATION-JOURNAL '+id+' ';
+// In the protected executor the reviewed browser workflow head is separate
+// from the controller head. Legacy offline fixtures have no recovery plan.
+function controllerPin(t){
+ const p=t?.budget?.operationalPlan?.recovery;
+ const head=p?p.primary?.head:t?.plannedWorkflow?.reviewedHead;
+ check(/^[a-f0-9]{40}$/.test(head??'')&&(!p||p.recovery?.head===head),'invalid immutable controller pin');
+ return head;
+}
 
 // All reservations are charged at their complete declared maxima, not after
 // usage. No release/refund or automatic crashed-executor lease takeover.
@@ -25,7 +33,7 @@ export function makeInitialOperationalRecord({transaction,plan}){
  }
  for(const lane of lanes)check(integer(plan.lanes[lane])&&plan.lanes[lane]>0,'invalid lane ceiling');
  for(const k of resources)check(keys(plan.units[k],lanes)&&lanes.every(l=>integer(plan.units[k][l])),'invalid resource ceiling');
- return {schema:1,transaction:transaction.id,controller:transaction.plannedWorkflow.reviewedHead,planHash:hash(plan),executor:null,sequence:0,counts:Object.fromEntries(lanes.map(k=>[k,0])),calls:Object.fromEntries(boundedPortNames.map(k=>[k,0])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(l=>[l,0]))])),mutations:{},mutationReservations:{},lastReservation:null};
+ return {schema:1,transaction:transaction.id,controller:controllerPin(transaction),planHash:hash(plan),executor:null,sequence:0,counts:Object.fromEntries(lanes.map(k=>[k,0])),calls:Object.fromEntries(boundedPortNames.map(k=>[k,0])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(l=>[l,0]))])),mutations:{},mutationReservations:{},lastReservation:null};
 }
 export function makePrivateOperationalStore({documentId,tabId,readDocument,conditionalReplace}){
  check(documentId&&tabId&&typeof readDocument==='function'&&typeof conditionalReplace==='function','private journal store unavailable');
@@ -36,7 +44,7 @@ export function makePrivateOperationalStore({documentId,tabId,readDocument,condi
   const lifecycle=d.paragraphs.filter(p=>p.startsWith('SA-V2-LIFECYCLE '+id+' ')),rows=d.paragraphs.filter(p=>p.startsWith(marker(id)));
   check(lifecycle.length===1&&rows.length===1,'journal or lifecycle cardinality differs');
   const tx=JSON.parse(lifecycle[0].slice(('SA-V2-LIFECYCLE '+id+' ').length)),record=JSON.parse(rows[0].slice(marker(id).length));
-  check(tx.id===id&&tx.owner==='CHATGPT'&&tx.mode==='PROVIDER'&&record.transaction===id&&record.controller===tx.plannedWorkflow?.reviewedHead&&tx.budget?.operationalPlan&&record.planHash===hash(tx.budget.operationalPlan),'journal owner or immutable binding differs');
+  check(tx.id===id&&tx.owner==='CHATGPT'&&tx.mode==='PROVIDER'&&record.transaction===id&&record.controller===controllerPin(tx)&&tx.budget?.operationalPlan&&record.planHash===hash(tx.budget.operationalPlan),'journal owner or immutable binding differs');
   return {record,revision:d.revisionId,line:rows[0]};
  }
  return Object.freeze({read:observe,async compareAndSet(id,revision,next){
@@ -135,7 +143,7 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
 // Recovery can use only exact IDs already independently settled in the
 // existing journal. No name lookup, no provider mutation, no lease takeover.
 export function inspectRecoveryAllocation({transaction:t,record:r}){
- check(t?.id===r?.transaction&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&r.controller===t.plannedWorkflow?.reviewedHead&&
+ check(t?.id===r?.transaction&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&r.controller===controllerPin(t)&&
   t.budget?.operationalPlan&&r.planHash===hash(t.budget.operationalPlan)&&r.mutations&&r.mutationReservations,'recovery journal scope differs');
  const ids={},unresolved=[];
  const fields={stageWorker:'workerId',stageDatabase:'d1Id',uploadWorker:'doId'};

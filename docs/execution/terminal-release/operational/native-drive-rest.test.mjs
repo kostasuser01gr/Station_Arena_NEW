@@ -6,8 +6,8 @@ import {makeNativeDocsTransport} from './native-docs-transport.mjs';
 const target = {documentId: 'private-doc', tabId: 't.0'};
 const settings = {...target, accessToken: 'test-token', archiveIds: {managed: 'archive-m', rollback: 'archive-r'}};
 
-test('Google REST adapter drives the existing owner-only revision protocol', async () => {
-  let text = 'fixture old line';
+test('Google REST replaces the exact owner-only range across long Docs text runs', async () => {
+  let text = 'fixture 😀' + 'x'.repeat(30_000);
   let revision = 'rev-one';
   let writes = 0;
   const {docs} = makeGoogleDriveRest({...settings, fetcher: async (url, init) => {
@@ -24,23 +24,26 @@ test('Google REST adapter drives the existing owner-only revision protocol', asy
       assert.equal(url.pathname, '/v1/documents/private-doc:batchUpdate');
       const body = JSON.parse(init.body);
       assert.equal(body.writeControl.requiredRevisionId, revision);
-      assert.equal(body.requests[0].replaceAllText.containsText.text, text);
-      text = body.requests[0].replaceAllText.replaceText;
+      assert.deepEqual(body.requests[0], {deleteContentRange: {range: {tabId: 't.0', startIndex: 1, endIndex: 1 + text.length}}});
+      assert.deepEqual(body.requests[1].insertText.location, {tabId: 't.0', index: 1});
+      text = body.requests[1].insertText.text;
       revision = 'rev-two';
       writes++;
-      return Response.json({replies: [{replaceAllText: {occurrencesChanged: 1}}]});
+      return Response.json({replies: [{}, {}]});
     }
     assert.equal(init.method, 'GET');
     assert.equal(url.pathname, '/v1/documents/private-doc');
     assert.equal(url.searchParams.get('includeTabsContent'), 'true');
     return Response.json({documentId: 'private-doc', revisionId: revision,
       tabs: [{tabProperties: {tabId: 't.0'}, documentTab: {body: {content: [
-        {paragraph: {elements: [{textRun: {content: text + '\n'}}]}},
+        {startIndex: 1, endIndex: text.length + 2, paragraph: {elements: [
+          {textRun: {content: text.slice(0, 100)}}, {textRun: {content: text.slice(100) + '\n'}},
+        ]}},
       ]}}}]});
   }});
   const transport = makeNativeDocsTransport(docs);
-  assert.deepEqual((await transport.readDocument(target)).paragraphs, ['fixture old line']);
-  const patch = {...target, requiredRevisionId: 'rev-one', oldLine: 'fixture old line', newLine: 'fixture new line'};
+  assert.deepEqual((await transport.readDocument(target)).paragraphs, [text]);
+  const patch = {...target, requiredRevisionId: 'rev-one', oldLine: text, newLine: 'fixture new line'};
   assert.deepEqual(await transport.conditionalReplace(patch), {replacements: 1, revisionId: 'rev-two'});
   assert.deepEqual(await transport.conditionalReplace(patch), {conflict: true});
   await assert.rejects(docs.getDocument({document_id: 'other-doc'}), /Foreign/);

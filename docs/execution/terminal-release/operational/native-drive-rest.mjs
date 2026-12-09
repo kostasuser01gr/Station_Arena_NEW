@@ -48,6 +48,7 @@ export function makeGoogleDriveRest({accessToken, documentId, tabId, archiveIds,
   if (archives && new Set([id, ...Object.values(archives)]).size !== 3) {
     throw new Error('Google document and archive pins must be distinct');
   }
+  let latestDocument;
 
   function pinned(value) {
     if (value !== id) throw new Error('Foreign Google Docs target');
@@ -62,6 +63,7 @@ export function makeGoogleDriveRest({accessToken, documentId, tabId, archiveIds,
       : 'documentId,revisionId,tabs(tabProperties(tabId),documentTab(body))');
     const result = await (await request(fetcher, url, accessToken, {signal})).json();
     if (result.documentId !== id) throw new Error('Google Docs identity differs');
+    if (!identityOnly) latestDocument = result;
     return {result};
   }
 
@@ -78,16 +80,37 @@ export function makeGoogleDriveRest({accessToken, documentId, tabId, archiveIds,
     const replacement = requests?.[0]?.replaceAllText;
     if (!write_control?.requiredRevisionId || requests?.length !== 1 ||
         Object.keys(requests[0]).length !== 1 ||
-        replacement?.tabsCriteria?.tabIds?.length !== 1 || replacement.tabsCriteria.tabIds[0] !== tabId) {
+        replacement?.tabsCriteria?.tabIds?.length !== 1 || replacement.tabsCriteria.tabIds[0] !== tabId ||
+        replacement.containsText?.matchCase !== true || typeof replacement.containsText.text !== 'string' ||
+        typeof replacement.replaceText !== 'string' || /[\r\n]/.test(replacement.replaceText) ||
+        latestDocument?.revisionId !== write_control.requiredRevisionId) {
       throw new Error('Google Docs update is outside the revision-guarded journal contract');
+    }
+    // Replace the exact UTF-16 range. Docs replaceAllText can leave stale
+    // text runs after replacing a long private lifecycle paragraph.
+    const body = latestDocument.tabs?.find(t => t.tabProperties?.tabId === tabId)?.documentTab?.body;
+    const oldLine = replacement.containsText.text;
+    const matches = body?.content?.filter(p => p.paragraph &&
+      p.paragraph.elements.every(e => typeof e.textRun?.content === 'string') &&
+      p.paragraph.elements.map(e => e.textRun.content).join('') === oldLine + '\n');
+    const startIndex = matches?.[0]?.startIndex;
+    const endIndex = matches?.[0]?.endIndex - 1;
+    if (matches?.length !== 1 || !Number.isSafeInteger(startIndex) || startIndex < 1 ||
+        endIndex !== startIndex + oldLine.length) {
+      throw new Error('Google Docs journal paragraph range is unverified');
     }
     const url = new URL(googleDocumentUrl(id).href + ':batchUpdate');
     const response = await request(fetcher, url, accessToken, {
       method: 'POST',
-      body: {writeControl: {requiredRevisionId: write_control.requiredRevisionId}, requests},
+      body: {writeControl: {requiredRevisionId: write_control.requiredRevisionId}, requests: [
+        {deleteContentRange: {range: {tabId, startIndex, endIndex}}},
+        {insertText: {location: {tabId, index: startIndex}, text: replacement.replaceText}},
+      ]},
       signal,
     });
-    return {result: await response.json()};
+    const result = await response.json();
+    if (result.replies?.length !== 2) throw new Error('Google Docs journal batch response is incomplete');
+    return {result: {replies: [{replaceAllText: {occurrencesChanged: 1}}]}};
   }
 
   async function readArchive({role, bytes}, operationContext) {

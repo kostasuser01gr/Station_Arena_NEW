@@ -21,12 +21,12 @@ function lane(t,name){
  if(['INGRESS_DISABLED','ROLLBACK_VERIFIED','FORWARD_VERIFIED'].includes(t.phase)||name==='disableIngress')return 'recovery';
  return 'normal';
 }
-export function inspectOperationalPlan(t,plan,now){
+export function inspectOperationalPlan(t,plan,now,{recoveryOnly=false}={}){
  check(t?.mode==='PROVIDER'&&t?.id&&plan&&t.budget?.operationalPlan&&digest(plan)===digest(t.budget.operationalPlan),'immutable operational plan required');
  check(integer(now)&&integer(t.authorizedUntil)&&integer(t.cleanupDeadline)&&t.cleanupDeadline<=t.authorizedUntil,'invalid authorization deadlines');
  const c=t.quota?.collectionPlan;
  check(c&&integer(c.runtimeDeadlineMs)&&integer(c.collectionDeadlineMs)&&integer(c.cleanupReserveMs)&&integer(plan.recoveryReserveMs)&&integer(plan.journalTimeoutMs)&&plan.journalTimeoutMs<=maxTimer,'invalid operation reserve');
- check(now<c.runtimeDeadlineMs-plan.recoveryReserveMs&&c.runtimeDeadlineMs<c.collectionDeadlineMs&&c.collectionDeadlineMs+c.cleanupReserveMs<=t.cleanupDeadline,'insufficient reserved lifecycle time');
+ check((recoveryOnly?t.phase==='CLEANUP_PENDING'&&now<t.cleanupDeadline:now<c.runtimeDeadlineMs-plan.recoveryReserveMs)&&c.runtimeDeadlineMs<c.collectionDeadlineMs&&c.collectionDeadlineMs+c.cleanupReserveMs<=t.cleanupDeadline,'insufficient reserved lifecycle time');
  check(exactKeys(plan.lanes,phases)&&exactKeys(plan.ports,boundedPortNames)&&exactKeys(plan.units,resources),'incomplete operation budget');
  for(const k of phases)check(integer(plan.lanes[k]),'invalid lane budget '+k);
  for(const k of boundedPortNames)check(integer(plan.ports[k]?.maxCalls)&&integer(plan.ports[k]?.timeoutMs)&&plan.ports[k].timeoutMs<=maxTimer,'invalid port budget '+k);
@@ -34,8 +34,8 @@ export function inspectOperationalPlan(t,plan,now){
  check(plan.units.workerHttp.normal+plan.units.workerHttp.recovery+plan.units.workerHttp.collection+plan.units.workerHttp.cleanup<=t.budget.workerRequests,'controller HTTP allowance exceeds transaction budget');
  return true;
 }
-export function makeBoundedOperations({transaction,plan,port,journal,verifyMutation,reconcilePending,clock=Date.now}){
- inspectOperationalPlan(transaction,plan,clock());
+export function makeBoundedOperations({transaction,plan,port,journal,verifyMutation,reconcilePending,clock=Date.now,recoveryOnly=false}){
+ inspectOperationalPlan(transaction,plan,clock(),{recoveryOnly});
  check(boundedPortNames.every(k=>typeof port?.[k]==='function')&&['reserve','finish','pending'].every(k=>typeof journal?.[k]==='function')&&typeof verifyMutation==='function'&&typeof reconcilePending==='function','bounded executor adapters missing');
  plan=structuredClone(plan);transaction=structuredClone(transaction);
  const pin=digest(plan),id=transaction.id;
@@ -87,6 +87,7 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
   check(activeMutations.size===0,'mutation still running in controller');
  }
  async function invoke(name,t,...args){
+  check(!recoveryOnly||cleanup.has(name),'recovery executor is cleanup-only');
   check(boundedPortNames.includes(name)&&t.id===id&&t.budget?.operationalPlan&&digest(t.budget.operationalPlan)===pin&&scopePin(t)===immutableScope,'operation scope changed');
   const p=lane(t,name),spec=plan.ports[name],mutation=!reads.has(name);
   check(!poisoned||p==='recovery'||p==='cleanup','normal execution blocked by uncertain mutation');

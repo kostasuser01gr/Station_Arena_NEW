@@ -4,10 +4,10 @@ import {switchVerifiedStaging,readProductionParity,frozenV2ServedAssets,bindStag
 import {executeStagingLifecycle,regressionNames,release,inspectAuthorization} from './lifecycle.mjs';
 import {serializeV2StagingUpload,frozenV2} from './staging-upload.mjs';
 import {createPrivatePackageReader} from './package-reader.mjs';
-import {makeBoundedOperations,inspectOperationalPlan} from './bounded-operations.mjs';
+import {makeBoundedOperations,inspectOperationalPlan,boundedPortNames} from './bounded-operations.mjs';
 import {makeNativeDocsTransport} from './native-docs-transport.mjs';
 import {makePrivateRegistry} from './private-registry.mjs';
-import {makePrivateOperationalStore,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
+import {makePrivateOperationalStore,makeDurableOperationalJournal,githubExecutorIdentity,inspectRecoveryAllocation} from './durable-operational-journal.mjs';
 import {bindCloudflareSettlement,bindCloudflareAllocation,bindCloudflareCleanup,readWorkerRoutes} from './provider-inventory.mjs';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
@@ -297,4 +297,59 @@ export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}
   return {mode:'PROVIDER',admitted:true,archivePairVerified:true,baselineVerified:true,cleanupReady:true,runnerAvailable:true,adaptersExecutable:true};
  }
  return Object.freeze({verifyPreflight,readProductionBaseline});
+}
+
+// Independent recovery uses the same native private registry, journal,
+// settlement and cleanup coordinator. Only a terminated exact primary run
+// can transfer the lease, and a pending unknown operation is never adopted.
+// This intentionally does not resume normal release phases or award acceptance.
+export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDigest,observeRun,clock=Date.now}){
+ const native=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...native};
+ const registry=makePrivateRegistry(binding),store=makePrivateOperationalStore(binding);
+ let t=await registry.read(id);
+ check(t.mode==='PROVIDER'&&t.owner==='CHATGPT'&&t.id===id,'foreign recovery transaction');
+ if(t.attempts===0&&t.phase==='AUTHORIZED')return {transaction:id,status:'NOT_STARTED',providerAdmission:false};
+ if(['CLEANED','PROVIDER_VERIFIED'].includes(t.phase))return {transaction:id,status:'ALREADY_CLEANED',providerAdmission:false};
+ check(t.attempts===1&&['CLAIMED','WORKER_BOUND','D1_BOUND','MANAGED_BOUND','BROWSER_BOUND','EXPOSURE_DECLARED','BROWSER_VERIFIED','REGRESSIONS_VERIFIED','INGRESS_DISABLED','ROLLBACK_VERIFIED','FORWARD_VERIFIED','TELEMETRY_OBSERVED','CLEANUP_PENDING'].includes(t.phase)&&
+  clock()<Math.min(t.cleanupDeadline,t.authorizedUntil),'recovery transaction unavailable');
+ const plan=t.budget.operationalPlan,p=plan.recovery;
+ const executorId=githubExecutorIdentity(p?.recovery);
+ const settlement=bindCloudflareSettlement({request}),cleanup=bindCloudflareCleanup({request,fetcher,clock});
+ const baseline=bindProductionBaseline({request,readHistoryDigest,clock});
+ const state=await store.read(id),projected=inspectRecoveryAllocation({transaction:t,record:state.record});
+ check(projected.cleanupEligible,'unresolved provider outcome; no blind recovery');
+ inspectOperationalPlan({...t,phase:'CLEANUP_PENDING'},plan,clock(),{recoveryOnly:true});
+ const journal=makeDurableOperationalJournal({store,transaction:t,plan,executorId,observeRun,clock});
+ await journal.claimRecoveryExecutor();
+ const content=({revision,...rest})=>rest;
+ let fresh=await registry.read(id);
+ check(hash(content(fresh))===hash(content(t)),'lifecycle changed during recovery takeover');
+ t=fresh;
+ const next={...t,...projected.identities,phase:'CLEANUP_PENDING',failure:'PRIMARY_TERMINATED'};
+ if(hash(content(next))!==hash(content(t))){
+  const revision=await registry.compareAndSet(id,t.revision,next);check(revision,'recovery lifecycle CAS failed');
+  fresh=await registry.read(id);check(fresh.revision===revision&&hash(content(fresh))===hash(content(next)),'recovery lifecycle readback differs');t=fresh;
+ }
+ const selected={...cleanup,readProductionBaseline:baseline};
+ const port=Object.fromEntries(boundedPortNames.map(name=>[name,async(tx,...args)=>{
+  check(Object.hasOwn(selected,name),'normal phase forbidden during recovery');
+  const c=args.at(-1);c.account('driveApi',2);const current=await registry.read(id);
+  check(hash(content(current))===hash(content(tx)),'recovery lifecycle changed');
+  return selected[name](current,...args);
+ }]));
+ const bounded=makeBoundedOperations({transaction:t,plan,port,journal,clock,recoveryOnly:true,
+  verifyMutation:settlement.verifyMutation,reconcilePending:settlement.reconcilePending}).port;
+ const context={transaction:id,accountId:t.production.accountId,cleanupDeadlineMs:t.cleanupDeadline,production:t.production,
+  staging:{hostname:t.intent.origin,worker:t.workerId?{id:t.workerId,name:t.intent.workerName,tag:t.intent.transactionTag}:null,
+   d1:t.d1Id?{id:t.d1Id,name:t.intent.d1Name}:null,do:t.doId?{id:t.doId,workerId:t.workerId,className:'StationArenaRoomEvents'}:null}};
+ const result=await cleanupExact({context,now:clock,provider:{
+  inspect:x=>bounded.readCleanupInventory(t,x),probeIngress:x=>bounded.probeIngress(t,x),
+  disableIngress:x=>bounded.disableExactIngress(t,x),deleteWorker:x=>bounded.deleteExactWorker(t,x),deleteD1:x=>bounded.deleteExactD1(t,x)}});
+ check(result.complete&&hash(await bounded.readProductionBaseline(t))===hash(t.production),'recovery production baseline differs');
+ fresh=await registry.read(id);check(hash(content(fresh))===hash(content(t)),'recovery completion lifecycle changed');
+ const done={...fresh,phase:'CLEANED',cleanupHash:hash(result),cleanedAt:result.verifiedAt};
+ const revision=await registry.compareAndSet(id,fresh.revision,done);check(revision,'recovery completion CAS failed');
+ const confirmed=await registry.read(id);check(confirmed.revision===revision&&hash(content(confirmed))===hash(content(done)),'recovery completion readback differs');
+ await journal.releaseExecutor();
+ return {transaction:id,status:'CLEANED_AFTER_PRIMARY_TERMINATION',providerAdmission:false,productionAdmission:false};
 }

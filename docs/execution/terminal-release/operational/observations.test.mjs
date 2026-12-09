@@ -91,7 +91,7 @@ test('hung read is bounded and signals cancellation; no extra attempt or provide
  let calls=0,signals=[];
  const t={...transaction,quota:{collectionPlan:{...transaction.quota.collectionPlan,maxReadMs:10}}};
  await assert.rejects(collect({transaction:t,graphql:(_r,{signal})=>{calls++;signals.push(signal);return new Promise(()=>{});}}),/telemetry read timeout/);
- assert.equal(calls,2);assert.ok(signals.every(s=>s.aborted));
+ assert.equal(calls,1);assert.ok(signals.every(s=>s.aborted));
 });
 
 test('signed WebSocket receipt reconciles each direction and every client; altered counters fail',()=>{

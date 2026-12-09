@@ -52,7 +52,7 @@ export function makePrivateOperationalStore({documentId,tabId,readDocument,condi
   return true;
  }});
 }
-export function makeDurableOperationalJournal({store,transaction,plan,executorId}){
+export function makeDurableOperationalJournal({store,transaction,plan,executorId,observeRun,clock=Date.now}){
  const initial=makeInitialOperationalRecord({transaction,plan});
  transaction=copy(transaction);plan=copy(plan);
  check(typeof store?.read==='function'&&typeof store?.compareAndSet==='function'&&hex.test(executorId??''),'durable journal or executor identity missing');
@@ -67,7 +67,9 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
  const own=r=>check(r.executor===executorId,'executor lease differs; recovery authorization required');
  const exactOp=e=>check(e?.transaction===id&&hex.test(e.operationId??'')&&boundedPortNames.includes(e.port)&&lanes.includes(e.lane)&&typeof e.phase==='string','foreign or invalid operation');
  const pending=r=>Object.values(r.mutations).filter(e=>e.state==='INTENT');
+ const recoveryPorts=new Set(['readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1','readProductionBaseline']);
  const charge=(r,e)=>{
+  if(r.recovery)check(e.lane==='cleanup'&&recoveryPorts.has(e.port),'recovery executor is cleanup-only');
   const p=e.port,l=e.lane,c=plan.ports[p].unitCaps;
   if(isMutationPort(p))check(!r.mutations[e.operationId]&&!r.mutationReservations[e.operationId],'duplicate or previously reserved durable mutation');
   check(r.counts[l]<plan.lanes[l]&&r.calls[p]<plan.ports[p].maxCalls,'durable operation budget exhausted');
@@ -78,6 +80,7 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   return {transaction:id,operationId:e.operationId,sequence:r.sequence,persisted:true,unitCaps:copy(c)};
  };
  const intent=(r,e)=>{
+  if(r.recovery)check(e.lane==='cleanup'&&recoveryPorts.has(e.port),'recovery executor is cleanup-only');
   check(isMutationPort(e.port)&&!r.mutations[e.operationId]&&pending(r).length===0,'duplicate or unresolved durable mutation');
   const reserved=r.mutationReservations[e.operationId];
   check(reserved?.operationId===e.operationId&&reserved.port===e.port&&reserved.phase===e.phase&&reserved.lane===e.lane,'operation lacks durable call reservation');
@@ -85,7 +88,24 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
  };
  return Object.freeze({
-  async claimExecutor(){return mutate(r=>{check(r.executor===null,'executor already held');r.executor=executorId;return true})},
+  async claimExecutor(){return mutate(r=>{check(r.executor===null&&!r.recovery,'executor already held or retired');r.executor=executorId;return true})},
+  async claimRecoveryExecutor(){
+   const p=plan.recovery;
+   check(p&&typeof observeRun==='function'&&typeof clock==='function'&&clock()<transaction.cleanupDeadline&&clock()<transaction.authorizedUntil&&
+    p.primary?.head===p.recovery?.head&&p.primary?.repositoryId===p.recovery?.repositoryId&&p.primary?.runId!==p.recovery?.runId&&
+    githubExecutorIdentity(p.recovery)===executorId,'immutable recovery runner admission missing');
+   const [primary,recovery]=await Promise.all([observeRun(p.primary.runId),observeRun(p.recovery.runId)]);
+   check(matchesExecutorRun(primary,p.primary)&&primary.status==='completed'&&
+    ['cancelled','failure','timed_out','success'].includes(primary.conclusion)&&matchesExecutorRun(recovery,p.recovery)&&recovery.status==='in_progress',
+    'independent primary termination or recovery run identity unverified');
+   return mutate(r=>{
+    check(clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil)&&r.executor===githubExecutorIdentity(p.primary)&&!r.recovery,'recovery lease or deadline differs');
+    const exact=inspectRecoveryAllocation({transaction,record:r});
+    check(exact.cleanupEligible,'unresolved mutation or allocation; no automatic recovery takeover');
+    r.executor=executorId;r.recovery={primaryRunId:p.primary.runId,recoveryRunId:p.recovery.runId,claimedAt:clock()};
+    return exact;
+   });
+  },
   async releaseExecutor(){return mutate(r=>{own(r);check(pending(r).length===0&&Object.keys(r.mutationReservations).every(k=>Object.hasOwn(r.mutations,k)),'unresolved mutation or orphan reservation');r.executor=null;return true})},
   async reserveCall(e){exactOp(e);return mutate(r=>{own(r);return charge(r,e)})},
   async reserve(e){exactOp(e);check(e.state==='INTENT','invalid intent state');return mutate(r=>{own(r);return intent(r,e)})},
@@ -132,4 +152,18 @@ export function inspectRecoveryAllocation({transaction:t,record:r}){
  for(const key of Object.keys(r.mutationReservations))if(!Object.hasOwn(r.mutations,key))unresolved.push(key);
  for(const field of Object.values(fields))check(!t[field]||ids[field]===t[field],'lifecycle identity lacks durable settlement');
  return {transaction:t.id,identities:ids,unresolved,cleanupEligible:unresolved.length===0,leaseHeld:r.executor!==null,scope:'EXACT_SETTLED_IDENTITIES_ONLY'};
+}
+
+export function githubExecutorIdentity(p){
+ check(Number.isSafeInteger(p?.repositoryId)&&p.repositoryId>0&&Number.isSafeInteger(p.runId)&&p.runId>0&&
+  Number.isSafeInteger(p.workflowId)&&p.workflowId>0&&p.attempt===1&&/^[a-f0-9]{40}$/.test(p.head??'')&&
+  Number.isSafeInteger(p.actorId)&&p.actorId>0&&Number.isSafeInteger(p.triggeringActorId)&&p.triggeringActorId>0&&
+  typeof p.path==='string'&&/^\.github\/workflows\/[a-z0-9-]+\.yml$/.test(p.path)&&['push','workflow_dispatch'].includes(p.event)&&
+  typeof p.branch==='string'&&/^candidate\/[a-z0-9-]+$/.test(p.branch),'invalid pinned executor identity');
+ return hash(p);
+}
+function matchesExecutorRun(r,p){
+ return r?.id===p.runId&&r.repository?.id===p.repositoryId&&r.head_repository?.id===p.repositoryId&&r.workflow_id===p.workflowId&&
+  r.run_attempt===p.attempt&&r.head_sha===p.head&&r.actor?.id===p.actorId&&r.triggering_actor?.id===p.triggeringActorId&&
+  r.path===p.path&&r.event===p.event&&r.head_branch===p.branch;
 }

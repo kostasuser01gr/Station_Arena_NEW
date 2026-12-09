@@ -100,7 +100,13 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   async finish(e){exactOp(e);check((e.state==='VERIFIED'&&e.outcome==='APPLIED')||(e.state==='RECONCILED'&&['APPLIED','NOT_APPLIED'].includes(e.outcome)),'invalid settlement');
    return mutate(r=>{own(r);const p=r.mutations[e.operationId];
     check(p?.state==='INTENT'&&p.port===e.port&&p.phase===e.phase&&p.lane===e.lane,'unknown or already settled intent');
-    const next={...p,state:e.state,outcome:e.outcome};r.mutations[e.operationId]=next;return {...next,persisted:true};
+    const field=p.port==='stageWorker'?'workerId':p.port==='stageDatabase'?'d1Id':null;
+    const receipt=e.allocationReceipt;
+    if(field&&e.outcome==='APPLIED'&&(transaction.production||receipt)){
+     const id=receipt?.[field],pattern=field==='workerId'?/^[a-f0-9]{32}$/:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+     check(keys(receipt,[field])&&pattern.test(id??'')&&id!==transaction.production?.[field],'exact independently verified allocation receipt required');
+    }else check(receipt===undefined,'unexpected allocation receipt');
+    const next={...p,state:e.state,outcome:e.outcome,...(receipt?{allocationReceipt:copy(receipt)}:{})};r.mutations[e.operationId]=next;return {...next,persisted:true};
    })},
   async evidence(){const s=await read();own(s.record);return copy(s.record)}
  });

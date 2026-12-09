@@ -381,6 +381,15 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
  }):null;
  // All three deployment intervals are independently joined to exact
  // version IDs recorded by the existing lifecycle; no inferred timestamps.
+ async function observeBoundRuntime(t,c){
+  const roles={D1_BOUND:'managed',EXPOSURE_DECLARED:'managed',REGRESSIONS_VERIFIED:'managed',INGRESS_DISABLED:'rollback',ROLLBACK_VERIFIED:'forward'};
+  const tag=roles[t?.phase];check(tag,'unexpected runtime observation phase');
+  const a=await active(t,c,tag,tag==='managed'?t.managedVersion:undefined,{open:t.phase==='EXPOSURE_DECLARED'});
+  return {transaction:t.id,accountId:t.production.accountId,workerName:t.intent.workerName,workerTag:t.intent.transactionTag,
+   workerId:t.workerId,d1Id:t.d1Id,d1Name:t.intent.d1Name,syntheticOnly:true,noOtherIngress:true,previewsEnabled:false,
+   hostnameEnabled:t.phase==='EXPOSURE_DECLARED',doId:a.doId,sqliteClass:klass,versionId:a.versionId,deploymentId:a.deploymentId,
+   trafficPercent:100,independentOwnerAndBindings:true,moduleHash:a.moduleHash,initializations:1,migrationTag};
+ }
  async function readDeploymentIntervals(t,options,context){
   const deadlineMs=Math.min(options?.deadlineMs,context?.deadlineMs);
   check(t?.phase==='FORWARD_VERIFIED'&&Number.isSafeInteger(deadlineMs)&&
@@ -570,6 +579,6 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
  }
- return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,readDeploymentIntervals,disableIngress,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
+ return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,observeBoundRuntime,readDeploymentIntervals,disableIngress,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

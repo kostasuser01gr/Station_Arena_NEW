@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readCloudflareInventory,bindCloudflareSettlement} from './provider-inventory.mjs';
+import {readCloudflareInventory,bindCloudflareSettlement,bindCloudflareAllocation} from './provider-inventory.mjs';
 const a='a'.repeat(32),v='00000000-0000-0000-0000-000000000001',d='00000000-0000-0000-0000-000000000002';
 function fixture({drift=false,badPage=false,badVersion=false}={}){
  let hits=[],root='/accounts/'+a, paged={
@@ -52,4 +52,25 @@ test('settlement uses exact provider inventory and rejects unknown creation and 
  assert.equal((await v.reconcilePending(op('deleteExactWorker'),ctx)).settled,true);
  assert.equal((await v.reconcilePending(op('deleteExactD1'),ctx)).settled,true);
  assert.equal(calls,debits);assert.equal(v.supports('uploadAssets'),false);
+});
+
+test('allocation ports create only isolated closed resources, charge before send and reject collisions',async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',w='b'.repeat(32),pd='e'.repeat(32),d1='11111111-1111-1111-1111-111111111111',d2='22222222-2222-2222-2222-222222222222',wn='station-arena-isolated-567abc';
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',phase:'CLAIMED',attempts:1,startedAt:1000,cleanupDeadline:9000,authorizedUntil:9000,production:{accountId:a,workerId:pd,d1Id:d1,doId:'f'.repeat(32)},intent:{workerName:wn,d1Name:'station-arena-synthetic-567abc',origin:'https://'+wn+'.kostasfoskolakis19.workers.dev',transactionTag:id.toLowerCase()}};
+ const rows={workers:[{id:pd,name:'station-arena-new'}],d1:[{uuid:d1,name:'prod'}],objects:[{id:t.production.doId,script:'station-arena-new'}],domains:[]};let calls=0,debits=0,writes=0;
+ const request=async q=>{assert.equal(++calls,debits);const key=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains';
+  if(q.method==='POST'){writes++;const r=key==='workers'?{...q.body,id:w,created_on:new Date(1001).toISOString(),deployed_on:null}:{...q.body,uuid:d2,created_at:new Date(1001).toISOString()};rows[key].push(r);return {success:true,result:r};}
+  assert.equal(q.method,'GET');const result=rows[key];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}};
+ };
+ const c={deadlineMs:8000,operationId:'a'.repeat(64),signal:new AbortController().signal,account:k=>{assert.equal(k,'cloudflareApi');debits++}};
+ const ops=bindCloudflareAllocation({request,clock:()=>1002});
+ const wr=await ops.stageWorker(t,c);assert.deepEqual(wr,{workerId:w});
+ assert.equal((await ops.observeAllocated(t,c,wr)).workerId,w);
+ await assert.rejects(ops.stageWorker(t,c),/already exists/);
+ await assert.rejects(ops.observeAllocated(t,c,{workerId:pd}),/identity differs/);
+ const td={...t,phase:'WORKER_BOUND',workerId:w},dr=await ops.stageDatabase(td,c);
+ assert.equal((await ops.observeAllocated(td,c,{...wr,...dr})).d1Id,d2);
+ await assert.rejects(ops.stageDatabase(td,c),/baseline differs/);
+ await assert.rejects(ops.stageWorker(t,{...c,operationId:null}),/unreserved/);
+ assert.equal(writes,2);assert.equal(calls,debits);
 });

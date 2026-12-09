@@ -108,7 +108,7 @@ test('native Docs registry and atomic journal compose into a metered independent
  await journal.reserveMutation(op);
  const observed=await bound.operationControl.verifyMutation(op,{workerId:wid},{transaction:{...tx,phase:'CLAIMED',attempts:1,startedAt:t},account:k=>{assert.equal(k,'cloudflareApi');charged++}});
  assert.equal(observed.outcome,'APPLIED');assert.equal(reads,4);
- await journal.finish({...op,state:'VERIFIED',outcome:observed.outcome});assert.equal((await journal.evidence()).calls.stageWorker,1);
+ await journal.finish({...op,state:'VERIFIED',outcome:observed.outcome,allocationReceipt:observed.allocationReceipt});assert.equal((await journal.evidence()).calls.stageWorker,1);
  await journal.releaseExecutor();assert.equal((await bound.registry.read(id)).attempts,0);
  assert.equal(JSON.parse(lines[1].slice(('SA-V2-OPERATION-JOURNAL '+id+' ').length)).executor,null);
  const before=await bound.registry.read(id),prior=before.revision;let chargedDocs=0;

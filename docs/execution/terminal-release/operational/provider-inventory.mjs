@@ -91,8 +91,70 @@ export function bindCloudflareSettlement({request}){
    case 'deleteExactD1':applied=uuid.test(t.d1Id??'')&&t.d1Id!==p.d1Id&&d.length===0&&inventory.d1.every(x=>x.uuid!==t.d1Id)&&w.length===0;break;
   }
   check(applied,'exact provider mutation effect not independently observed');
-  return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
+  return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED',
+   ...(op.port==='stageWorker'?{allocationReceipt:{workerId:wid}}:op.port==='stageDatabase'?{allocationReceipt:{d1Id:did}}:{})};
  }
  return Object.freeze({supports:port=>names.has(port),verifyMutation:observe,
   reconcilePending:(op,context)=>observe(op,{workerId:context.transaction.workerId,d1Id:context.transaction.d1Id},context)});
+}
+
+// Existing allocation operations. All sends use the reserved operation
+// context. Allocation is never retried, adopted by name or opened publicly.
+export function bindCloudflareAllocation({request,clock=Date.now}){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const hex=/^[a-f0-9]{32}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+ check(typeof request==='function'&&typeof clock==='function','allocation transport unavailable');
+ function scope(t,c){
+  const n=t?.intent,p=t?.production;
+  check(/^SA-V2-LIVE-[A-Z0-9-]{10,48}$/.test(t?.id??'')&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&
+   hex.test(p?.accountId??'')&&hex.test(p?.workerId??'')&&uuid.test(p?.d1Id??'')&&hex.test(p?.doId??'')&&
+   /^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&n.d1Name==='station-arena-synthetic-'+n.workerName.split('-').at(-1)&&
+   n.origin==='https://'+n.workerName+'.kostasfoskolakis19.workers.dev'&&n.transactionTag===t.id.toLowerCase()&&
+   Number.isSafeInteger(t.startedAt)&&t.startedAt<=clock()&&Number.isSafeInteger(c?.deadlineMs)&&
+   clock()<Math.min(c.deadlineMs,t.authorizedUntil,t.cleanupDeadline)&&typeof c.account==='function'&&
+   /^[a-f0-9]{64}$/.test(c.operationId??'')&&c.signal instanceof AbortSignal&&!c.signal.aborted,'unclaimed or unreserved allocation');
+  return '/accounts/'+p.accountId;
+ }
+ async function inventory(t,c){
+  scope(t,c);const x=await readCloudflareInventory({accountId:t.production.accountId,request,readActive:false,operationContext:c});
+  check(x.completeInventory&&x.workers.some(w=>w.id===t.production.workerId)&&x.d1.some(d=>d.uuid===t.production.d1Id)&&
+   x.objects.some(o=>o.id===t.production.doId)&&x.domains.every(d=>d.service!==t.intent.workerName),'allocation baseline or ingress inventory differs');
+  return x;
+ }
+ const matches=(t,x)=>({w:x.workers.filter(w=>w.name===t.intent.workerName),d:x.d1.filter(d=>d.name===t.intent.d1Name),o:x.objects.filter(o=>o.script===t.intent.workerName)});
+ function owned(t,w,id){
+  return hex.test(id??'')&&id!==t.production.workerId&&w?.id===id&&w.name===t.intent.workerName&&
+   w.tags?.includes(t.intent.transactionTag)&&Date.parse(w.created_on)>=t.startedAt&&w.deployed_on===null&&
+   w.subdomain?.enabled===false&&w.subdomain?.previews_enabled===false;
+ }
+ async function send(t,c,path,body){
+  const prefix=scope(t,c);c.account('cloudflareApi');
+  const r=await request({method:'POST',path:prefix+path,body},c);
+  check(r?.success===true&&r.result&&!c.signal.aborted&&clock()<c.deadlineMs,'allocation response unverified');
+  return r.result;
+ }
+ async function stageWorker(t,c){
+  check(t?.phase==='CLAIMED'&&t.workerId==null&&t.d1Id==null&&t.doId==null,'unexpected Worker allocation phase');
+  const {w,d,o}=matches(t,await inventory(t,c));check(w.length===0&&d.length===0&&o.length===0,'allocation name already exists');
+  const r=await send(t,c,'/workers/workers',{name:t.intent.workerName,tags:[t.intent.transactionTag],subdomain:{enabled:false,previews_enabled:false},logpush:false,observability:{enabled:false}});
+  check(owned(t,r,r.id),'Worker create response differs from allocation intent');
+  return {workerId:r.id};
+ }
+ async function stageDatabase(t,c){
+  check(t?.phase==='WORKER_BOUND'&&hex.test(t.workerId??'')&&t.d1Id==null&&t.doId==null,'unexpected D1 allocation phase');
+  const {w,d,o}=matches(t,await inventory(t,c));check(w.length===1&&owned(t,w[0],t.workerId)&&d.length===0&&o.length===0,'D1 allocation baseline differs');
+  const r=await send(t,c,'/d1/database',{name:t.intent.d1Name});
+  check(uuid.test(r.uuid??'')&&r.uuid!==t.production.d1Id&&r.name===t.intent.d1Name&&Date.parse(r.created_at)>=t.startedAt,'D1 create response differs from allocation intent');
+  return {d1Id:r.uuid};
+ }
+ async function observeAllocated(t,c,receipt){
+  check(['CLAIMED','WORKER_BOUND'].includes(t?.phase)&&receipt&&hex.test(receipt.workerId??''),'verified durable allocation receipt required');
+  const {w,d,o}=matches(t,await inventory(t,c));
+  check(w.length===1&&owned(t,w[0],receipt.workerId)&&(!t.workerId||t.workerId===receipt.workerId)&&o.length===0,'allocated Worker identity differs');
+  const needsD1=t.phase==='WORKER_BOUND';
+  check(needsD1?d.length===1&&uuid.test(receipt.d1Id??'')&&receipt.d1Id!==t.production.d1Id&&d[0].uuid===receipt.d1Id&&Date.parse(d[0].created_at)>=t.startedAt:d.length===0,'allocated D1 identity differs');
+  return {transaction:t.id,accountId:t.production.accountId,workerName:t.intent.workerName,workerTag:t.intent.transactionTag,workerId:receipt.workerId,
+   ...(needsD1?{d1Id:receipt.d1Id,d1Name:t.intent.d1Name,syntheticOnly:true}:{}),hostnameEnabled:false,previewsEnabled:false,noOtherIngress:true};
+ }
+ return Object.freeze({stageWorker,stageDatabase,observeAllocated});
 }

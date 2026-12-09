@@ -8,7 +8,7 @@ import {makeBoundedOperations,inspectOperationalPlan} from './bounded-operations
 import {makeNativeDocsTransport} from './native-docs-transport.mjs';
 import {makePrivateRegistry} from './private-registry.mjs';
 import {makePrivateOperationalStore,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
-import {bindCloudflareSettlement} from './provider-inventory.mjs';
+import {bindCloudflareSettlement,bindCloudflareAllocation} from './provider-inventory.mjs';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
@@ -73,6 +73,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
    ...(s.disableIngress?{disableIngress:s.disableIngress}:{}),
    ...(providerTransport?.request?{graphql:bindScopedGraphql({request:providerTransport.request,clock})}:{})};
  }
+ if(operationControl?.allocation){const a=operationControl.allocation;port={...port,stageWorker:a.stageWorker,stageDatabase:a.stageDatabase,observe:a.observe};}
  if(operationControl?.handoff){const h=operationControl.handoff;port={...port,prepareRunner:h.prepareRunner,activateOnce:h.activateOnce,getBrowserArtifact:h.getBrowserArtifact};}
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
  const portBeforePreflight=port.verifyPreflight;
@@ -196,6 +197,17 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
  const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,clock});
+ const allocator=bindCloudflareAllocation({request:cloudflareRequest,clock});
+ const allocation={stageWorker:allocator.stageWorker,stageDatabase:allocator.stageDatabase,async observe(t,context){
+  // Read the independently settled exact ID from the same existing journal,
+  // never infer an allocation ID from a name after a crash.
+  context.account('driveApi',2);const e=await journal.evidence();
+  const receipts=Object.values(e.mutations).filter(x=>['VERIFIED','RECONCILED'].includes(x.state)&&x.outcome==='APPLIED');
+  const pick=port=>{const r=receipts.filter(x=>x.port===port);check(r.length===1&&r[0].allocationReceipt,'exact allocation settlement unavailable');return r[0].allocationReceipt;};
+  if(['CLAIMED','WORKER_BOUND'].includes(t.phase))return allocator.observeAllocated(t,context,{...pick('stageWorker'),...(t.phase==='WORKER_BOUND'?pick('stageDatabase'):{})});
+  check(receipts.filter(x=>x.port==='uploadWorker'&&x.phase==='D1_BOUND').length===1,'initial deployment journal proof unavailable');
+  return stagingProvider.observeBoundRuntime(t,context);
+ }};
  let preflight;
  const recordPreflight=(t,proof)=>{check(t.id===id,'preflight scope differs');preflight=structuredClone(proof)};
  const handoff=githubTransport?bindLiveHandoff({...githubTransport,clock,observeStage:async(t,c)=>stagingProvider.observeActivation(t,c,await readProductionBaseline(t,c),preflight),openIngress:stagingProvider.openActivation,closeIngress:stagingProvider.closeActivation,verifyIngress:stagingProvider.verifyActivation}):null;
@@ -222,13 +234,13 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
   check(!context.signal?.aborted&&fresh.revision!=null&&hash(content(fresh))===hash(content(t)),'private lifecycle changed during journal reservation');
   return fresh;
  };
- return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction,stagingProvider,handoff,recordPreflight}};
+ return {registry,operationControl:{plan,journal,verifyMutation:verify,reconcilePending:reconcile,refreshTransaction,stagingProvider,allocation,handoff,recordPreflight}};
 }
 export function executeBoundStaging({registry,port,packages,readArchive,clock,operationControl,privateExecution,providerTransport,githubTransport},id){
  if(privateExecution){
   check(!registry&&!operationControl,'ambiguous private execution binding');
   // Validate the full existing port set before touching the private lease.
-  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic','rollbackProbe','forwardProbe','readStaging','readDeploymentIntervals','disableIngress','graphql',...(githubTransport?['prepareRunner','activateOnce','getBrowserArtifact']:[])].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
+  check(providerTransport&&caps.filter(n=>!['uploadAssets','runSuccessorScenarios','uploadWorker','fence','releaseFence','initializeSynthetic','rollbackProbe','forwardProbe','readStaging','readDeploymentIntervals','disableIngress','graphql','stageWorker','stageDatabase','observe',...(githubTransport?['prepareRunner','activateOnce','getBrowserArtifact']:[])].includes(n)).every(name=>typeof port?.[name]==='function')&&(typeof packages?.read==='function'||typeof readArchive==='function'),'transaction ports are not operationally connected');
   return (async()=>{
    const packageReader=packages??createReviewedPackageReader(readArchive);
    const packageCache=makePreflightPackageCache(packageReader);

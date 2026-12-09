@@ -78,3 +78,16 @@ test('lost atomic CAS acknowledgement never allows a duplicate or another mutati
  await assert.rejects(b.reserveMutation({...op('stageDatabase','d'),state:'INTENT'}),/unresolved/);
  assert.equal((await b.evidence()).calls.stageWorker,1);assert.equal((await b.evidence()).calls.stageDatabase,0);
 });
+
+test('exact independently settled allocation ID survives a controller restart; forged or missing IDs are rejected',async()=>{
+ const p={workerId:'1'.repeat(32),d1Id:'11111111-1111-1111-1111-111111111111'},t={...tx,production:p};
+ let record=makeInitialOperationalRecord({transaction:t,plan}),rev=0;
+ const store={read:async()=>({revision:String(rev),record:structuredClone(record)}),compareAndSet:async(id,r,n)=>{if(r!==String(rev))return false;record=structuredClone(n);rev++;return true}};
+ const create=()=>makeDurableOperationalJournal({store,transaction:t,plan,executorId:'e'.repeat(64)});
+ const a=create();await a.claimExecutor();await a.reserveMutation({...op(),state:'INTENT'});
+ await assert.rejects(a.finish({...op(),state:'VERIFIED',outcome:'APPLIED'}),/allocation receipt/);
+ await assert.rejects(a.finish({...op(),state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{workerId:p.workerId}}),/allocation receipt/);
+ const workerId='2'.repeat(32);
+ await a.finish({...op(),state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{workerId}});
+ assert.deepEqual((await create().evidence()).mutations[op().operationId].allocationReceipt,{workerId});
+});

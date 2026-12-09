@@ -4,6 +4,7 @@ import {productionSmoke} from '../../../../scripts/production-smoke.mjs';
 import {readCloudflareInventory} from './provider-inventory.mjs';
 import {migrationStatements} from '../../../../integration/v7-migrations.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
+import {uploadExactAssetBuckets} from './dot-assets.mjs';
 
 const workerId=/^[a-f0-9]{32}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -59,12 +60,20 @@ export async function switchVerifiedStaging({phase,expected,production,authorize
  const read=async()=>await provider.readStaging(expected);
  const before=await read();
  const old=verifyStagingReadback({expected,production,readback:before,role:oldRole,historicalDigest});
- const assetReceipt=await provider.uploadAssets(expected,newRole);
- const refreshed=await read();
- const current=verifyStagingReadback({expected,production,readback:refreshed,role:oldRole,historicalDigest});
- check(current.versionId===old.versionId&&current.deploymentId===old.deploymentId,'staging changed during assets upload');
- const request=serializeV2StagingUpload({phase,expected,observed:refreshed,production,authorized,assetReceipt,moduleBytes,headersBytes,versionTag});
- const receipt=await provider.uploadWorker(expected,request);
+ let receipt;
+ if(typeof provider.uploadPair==='function'){
+   // Upload-only content-addressed blobs have no independent GET receipt.
+   // Their application effect is settled together with the actual Worker
+   // version attachment, under the single existing uploadWorker intent.
+   receipt=await provider.uploadPair(expected,{phase,role:newRole,versionTag,historicalDigest,priorDeploymentId:old.deploymentId});
+ }else{
+   const assetReceipt=await provider.uploadAssets(expected,newRole);
+   const refreshed=await read();
+   const current=verifyStagingReadback({expected,production,readback:refreshed,role:oldRole,historicalDigest});
+   check(current.versionId===old.versionId&&current.deploymentId===old.deploymentId,'staging changed during assets upload');
+   const request=serializeV2StagingUpload({phase,expected,observed:refreshed,production,authorized,assetReceipt,moduleBytes,headersBytes,versionTag});
+   receipt=await provider.uploadWorker(expected,request);
+ }
  check(uuid.test(receipt?.versionId??'')&&uuid.test(receipt?.deploymentId??'')&&receipt.versionId!==old.versionId&&receipt.deploymentId!==old.deploymentId,'exact new switch receipt unavailable');
  const next={...expected,versionId:receipt.versionId,deploymentId:receipt.deploymentId};
  const after=await provider.readStaging(next);
@@ -149,11 +158,14 @@ export async function readDownloadedModuleHash(raw){
 // The caller supplies the existing authenticated request transport. There
 // are no credentials, retries, production mutation paths or synthetic
 // acceptance flags in this implementation.
-export function bindStagingProviderOperations({request,packages,fetcher,clock=Date.now}){
+export function bindStagingProviderOperations({request,packages,fetcher,fetchAsset,clock=Date.now}){
  check(typeof request==='function'&&typeof clock==='function','authenticated provider request unavailable');
  const names=new Set(['uploadWorker','fence','releaseFence',...(packages?['initializeSynthetic']:[]),...(typeof fetcher==='function'?['runSuccessorScenarios','rollbackProbe','forwardProbe']:[])]);
  const usage=new Map();
  const schemaPlans=new Map();
+ const pairedAssets=typeof packages?.read==='function'&&typeof fetchAsset==='function';
+ const preparations=new Map(),attachments=new Map();
+ const prepKey=t=>t.id+':'+t.phase;
  function guard(t,c){
   const n=t?.intent,pr=t?.production;
   check(scopeId.test(t?.id??'')&&t.owner==='CHATGPT'&&t.mode==='PROVIDER'&&t.attempts===1&&t.release?.appSource===frozenV2.source&&
@@ -380,6 +392,52 @@ export function bindStagingProviderOperations({request,packages,fetcher,clock=Da
   return {...common,doId:a.doId,versionId:a.versionId,deploymentId:a.deploymentId,trafficPercent:100,doSqlite:true,doOwnerWorkerId:t.workerId,
    deploymentCount:1,migrationTag,writeFenceVerified:f.frozen===1&&f.epoch===1,moduleSha256:a.moduleHash,bindings:a.bindings,historyDigest:await history(t,c)};
  }
+ // Reuse the existing asset bucket transport and Worker PUT, together.
+ // No second live mutation intent, no new endpoint, and no completion
+ // bearer in the durable journal. The paired attachment is independently
+ // checked by the existing active module/version/bindings observation.
+ async function uploadPair(t,target,plan,c){
+  const tag=workerUploadPhase[t.phase],role=fixedRole(tag),phase=tag==='managed'?'first-deploy':tag;
+  check(pairedAssets&&tag&&plan?.phase===phase&&plan.role===role&&plan.versionTag===versionTag(t,tag)&&
+   !preparations.has(prepKey(t)),'unrecognized or repeated paired asset upload');
+  const a=await packages.read(role,c);
+  check(a?.packageSha256===t.release[role==='managed'?'managedZip':'rollbackZip']&&a.source===frozenV2.source,'paired private archive differs');
+  const before=await readStaging(t,target,c);
+  if(phase!=='first-deploy')check(before.historyDigest===plan.historicalDigest&&before.deploymentId===plan.priorDeploymentId&&before.writeFenceVerified===true,'paired baseline differs');
+  const assetReceipt=await uploadExactAssetBuckets({transaction:t,target,files:a.files,expectedDigests:a.expectedDigests,request,fetchAsset,clock,operationContext:c,
+   readOwner:async ctx=>{
+    await closed(t,ctx,{initial:phase==='first-deploy'});
+    return {id:t.workerId,accountId:t.production.accountId,name:t.intent.workerName,tag:t.intent.transactionTag,hostEnabled:false,previewsEnabled:false,otherIngressCount:0,claimRevision:t.revision};
+   }});
+  const after=await readStaging(t,target,c);
+  check(after.versionId===before.versionId&&after.deploymentId===before.deploymentId&&after.historyDigest===before.historyDigest&&after.writeFenceVerified===before.writeFenceVerified,'staging changed during paired asset preparation');
+  const manifestDigest=hash(Buffer.from(JSON.stringify(Object.entries(a.expectedDigests).sort())));
+  check(manifestDigest==='e88a89642d7a35a96f09b295683ba61a49880fa4d4f3c52d38243c0cf7bcdd40','paired manifest differs');
+  const privateProof={role,manifestDigest,completionDigest:hash(Buffer.from(assetReceipt.completionJwt)),workerId:t.workerId,phase:t.phase};
+  preparations.set(prepKey(t),privateProof);
+  const u=serializeV2StagingUpload({phase,authorized:true,expected:target,production:t.production,observed:after,assetReceipt,moduleBytes:a.moduleBytes,headersBytes:a.headersBytes,versionTag:plan.versionTag});
+  const deployed=await uploadWorker(t,target,u,c);
+  const attachment={...privateProof,versionId:deployed.versionId,deploymentId:deployed.deploymentId,attachmentVerified:true,servedBytesStatus:'REQUIRES_HTTP_READBACK'};
+  attachments.set(prepKey(t),attachment);
+  return {...deployed,assetAttachment:attachment};
+ }
+ async function verifyServedAssets(t,c,tag,versionId){
+  check(typeof fetcher==='function'&&['managed','rollback','forward'].includes(tag),'served asset transport unavailable');
+  const first=await active(t,c,tag,versionId,{open:true});
+  const digests={};
+  for(const [path,expected] of Object.entries(frozenV2ServedAssets)){
+   check(!c.signal?.aborted&&clock()+10000<Math.min(c.deadlineMs,t.exposureEndsAt),'insufficient bounded asset observation time');
+   c.account('workerHttp');const url=t.intent.origin+path;
+   const r=await fetcher(url,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(8000)},c);
+   check(r?.status===200&&r.url===url&&r.redirected===false&&typeof r.arrayBuffer==='function','served asset response differs');
+   const bytes=Buffer.from(await r.arrayBuffer());
+   check(bytes.length>0&&bytes.length<=1_000_000&&hash(bytes)===expected,'served asset bytes differ: '+path);
+   digests[path]=expected;
+  }
+  const last=await active(t,c,tag,versionId,{open:true});
+  check(last.deploymentId===first.deploymentId,'asset observation crossed a deployment change');
+  return {versionId,verifiedAssetCount:9,digests};
+ }
  async function runSuccessorScenarios(t,c){
   check(probes&&t.phase==='BROWSER_VERIFIED','successor provider probes unavailable');
   await active(t,c,'managed',t.managedVersion,{open:true});
@@ -423,6 +481,11 @@ export function bindStagingProviderOperations({request,packages,fetcher,clock=Da
    const a=await active(t,c,tag,result?.versionId);
    if(result)check(a.deploymentId===result.deploymentId&&a.doId===result.doId,'upload receipt differs from independent readback');
    check(tag==='managed'||a.versionId!==(tag==='rollback'?t.managedVersion:t.rollbackVersion),'upload did not advance exact version');
+   if(pairedAssets){
+    const proof=preparations.get(prepKey(t)),attachment=attachments.get(prepKey(t));
+    check(proof&&proof.workerId===t.workerId&&proof.phase===op.phase&&a.bindings.some(x=>x.name==='ASSETS'&&x.type==='assets'),'paired upload preparation or attachment unverified');
+    if(result)check(attachment&&JSON.stringify(result.assetAttachment)===JSON.stringify(attachment)&&attachment.versionId===a.versionId&&attachment.deploymentId===a.deploymentId,'paired attachment receipt differs');
+   }
   }else if(op.port==='runSuccessorScenarios'){
    check(probes,'successor settlement transport unavailable');
    await active(t,c,'managed',t.managedVersion,{open:true});
@@ -446,6 +509,6 @@ export function bindStagingProviderOperations({request,packages,fetcher,clock=Da
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
  }
- return Object.freeze({uploadWorker,fence,releaseFence,initializeSynthetic,readStaging,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
+ return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,fence,releaseFence,initializeSynthetic,readStaging,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});
 }

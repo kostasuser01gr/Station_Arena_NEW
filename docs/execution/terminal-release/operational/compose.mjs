@@ -67,7 +67,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  }
  if(operationControl?.stagingProvider){
   const s=operationControl.stagingProvider;
-  port={...port,uploadWorker:s.uploadWorker,fence:s.fence,releaseFence:s.releaseFence,...(s.supports('initializeSynthetic')?{initializeSynthetic:s.initializeSynthetic}:{}),...(s.supports('runSuccessorScenarios')?{runSuccessorScenarios:s.runSuccessorScenarios,rollbackProbe:s.rollbackProbe,forwardProbe:s.forwardProbe}:{}),...(s.readStaging?{readStaging:s.readStaging}:{})};
+  port={...port,uploadWorker:s.pairedAssets?s.uploadPair:s.uploadWorker,...(s.pairedAssets?{uploadAssets:()=>{throw Error('provider asset preparation requires the paired Worker mutation')}}:{}),fence:s.fence,releaseFence:s.releaseFence,...(s.supports('initializeSynthetic')?{initializeSynthetic:s.initializeSynthetic}:{}),...(s.supports('runSuccessorScenarios')?{runSuccessorScenarios:s.runSuccessorScenarios,rollbackProbe:s.rollbackProbe,forwardProbe:s.forwardProbe}:{}),...(s.readStaging?{readStaging:s.readStaging}:{})};
  }
  check(caps.every(name=>typeof port?.[name]==='function'),'transaction ports are not operationally connected');
  const portBeforePreflight=port.verifyPreflight;
@@ -99,10 +99,12 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
   check(a?.packageSha256===release[role==='managed'?'managedZip':'rollbackZip'],'private package SHA not verified');
   return a;
  };
+ const paired=t=>t.mode==='PROVIDER'&&operationControl?.stagingProvider?.pairedAssets===true;
  const switchPort=t=>({
   readStaging:context=>port.readStaging(t,context),
   uploadWorker:(context,upload)=>port.uploadWorker(t,context,upload),
-  uploadAssets:(context,role)=>port.uploadAssets(t,context,role)
+  uploadAssets:(context,role)=>port.uploadAssets(t,context,role),
+  ...(paired(t)?{uploadPair:(context,plan)=>port.uploadWorker(t,context,plan)}:{})
  });
  return {
   verifyPreflight:async t=>t.mode==='PROVIDER'?port.verifyPreflight(t):port.verifyPreflight(t,await packageFor(t,'managed'),await packageFor(t,'rollback')),
@@ -111,6 +113,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
   observe:t=>port.observe(t),
   async deployManaged(t){
    const a=await packageFor(t,'managed'),expected=target(t);
+   if(paired(t))return port.uploadWorker(t,expected,{phase:'first-deploy',role:'managed',versionTag:'sa-v2-'+t.intent.workerName.split('-').at(-1)+'-managed'});
    const assetReceipt=await port.uploadAssets(t,expected,'managed');
    const observed=await port.readStaging(t,expected);
    const request=serializeV2StagingUpload({phase:'first-deploy',authorized:true,expected,production:t.production,observed,
@@ -171,7 +174,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
 
 // Both records use the same private native document and revision guard. No
 // live journal is created here; its immutable admitted plan must already exist.
-export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,clock=Date.now}){
+export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,clock=Date.now}){
  const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
  const registry=makePrivateRegistry(binding);
  const transaction=await registry.read(id);
@@ -186,7 +189,7 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  check(current.record.executor===null,'operational executor already held');
  const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
- const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,clock});
+ const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,clock});
  // The exact Cloudflare identity/ingress cases always use independent GET
  // verification. A failure is never replaced with a caller-provided success.
  const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):stagingProvider.supports(op.port)?stagingProvider.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
@@ -210,7 +213,7 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
   return (async()=>{
    const packageReader=packages??createReviewedPackageReader(readArchive);
    const packageCache=makePreflightPackageCache(packageReader);
-   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request,packages:packageCache,fetcher:providerTransport.fetcher});
+   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request,packages:packageCache,fetcher:providerTransport.fetcher,fetchAsset:providerTransport.fetchAsset});
    const ops=composeStagingOperators({port,packages:packageReader,packageCache,clock,operationControl:bound.operationControl,providerTransport});
    await bound.operationControl.journal.claimExecutor();
    let result,primary;

@@ -1,0 +1,28 @@
+name: Arena hosted synthetic recovery verifier
+on:
+  push:
+    branches: ['candidate/v2-hosted-synthetic-recovery']
+    paths:
+      - '.github/workflows/arena-hosted-synthetic-primary.yml'
+      - '.github/workflows/arena-hosted-synthetic-recovery.yml'
+      - 'verification/arena-hosted-recovery/fixture.mjs'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    name: Verify synthetic recovery after independent hosted-job interruption
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 11
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Read exact terminated run and exercise mock cleanup only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node verification/arena-hosted-recovery/fixture.mjs recovery

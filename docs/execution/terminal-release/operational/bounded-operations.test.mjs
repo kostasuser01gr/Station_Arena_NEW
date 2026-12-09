@@ -103,3 +103,11 @@ test('nested context carries the actual port timeout, not the longer lane deadli
  const x=fixture({overrides:{observe:async(t,c)=>{assert.equal(c.deadlineMs,1040);return {ok:true}}}});
  await x.port.observe(tx);
 });
+
+test('provider effect and independent settlement share one actual deadline and signal',async()=>{
+ let ctx;const x=fixture({overrides:{stageWorker:async(t,c)=>{ctx=c;c.account('cloudflareApi');return {ok:true}}},verify:async(op,r,c)=>{
+  assert.equal(c.signal,ctx.signal);assert.equal(c.deadlineMs,ctx.deadlineMs);c.account('cloudflareApi');
+  return {transaction:tx.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED'};
+ }});
+ await x.port.stageWorker(tx);assert.equal(x.evidence().units.cloudflareApi.normal,2);assert.equal(ctx.signal.aborted,true);
+});

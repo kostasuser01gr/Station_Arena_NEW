@@ -118,12 +118,18 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
    }
    check(receipt(op,'INTENT',started)&&started.accepted===true,'duplicate or unpersisted mutation intent');
    reserved=true;activeMutations.add(op.operationId);
+   // Provider execution and independent settlement share the existing
+   // operation reservation and actual deadline. A Docs journal timeout is
+   // not an appropriate separate limit for multi-request provider readback.
    const result=await bounded(p,spec.timeoutMs,signal=>{
-    invoked=true;
-    return Promise.resolve().then(()=>port[name](t,...args,context(signal,spec.timeoutMs))).finally(()=>activeMutations.delete(op.operationId));
+    invoked=true;const c=context(signal,spec.timeoutMs);
+    return Promise.resolve().then(async()=>{
+     const r=await port[name](t,...args,c);
+     const proof=await verifyMutation(op,r,{...c,transaction:t});
+     check(proof?.operationId===op.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&proof.outcome==='APPLIED','mutation independently unverified');
+     return r;
+    }).finally(()=>activeMutations.delete(op.operationId));
    });
-   const proof=await bounded(p,plan.journalTimeoutMs,signal=>verifyMutation(op,result,{...context(signal,plan.journalTimeoutMs),transaction:t}));
-   check(proof?.operationId===op.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&proof.outcome==='APPLIED','mutation independently unverified');
    const finished=await durable(p,signal=>journal.finish({...op,state:'VERIFIED',outcome:'APPLIED',signal}));
    check(receipt(op,'VERIFIED',finished),'mutation verification not durable');
    return result;

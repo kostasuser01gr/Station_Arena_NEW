@@ -192,8 +192,18 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,clock});
  // The exact Cloudflare identity/ingress cases always use independent GET
  // verification. A failure is never replaced with a caller-provided success.
- const verify=(op,r,ctx)=>settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):stagingProvider.supports(op.port)?stagingProvider.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx);
- const reconcile=(op,ctx)=>settlement.supports(op.port)?settlement.reconcilePending(op,ctx):stagingProvider.supports(op.port)?stagingProvider.reconcilePending(op,ctx):reconcilePending(op,ctx);
+ const verify=async(op,r,ctx)=>{
+  const proof=await (settlement.supports(op.port)?settlement.verifyMutation(op,r,ctx):stagingProvider.supports(op.port)?stagingProvider.verifyMutation(op,r,ctx):verifyMutation(op,r,ctx));
+  // Independent provider attachment verification at initial activation;
+  // the existing external runner verifier still must prove its own receipt.
+  if(op.port==='activateOnce'&&stagingProvider.pairedAssets&&proof?.independent===true&&proof.settled===true&&proof.outcome==='APPLIED')await stagingProvider.verifyServedAssets(ctx.transaction,ctx,'managed',ctx.transaction.managedVersion);
+  return proof;
+ };
+ const reconcile=async(op,ctx)=>{
+  const proof=await (settlement.supports(op.port)?settlement.reconcilePending(op,ctx):stagingProvider.supports(op.port)?stagingProvider.reconcilePending(op,ctx):reconcilePending(op,ctx));
+  if(op.port==='activateOnce'&&stagingProvider.pairedAssets&&proof?.independent===true&&proof.settled===true&&proof.outcome==='APPLIED')await stagingProvider.verifyServedAssets(ctx.transaction,ctx,'managed',ctx.transaction.managedVersion);
+  return proof;
+ };
  const refreshTransaction=async(t,context)=>{
   check(t?.id===id&&typeof context?.account==='function'&&!context.signal?.aborted,'private transaction refresh is not budgeted');
   // The actual native read invokes Docs and Drive metadata once each.

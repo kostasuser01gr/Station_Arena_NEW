@@ -451,14 +451,15 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
  async function fencedProbe(t,restored,c,role){
   const tag=role==='rollback'?'rollback':'forward',phase=role==='rollback'?'INGRESS_DISABLED':'ROLLBACK_VERIFIED';
   check(probes&&t.phase===phase&&uuid.test(restored?.versionId??'')&&digest.test(restored?.historyDigest??'')&&
-   Number.isSafeInteger(t.exposureEndsAt)&&clock()+60000<Math.min(t.exposureEndsAt,t.cleanupDeadline,t.authorizedUntil,c.deadlineMs),'fenced probe scope or exposure reserve invalid');
+   Number.isSafeInteger(t.exposureEndsAt)&&clock()+(pairedAssets?120000:60000)<Math.min(t.exposureEndsAt,t.cleanupDeadline,t.authorizedUntil,c.deadlineMs),'fenced probe scope or exposure reserve invalid');
   const before=await active(t,c,tag,restored.versionId),f=await fenceState(t,c);
   check(before.deploymentId===restored.deploymentId&&f.frozen===1&&f.epoch===1&&await history(t,c)===restored.historyDigest,'fenced probe baseline differs');
-  let result,primary;
+  let result,primary,assetProof;
   // Same hostname, same absolute exposure deadline; no second staging grant.
   // Never reopen previews. A failed operation does not count as acceptance.
   try{
    await setProbeIngress(t,c,true);
+   if(pairedAssets)assetProof=await verifyServedAssets(t,c,tag,restored.versionId);
    result=await probes.fencedRuntimeProbe(t,restored.versionId,role,c);
    check(result?.readOnlyVerified===true&&result.versionId===restored.versionId,'fenced runtime result differs');
   }catch(e){primary=e;}
@@ -467,7 +468,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   const after=await active(t,c,tag,restored.versionId),end=await fenceState(t,c);
   check(after.deploymentId===before.deploymentId&&end.frozen===1&&end.epoch===1&&await history(t,c)===restored.historyDigest,'fenced probe changed historical state');
   const receipt={versionId:restored.versionId,historyDigest:restored.historyDigest,fenceVerified:true,readOnlyVerified:true,publicAccessReclosed:true,
-   ...(role==='managed'?{stateRecovered:true}:{})};
+   ...(role==='managed'?{stateRecovered:true}:{}),...(pairedAssets?{assetProof}:{})};
   probeReceipts.set(t.id+':'+tag,structuredClone(receipt));return receipt;
  }
  const rollbackProbe=(t,r,c)=>fencedProbe(t,r,c,'rollback');
@@ -492,7 +493,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
    await probes.verifySuccessorSettlement(t,result,c);
   }else if(op.port==='rollbackProbe'||op.port==='forwardProbe'){
    const tag=op.port==='rollbackProbe'?'rollback':'forward',proof=probeReceipts.get(t.id+':'+tag);
-   check(proof&&(!result||JSON.stringify(proof)===JSON.stringify(result)),'completed fenced probe receipt unavailable');
+   check(proof&&(!result||JSON.stringify(proof)===JSON.stringify(result))&&(!pairedAssets||proof.assetProof?.verifiedAssetCount===9&&proof.assetProof.versionId===proof.versionId),'completed fenced probe receipt unavailable');
    await active(t,c,tag,proof.versionId);
    const f=await fenceState(t,c);check(f.frozen===1&&f.epoch===1&&await history(t,c)===proof.historyDigest,'independent fenced probe postconditions differ');
   }else if(op.port==='initializeSynthetic'){

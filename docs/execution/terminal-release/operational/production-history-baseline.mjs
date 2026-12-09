@@ -92,3 +92,43 @@ export async function collectProductionHistoryBaseline(db, {databaseId, expected
     digest: Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join(''),
   };
 }
+
+
+// Direct connector alternative: fixed SQL aggregate projection, no individual
+// row content leaves D1. It is complementary to schema and migration checks,
+// not a collision-resistant fingerprint or a reproduction of the old digest.
+export const aggregateHistoryMethod = 'v2-scoped-aggregate-length-rowid-v1';
+export function buildProductionAggregateQueries() {
+  return tables.map(([name, cols, limited]) => ({
+    sql: 'SELECT count(*) AS n, sum(rowid) AS rowid_sum, min(rowid) AS rowid_min, max(rowid) AS rowid_max, ' +
+      cols.flatMap((c, i) => [
+        'sum(CASE WHEN ' + c + ' IS NULL THEN 1 ELSE 0 END) AS null_' + i,
+        'sum(length(CAST(' + c + ' AS BLOB))) AS len_' + i,
+        'sum((rowid % 100003)*coalesce(length(CAST(' + c + ' AS BLOB)),0)) AS weighted_len_' + i,
+      ]).join(', ') + ' FROM ' + name + (limited ? ' WHERE created <= ?' : ''),
+    ...(limited ? {params: [String(historyCutoff)]} : {}),
+  }));
+}
+
+export function verifyProductionAggregateBatch(batch, {expectedCounts, maxRowsRead} = {}) {
+  check(expectedCounts && Object.keys(expectedCounts).length === tables.length &&
+    tables.every(([n]) => Number.isSafeInteger(expectedCounts[n]) && expectedCounts[n] >= 0) &&
+    isPositiveBound(maxRowsRead), 'exact aggregate scope and read budget required');
+  check(Array.isArray(batch) && batch.length === tables.length, 'incomplete aggregate batch');
+  let rowsRead = 0;
+  const scopes = tables.map(([table, columns], i) => {
+    const r = batch[i], a = r?.results?.[0];
+    const fields = ['n', 'rowid_sum', 'rowid_min', 'rowid_max',
+      ...columns.flatMap((_, n) => ['null_' + n, 'len_' + n, 'weighted_len_' + n])];
+    check(r?.success === true && r.meta?.rows_written === 0 &&
+      Number.isSafeInteger(r.meta.rows_read) && r.meta.rows_read >= 0 &&
+      r.results.length === 1 && a && Object.keys(a).length === fields.length &&
+      fields.every(k => Object.hasOwn(a, k) && (a[k] === null || Number.isSafeInteger(a[k]))) &&
+      a.n === expectedCounts[table], 'aggregate receipt or count differs');
+    rowsRead += r.meta.rows_read;
+    check(rowsRead <= maxRowsRead, 'aggregate read budget exceeded');
+    return {table, columns: [...columns], aggregate: Object.fromEntries(fields.map(k => [k, a[k]]))};
+  });
+  return {method: aggregateHistoryMethod, cutoff: historyCutoff, scopes, rowsRead, rowsWritten: 0,
+    limitation: 'AGGREGATE_NOT_CONTENT_EQUIVALENT'};
+}

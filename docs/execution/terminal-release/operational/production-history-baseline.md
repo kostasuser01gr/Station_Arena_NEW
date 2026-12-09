@@ -1,5 +1,27 @@
 # Production history baseline procedure
 
+## Owner-approved alternative — direct aggregate-only D1 read
+
+The 2026-12-09 owner scope correction removes the exact-original-hash and
+dedicated execution-identity dependency. `buildProductionAggregateQueries()`
+builds the fixed read-only SQL batch for the same three tables and historical
+cutoff. `verifyProductionAggregateBatch()` accepts only aggregate receipts
+and verifies the expected counts and reported read-only metadata.
+
+Use the existing authenticated D1 query API, bracket it with production
+deployment and binding readbacks, and preserve the private pre-release
+receipt. Repeat the identical query and compare the identical scope after
+release, including schema/foreign-key checks and the authorized additive
+migration expectations. No individual row values or row JSON are returned.
+Rowid summaries, null counts, byte lengths and rowid-weighted byte lengths
+are reproducible but **not cryptographic content fingerprints**: equal-length
+edits or compensating changes can evade them. Retain the original digest as
+historical evidence, and never describe the new receipt as reproducing it.
+Use the content-digest method below only where a safe existing binding
+invocation is independently available; it is no longer a prerequisite.
+
+## Original and optional content-digest method
+
 The original production receipt uses `sha256-v1-provider-side-d1-cutoff-and-rowid-order`. Preserve its digest, cutoff and counts in the canonical record. The original projection and serialization remain unrecovered. The independent method implemented by `production-history-baseline.mjs` requires separate owner approval for its first production read and for adoption of the resulting digest.
 
 ## Scope and serialization

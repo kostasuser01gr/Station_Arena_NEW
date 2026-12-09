@@ -1,5 +1,40 @@
 # Two-phase admission and no circular prerequisites
 
+## Owner scope correction — 2026-12-09
+
+The required outcome is Station Arena V2, not a deployment platform. The
+protected GitHub executor, dedicated Google identity, WIF, same-process
+multi-provider execution, autonomous recovery runner, and exhaustive
+certification of every internal adapter are optional implementation choices.
+The automated-controller-specific instructions below apply only when that
+controller is selected. They no longer block a separately authorized direct
+connector execution.
+
+Reuse the existing Core operator procedure: authenticated Cloudflare operations
+on one exact isolated staging scope, an independently verified GitHub browser
+run, and revision-controlled private Drive receipts. Use only the frozen V2
+application artifacts, the existing owner authorization, and the same exact
+identity and safe cleanup checks. Do not copy Core's old source, retired
+resources, or historical acceptance into V2 acceptance. Never expose private
+archives, connector credentials, or personal rows in a public repo or artifact.
+
+Keep one authorized attempt, 25 simultaneous synthetic clients for at least
+600 seconds, all eight successor scenarios, the existing performance and
+security criteria, same-state rollback/forward, bounded exposure and a
+reserved cleanup interval. R23 admission uses current provider evidence and
+conservative workload limits; final telemetry is measured during/after the
+attempt, not required before resource creation. Missing metrics are unknown.
+A provider error is not authority to retry a create or delete by name.
+Production promotion still needs the applicable separate owner authorization
+and the actual staging acceptance and cleanup evidence.
+
+The original history digest remains historical evidence. The owner permits a
+new privacy-preserving comparison on the same recorded historical scope.
+See [production history baseline](./production-history-baseline.md) for the
+aggregate-only direct connector alternative; do not claim cryptographic
+equivalence to the original digest. Existing controller code and tests remain
+available but are not the sole permitted execution route.
+
 Controller ownership transfer: the owner has superseded DOT with CHATGPT for the existing unconsumed transaction. All references to DOT as an active controller below describe the same controller role now assigned to CHATGPT. The former owner value is rejected before claim or asset upload. Historical evidence is not rewritten. This change is not a grant, runtime adapter, quota admission, or provider acceptance.
 
 This layer separates analytics capability and authorization from evidence that

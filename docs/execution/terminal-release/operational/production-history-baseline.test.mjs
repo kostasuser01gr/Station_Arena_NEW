@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { collectProductionHistoryBaseline, historyCutoff } from './production-history-baseline.mjs';
+import { collectProductionHistoryBaseline, historyCutoff, buildProductionAggregateQueries, verifyProductionAggregateBatch } from './production-history-baseline.mjs';
 
 const databaseId = '00000000-0000-0000-0000-000000000001';
 const limits = {
@@ -114,4 +114,34 @@ test('fails closed on excess rows, primary/write metadata, accounting and provid
   }
   const failed = { ...db, async batch() { throw new Error('participant-fixture'); } };
   await assert.rejects(collectProductionHistoryBaseline(failed, limits), { message: 'D1 historical batch failed' });
+});
+
+test('direct aggregate alternative preserves fixed cutoff and exposes no individual rows', async t => {
+  const {db, update} = fixture(t);
+  const read = async () => verifyProductionAggregateBatch(await db.batch(
+    buildProductionAggregateQueries().map(q => db.prepare(q.sql).bind(...(q.params ?? [])))),
+    {expectedCounts: limits.expectedCounts, maxRowsRead: 100});
+  const first = await read();
+  assert.equal(first.rowsWritten, 0);
+  assert.deepEqual(first.scopes.map(s => s.aggregate.n), [2, 1, 1]);
+  assert.ok(!JSON.stringify(first).includes('participant-fixture'));
+  assert.ok(!JSON.stringify(first).includes('z-first'));
+  update("UPDATE attempts SET points = 70 WHERE id = 'post-cutoff'");
+  assert.deepEqual(await read(), first);
+  update("UPDATE attempts SET answer = 'different length' WHERE id = 'z-first'");
+  assert.notDeepEqual(await read(), first);
+  assert.equal(first.limitation, 'AGGREGATE_NOT_CONTENT_EQUIVALENT');
+});
+
+test('direct aggregate alternative rejects raw row fields, wrong counts and writes', async t => {
+  const {db} = fixture(t);
+  const batch = await db.batch(buildProductionAggregateQueries().map(q => db.prepare(q.sql).bind(...(q.params ?? []))));
+  const opt = {expectedCounts: limits.expectedCounts, maxRowsRead: 100};
+  assert.throws(() => verifyProductionAggregateBatch(batch, {...opt, expectedCounts: {...opt.expectedCounts, attempts: 99}}), /count differs/);
+  const raw = structuredClone(batch);
+  raw[0].results[0].player_id = 'synthetic';
+  assert.throws(() => verifyProductionAggregateBatch(raw, opt), /receipt or count differs/);
+  const write = structuredClone(batch);
+  write[0].meta.rows_written = 1;
+  assert.throws(() => verifyProductionAggregateBatch(write, opt), /receipt or count differs/);
 });

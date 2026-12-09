@@ -41,7 +41,7 @@ export function inspectAuthorization(p,now){
  check(hex.test(q?.accountId??'')&&hex.test(q?.workerId??'')&&uuid.test(q?.d1Id??'')&&hex.test(q?.doId??'')&&
   uuid.test(q?.versionId??'')&&uuid.test(q?.deploymentId??'')&&tag.test(q?.historyDigest??''),'production baseline incomplete');
  check(w?.repositoryId===1483780054&&w.actorId===75499796&&w.workflowId===445267989&&
-  w.ref==='refs/heads/candidate/resource-efficient-use-20261208'&&sha.test(w.reviewedHead??'')&&typeof w.workflowPath==='string'&&
+  w.ref==='refs/heads/candidate/device-first-20261209'&&sha.test(w.reviewedHead??'')&&typeof w.workflowPath==='string'&&
   w.workflowPath==='.github/workflows/arena-live-isolated.yml','unexpected live workflow');
  check(/^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&
   /^station-arena-synthetic-[a-f0-9]{6,16}$/.test(n?.d1Name??'')&&

@@ -1,17 +1,14 @@
-name: Arena two-phase handoff fixtures (no provider traffic)
+name: Arena focused offline latency measurement
 on:
   push:
-    branches: ['candidate/**']
-    paths:
-      - '.github/workflows/arena-preparation-fixtures.yml'
-      - 'docs/execution/terminal-release/operational/**'
+    branches: ['verification/latency-05efc083']
 permissions:
   contents: read
 jobs:
   verify:
-    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.sha == '18240904a300af7ae814b32d88e1aff00a51fc51'
+    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1'
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -19,98 +16,16 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Run only the two-phase and telemetry regression tests
-        run: node --test docs/execution/terminal-release/operational/two-phase.test.mjs
-      - name: Start exact-run synthetic preparation without staging contact
-        run: |
-          set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/arena-two-phase"
-          timeout -k 5s 235s node docs/execution/terminal-release/operational/hosted-fixture.mjs "$RUNNER_TEMP/arena-two-phase" > "$RUNNER_TEMP/arena-two-phase/diagnostic.log" 2>&1 < /dev/null &
-          for i in {1..20}; do
-            if test -s "$RUNNER_TEMP/arena-two-phase/ready.json"; then exit 0; fi
-            sleep 1
-          done
-          node -e "const fs=require('fs');const l=fs.readFileSync(process.env.RUNNER_TEMP+'/arena-two-phase/diagnostic.log','utf8');const h=l.match(/(AssertionError|SyntaxError|ReferenceError|TypeError|Error): ([a-zA-Z0-9 _.-]{1,100})/);console.log(h?h[1]+': '+h[2]:'Fixture process did not emit categorized readiness evidence')"
-          echo "Fixture readiness was not established"
-          exit 1
-      - name: Publish only ephemeral public readiness
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: arena-preparation-${{ github.run_id }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/arena-two-phase/ready.json
-          retention-days: 1
-          if-no-files-found: error
-      - name: Verify controller handoff for this same job without any provider calls
-        run: |
-          set -euo pipefail
-          for i in {1..48}; do
-            if test -s "$RUNNER_TEMP/arena-two-phase/outcome.json"; then
-              cat "$RUNNER_TEMP/arena-two-phase/outcome.json"
-              exit 0
-            fi
-            sleep 4
-          done
-          echo "No exact-run fixture grant; no target contacted"
-          exit 1
-
-  transport:
-    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.run_attempt == '1' && github.ref == 'refs/heads/candidate/device-first-20261209' && github.event.head_commit.message == 'Qualify split HTTP and D1 transport without staging'
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Prepare read-only HTTP and synthetic literal request
-        run: |
-          set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/arena-transport-proof"
-          timeout -k 5s 270s node docs/execution/terminal-release/operational/transport-qualification.mjs "$RUNNER_TEMP/arena-transport-proof" > "$RUNNER_TEMP/arena-transport-proof/private.log" 2>&1 < /dev/null &
-          for i in {1..20}; do
-            if test -s "$RUNNER_TEMP/arena-transport-proof/request.json"; then exit 0; fi
-            sleep 1
-          done
-          echo "No read-only HTTP transport request"
-          exit 1
-      - name: Publish only synthetic nonce and exact run identity
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: arena-transport-proof-${{ github.run_id }}-attempt-1
-          path: ${{ runner.temp }}/arena-transport-proof/request.json
-          retention-days: 1
-          if-no-files-found: error
-      - name: Verify signed direct connector response and final HTTP
-        run: |
-          set -euo pipefail
-          for i in {1..60}; do
-            if test -s "$RUNNER_TEMP/arena-transport-proof/outcome.json"; then
-              cat "$RUNNER_TEMP/arena-transport-proof/outcome.json"
-              exit 0
-            fi
-            sleep 4
-          done
-          echo "No verified connector response"
-          exit 1
-
-  readback-regression:
-    if: github.repository_id == '1483780054' && github.actor_id == '75499796' && github.ref == 'refs/heads/candidate/device-first-20261209' && github.event.head_commit.message == 'Test exact-target provider readback optimization'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Verify changed operational readbacks only
+      - name: Run existing isolated browser and Workerd harness with 25 clients and correlated clocks
         run: |
           set -euo pipefail
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
-          node --test docs/execution/terminal-release/operational/{provider-inventory,provider-readback,successor-probes}.test.mjs
-          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 run build
+          npm install --prefix "$RUNNER_TEMP/sa-latency" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta playwright@1.62.1
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-latency']})")"
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-latency/node_modules/playwright/index.mjs"
+          export SA_CHROME_PATH="$(command -v google-chrome)"
+          node integration/arena-latency-diagnostic.mjs

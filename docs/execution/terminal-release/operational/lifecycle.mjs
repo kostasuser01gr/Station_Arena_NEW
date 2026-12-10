@@ -9,9 +9,9 @@ import {LIVE_MAX_EXPOSURE_MS} from './two-phase.mjs';
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
  appSource:frozenV2.source,
- behaviorDigest:'1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915',
- managedZip:'012415b8efe323a0a7bd5878c5c3fc5bfd72addea4a457ece0f895e688307333',
- rollbackZip:'a7474c17eae07d5b2ca2f28488551e429be2d31a046bebb7af7db3d273bddfc5',
+ behaviorDigest:'6808fa13f128d506b80764208b190f0c1b93058e682064b891cc1cc7c5847a42',
+ managedZip:'32497d27373b3791a0866bfdc62997a7fb58bb03bc214806fa0872840fb62a91',
+ rollbackZip:'942972240c9911950531817f150ee747f26f663d5290cb39de269bed2dd78058',
  assetDigest:'553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9'
 });
 const sha=/^[a-f0-9]{40}$/;

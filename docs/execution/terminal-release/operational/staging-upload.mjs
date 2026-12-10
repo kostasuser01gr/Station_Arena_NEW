@@ -3,9 +3,9 @@ import {createHash} from 'node:crypto';
 // V2 release wiring only; never contact the provider or mint access here.
 // Keep the historical renderer and its prior frozen bundle pins unchanged.
 export const frozenV2 = Object.freeze({
- source:'fef1d2f5e4ee86df7793c1bab6fe0ebc941bc2d9',
- managed:'afa8a3b64cc90a20b554fe59d01f84f02c76b9c8dc392e27dbb32c4dcc383abe',
- rollback:'9214dd26f4012fc92fe25ddcc7e26a4c04745711143e95eb020e529c424805b0',
+ source:'56d829661fa538cbbf15848d24667910ee3de735',
+ managed:'f35196abbced9ed01f26a448e1d81c4e37df80758e1a4ef2fedf8e5bf0b4ef04',
+ rollback:'c7f79b26d1cd27e9d430128d342a0576573675f933e00b9c2cf4e95cf4696515',
  headers:'aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954'
 });
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');

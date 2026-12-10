@@ -10,7 +10,7 @@
       "postconditions": "Stable immutable ID and no duplicate on retry",
       "failure": "Reject unknown/replayed unauthorized metadata; no cross-profile data",
       "recovery": "Existing verified session or recovery credential; no display-name guessing",
-      "liveness": "Eligible participant can start independently",
+      "liveness": "Eligible participant can start independently; the active open-registration route has no daily signup ceiling. Existing short anonymous abuse protection remains.",
       "verification": [
         "UNIT",
         "BROWSER",
@@ -44,7 +44,7 @@
       "postconditions": "Correct history and identity preserved",
       "failure": "Reject invalid credential without private data",
       "recovery": "Retry via verified profile with existing flow",
-      "liveness": "Cross-device continuity conditional on secret or valid session",
+      "liveness": "Cross-device continuity conditional on secret or valid session; a valid one-time credential is not denied by unrelated invalid-attempt pressure.",
       "verification": [
         "UNIT",
         "BROWSER",

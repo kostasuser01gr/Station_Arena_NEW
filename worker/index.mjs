@@ -237,14 +237,19 @@ export default {async fetch(r,env){try{
   await verifyDatabase(db);
   const t=now(),minute=Math.floor(t/60000),day=Math.floor(t/86400000),current=cookie(r);
   if(current&&await first(db,'SELECT 1 FROM sessions s JOIN players p ON p.id=s.player_id WHERE s.id=? AND s.expires>? AND p.active=1',await hash(current),t))fail(409,'Sign out before recovering a profile');
-  // A bounded singleton limits optional recovery attempts, without IP storage or new login limits.
-  const rate=await run(db,`INSERT INTO recovery_budget VALUES(1,?,?,1,1)
-  ON CONFLICT(singleton) DO UPDATE SET minute=excluded.minute,day=excluded.day,
-  minute_count=CASE WHEN recovery_budget.minute=excluded.minute THEN minute_count+1 ELSE 1 END,
-  day_count=CASE WHEN recovery_budget.day=excluded.day THEN day_count+1 ELSE 1 END
-  WHERE (recovery_budget.minute<>excluded.minute OR minute_count<25) AND (recovery_budget.day<>excluded.day OR day_count<250)`,minute,day);
-  if(!rate.meta.changes)return json({error:'Recovery temporarily limited'},429,{'Retry-After':'60'});
-  const verifier=await hash('station-arena-recovery-v1:'+b.code),secret=random(),sid=await hash(secret);
+  const verifier=await hash('station-arena-recovery-v1:'+b.code);
+  // A valid high-entropy one-time credential must not be blocked by unrelated invalid attempts.
+  // Keep the existing abuse guard for invalid/replayed credentials; never disclose a profile.
+  if(!await first(db,'SELECT 1 FROM recovery_credentials c JOIN players p ON p.id=c.player_id WHERE c.verifier=? AND p.active=1',verifier)){
+   const rate=await run(db,`INSERT INTO recovery_budget VALUES(1,?,?,1,1)
+   ON CONFLICT(singleton) DO UPDATE SET minute=excluded.minute,day=excluded.day,
+   minute_count=CASE WHEN recovery_budget.minute=excluded.minute THEN minute_count+1 ELSE 1 END,
+   day_count=CASE WHEN recovery_budget.day=excluded.day THEN day_count+1 ELSE 1 END
+   WHERE (recovery_budget.minute<>excluded.minute OR minute_count<25) AND (recovery_budget.day<>excluded.day OR day_count<250)`,minute,day);
+   if(!rate.meta.changes)return json({error:'Recovery temporarily limited'},429,{'Retry-After':'60'});
+   fail(401,'Recovery code invalid or already used');
+  }
+  const secret=random(),sid=await hash(secret);
   // D1 batch is atomic. Only the winning exchange inserts a session and consumes the code.
   await db.batch([
    query(db,`INSERT INTO sessions(id,player_id,expires) SELECT ?,c.player_id,? FROM recovery_credentials c JOIN players p ON p.id=c.player_id WHERE c.verifier=? AND p.active=1`,sid,t+86400000,verifier),

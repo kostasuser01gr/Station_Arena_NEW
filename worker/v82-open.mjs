@@ -62,13 +62,14 @@ export async function openRegistrationApi(request,env,scope='production'){
    :json(profile(p),200,{'Set-Cookie':setCookie('sa_new_session',secret,Math.max(1,Math.floor((p.expires-now)/1000)))});
   const prior=await find();
   if(prior)return send(prior);
-  // All eligibility, budget, identity, provenance and session writes commit together.
+  // No daily registration ceiling. Preserve the existing short anonymous abuse guard.
+  // All eligibility, identity, provenance and session writes commit together.
   // Only the request holding the winning random UUID can insert its dependent rows.
   const classification=scope==='synthetic'?'test':'real';
   await db.batch([
    q(db,`INSERT INTO players(id,name,token_hash) SELECT ?,?,? WHERE NOT EXISTS(
-    SELECT 1 FROM v8_activation_budget WHERE singleton=1 AND ((minute=? AND minute_count>=25) OR (day=? AND day_count>=250))
-   ) ON CONFLICT(token_hash) DO NOTHING`,id,name,stamp,minute,day),
+    SELECT 1 FROM v8_activation_budget WHERE singleton=1 AND minute=? AND minute_count>=25
+   ) ON CONFLICT(token_hash) DO NOTHING`,id,name,stamp,minute),
    q(db,`INSERT INTO v8_activation_budget SELECT 1,?,?,1,1 FROM players WHERE id=? AND token_hash=?
     ON CONFLICT(singleton) DO UPDATE SET minute=excluded.minute,day=excluded.day,
     minute_count=CASE WHEN v8_activation_budget.minute=excluded.minute THEN minute_count+1 ELSE 1 END,

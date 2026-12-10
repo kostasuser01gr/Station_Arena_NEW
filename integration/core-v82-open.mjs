@@ -45,6 +45,8 @@ try{
  assert.notEqual(firstLogin.data.profile.id,'historic-id');
  assert.equal((await call('login',{name:'ελένη'},firstLogin.cookie)).data.profile.id,firstLogin.data.profile.id);
  await call('login',{name:'Different'},firstLogin.cookie,409);
+ // A previously exhausted daily signup counter must not deny legitimate new participants.
+ await run('UPDATE v8_activation_budget SET day_count=250 WHERE singleton=1');
  const pendingOthers=await Promise.all(Array.from({length:24},begin));
  const logins=[firstLogin,...await Promise.all(pendingOthers.map((seed,i)=>call('login',{name:i%2?'Ελένη':'Alex'},seed)))];
  assert.equal(new Set(logins.map(x=>x.data.profile.id)).size,25);

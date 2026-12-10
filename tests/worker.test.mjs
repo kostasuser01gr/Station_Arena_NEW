@@ -271,8 +271,14 @@ test('optional recovery: same-name isolation, one-time exchange, revocation, ori
   eq(await call('recovery/revoke',{},winner.cookie),200);
   eq(await call('recovery/exchange',{code:revoke}),401);
   const minute=Math.floor(Date.now()/60000),day=Math.floor(Date.now()/86400000);
+  const validAfterPressure=eq(await call('recovery/issue',{},winner.cookie),200).code;
   sqlite.prepare('UPDATE recovery_budget SET minute=?,day=?,minute_count=25,day_count=250 WHERE singleton=1').run(minute,day);
   eq(await call('recovery/exchange',{code:'a'.repeat(64)}),429);
+  const valid=await call('recovery/exchange',{code:validAfterPressure});
+  assert.equal(eq(valid,200).profile.id,a.body.profile.id);
+  eq(await call('recovery/exchange',{code:validAfterPressure}),429);
+  assert.equal(eq(await call('me',undefined,valid.cookie),200).profile.id,a.body.profile.id);
+  assert.equal(eq(await call('me',undefined,b.cookie),200).profile.id,b.body.profile.id);
   eq(await call('login',{name:'Normal'}),200);
  }finally{sqlite.close()}
 });

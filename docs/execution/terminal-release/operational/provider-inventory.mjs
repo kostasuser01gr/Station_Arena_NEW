@@ -114,6 +114,66 @@ export function bindCloudflareSettlement({request}){
   reconcilePending:(op,context)=>observe(op,{workerId:context.transaction.workerId,d1Id:context.transaction.d1Id},context)});
 }
 
+// Audit logs identify a candidate ID only. The existing provider settlement
+// and direct reads independently establish its current identity and isolation.
+export function bindAllocationRecovery({request,auditRequest=request,clock=Date.now}){
+ const settlement=bindCloudflareSettlement({request});
+ const hex=/^[a-f0-9]{32}$/,uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ return async function recoverAllocation(t,op,context){
+  const recovery=t.budget?.operationalPlan?.recovery,worker=op.port==='stageWorker';
+  const limit=Math.min(context.deadlineMs,t.authorizedUntil,t.cleanupDeadline);
+  const scope=()=>check(clock()<limit&&!context.signal?.aborted,'allocation recovery deadline exceeded');
+  check(recovery?.kind==='local-primary'&&recovery.transaction===t.id&&hex.test(recovery.cloudflareActorId??'')&&
+   op.transaction===t.id&&op.state==='INTENT'&&op.lane==='normal'&&
+   (worker&&op.phase==='CLAIMED'||op.port==='stageDatabase'&&op.phase==='WORKER_BOUND'&&hex.test(t.workerId??''))&&
+   Number.isSafeInteger(t.startedAt)&&Number.isSafeInteger(context.stoppedAt)&&
+   context.stoppedAt>=t.startedAt&&context.stoppedAt<=clock()&&typeof context.account==='function','invalid allocation audit scope');
+  scope();
+  const account=t.production.accountId,prefix='/accounts/'+account;
+  const path=worker?'/workers/workers':'/d1/database';
+  const name=worker?t.intent.workerName:t.intent.d1Name;
+  context.account('cloudflareApi');
+  const audit=await auditRequest({method:'GET',path:prefix+'/logs/audit',query:{
+   since:new Date(t.startedAt).toISOString(),before:new Date(context.stoppedAt+1).toISOString(),raw_method:'POST',
+   raw_uri:prefix+path,limit:100,
+  }},context);
+  scope();
+  check(audit?.success===true&&Array.isArray(audit.result)&&audit.result.length<100&&!audit.result_info?.cursor,
+   'allocation audit inventory incomplete');
+  const candidates=audit.result.filter(entry=>entry.account?.id===account&&entry.raw?.uri===prefix+path&&
+   entry.raw.method==='POST'&&entry.resource?.request?.name===name&&entry.action?.type==='create'&&entry.action.result==='success');
+  check(candidates.length===1,'allocation audit result missing or ambiguous');
+  const event=candidates[0],when=Date.parse(event.action.time);
+  check(event.actor?.id===recovery.cloudflareActorId&&when>=t.startedAt&&when<=context.stoppedAt&&uuid.test(event.id??'')&&
+   [200,201].includes(event.raw.status_code),'allocation audit actor, time or receipt differs');
+  const response=event.resource.response;
+  const id=worker?response?.id:response?.uuid,key=worker?'workerId':'d1Id';
+  check((worker?hex:uuid).test(id??'')&&id!==t.production[key]&&response.name===name&&
+   (event.resource.id==null||event.resource.id===id),'allocation audit exact resource identity differs');
+  const stageWorkerId=worker?id:t.workerId;
+  check(stageWorkerId!==t.production.workerId,'allocation audit overlaps production Worker');
+  const read=async path=>{
+   scope();context.account('cloudflareApi');
+   const result=await request({method:'GET',path:prefix+path},context);
+   scope();check(result?.success===true&&result.result,'allocation exact provider readback unavailable');
+   return result.result;
+  };
+  const [metadata,ingress,routes]=await Promise.all([
+   read('/workers/workers/'+stageWorkerId),read('/workers/scripts/'+t.intent.workerName+'/subdomain'),
+   readWorkerRoutes({accountId:account,request,operationContext:context}),
+  ]);
+  check(metadata.id===stageWorkerId&&metadata.name===t.intent.workerName&&
+   metadata.tags?.includes(t.intent.transactionTag)&&metadata.deployed_on===null&&
+   metadata.subdomain?.enabled===false&&metadata.subdomain?.previews_enabled===false&&
+   ingress.enabled===false&&ingress.previews_enabled===false&&routes.every(r=>r.script!==t.intent.workerName),
+   'allocation owner, tag, or ingress differs');
+  const proof=await settlement.verifyMutation(op,{[key]:id},{...context,transaction:t});
+  scope();
+  return {...proof,auditEventId:event.id};
+ };
+}
+
 // Existing allocation operations. All sends use the reserved operation
 // context. Allocation is never retried, adopted by name or opened publicly.
 export function bindCloudflareAllocation({request,clock=Date.now}){

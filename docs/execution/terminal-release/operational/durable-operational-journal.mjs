@@ -1,4 +1,4 @@
-import {createHash} from 'node:crypto';
+import {createHash,createPublicKey,verify} from 'node:crypto';
 import {boundedPortNames,isMutationPort} from './bounded-operations.mjs';
 
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -45,6 +45,8 @@ export function makePrivateOperationalStore({documentId,tabId,readDocument,condi
   check(lifecycle.length===1&&rows.length===1,'journal or lifecycle cardinality differs');
   const tx=JSON.parse(lifecycle[0].slice(('SA-V2-LIFECYCLE '+id+' ').length)),record=JSON.parse(rows[0].slice(marker(id).length));
   check(tx.id===id&&tx.owner==='CHATGPT'&&tx.mode==='PROVIDER'&&record.transaction===id&&record.controller===controllerPin(tx)&&tx.budget?.operationalPlan&&record.planHash===hash(tx.budget.operationalPlan),'journal owner or immutable binding differs');
+  const recovery=tx.budget.operationalPlan.recovery;
+  if(recovery?.kind==='local-primary')check(recovery.transaction===id&&recovery.releaseHash===hash(tx.release),'private journal release differs');
   return {record,revision:d.revisionId,line:rows[0]};
  }
  return Object.freeze({read:observe,async compareAndSet(id,revision,next,signal){
@@ -61,21 +63,33 @@ export function makePrivateOperationalStore({documentId,tabId,readDocument,condi
   return true;
  }});
 }
-export function makeDurableOperationalJournal({store,transaction,plan,executorId,observeRun,clock=Date.now}){
+export function makeDurableOperationalJournal({store,transaction,plan,executorId,executorKey,observeRun,observeTermination,clock=Date.now}){
  const initial=makeInitialOperationalRecord({transaction,plan});
  transaction=copy(transaction);plan=copy(plan);
  check(typeof store?.read==='function'&&typeof store?.compareAndSet==='function'&&hex.test(executorId??''),'durable journal or executor identity missing');
  const id=transaction.id;
+ const local=plan.recovery?.kind==='local-primary'?plan.recovery:null;
+ if(local){
+  const identities=[local.primary,local.recovery];
+  const selected=identities.find(pin=>localExecutorIdentity(pin)===executorId);
+  check(selected&&executorKey?.type==='private'&&publicKeyId(createPublicKey(executorKey))===selected.publicKey,
+   'local executor key does not match immutable identity');
+  check(local.primary.instance!==local.recovery.instance&&new Set([local.primary.publicKey,local.recovery.publicKey,local.witnessKey]).size===3&&
+   local.primary.role==='primary'&&local.recovery.role==='recovery'&&local.transaction===id&&local.releaseHash===hash(transaction.release)&&
+   /^[a-f0-9]{32}$/.test(local.cloudflareActorId??''),'local recovery plan scope differs');
+  decodePublicKey(local.witnessKey);
+ }
  const read=async signal=>{signal?.throwIfAborted();const s=await store.read(id,signal),r=s?.record;
   signal?.throwIfAborted();
   check(typeof s?.revision==='string'&&r?.schema===1&&r.transaction===id&&r.controller===initial.controller&&r.planHash===initial.planHash&&integer(r.sequence)&&keys(r.counts,lanes)&&keys(r.calls,boundedPortNames)&&keys(r.units,resources)&&r.mutations&&typeof r.mutations==='object'&&r.mutationReservations&&typeof r.mutationReservations==='object','durable journal drift');
   check(lanes.every(l=>integer(r.counts[l])&&r.counts[l]<=plan.lanes[l])&&boundedPortNames.every(p=>integer(r.calls[p])&&r.calls[p]<=plan.ports[p].maxCalls)&&resources.every(k=>keys(r.units[k],lanes)&&lanes.every(l=>integer(r.units[k][l])&&r.units[k][l]<=plan.units[k][l])),'invalid persisted budget');
   return s;};
- const mutate=async(fn,signal)=>{const s=await read(signal),r=copy(s.record),out=fn(r);
+ const mutate=async(fn,signal)=>{const s=await read(signal),r=copy(s.record),out=fn(r,s.revision);
   signal?.throwIfAborted();
   check(await store.compareAndSet(id,s.revision,r,signal)===true,'durable journal conflict; no automatic retry');
   const after=await read(signal);check(equal(after.record,r),'durable journal readback mismatch');return out;};
- const own=r=>check(r.executor===executorId,'executor lease differs; recovery authorization required');
+ const own=r=>check(r.executor===executorId&&(!local||clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil)),
+  'executor lease differs or authorization expired');
  const exactOp=e=>check(e?.transaction===id&&hex.test(e.operationId??'')&&boundedPortNames.includes(e.port)&&lanes.includes(e.lane)&&typeof e.phase==='string','foreign or invalid operation');
  const pending=r=>Object.values(r.mutations).filter(e=>e.state==='INTENT');
  const recoveryPorts=new Set(['readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1','readProductionBaseline']);
@@ -99,8 +113,38 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   r.mutations[e.operationId]=entry;return {...entry,accepted:true,persisted:true};
  };
  return Object.freeze({
-  async claimExecutor(){return mutate(r=>{check(r.executor===null&&!r.recovery,'executor already held or retired');if(plan.recovery)check(executorId===githubExecutorIdentity(plan.recovery.primary),'executor does not match pinned primary');r.executor=executorId;return true})},
+  async claimExecutor(){return mutate(r=>{check(r.executor===null&&!r.recovery,'executor already held or retired');
+   if(local)check(clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil),'local primary authorization expired');
+   if(plan.recovery)check(executorId===recoveryExecutorIdentity(plan.recovery, 'primary'),'executor does not match pinned primary');r.executor=executorId;return true})},
   async claimRecoveryExecutor(){
+   if(local){
+    const limit=Math.min(transaction.cleanupDeadline,transaction.authorizedUntil);
+    const primary=localExecutorIdentity(local.primary),recovery=localExecutorIdentity(local.recovery);
+    check(executorId===recovery&&typeof observeTermination==='function'&&clock()<limit&&transaction.attempts===1,
+     'immutable local recovery admission missing or expired');
+    const before=await read();
+    check(before.record.executor===primary&&!before.record.recovery,'recovery lease differs');
+    const scope={transaction:id,controller:initial.controller,planHash:initial.planHash,
+     releaseHash:local.releaseHash,primary,recovery,revision:before.revision,cleanupDeadline:transaction.cleanupDeadline};
+    const evidence=await observeTermination(copy(scope));
+    const stoppedAt=evidence?.stoppedAt;
+    check(integer(stoppedAt)&&integer(transaction.startedAt)&&stoppedAt>=transaction.startedAt&&stoppedAt<=clock()&&
+     typeof evidence.signature==='string'&&/^[A-Za-z0-9_-]{86}$/.test(evidence.signature)&&
+     verify(null,localTerminationPayload(scope,stoppedAt),decodePublicKey(local.witnessKey),Buffer.from(evidence.signature,'base64url')),
+     'independent local primary termination unverified');
+    return mutate((r,revision)=>{
+     check(revision===before.revision&&r.executor===primary&&!r.recovery&&clock()<limit,
+      'recovery revision, lease or deadline differs');
+     const projected=inspectRecoveryAllocation({transaction,record:r});
+     const unresolved=projected.unresolved;
+     check(unresolved.length===0||unresolved.length===1&&['stageWorker','stageDatabase'].includes(r.mutations[unresolved[0]]?.port),
+      'unresolved provider outcome is outside allocation recovery');
+     r.executor=recovery;
+     r.recovery={primary,recovery,claimedAt:clock(),stoppedAt,terminationRevision:revision,terminationSignature:evidence.signature,
+      ...(unresolved.length?{allocationOperationId:unresolved[0]}:{})};
+     return projected;
+    });
+   }
    const p=plan.recovery;
    check(p&&typeof observeRun==='function'&&typeof clock==='function'&&clock()<transaction.cleanupDeadline&&clock()<transaction.authorizedUntil&&
     p.primary?.head===p.recovery?.head&&p.primary?.repositoryId===p.recovery?.repositoryId&&p.primary?.runId!==p.recovery?.runId&&
@@ -133,11 +177,18 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
     check(p?.state==='INTENT'&&p.port===e.port&&p.phase===e.phase&&p.lane===e.lane,'unknown or already settled intent');
     const field=p.port==='stageWorker'?'workerId':p.port==='stageDatabase'?'d1Id':p.port==='uploadWorker'&&p.phase==='D1_BOUND'?'doId':null;
     const receipt=e.allocationReceipt;
+    const recoveredAllocation=local&&r.recovery&&p.lane!=='cleanup';
+    if(recoveredAllocation){
+     check(clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil)&&
+      e.operationId===r.recovery.allocationOperationId&&e.state==='RECONCILED'&&e.outcome==='APPLIED'&&field&&
+      typeof e.auditEventId==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(e.auditEventId),'local recovery settlement scope differs');
+    }
+    else check(e.auditEventId===undefined,'allocation audit receipt outside local recovery');
     if(field&&e.outcome==='APPLIED'&&(transaction.production||receipt)){
      const id=receipt?.[field],pattern=field!=='d1Id'?/^[a-f0-9]{32}$/:/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
      check(keys(receipt,[field])&&pattern.test(id??'')&&id!==transaction.production?.[field],'exact independently verified allocation receipt required');
     }else check(receipt===undefined,'unexpected allocation receipt');
-    const next={...p,state:e.state,outcome:e.outcome,...(receipt?{allocationReceipt:copy(receipt)}:{})};r.mutations[e.operationId]=next;return {...next,persisted:true};
+    const next={...p,state:e.state,outcome:e.outcome,...(receipt?{allocationReceipt:copy(receipt)}:{}),...(e.auditEventId?{auditEventId:e.auditEventId}:{})};r.mutations[e.operationId]=next;return {...next,persisted:true};
    },e.signal)},
   async evidence(){const s=await read();own(s.record);return copy(s.record)}
  });
@@ -163,6 +214,28 @@ export function inspectRecoveryAllocation({transaction:t,record:r}){
  for(const key of Object.keys(r.mutationReservations))if(!Object.hasOwn(r.mutations,key))unresolved.push(key);
  for(const field of Object.values(fields))check(!t[field]||ids[field]===t[field],'lifecycle identity lacks durable settlement');
  return {transaction:t.id,identities:ids,unresolved,cleanupEligible:unresolved.length===0,leaseHeld:r.executor!==null,scope:'EXACT_SETTLED_IDENTITIES_ONLY'};
+}
+
+function publicKeyId(key){
+ return key.export({type:'spki',format:'der'}).toString('base64url');
+}
+function decodePublicKey(pin){
+ check(typeof pin==='string'&&/^[A-Za-z0-9_-]{59}$/.test(pin),'invalid executor public key');
+ const key=createPublicKey({type:'spki',format:'der',key:Buffer.from(pin,'base64url')});
+ check(key.asymmetricKeyType==='ed25519'&&publicKeyId(key)===pin,'invalid executor public key');
+ return key;
+}
+export function localExecutorIdentity(pin){
+ check(keys(pin,['head','role','instance','publicKey'])&&/^[a-f0-9]{40}$/.test(pin.head)&&
+  ['primary','recovery'].includes(pin.role)&&hex.test(pin.instance),'invalid pinned local executor identity');
+ decodePublicKey(pin.publicKey);
+ return hash({kind:'local-executor',...pin});
+}
+export function recoveryExecutorIdentity(plan,role){
+ return plan?.kind==='local-primary'?localExecutorIdentity(plan[role]):githubExecutorIdentity(plan?.[role]);
+}
+export function localTerminationPayload(scope,stoppedAt){
+ return Buffer.from(JSON.stringify(canon({kind:'station-arena-primary-termination-v1',scope,stoppedAt})));
 }
 
 export function githubExecutorIdentity(p){

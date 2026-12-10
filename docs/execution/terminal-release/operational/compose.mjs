@@ -7,8 +7,8 @@ import {createPrivatePackageReader} from './package-reader.mjs';
 import {makeBoundedOperations,inspectOperationalPlan,boundedPortNames} from './bounded-operations.mjs';
 import {makeNativeDocsTransport} from './native-docs-transport.mjs';
 import {makePrivateRegistry} from './private-registry.mjs';
-import {makePrivateOperationalStore,makeDurableOperationalJournal,githubExecutorIdentity,inspectRecoveryAllocation} from './durable-operational-journal.mjs';
-import {bindCloudflareSettlement,bindCloudflareAllocation,bindCloudflareCleanup,readWorkerRoutes} from './provider-inventory.mjs';
+import {makePrivateOperationalStore,makeDurableOperationalJournal,recoveryExecutorIdentity,inspectRecoveryAllocation} from './durable-operational-journal.mjs';
+import {bindCloudflareSettlement,bindCloudflareAllocation,bindCloudflareCleanup,bindAllocationRecovery,readWorkerRoutes} from './provider-inventory.mjs';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
@@ -181,7 +181,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
 
 // Both records use the same private native document and revision guard. No
 // live journal is created here; its immutable admitted plan must already exist.
-export async function bindPrivateExecution({docs,id,executorId,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,githubTransport,readProductionBaseline,protectedRuntime,clock=Date.now}){
+export async function bindPrivateExecution({docs,id,executorId,executorKey,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,githubTransport,readProductionBaseline,protectedRuntime,clock=Date.now}){
  const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
  const registry=makePrivateRegistry(binding);
  const transaction=await registry.read(id);
@@ -194,7 +194,7 @@ export async function bindPrivateExecution({docs,id,executorId,verifyMutation,re
  // unbound or already leased record cannot dispatch even a preflight port.
  const current=await store.read(id);
  check(current.record.executor===null,'operational executor already held');
- const journal=makeDurableOperationalJournal({store,transaction,plan,executorId});
+ const journal=makeDurableOperationalJournal({store,transaction,plan,executorId,executorKey});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
  const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,clock});
  const allocator=bindCloudflareAllocation({request:cloudflareRequest,clock});
@@ -316,7 +316,7 @@ export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}
 // settlement and cleanup coordinator. Only a terminated exact primary run
 // can transfer the lease, and a pending unknown operation is never adopted.
 // This intentionally does not resume normal release phases or award acceptance.
-export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDigest,observeRun,clock=Date.now}){
+export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDigest,observeRun,observeTermination,executorKey,auditRequest,clock=Date.now}){
  const native=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...native};
  const registry=makePrivateRegistry(binding),store=makePrivateOperationalStore(binding);
  let t=await registry.read(id);
@@ -326,15 +326,43 @@ export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDi
  check(t.attempts===1&&['CLAIMED','WORKER_BOUND','D1_BOUND','MANAGED_BOUND','BROWSER_BOUND','EXPOSURE_DECLARED','BROWSER_VERIFIED','REGRESSIONS_VERIFIED','INGRESS_DISABLED','ROLLBACK_VERIFIED','FORWARD_VERIFIED','TELEMETRY_OBSERVED','CLEANUP_PENDING'].includes(t.phase)&&
   clock()<Math.min(t.cleanupDeadline,t.authorizedUntil),'recovery transaction unavailable');
  const plan=t.budget.operationalPlan,p=plan.recovery;
- const executorId=githubExecutorIdentity(p?.recovery);
+ const executorId=recoveryExecutorIdentity(p,'recovery');
  const settlement=bindCloudflareSettlement({request}),cleanup=bindCloudflareCleanup({request,fetcher,clock});
  const baseline=bindProductionBaseline({request,readHistoryDigest,clock});
- const state=await store.read(id),projected=inspectRecoveryAllocation({transaction:t,record:state.record});
- check(projected.cleanupEligible,'unresolved provider outcome; no blind recovery');
+ const state=await store.read(id);
+ let projected=inspectRecoveryAllocation({transaction:t,record:state.record});
+ check(projected.cleanupEligible||p?.kind==='local-primary','unresolved provider outcome; no blind recovery');
  inspectOperationalPlan({...t,phase:'CLEANUP_PENDING'},plan,clock(),{recoveryOnly:true});
- const journal=makeDurableOperationalJournal({store,transaction:t,plan,executorId,observeRun,clock});
+ const journal=makeDurableOperationalJournal({store,transaction:t,plan,executorId,executorKey,observeRun,observeTermination,clock});
  const claimed=await journal.claimRecoveryExecutor();
  check(hash(claimed)===hash(projected),'recovery allocation changed during takeover');
+ if(!projected.cleanupEligible){
+  const evidence=await journal.evidence();
+  const [pending]=await journal.pending({transaction:id});
+  check(pending?.operationId===projected.unresolved[0],'allocation recovery intent differs');
+  // Charge the existing cleanup read reservation before independent network
+  // reads. Full dependency checks and deletion remain in cleanupExact.
+  const port='readCleanupInventory';
+  const now=clock(),deadlineMs=Math.min(now+plan.ports[port].timeoutMs,t.cleanupDeadline,t.authorizedUntil);
+  check(deadlineMs>now,'allocation recovery deadline exceeded');
+  const signal=AbortSignal.timeout(deadlineMs-now);
+  const ticket=await journal.reserveCall({transaction:id,operationId:hash({id,recover:pending.operationId}),
+   lane:'cleanup',phase:'CLEANUP_PENDING',port,signal});
+  const spent={};
+  const context={signal,deadlineMs,stoppedAt:evidence.recovery.stoppedAt,account(kind,n=1){
+   signal.throwIfAborted();
+   spent[kind]=(spent[kind]??0)+n;
+   check(Number.isSafeInteger(n)&&n>0&&spent[kind]<=ticket.unitCaps[kind],'allocation recovery unit budget exhausted');
+  }};
+  const proof=await bindAllocationRecovery({request,auditRequest,clock})(t,pending,context);
+  check(proof?.independent===true&&proof.settled===true&&proof.outcome==='APPLIED'&&
+   proof.transaction===id&&proof.operationId===pending.operationId,'allocation recovery readback incomplete');
+  await journal.finish({...pending,state:'RECONCILED',outcome:'APPLIED',allocationReceipt:proof.allocationReceipt,
+   auditEventId:proof.auditEventId,signal});
+  projected=inspectRecoveryAllocation({transaction:t,record:await journal.evidence()});
+  check(projected.cleanupEligible,'allocation recovery settlement incomplete');
+ }
+
  const content=({revision,...rest})=>rest;
  let fresh=await registry.read(id);
  check(hash(content(fresh))===hash(content(t)),'lifecycle changed during recovery takeover');

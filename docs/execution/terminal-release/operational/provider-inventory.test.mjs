@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readCloudflareInventory,bindCloudflareSettlement,bindCloudflareAllocation,bindCloudflareCleanup,readWorkerRoutes} from './provider-inventory.mjs';
+import {readCloudflareInventory,bindCloudflareSettlement,bindAllocationRecovery,bindCloudflareAllocation,bindCloudflareCleanup,readWorkerRoutes} from './provider-inventory.mjs';
 const a='a'.repeat(32),v='00000000-0000-0000-0000-000000000001',d='00000000-0000-0000-0000-000000000002';
 function fixture({drift=false,badPage=false,badVersion=false}={}){
  let hits=[],root='/accounts/'+a, paged={
@@ -189,4 +189,52 @@ test('targeted probe rereads four exact mutable resources, rejects changed ident
  for(const fault of ['database','domain','preview','version']){drift=fault;await assert.rejects(run(),/changed/);}
  assert.equal(calls.length,charges);
  await assert.rejects(readPinnedProbeTarget({transaction:{...t,d1Id:t.production.d1Id},baseline:b,request,operationContext:{deadlineMs:8000,account:assert.fail},clock:()=>10}),/identity/);
+});
+
+test('lost Worker and D1 allocations require unique audit candidates and exact closed isolated readback',async()=>{
+ const id='SA-V2-LIVE-FIXTURE-ABC123',actor='3'.repeat(32),w='b'.repeat(32),workerName='station-arena-isolated-abcd12';
+ const d1Name='station-arena-synthetic-abcd12',tag=id.toLowerCase(),prefix='/accounts/'+a;
+ const production={accountId:a,workerId:'9'.repeat(32),d1Id:v,doId:'8'.repeat(32)};
+ const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,startedAt:1000,cleanupDeadline:10000,authorizedUntil:10000,
+  budget:{operationalPlan:{recovery:{kind:'local-primary',transaction:id,cloudflareActorId:actor}}},production,
+  intent:{workerName,d1Name,transactionTag:tag}};
+ const created=new Date(1001).toISOString();
+ const worker={id:w,name:workerName,created_on:created,deployed_on:null,tags:[tag],subdomain:{enabled:false,previews_enabled:false}};
+ const database={uuid:d,name:d1Name,created_at:created},prodD1={uuid:v,name:'prod'};
+ const event=(port)=>{const isWorker=port==='stageWorker',spec=isWorker?worker:database;
+  return {id:v,account:{id:a},actor:{id:actor},action:{type:'create',result:'success',time:created},
+   raw:{uri:prefix+(isWorker?'/workers/workers':'/d1/database'),method:'POST',status_code:200},
+   resource:{request:{name:spec.name},response:spec}};
+ };
+ let variant='',workerMode=true,calls=0,charged=0;
+ const request=async q=>{
+  assert.equal(q.method,'GET');calls++;
+  if(q.path.endsWith('/logs/audit')){
+   const x=structuredClone(event(workerMode?'stageWorker':'stageDatabase'));
+   if(variant==='invalid')x.resource.response.id='bogus';
+   if(variant==='foreign')x.actor.id='0'.repeat(32);
+   if(variant==='production')x.resource.response.id=production.workerId;
+   return {success:true,result:variant==='empty'?[]:variant==='ambiguous'?[x,x]:[x]};
+  }
+  if(q.path.endsWith('/'+w))return {success:true,result:{...worker,
+   ...(variant==='tag'?{tags:['other']}:variant==='owner'?{id:production.workerId}:variant==='open'?{subdomain:{enabled:true,previews_enabled:false}}:{})}};
+  if(q.path.endsWith('/subdomain'))return {success:true,result:worker.subdomain};
+  if(q.path.endsWith('/'+d))return {success:true,result:database};
+  if(q.path.endsWith('/'+v))return {success:true,result:prodD1};
+  const rows={'/workers/workers':[{id:production.workerId,name:'station-arena-new'},worker],'/d1/database':workerMode?[prodD1]:[prodD1,database],
+   '/workers/durable_objects/namespaces':[{id:production.doId}],'/workers/domains':[]};
+  const result=q.path==='/zones'?[]:rows[q.path.slice(prefix.length)];
+  assert.ok(result,q.path);
+  return {success:true,result,result_info:{page:1,per_page:q.query.per_page,count:result.length,total_count:result.length}};
+ };
+ const recover=bindAllocationRecovery({request,clock:()=>2000});
+ const context={deadlineMs:8000,stoppedAt:1500,account:()=>charged++};
+ const run=(port='stageWorker')=>{workerMode=port==='stageWorker';return recover({...t,...(workerMode?{}:{workerId:w})},
+  {port,transaction:id,operationId:'7'.repeat(64),state:'INTENT',lane:'normal',phase:workerMode?'CLAIMED':'WORKER_BOUND'},context);};
+ assert.deepEqual((await run()).allocationReceipt,{workerId:w});
+ assert.deepEqual((await run('stageDatabase')).allocationReceipt,{d1Id:d});
+ for(const key of ['invalid','foreign','production','empty','ambiguous','tag','owner','open']){
+  variant=key;await assert.rejects(run(),/allocation/);
+ }
+ assert.equal(calls,charged);
 });

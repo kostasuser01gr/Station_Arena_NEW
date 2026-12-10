@@ -103,3 +103,44 @@ test('exact independently settled allocation ID survives a controller restart; f
  await a.finish({...op(),state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{workerId}});
  assert.deepEqual((await create().evidence()).mutations[op().operationId].allocationReceipt,{workerId});
 });
+
+test('local recovery requires independent signed termination and an unchanged journal revision',async()=>{
+ const {generateKeyPairSync,sign}=await import('node:crypto');
+ const {localExecutorIdentity,localTerminationPayload}=await import('./durable-operational-journal.mjs');
+ const {hash}=await import('../policy.mjs');
+ const primary=generateKeyPairSync('ed25519'),recovery=generateKeyPairSync('ed25519'),witness=generateKeyPairSync('ed25519');
+ const publicKey=pair=>pair.publicKey.export({type:'spki',format:'der'}).toString('base64url');
+ const pin=(role,pair,id)=>({role,head:'a'.repeat(40),instance:id.repeat(64),publicKey:publicKey(pair)});
+ const release={appSource:'b'.repeat(40),managedZip:'c'.repeat(64),rollbackZip:'d'.repeat(64)};
+ const p={...structuredClone(plan),recovery:{kind:'local-primary',transaction:tx.id,releaseHash:hash(release),
+  primary:pin('primary',primary,'2'),recovery:pin('recovery',recovery,'3'),witnessKey:publicKey(witness),cloudflareActorId:'4'.repeat(32)}};
+ const t={...tx,release,attempts:1,startedAt:10,cleanupDeadline:100,authorizedUntil:100,budget:{operationalPlan:p},
+  production:{workerId:'1'.repeat(32)}};
+ let record=makeInitialOperationalRecord({transaction:t,plan:p}),rev=0,now=40;
+ const store={read:async()=>({revision:String(rev),record:structuredClone(record)}),
+  compareAndSet:async(id,r,next)=>{if(id!==t.id||r!==String(rev))return false;record=structuredClone(next);rev++;return true}};
+ const attest=(scope,key=witness.privateKey)=>({stoppedAt:30,signature:sign(null,localTerminationPayload(scope,30),key).toString('base64url')});
+ const create=(role,options={})=>makeDurableOperationalJournal({store,transaction:t,plan:p,
+  executorId:localExecutorIdentity(p.recovery[role]),executorKey:(role==='primary'?primary:recovery).privateKey,
+  clock:()=>now,observeTermination:async scope=>attest(scope),...options});
+ const local=create('primary');await local.claimExecutor();
+ await local.reserveMutation({...op(),state:'INTENT'});
+ await assert.rejects(create('recovery',{observeTermination:async scope=>attest(scope,primary.privateKey)}).claimRecoveryExecutor(),/termination unverified/);
+ await assert.rejects(create('recovery',{observeTermination:async scope=>attest({...scope,releaseHash:'0'.repeat(64)})}).claimRecoveryExecutor(),/termination unverified/);
+ await assert.rejects(create('recovery',{observeTermination:async scope=>{rev++;return attest(scope)}}).claimRecoveryExecutor(),/revision/);
+ now=100;await assert.rejects(create('recovery').claimRecoveryExecutor(),/expired/);now=40;
+ assert.throws(()=>create('recovery',{executorKey:primary.privateKey}),/key does not match/);
+ const runner=create('recovery');
+ const attempts=await Promise.allSettled([runner.claimRecoveryExecutor(),create('recovery').claimRecoveryExecutor()]);
+ assert.equal(attempts.filter(result=>result.status==='fulfilled').length,1);
+ await assert.rejects(local.evidence(),/lease differs/);
+ await assert.rejects(runner.reserveMutation({...op('stageDatabase','c'),state:'INTENT'}),/unresolved/);
+ await assert.rejects(runner.reserveCall(op('observe','c')),/cleanup-only/);
+ await assert.rejects(runner.finish({...op(),state:'RECONCILED',outcome:'NOT_APPLIED'}),/settlement scope differs/);
+ const auditEventId='00000000-0000-4000-8000-000000000001';
+ const outcome={...op(),state:'RECONCILED',outcome:'APPLIED',auditEventId};
+ await assert.rejects(runner.finish({...outcome,allocationReceipt:{workerId:t.production.workerId}}),/allocation receipt/);
+ await runner.finish({...outcome,allocationReceipt:{workerId:'5'.repeat(32)}});
+ assert.equal((await runner.evidence()).mutations[op().operationId].auditEventId,auditEventId);
+ assert.equal((await runner.evidence()).recovery.stoppedAt,30);
+});

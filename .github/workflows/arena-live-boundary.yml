@@ -24,14 +24,14 @@ jobs:
         with:
           node-version: '24'
       - name: Validate encrypted one-attempt handler at the actual driver entry without provider calls
-        run: node --test docs/execution/terminal-release/operational/live-boundary.test.mjs docs/execution/terminal-release/transport/browser-budget.test.mjs
+        run: node --test docs/execution/terminal-release/operational/{live-boundary,two-phase,protected-executor}.test.mjs docs/execution/terminal-release/transport/browser-budget.test.mjs
       - name: Prove live workflow is not armed by the verification commit
         run: |
           set -euo pipefail
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           node --check docs/execution/terminal-release/operational/hosted-live.mjs
-          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3
+          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915
       - name: Verify installed Chromium and install pinned loopback test driver
         shell: bash
         run: |

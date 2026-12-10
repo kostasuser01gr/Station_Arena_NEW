@@ -41,7 +41,7 @@ test('settlement uses exact provider inventory and rejects unknown creation and 
  const id='SA-V2-LIVE-FIXTURE-ABC123',w='b'.repeat(32),pd='e'.repeat(32),d1='11111111-1111-1111-1111-111111111111',d2='22222222-2222-2222-2222-222222222222',wn='station-arena-isolated-567abc';
  const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,startedAt:1000,workerId:w,d1Id:d2,production:{accountId:a,workerId:pd,d1Id:d1,doId:'f'.repeat(32)},intent:{workerName:wn,d1Name:'station-arena-synthetic-567abc',transactionTag:id.toLowerCase()}};
  let rows={workers:[{id:pd,name:'station-arena-new'},{id:w,name:wn,created_on:new Date(1001).toISOString(),tags:[id.toLowerCase()],subdomain:{enabled:false,previews_enabled:false}}],d1:[{uuid:d1,name:'prod'},{uuid:d2,name:t.intent.d1Name,created_at:new Date(1001).toISOString()}],objects:[{id:t.production.doId,script:'station-arena-new'}],domains:[]},calls=0,debits=0;
- const request=async q=>{calls++;assert.equal(q.method,'GET');if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:false,previews_enabled:false}};const key=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=rows[key];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}}};
+ const request=async q=>{calls++;assert.equal(q.method,'GET');if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:false,previews_enabled:false}};const exactD1=q.path.match(/\/d1\/database\/([^/]+)$/);if(exactD1)return {success:true,result:rows.d1.find(x=>x.uuid===exactD1[1])};const key=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=rows[key];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}}};
  const v=bindCloudflareSettlement({request}),ctx={transaction:t,account:()=>debits++},op=port=>({transaction:id,operationId:port,port});
  assert.equal((await v.verifyMutation(op('stageWorker'),{workerId:w},ctx)).outcome,'APPLIED');
  assert.equal((await v.verifyMutation(op('stageDatabase'),{d1Id:d2},ctx)).settled,true);
@@ -73,6 +73,62 @@ test('allocation ports create only isolated closed resources, charge before send
  await assert.rejects(ops.stageDatabase(td,c),/baseline differs/);
  await assert.rejects(ops.stageWorker(t,{...c,operationId:null}),/unreserved/);
  assert.equal(writes,2);assert.equal(calls,debits);
+});
+
+test('settles an acknowledged D1 create by its exact UUID when the immediate collection read is unusable',async()=>{
+ const startedAt=Date.parse('2026-12-09T17:39:40.318Z');
+ const created='2026-12-09T17:40:48.170Z';
+ const id='SA-V2-LIVE-FIXTURE-ABC123',workerId='b'.repeat(32),d1Id='22222222-2222-4222-8222-222222222222';
+ const workerName='station-arena-isolated-567abc',d1Name='station-arena-synthetic-567abc';
+ const transaction={id,owner:'CHATGPT',mode:'PROVIDER',phase:'WORKER_BOUND',attempts:1,startedAt,
+  authorizedUntil:startedAt+600000,cleanupDeadline:startedAt+600000,workerId,
+  production:{accountId:a,workerId:'e'.repeat(32),d1Id:d,doId:'f'.repeat(32)},
+  intent:{workerName,d1Name,origin:'https://'+workerName+'.kostasfoskolakis19.workers.dev',transactionTag:id.toLowerCase()}};
+ const stage={uuid:d1Id,name:d1Name,created_at:created,file_size:8192,num_tables:0,version:'production',read_replication:{mode:'disabled'}};
+ const production={uuid:d,name:'production'};
+ const rows={
+  '/workers/workers':[{id:transaction.production.workerId,name:'station-arena-new'},{id:workerId,name:workerName,
+   tags:[id.toLowerCase()],created_on:new Date(startedAt+1).toISOString(),deployed_on:null,subdomain:{enabled:false,previews_enabled:false}}],
+  '/workers/durable_objects/namespaces':[{id:transaction.production.doId,script:'station-arena-new'}],
+  '/workers/domains':[],
+ };
+ let writes=0,charges=0,wrongExactIdentity=false, collectionAfterCreate=0;
+ const calls=[];
+ const request=async q=>{
+  calls.push(q);assert.equal(calls.length,charges);
+  const path=q.path.replace('/accounts/'+a,'');
+  if(q.method==='POST'){
+   assert.equal(path,'/d1/database');assert.deepEqual(q.body,{name:d1Name});
+   assert.equal(++writes,1);return {success:true,result:stage};
+  }
+  assert.equal(q.method,'GET');
+  if(path==='/d1/database/'+d1Id)return {success:true,result:wrongExactIdentity?production:stage};
+  if(path==='/d1/database/'+d)return {success:true,result:production};
+  const page=q.query.page,per_page=q.query.per_page;
+  if(path==='/d1/database'&&writes){
+   collectionAfterCreate++;
+   // The audit preserves HTTP 200, but does not retain the failing list body.
+   // An unusable pagination receipt models that failure boundary.
+   return {success:true,result:[production],result_info:{page,per_page,count:1,total_count:2}};
+  }
+  const result=path==='/d1/database'?[production]:path==='/zones'?[]:rows[path];
+  assert.ok(result);
+  return {success:true,result,result_info:{page,per_page,count:result.length,total_count:result.length}};
+ };
+ const context={deadlineMs:startedAt+120000,operationId:'a'.repeat(64),signal:new AbortController().signal,
+  account:k=>{assert.equal(k,'cloudflareApi');charges++}};
+ const allocation=bindCloudflareAllocation({request,clock:()=>Date.parse(created)+100});
+ const result=await allocation.stageDatabase(transaction,context);
+ const settlement=bindCloudflareSettlement({request});
+ const op={transaction:id,operationId:context.operationId,port:'stageDatabase'};
+ const proof=await settlement.verifyMutation(op,result,{...context,transaction});
+ assert.deepEqual(proof.allocationReceipt,{d1Id});
+ assert.equal(collectionAfterCreate,0);
+ assert.equal(calls.filter(c=>c.method==='GET'&&c.path.endsWith('/d1/database/'+d1Id)).length,1);
+ wrongExactIdentity=true;
+ await assert.rejects(settlement.verifyMutation(op,result,{...context,transaction}),/exact D1 metadata/);
+ await assert.rejects(settlement.reconcilePending(op,{...context,transaction}),/not independently observed/);
+ assert.equal(writes,1);
 });
 
 test('cleanup raw ports use exact IDs and independent inventory; external bindings and wrong IDs deny deletion',async()=>{

@@ -1,7 +1,7 @@
 {
   "scope": "isolated_candidate",
   "ref": "candidate/simplified-25-client-20261210",
-  "behavioral_source_digest": "ad152f7f6052a1d9684bbd62737ec1503632f84b904ed85d1cbd07ee143ae780",
+  "behavioral_source_digest": "1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915",
   "release": {
     "status": "NO_GO",
     "production_authorized": false,
@@ -38,9 +38,9 @@
   ],
   "hosted_evidence": [],
   "supersedes_candidate_for_review_only": {
-    "ref": "candidate/resource-efficient-use-20261208",
-    "head": "3966169df54a0545b2f3e3c071b2bf56046f65f8",
-    "behavioral_source_digest": "9956caf915ab2200e9caf1a0ddce7cc4b6fcf34263f033db8cf23a54724d7930"
+    "ref": "candidate/device-first-20261209",
+    "head": "7f3ba2f5a5582a83e70cf4447f24b9bd2116dc29",
+    "behavioral_source_digest": "4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3"
   },
-  "change_scope": "Remove residual V8 daily activity lockout by reusing the existing authenticated short-window burst guard. Preserve authorization, historical rows and application release boundaries; former frozen candidate remains immutable. No provider or production admission."
+  "change_scope": "Remove retained lobby membership ceiling independently of the 25-ready-player match roster; preserve identities, sessions, history and scoring. Simplify direct release procedure; existing frozen release and prior authorization remain historical. New source is pending CI and not admitted."
 }

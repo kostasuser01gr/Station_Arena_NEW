@@ -39,7 +39,7 @@ function fixture(){
  return {sql,db,tr,ready,start};
 }
 
-test('joins require adoption and valid session, converge at 25, and never expose the prior match',async t=>{
+test('joins require adoption and valid session, retain historical members, and never expose the prior match',async t=>{
  const {db,sql}=fixture();t.after(()=>sql.close());
  assert.equal(await joinLobby(db,ctx('p0')),null);
  await adoptLegacyLobby(db,ctx('host'));
@@ -47,11 +47,21 @@ test('joins require adoption and valid session, converge at 25, and never expose
  assert.equal(await joinLobby(db,{...ctx('p0'),sessionId:'host-session'}),null);
  assert.equal(await joinLobby(db,ctx('p0',NOW+3600000)),null);
  const result=await Promise.all(Array.from({length:25},(_,i)=>joinLobby(db,ctx('p'+i))));
- assert.equal(result.filter(Boolean).length,23);
- assert.equal((await joinLobby(db,ctx('p0'))).memberCount,25);
+ assert.equal(result.filter(Boolean).length,25);
+ assert.equal((await joinLobby(db,ctx('p0'))).memberCount,27);
  const snapshot=await lobbySnapshot(db,ctx('host'));
- assert.equal(snapshot.matchId,null);assert.equal(snapshot.canPlay,0);assert.equal(snapshot.revision,23);
+ assert.equal(snapshot.matchId,null);assert.equal(snapshot.canPlay,0);assert.equal(snapshot.revision,25);
  assert.equal('attempts' in snapshot,false);
+ // More historical memberships do not weaken the active-match roster or session guards.
+ for(const actor of ['host','guest',...Array.from({length:25},(_,i)=>'p'+i)]){
+  assert.ok(await recordLobbyPresence(db,ctx(actor)));
+  assert.equal(await markLobbyReady(db,{...ctx(actor),epoch:1}),true);
+ }
+ const ready=await lobbySnapshot(db,ctx('host'));
+ assert.equal(ready.readyCount,27);
+ assert.equal((await startRematch(db,{...ctx('host'),revision:ready.revision,matchId,operationId:op(0)})).ok,false);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM rooms WHERE id=?').get(matchId).n,0);
+ assert.equal(sql.prepare('SELECT COUNT(*) n FROM arena_lobby_members').get().n,27);
 });
 
 test('adoption releases a pristine legacy lobby but never replaces an active historical match',async t=>{

@@ -144,7 +144,7 @@
   "tests/arena-lobby-capacity-evidence.test.mjs": "68150258071f30707da68dbddff31622e174348ebbc257b04be963ccfff54dd4",
   "tests/arena-lobby-events.test.mjs": "62955d8742963043f9339f6414409924bfd25fde52429845f3250a1360016558",
   "tests/arena-match-policy.test.mjs": "6d7488472f4020c5f369e5b327badb74a1efc17de78fdd8685be4e8f0984df74",
-  "tests/arena-match-round-tx.test.mjs": "78165b0cce5c8c1f3f8f885576ab0cab734574b750dcde96d5b09dc4540d95f5",
+  "tests/arena-match-round-tx.test.mjs": "8d3ec16a19a6f87c370cdaae16c32cf62783fda00ae5e64974b9b00d0f55b75e",
   "tests/arena-preview-bindings.test.mjs": "e12986fe5e9a30a414f8aa8a5b30f23c223b00a6bd37a675a538ea854f7710fe",
   "tests/arena-preview-oidc.test.mjs": "23af63c8c242a35489d967de50f90f84ebf2c973c3a1aa7ec484a56ecd73d67c",
   "tests/arena-provider-preview.test.mjs": "c74e0e3a178006ca58018bb03b90153762d07ffc3ab5dd51d18d69e72fcbaefc",

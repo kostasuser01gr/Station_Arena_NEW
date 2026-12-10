@@ -22,11 +22,23 @@ jobs:
           node-version: '24'
       - name: Prove release state transitions fail closed
         run: node --test docs/execution/terminal-release/policy.test.mjs docs/execution/terminal-release/operational/{staging-upload,lifecycle,observations,exact-cleanup,provider-readback,compose,private-registry,provider-inventory,successor-probes,dot-assets,package-reader}.test.mjs
-      - name: Verify candidate journal source against independently read GitHub evidence
-        if: github.event_name == 'push'
+      - name: Validate current candidate or exact frozen release evidence
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node --input-type=module -e 'import {verifyRepositoryRelease} from "./docs/execution/terminal-release/policy.mjs"; console.log(JSON.stringify(await verifyRepositoryRelease({cwd:process.cwd(),hosted:true})))'
-      - name: Verify frozen source compatibility of proposed governance changes
-        if: github.event_name == 'pull_request'
-        run: node --input-type=module -e 'import {verifyRepositoryRelease} from "./docs/execution/terminal-release/policy.mjs"; console.log(JSON.stringify(await verifyRepositoryRelease({cwd:process.cwd(),hosted:false})))'
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {verifyConstitution} from './docs/execution/constitution.mjs';
+          import {verifyRepositoryRelease,readJournal} from './docs/execution/terminal-release/policy.mjs';
+          const cwd=process.cwd();
+          const candidate=JSON.parse(readFileSync('docs/execution/CONSTITUTION_CANDIDATE.json','utf8'));
+          const branch=process.env.GITHUB_HEAD_REF||process.env.GITHUB_REF_NAME;
+          const journal=readJournal(cwd);
+          if(branch===candidate.ref&&branch.startsWith('candidate/')&&candidate.dimensions.test_execution==='PENDING'&&candidate.behavioral_source_digest!==journal.behaviorDigest){
+            const result=await verifyConstitution({cwd,hosted:false});
+            if(result.hosted!=='PENDING'||result.release_admission!=='NO_GO'||candidate.hosted_evidence.length!==0||candidate.release.production_authorized!==false||candidate.release.main_merge_authorized!==false)throw Error('pending candidate must remain unadmitted');
+            console.log(JSON.stringify({state:'CANDIDATE_PENDING',release_admission:'NO_GO',hosted:'PENDING',historicalJournal:journal.source,validation:result}));
+          }else{
+            console.log(JSON.stringify(await verifyRepositoryRelease({cwd,hosted:process.env.GITHUB_EVENT_NAME==='push'})));
+          }
+          JS

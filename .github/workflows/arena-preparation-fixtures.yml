@@ -28,14 +28,19 @@ jobs:
           export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-latency']})")"
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-latency/node_modules/playwright/index.mjs"
           export SA_CHROME_PATH="$(command -v google-chrome)"
-          node integration/arena-latency-diagnostic.mjs baseline-100ms
-          # Experimental worktree only, no release modification or provider deploy.
-          node --input-type=module <<'JS'
+          # Two counterbalanced pairs, AB then BA. Same runner, package versions,
+          # fresh ephemeral database/browser per trial, identical 2500ms operation window.
+          for trial in A1 B1 B2 A2; do
+            git show HEAD:src/features/MatchLobby.tsx > src/features/MatchLobby.tsx
+            if [[ "$trial" == B* ]]; then
+              node --input-type=module <<'JS'
           import fs from 'node:fs';
           const p='src/features/MatchLobby.tsx',c=fs.readFileSync(p,'utf8'),old='if(!dirtyAt)dirtyAt=Date.now()+100;';
           if(c.split(old).length!==2)throw Error('exact debounce preimage missing');
           fs.writeFileSync(p,c.replace(old,'if(!dirtyAt)dirtyAt=Date.now()+25;'));
           JS
-          npx --yes pnpm@10.11.0 run build
-          node integration/arena-latency-diagnostic.mjs experimental-25ms
-          git diff --stat -- src/features/MatchLobby.tsx
+            fi
+            npx --yes pnpm@10.11.0 run build
+            node integration/arena-latency-diagnostic.mjs "$trial"
+          done
+          git diff --exit-code -- src/features/MatchLobby.tsx

@@ -103,11 +103,13 @@ async function testBrowser(label,extraArgs=[]){
   // Choose the narrowest of 3 samples. No cross-clock point subtraction without uncertainty.
   for(const x of people){x.calibration=[];for(let i=0;i<3;i++){const a=performance.now(),b=await x.page.evaluate(()=>performance.now()),z=performance.now();x.calibration.push({lo:a-b,hi:z-b});}x.cal=x.calibration.sort((a,b)=>(a.hi-a.lo)-(b.hi-b.lo))[0];}
   await Promise.all(people.map(x=>x.page.evaluate(()=>{window.__saTrace.marks=[];window.__saTrace.armed=true;})));
+  const doBefore=await (await mf.dispatchFetch(origin+'/__synthetic-measure/lobby/'+code)).json();
   const before=people.map(x=>x.pushes);
   armed=true;trigger=performance.now();
   // Identical latency definition and locator observation as the live driver.
   const samples=people.map(x=>heading(x.page,'Γύρος 1').waitFor({timeout:7500}).then(()=>{x.observed=performance.now();return Math.round(x.observed-trigger);}));
   const [_,latency]=await Promise.all([button(p,'Άνοιγμα γύρου').click(),Promise.all(samples)]);
+  await delay(Math.max(0,2500-(performance.now()-trigger)));
   armed=false;
   assert.equal(people.length,25);assert(people.slice(1).every((x,i)=>x.pushes>before[i+1]));
   const rows=[];
@@ -115,11 +117,16 @@ async function testBrowser(label,extraArgs=[]){
    const marks=await x.page.evaluate(()=>{window.__saTrace.armed=false;return window.__saTrace.marks;});
    const dom=marks.find(m=>m.kind==='dom-round');assert(dom,'DOM commit marker missing');
    const convert=m=>({kind:m.kind,lo:round(m.t+x.cal.lo-trigger),hi:round(m.t+x.cal.hi-trigger)});
-   const http=[];for(const {h,r} of x.responses){let server=null;try{const s=await r.headerValue('x-test-gateway-db');if(s)server=JSON.parse(s);}catch{}http.push({kind:h.kind,method:h.method,start:round(h.at-trigger),headers:round(h.headers-trigger),finished:h.finished===undefined?null:round(h.finished-trigger),status:h.status,server});}
+   const http=[];for(const {h,r} of x.responses){if(h.at-trigger>=2500)continue;let server=null,revision=null;try{const s=await r.headerValue('x-test-gateway-db');if(s)server=JSON.parse(s);if(h.kind==='snapshot'&&r.ok()){const v=await r.json();if(Number.isSafeInteger(v?.revision))revision=v.revision;}}catch{}http.push({kind:h.kind,method:h.method,start:round(h.at-trigger),headers:round(h.headers-trigger),finished:h.finished===undefined?null:round(h.finished-trigger),status:h.status,revision,server});}assert.equal(http.length,x.http.filter(h=>h.at-trigger<2500).length,'operation HTTP capture incomplete');
    rows.push({client:x.id,calibrationWidth:round(x.cal.hi-x.cal.lo),locatorMs:Math.round(x.observed-trigger),dom:convert(dom),locatorMinusDom:{lo:round(x.observed-dom.t-x.cal.hi),hi:round(x.observed-dom.t-x.cal.lo)},marks:marks.map(convert),ws:x.events.map(e=>round(e.at-trigger)),http});
   }
   const doStats=await (await mf.dispatchFetch(origin+'/__synthetic-measure/lobby/'+code)).json();
-  console.log('LATENCY_TRACE '+JSON.stringify({label,engine:browser.version(),clients:25,requests,latency:stats(latency),domLo:stats(rows.map(r=>r.dom.lo)),domHi:stats(rows.map(r=>r.dom.hi)),observationGapLo:stats(rows.map(r=>r.locatorMinusDom.lo)),observationGapHi:stats(rows.map(r=>r.locatorMinusDom.hi)),doStats,rows}));
+  const all=rows.flatMap(r=>r.http),snapshot=all.filter(h=>h.kind==='snapshot');
+  assert(all.every(h=>h.status===200&&h.server&&h.server.incomplete===0),'operation D1 capture incomplete');
+  assert(snapshot.every(h=>Number.isSafeInteger(h.revision)),'snapshot revision missing');
+  const dup=rows.reduce((n,r)=>{const a=r.http.filter(h=>h.kind==='snapshot').map(h=>h.revision);return n+a.length-new Set(a).size;},0);
+  const operation={windowMs:2500,http:all.length,snapshots:snapshot.length,duplicateSnapshotRevisions:dup,d1Reads:all.reduce((n,h)=>n+h.server.read,0),d1Writes:all.reduce((n,h)=>n+h.server.written,0),doReads:doStats.d1.read-doBefore.d1.read,doWrites:doStats.d1.written-doBefore.d1.written,doFlush:doStats.flushLobby-doBefore.flushLobby};
+  console.log('LATENCY_TRACE '+JSON.stringify({label,engine:browser.version(),clients:25,requests,operation,latency:stats(latency),domLo:stats(rows.map(r=>r.dom.lo)),domHi:stats(rows.map(r=>r.dom.hi)),observationGapLo:stats(rows.map(r=>r.locatorMinusDom.lo)),observationGapHi:stats(rows.map(r=>r.locatorMinusDom.hi)),doStats,rows}));
   // A separate controlled observation-only probe, no change to the actual acceptance measure.
   // Insert a test heading after a browser timer; compare same locator to calibrated DOM.
   await Promise.all(people.map(x=>x.page.evaluate(()=>{window.__saTrace.control=null;})));

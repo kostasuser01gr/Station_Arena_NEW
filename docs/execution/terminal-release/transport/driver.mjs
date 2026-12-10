@@ -10,6 +10,13 @@ import {latencyStats} from './gate.mjs';
 import {qualifyBrowser} from './boundary.mjs';
 import {makeBrowserBudget,installBrowserBudgetRoutes} from './browser-budget.mjs';
 
+// Clock brackets use one runner monotonic clock and the browser's own
+// monotonic clock. No wall-clock subtraction, extra HTTP, or gate adjustment.
+export function roundClockBounds(before,pageTime,after,mark,trigger){
+ if(![before,pageTime,after,mark,trigger].every(Number.isFinite)||after<before||mark<pageTime)return null;
+ return {lo:Math.round(mark+before-pageTime-trigger),hi:Math.round(mark+after-pageTime-trigger)};
+}
+const optionalTrace=async task=>{try{return await Promise.race([task(),delay(1500,null,{ref:false})]);}catch{return null;}};
 // The hosted CLI owns the exact workflow identity and obtains a live handle
 // from the signed, encrypted private DOT handoff. No legacy dispatch grant.
 export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,executablePath,directory}){
@@ -20,21 +27,24 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
  const journal=openEvidence(directory);
  const raw=resolve(directory,'transport.ndjson');let records=0;
  writeFileSync(raw,'',{flag:'wx',mode:0o600});
- const diagnostics=createBrowserDiagnostics({clock:now,maxEvents:5000,onEvent(row){
+ let diagnosticStart=null;
+ const diagnostics=createBrowserDiagnostics({clock:()=>{const t=now();diagnosticStart??=t;return t},maxEvents:5000,onEvent(row){
   if(++records>12000)throw Error('bounded incremental transport evidence exceeded');
   appendFileSync(raw,JSON.stringify(row)+'\n',{flush:true});
  }});
  const [short]=new URL(origin).hostname.split('.');
  assert.match(short,/^station-arena-isolated-[a-f0-9]{6,16}$/);
  const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:scope.release.appSource,driverSha:scope.run.head,providerTelemetry:'NOT_AVAILABLE'};
- let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[];
+ let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[],latencyFailed=false;
  const contexts=[],participants=[], observed=[];
  const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
  let sampleCoverage=true;
  const collectSample=edge=>{const sample=diagnostics.samplePhysical(edge);if(observed.length>=1500){sampleCoverage=false;throw Error('physical samples bounded limit');}
  observed.push(sample);try{appendFileSync(samplesPath,JSON.stringify(sample)+'\n',{flush:true});}catch{sampleCoverage=false;throw Error('physical evidence write failed');}};
  const binding={transaction:scope.transaction,source:scope.release.appSource,stagingVersion:scope.staging.versionId};
- let browserReceipt;
+ let browserReceipt,roundTrace=null,traceCode=null,traceTrigger=null;
+ const stamp=()=>Math.round(now()-traceTrigger);
+ const tracePath=r=>{if(traceTrigger===null)return null;const u=new URL(r.url());if(u.origin!==origin)return null;const path='/api/v8/arena-lobbies/'+traceCode;return u.pathname===path&&r.method()==='GET'?'snapshot':u.pathname===path+'/round'&&r.method()==='POST'?'round':u.pathname===path+'/presence'&&r.method()==='POST'?'presence':null;};
  const time=()=>Math.round(now());
  const bounded=()=>budget.take();
  const probe=async path=>{bounded();return fetch(origin+path,{redirect:'error',signal:AbortSignal.timeout(8000)});};
@@ -57,10 +67,13 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
    }
   });
   const p=await c.newPage();await attachChromiumPage({context:c,page:p,origin,client:clientId,sink:diagnostics});
-  const data={context:c,page:p,clientId,profile:null,opened:new Set(),pushes:0};participants[i]=data;
+  const data={context:c,page:p,clientId,profile:null,opened:new Set(),pushes:0,trace:{frames:[],requests:[],truncated:false}};participants[i]=data;
+  p.on('request',r=>{const kind=tracePath(r);if(!kind)return;const q=data.trace;if(q.requests.length>=16){q.truncated=true;return;}q.requests.push({request:r,kind,startMs:stamp(),headersMs:null,endMs:null,status:null});});
+  p.on('response',r=>{if(traceTrigger===null)return;const q=data.trace.requests.find(x=>x.request===r.request());if(q){q.headersMs=stamp();q.status=r.status();}});
+  p.on('requestfinished',r=>{if(traceTrigger===null)return;const q=data.trace.requests.find(x=>x.request===r);if(q)q.endMs=stamp();});
   p.on('websocket',socket=>{
    const u=new URL(socket.url());if(u.origin!==origin.replace('https:','wss:')||!/^\/api\/v8\/arena-lobbies\/[a-f0-9]{24}\/events$/.test(u.pathname))return;
-   socket.on('framereceived',({payload})=>{data.opened.add(socket);if(typeof payload==='string'&&payload.length<4096){try{if(JSON.parse(payload).kind==='lobby-dirty')data.pushes++;}catch{}}});socket.on('close',()=>data.opened.delete(socket));
+   socket.on('framereceived',({payload})=>{data.opened.add(socket);if(typeof payload==='string'&&payload.length<4096){try{if(JSON.parse(payload).kind==='lobby-dirty'){data.pushes++;if(traceTrigger!==null){if(data.trace.frames.length<16)data.trace.frames.push(stamp());else data.trace.truncated=true;}}}catch{}}});socket.on('close',()=>data.opened.delete(socket));
   });
   p.on('pageerror',()=>journal.append('observation',{clientId,atMs:time(),category:'BROWSER_ERROR'}));
   p.on('requestfailed',()=>journal.append('observation',{clientId,atMs:time(),category:'NETWORK_FAILURE'}));
@@ -107,16 +120,35 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   logicalRecovery=[{clientId:peer.clientId,durationMs:Math.round(now()-recovering),exactState:true}];
   for(let i=0;i<25;i+=5)await Promise.all(participants.slice(i,i+5).map(async x=>{await button(x.page,'Είμαι έτοιμος/η').click();await button(x.page,'Έχεις δηλώσει ετοιμότητα').waitFor();}));
   await button(p,'Έναρξη αγώνα').click();await button(p,'Άνοιγμα γύρου').waitFor();
+  // One passive DOM observer per page; calibration is independent of the original locator gate.
+  const clocks=await Promise.all(participants.map(x=>optionalTrace(async()=>{
+   const before=now();const pageTime=await x.page.evaluate(()=>{
+    const state={dom:null,click:null};
+    const click=e=>{if(e.target instanceof Element&&e.target.closest('button')?.textContent?.trim()==='Άνοιγμα γύρου')state.click??=performance.now();};
+    const observer=new MutationObserver(()=>{if(state.dom===null&&[...document.querySelectorAll('h1,h2,h3,h4,h5,h6,[role=heading]')].some(e=>e.textContent?.trim()==='Γύρος 1'))state.dom=performance.now();});
+    observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true});document.addEventListener('click',click,true);
+    window.__saRoundTrace=()=>{observer.disconnect();document.removeEventListener('click',click,true);return state;};return performance.now();
+   });return {before,pageTime,after:now()};
+  })));
   const counts=participants.map(x=>x.pushes);
-  const trigger=now();
+  traceCode=code;const trigger=now();traceTrigger=trigger;
   const samples=participants.map(x=>headline(x.page,'Γύρος 1').waitFor({timeout:7500}).then(()=>{
    const ms=Math.round(now()-trigger),sample={clientId:x.clientId,ms};latency.push(sample);journal.append('latency',{...sample,atMs:time()});
   }));
   await Promise.all([button(p,'Άνοιγμα γύρου').click(),...samples]);
+  traceTrigger=null;
+  const observedClocks=await Promise.all(participants.map(x=>optionalTrace(()=>x.page.evaluate(()=>window.__saRoundTrace?.()??null))));
+  const timing=participants.map((x,i)=>{const c=clocks[i],m=observedClocks[i],bound=v=>c&&Number.isFinite(v)?roundClockBounds(c.before,c.pageTime,c.after,v,trigger):null;return {clientId:x.clientId,clockBracketMs:c?Math.round(c.after-c.before):null,dom:bound(m?.dom),hostClick:bound(m?.click),frames:x.trace.frames,requests:x.trace.requests.map(({request,...r})=>r),truncated:x.trace.truncated};});
+  roundTrace={schema:1,triggerRunnerMs:Math.round(trigger),transportOriginRunnerMs:Math.round(diagnosticStart),status:timing.every(x=>x.dom&&!x.truncated)?'OBSERVED':'PARTIAL',serverCommit:'NOT_DIRECTLY_OBSERVED',clients:timing};
   assert.equal(latency.length,25);
-  assert(latencyStats(latency.map(x=>x.ms)).p95Ms<=2000,'initial browser synchronization exceeded p95');
+  const initialLatency=latencyStats(latency.map(x=>x.ms));assert(initialLatency,'latency samples invalid');
+  latencyFailed=initialLatency.p95Ms>2000;
+  if(latencyFailed)journal.append('observation',{atMs:time(),category:'LATENCY_THRESHOLD_FAILED'});
+  // Latency alone is not a security or continuity failure. Collect the rest
+  // only while the same admitted browser budget, state and deadline hold.
   assert(participants.slice(1).every((x,i)=>x.pushes>counts[i+1]),'expected invalidation frames not observed');
   await wait(()=>diagnostics.summarize().logical.clients.every(x=>x.verifiedHandshakes>=1),'independent handshake observations incomplete',5000);
+  assert(Date.now()+600000+5000<scope.expiresMs&&budget.healthy(),'insufficient authorized sustain window or request budget');
   budget.advance('sustain');
   const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;collectSample('start');journal.append('sustain-start',{atMs:time()});
   while(now()-begin<600000){
@@ -142,21 +174,21 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:persisted.revision});
   meta.postWindowReloadVerified=true;
   assert(budget.healthy(),'browser request admission exceeded budget');
-  outcome='PASS';
+  outcome=latencyFailed?'LATENCY_FAILED':'PASS';
  }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{
   budget.stop();
   try {
   if(windowOpen){physical=diagnostics.finishWindow();try{collectSample('end');}catch{sampleCoverage=false;}}
   const diagnostic=diagnostics.summarize();
-  browserReceipt={binding,meta,outcome,requestBudget:budget.evidence(),physical:physical?{...physical,saturated:physical.saturated||!sampleCoverage}:null,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic,
+  browserReceipt={binding,meta,outcome,roundTrace,requestBudget:budget.evidence(),physical:physical?{...physical,saturated:physical.saturated||!sampleCoverage}:null,logicalRecovery,latency,latencyPercentiles:latencyStats(latency.map(x=>x.ms)),samples:observed,diagnostic,
    clients:participants.filter(Boolean).map(x=>({clientId:x.clientId,contextId:'context-'+x.clientId})),
    disruptions:diagnostic.events.filter(x=>x.event==='close'&&x.source==='physical'&&x.channel==='lobby').map(x=>({kind:'socket_close',atMs:x.tMs}))};
   writeFileSync(resolve(directory,'browser.json'),JSON.stringify({...browserReceipt,browserGate:qualifyBrowser(browserReceipt)},null,2),{mode:0o600,flush:true});
-  journal.finish(outcome);
+  journal.finish(outcome==='LATENCY_FAILED'?'FAIL':outcome);
   } finally {
    await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
   }
  }
- return {browserScenario:'PASS',receipt:browserReceipt,providerAdmission:'NOT_EVALUATED'};
+ return {browserScenario:outcome,receipt:browserReceipt,providerAdmission:'NOT_EVALUATED'};
 }

@@ -86,3 +86,9 @@ test('the revised live handoff lifetime is checked by both controller and hosted
  const grant=redeemLiveGrant(x.runner.accept(receipt,args.nowMs),args.nowMs);
  assert.equal(grant.expiresMs,deadlineMs);
 });
+
+ test('passive DOM correlation uses bounded compatible clocks, without changing latency verdict',async()=>{
+ const {roundClockBounds}=await import('../transport/driver.mjs');
+ assert.deepEqual(roundClockBounds(1000,200,1002,260,1020),{lo:40,hi:42});
+ for(const a of [[1002,200,1000,260,1020],[1000,200,1002,199,1020],[1000,200,NaN,260,1020]])assert.equal(roundClockBounds(...a),null);
+ });

@@ -288,7 +288,7 @@ export function bindLiveHandoff({github,readConnectorFile,observeStage,openIngre
   guard(t,c,'EXPOSURE_DECLARED');const r=records.get(t.id);check(r?.activated&&equal(t.runner,r.prepared),'wrong browser artifact transaction');
   const run=await poll(t,c,async()=>{
    const x=await get(t,c,'/actions/runs/'+r.run.runId);check(equal(observedRun(t,x,r.run.head),r.run),'browser run changed');
-   if(x.status==='completed'){check(x.conclusion==='success','browser runner did not pass');return x;}
+   if(x.status==='completed'){check(['success','failure'].includes(x.conclusion),'browser runner did not complete');return x;}
    return null;
   },300);
   const name='arena-live-sanitized-'+r.run.runId+'-attempt-1',a=await artifact(t,c,r.run,name);check(a,'sanitized browser artifact missing');

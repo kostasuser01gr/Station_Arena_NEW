@@ -1,6 +1,6 @@
 import {frozenV2} from './staging-upload.mjs';
 import {assessCapability,assessTransactionTelemetry} from './telemetry.mjs';
-import {qualifyBrowser} from '../transport/boundary.mjs';
+import {qualifyBrowser,browserEvidenceMayContinue} from '../transport/boundary.mjs';
 import {hash} from '../policy.mjs';
 import {canonicalBrowserBudget,reconcileBrowserBudgetReceipt,inspectCollectionPlan,validateCollectionReceipt} from './observations.mjs';
 import {inspectWebSocketBudget} from '../transport/browser-budget.mjs';
@@ -142,7 +142,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  check(pre?.mode===row.mode&&flags(pre,['admitted','archivePairVerified','baselineVerified','cleanupReady','runnerAvailable','adaptersExecutable']), 'operational preflight incomplete');
  inspectAuthorization(row,clock());
  await step(stages[0],{attempts:1,startedAt:clock()}); // CAS, before any provider mutation.
- let failure, cleanup, metrics, browser, processor;
+ let failure, cleanup, metrics, browser, processor,latencyFailed=false;
  // Keep exact, independently observed identities until the durable write is
  // read back; a failed write must not erase the only same-turn cleanup scope.
  const allocation={};
@@ -182,8 +182,9 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    browser.receipt.binding.stagingVersion===row.managedVersion&&browser.receipt?.meta?.postWindowReloadVerified===true,'wrong browser receipt or persistence missing');
   if(row.mode==='PROVIDER')reconcileBrowserBudgetReceipt(row.budget.browserBudget,browser.receipt.requestBudget,row.runnerAdmission?.browserBudgetDigest);
   const bGate=qualifyBrowser(browser.receipt);
-  check(bGate.failures.every(k=>k==='PROVIDER_SCOPE'||k==='TELEMETRY_NOT_AVAILABLE'),'browser continuity gate failed');
-  await step(stages[6],{browserEvidenceHash:hash(browser.receipt)});
+  check(browserEvidenceMayContinue(browser.receipt,bGate,{beforeProvider:true}),'browser continuity gate failed');
+  latencyFailed=browser.receipt.outcome==='LATENCY_FAILED';
+  await step(stages[6],{browserEvidenceHash:hash(browser.receipt),browserLatencyStatus:latencyFailed?'FAIL':'PASS',browserLatencyP95Ms:bGate.latency.p95Ms});
   distant(180000);
   const regression=await call('regressions');bindEvidence(row,regression,'regression');
   check(regression.mode===row.mode&&flags(regression,regressionNames),'mandatory successor regression failed');
@@ -220,7 +221,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   const used={workerRequests:metrics.workerRequests,d1RowsRead:metrics.d1RowsRead,d1RowsWritten:metrics.d1RowsWritten,
     doRequests:metrics.requests.value,doGbSeconds:metrics.duration.value};
   check(Object.entries(used).every(([k,v])=>Number.isFinite(v)&&v>=0&&Number.isFinite(metrics.aggregate?.[k])&&metrics.aggregate[k]>=v&&metrics.aggregate[k]<=row.budget[k])&&
-   qualifyBrowser(browser.receipt,{provider:processor}).pass,'full provider evidence or budget failed');
+   browserEvidenceMayContinue(browser.receipt,qualifyBrowser(browser.receipt,{provider:processor})),'full provider evidence or budget failed');
   await step(stages[11],{telemetryHash:hash(metrics)});
  }catch(e){failure=e;}
  finally{
@@ -244,7 +245,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
      admitted=true;break;
     }
     try{
-     await step(stages[12],{...allocation,failure:failure?'STAGING_PHASE_FAILED':null});
+     await step(stages[12],{...allocation,failure:failure?'STAGING_PHASE_FAILED':latencyFailed?'LATENCY_THRESHOLD':null});
      admitted=true;break;
     }catch(e){failure??=e;}
    }
@@ -260,6 +261,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  if(failure||row.phase!==stages[13])return {transaction:id,phase:row.phase,providerAdmission:false,error:failure?.message??'cleanup not verified'};
  const t=assessTransactionTelemetry({...metrics,cleanupVerified:true,deletedAt:cleanup.verifiedAt},{transaction:id,namespaceId:row.doId,versionId:row.managedVersion});
  check(t.pass,'provider measurement and cleanup time do not reconcile');
+ if(latencyFailed)return {transaction:id,phase:row.phase,providerAdmission:false,error:'LATENCY_THRESHOLD',latencyP95Ms:row.browserLatencyP95Ms};
  if(row.mode==='FIXTURE')return {transaction:id,phase:row.phase,providerAdmission:false,synthetic:true};
  await step(stages[14],{providerEvidenceHash:hash({metrics,processor,cleanup})});
  return {transaction:id,phase:row.phase,providerAdmission:true,productionAdmission:false};

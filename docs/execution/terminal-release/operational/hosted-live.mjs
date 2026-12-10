@@ -43,8 +43,8 @@ let success=false;
 try{
  const pwPath=process.env.SA_PLAYWRIGHT_MODULE;assert(pwPath&&process.env.SA_CHROME_PATH);
  const {chromium,default:pw}=await import(pathToFileURL(pwPath).href);
- await collectAuthorizedBrowserEvidence({liveHandle:handle,chromium:chromium??pw.chromium,executablePath:process.env.SA_CHROME_PATH,directory:privateDir});
- success=true;
+ const result=await collectAuthorizedBrowserEvidence({liveHandle:handle,chromium:chromium??pw.chromium,executablePath:process.env.SA_CHROME_PATH,directory:privateDir});
+ success=result.browserScenario==='PASS';
 }finally{
  for(const name of ['timeline.ndjson','transport.ndjson','physical-samples.ndjson','summary.json']){
   if(existsSync(resolve(privateDir,name)))copyFileSync(resolve(privateDir,name),resolve(shareDir,name));

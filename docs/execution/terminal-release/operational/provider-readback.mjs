@@ -5,6 +5,7 @@ import {readCloudflareInventory,readWorkerRoutes,readPinnedProbeTarget} from './
 import {migrationStatements} from '../../../../integration/v7-migrations.mjs';
 import {bindSuccessorProbes} from './successor-probes.mjs';
 import {uploadExactAssetBuckets} from './dot-assets.mjs';
+import {historyBaselineMethod,historyCutoff} from './production-history-baseline.mjs';
 
 const workerId=/^[a-f0-9]{32}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -633,13 +634,26 @@ export function bindProductionBaseline({request,readHistoryDigest,clock=Date.now
     bindings.some(v=>v.name==='SA_ARENA_MODEL'&&v.type==='plain_text'),'production active bindings differ');
    return {accountId:p.accountId,workerId:w[0].id,d1Id:d[0].uuid,doId:o[0].id,versionId:a[0].versions[0].versionId,deploymentId:a[0].deploymentId};
   };
+  const v2=t.productionHistoryBaselineV2;
+  const usesV2=t.id==='SA-V2-LIVE-7F3BA2F5-20261210';
+  function matchesV2Scope(receipt){
+   const counts=receipt?.counts;
+   return receipt?.method===historyBaselineMethod&&receipt.cutoff===historyCutoff&&
+    receipt.databaseId==='6955c847-d8c4-4255-a73a-ba12682e4985'&&receipt.databaseId===p.d1Id&&
+    receipt.readOnly===true&&receipt.rowsWritten===0&&Number.isSafeInteger(receipt.rowsRead)&&receipt.rowsRead>=1026&&
+    counts&&Object.keys(counts).length===3&&counts.attempts===638&&counts.exam_answers===186&&counts.questions===202;
+  }
+  check(usesV2?matchesV2Scope(v2)&&v2.digest===p.historyDigest&&
+   digest.test(v2.originalV1Digest??'')&&v2.originalV1Digest!==v2.digest:v2===undefined,
+  'production history adoption scope differs');
   const first=await read();
-  // This is the pre-existing scoped history read procedure, not a supplied
-  // success flag. Its exact scope and canonical serialization must be admitted.
-  // Never send production row contents into an artifact or log.
-  const observed=await readHistoryDigest({accountId:first.accountId,databaseId:first.d1Id,transaction:t.id},c);
+  const scope={accountId:first.accountId,databaseId:first.d1Id,transaction:t.id};
+  if(usesV2)Object.assign(scope,{method:v2.method,cutoff:v2.cutoff,expectedCounts:{...v2.counts}});
+  // The protected adapter computes a fresh digest without exposing row contents.
+  const observed=await readHistoryDigest(scope,c);
   check(observed?.databaseId===first.d1Id&&observed.readOnly===true&&digest.test(observed.digest??'')&&
-   observed.digest===p.historyDigest,'production historical scope not independently reproduced');
+   observed.digest===p.historyDigest&&(!usesV2||matchesV2Scope(observed)),
+  'production historical scope not independently reproduced');
   const after=await read();
   check(JSON.stringify(first)===JSON.stringify(after)&&!c.signal.aborted&&clock()<c.deadlineMs,'production baseline changed during history observation');
   return {...after,historyDigest:observed.digest};

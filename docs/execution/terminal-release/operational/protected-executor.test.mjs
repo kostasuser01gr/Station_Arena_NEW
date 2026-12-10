@@ -33,7 +33,8 @@ delete tx.revision;
 const op=(port,phase,c)=>({transaction:id,operationId:c.repeat(64),port,phase,lane:'normal',state:'INTENT'});
 const runner=(p,status,conclusion)=>({id:p.runId,repository:{id:p.repositoryId},head_repository:{id:p.repositoryId},workflow_id:p.workflowId,run_attempt:p.attempt,head_sha:p.head,actor:{id:p.actorId},triggering_actor:{id:p.triggeringActorId},path:p.path,event:p.event,head_branch:p.branch,status,conclusion});
 const observeRun=async n=>n===primary.runId?runner(primary,'completed','cancelled'):runner(recovery,'in_progress',null);
-function fixtureProvider(){
+function fixtureProvider(productionBaseline=production){
+ const production=productionBaseline;
  const worker={id:wid,name:wn,tags:[intent.transactionTag],created_on:new Date(now-900).toISOString(),deployed_on:null,subdomain:{enabled:false,previews_enabled:false},references:{workers:[],domains:[],dispatch_namespace_outbounds:[],durable_objects:[],queues:[]}};
  const data={workers:[{id:production.workerId,name:pn,deployed_on:'confirmed'},worker],d1:[{uuid:production.d1Id,name:'production'},{uuid:did,name:intent.d1Name,created_at:new Date(now-800).toISOString()}],objects:[{id:production.doId,script:pn,class:'StationArenaRoomEvents',use_sqlite:true}],domains:[]};
  const writes=[];let reads=0;
@@ -71,6 +72,28 @@ test('exact old production baseline independently reproduced; altered history fa
  const baseline=bindProductionBaseline({...p,clock:()=>now});
  assert.deepEqual(await baseline(auth,context),production);
  await assert.rejects(bindProductionBaseline({...p,clock:()=>now,readHistoryDigest:async()=>({databaseId:production.d1Id,readOnly:true,digest:'0'.repeat(64)})})(auth,context),/historical scope/);
+ assert.equal(p.writes.length,0);
+});
+test('adopted v2 baseline requires fresh receipt in the exact transaction scope',async()=>{
+ const v2={method:'sha256-v2-d1-json-rowid',cutoff:1796724907450,databaseId:'6955c847-d8c4-4255-a73a-ba12682e4985',
+  counts:{attempts:638,exam_answers:186,questions:202},readOnly:true,rowsRead:1026,rowsWritten:0,digest:'c'.repeat(64)};
+ const authorized={...auth,id:'SA-V2-LIVE-7F3BA2F5-20261210',
+  production:{...production,d1Id:v2.databaseId,historyDigest:v2.digest},
+  productionHistoryBaselineV2:{...v2,originalV1Digest:production.historyDigest}};
+ const p=fixtureProvider(authorized.production),context={signal:new AbortController().signal,deadlineMs:now+30000,account:()=>{}};
+ let observed=v2;
+ const baseline=bindProductionBaseline({...p,clock:()=>now,readHistoryDigest:async scope=>{
+  assert.deepEqual(scope,{accountId:production.accountId,databaseId:v2.databaseId,transaction:authorized.id,
+   method:v2.method,cutoff:v2.cutoff,expectedCounts:v2.counts});
+  return observed;
+ }});
+ assert.deepEqual(await baseline(authorized,context),authorized.production);
+ for(const mismatch of [{method:'legacy'},{cutoff:v2.cutoff-1},{counts:{...v2.counts,attempts:639}},{rowsWritten:1},{digest:production.historyDigest}]){
+  observed={...v2,...mismatch};
+  await assert.rejects(baseline(authorized,context),/historical scope/);
+ }
+ await assert.rejects(baseline({...authorized,id},context),/adoption scope/);
+ await assert.rejects(baseline({...authorized,productionHistoryBaselineV2:undefined},context),/adoption scope/);
  assert.equal(p.writes.length,0);
 });
 test('protected preflight requires exact controller distinct from browser pin and independently observed admission',async()=>{

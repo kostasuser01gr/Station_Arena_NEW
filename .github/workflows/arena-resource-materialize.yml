@@ -1,0 +1,80 @@
+name: Station Arena reviewed resource release byte materialization
+on:
+  push:
+    branches: ['release-materialize/fef1d2f5']
+    paths: ['.github/workflows/arena-resource-materialize.yml']
+permissions:
+  contents: read
+concurrency:
+  group: arena-resource-materialize-fef1d2f5
+  cancel-in-progress: false
+jobs:
+  materialize:
+    if: github.event.repository.private == false && github.repository_id == '1483780054' && github.actor_id == '75499796'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: fef1d2f5e4ee86df7793c1bab6fe0ebc941bc2d9
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Materialize reviewed bytes and verify exact preflight hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "fef1d2f5e4ee86df7793c1bab6fe0ebc941bc2d9"
+          root="$RUNNER_TEMP/sa-resource-materialize"
+          mkdir -p "$root/src"
+          git archive HEAD | tar -xf - -C "$root/src"
+          cd "$root/src"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import crypto from 'node:crypto';
+          const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json'));
+          for(const [p,h] of Object.entries(manifest))if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('source manifest mismatch: '+p);
+          JS
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          cp deployment/vite.config.ts vite.config.ts
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          export SA_D1_UUID="$(node -e 'console.log(require("node:crypto").randomUUID())')"
+          unset SA_ARENA_ROLLBACK_DRY_RUN
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          mv .cloudflare/output/v1/workers/default "$root/managed"
+          rm -rf .cloudflare/output/v1
+          export SA_ARENA_ROLLBACK_DRY_RUN=1
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          mv .cloudflare/output/v1/workers/default "$root/rollback"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';import crypto from 'node:crypto';import zlib from 'node:zlib';
+          const root=process.env.RUNNER_TEMP+'/sa-resource-materialize';
+          const source='fef1d2f5e4ee86df7793c1bab6fe0ebc941bc2d9', expected={"assets/_headers":"aba82ce21d7d2dcc08529b9ca93efe18a6e475e43dc29218e582cd956e1d8954","assets/assets/index-6AvDKHQk.js":"553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9","assets/assets/index-B6rE59F6.css":"5afc8bbe461feb2f80e14af69e798a4a912667b111b83dd5eb33c9f72c10256b","assets/favicon.png":"e83dfb12d209c2da1390e424398f81e745992339073f7e6ef38ae8b5aea1b522","assets/index.html":"26e22afe1418358c436bf3f8d601f9a7d894922d0da1b6b7dfdce92830f90304","assets/manifest.webmanifest":"f24af715e622d66548ce19501b11a71274864837003063298f350abfa56ea675","assets/offline.html":"079364fa602505de9a049bfcacbb377f426ed1ea8e4484ca9debf1b511143ec9","assets/pwa-icon-192.png":"271ab3b2cc767e582f2fbd8cebf1c94883e83f525af5e8290f0a971cea19d742","assets/pwa-icon-512.png":"2fd0d55d2d10cb4413312de014619a39ae9dcbfb22ecb733d2739300dfbf81bf","assets/sa-offline-sw.js":"b012a5144c8f54092ef08f39bd1454613b5d644db0ef8509acf5ec97eb85120f"};
+          const bundles={managed:'afa8a3b64cc90a20b554fe59d01f84f02c76b9c8dc392e27dbb32c4dcc383abe',rollback:'9214dd26f4012fc92fe25ddcc7e26a4c04745711143e95eb020e529c424805b0'};
+          const hash=b=>crypto.createHash('sha256').update(b).digest('hex'),check=(v,m)=>{if(!v)throw Error(m)};
+          const walk=(d,p='')=>fs.readdirSync(d+'/'+p,{withFileTypes:true}).flatMap(e=>{const f=p+e.name;check(!e.isSymbolicLink(),'symlink');return e.isDirectory()?walk(d,f+'/'):e.isFile()?[f]:(()=>{throw Error('unexpected type')})();}).sort();
+          const files={};
+          for(const role of Object.keys(bundles)){
+            const folder=root+'/'+role;
+            check(JSON.stringify(walk(folder,'assets/'))===JSON.stringify(Object.keys(expected).sort()),'asset inventory drift');
+            for(const [path,h] of Object.entries(expected))check(hash(fs.readFileSync(folder+'/'+path))===h,'asset drift');
+            const b=fs.readFileSync(folder+'/bundle/index.js');
+            check(hash(b)===bundles[role],'preflight module drift');
+            files[role]={sha256:hash(b),bytes:b.length,data:b.toString('base64')};
+          }
+          const plain=zlib.gzipSync(Buffer.from(JSON.stringify({schema:1,source,files,assetHashes:expected})),{level:9});
+          check(plain.length<200000,'bounded transfer');
+          const pub=crypto.createPublicKey({key:Buffer.from('MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqqxpxEBSxQuHEKmknklWy5wkRmNeITZQQtoOah9Oijfb4l0Iof5NNHdBb/kiHwyr+l6VnERwTk9QJBuDTH7uJEkswJsweYabiLFA44ILV9ktO23Ob2i0N+g3byNSZWUSbYO/0NlxmF+VpgGweEJaWe2f7eM5q7a+uXygq8Ai7aXjegWlrkVlFWOPIRSB9ETxcV65pIRFJTMTVJ1SdWCgIm91po+3sJni4vGJcosXJQdjzP4odkH4EWHVnXWKAno6TPGi8ueDpqDD57Fqa0PNPaOVcaborV/65FutVn5TL9bScMdOzsg8E1VIx/y3qGKj9sceBLBtS3K12shkeRv9MQIDAQAB','base64'),type:'spki',format:'der'});
+          const key=crypto.randomBytes(32),iv=crypto.randomBytes(12),enc=crypto.createCipheriv('aes-256-gcm',key,iv);
+          enc.setAAD(Buffer.from(source));const cipher=Buffer.concat([enc.update(plain),enc.final()]);
+          const wrapped=crypto.publicEncrypt({key:pub,oaepHash:'sha256',padding:crypto.constants.RSA_PKCS1_OAEP_PADDING},key);
+          const blob=Buffer.concat([wrapped,iv,enc.getAuthTag(),cipher]),chunks=blob.toString('base64').match(/.{1,4096}/g);
+          console.log('SA_DEVICE_TRANSFER '+chunks.length+' '+hash(blob)+' '+blob.length);
+          chunks.forEach((v,i)=>console.log('SA_DEVICE_CHUNK '+i+' '+v));
+          console.log(JSON.stringify({source,modules:Object.fromEntries(Object.entries(files).map(([k,v])=>[k,{bytes:v.bytes,sha256:v.sha256}])),assetsVerified:Object.keys(expected).length,providerWrites:0,artifactStorage:0}));
+          JS

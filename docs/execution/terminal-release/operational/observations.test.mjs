@@ -12,10 +12,10 @@ const transaction={id,workerId:h('a'),d1Id:uid('b'),doId:h('c'),production:{acco
  budget:{browserBudget:plan},runnerAdmission:{browserBudgetDigest:canonicalBrowserBudget(plan)},managedVersion:uid('f'),forwardVersion:uid('9'),startedAt:500,exposureStartsAt:2000,ingressClosedAt:4000,cleanupDeadline:8000,authorizedUntil:8000,
  quota:{collectionPlan:{runtimeDeadlineMs:6100,collectionDeadlineMs:6700,cleanupReserveMs:1300,minLagMs:100,maxReadMs:100}},
  release:{appSource:'1'.repeat(40)},intent:{origin:'https://synthetic.invalid',workerName:'station-arena-isolated-567abc'},
- runner:{attempt:1,runId:15,head:'9'.repeat(40),workflowId:66,workflowPath:'.github/workflows/arena-live-isolated.yml',repositoryId:16,actorId:17,triggeringActorId:17,readyArtifactId:18}};
+ runner:{ref:'refs/heads/candidate/device-first-20261209',attempt:1,runId:15,head:'9'.repeat(40),workflowId:66,workflowPath:'.github/workflows/arena-live-isolated.yml',repositoryId:16,actorId:17,triggeringActorId:17,readyArtifactId:18}};
 const q=transaction.runner;
 const run={id:q.runId,run_attempt:q.attempt,head_sha:q.head,workflow_id:q.workflowId,path:q.workflowPath,repository:{id:q.repositoryId},head_repository:{id:q.repositoryId},actor:{id:q.actorId},triggering_actor:{id:q.triggeringActorId},
- event:'push',head_branch:'candidate/resource-efficient-use-20261208',status:'completed',conclusion:'success'};
+ event:'push',head_branch:'candidate/device-first-20261209',status:'completed',conclusion:'success'};
 const artifactBytes=Buffer.from('fixture transport only');
 const artifact={id:19,expired:false,name:'arena-live-sanitized-15-attempt-1',digest:'sha256:'+hash(artifactBytes),workflow_run:{id:15,head_sha:q.head,repository_id:q.repositoryId,head_repository_id:q.repositoryId}};
 const binding={transaction:id,source:transaction.release.appSource,stagingVersion:transaction.managedVersion};
@@ -144,4 +144,12 @@ test('real analytics transport only sends exact lifecycle query under reserved d
  }
  parent.abort();await assert.rejects(raw(t,body,{deadlineMs:6500,signal:child.signal},c),/reservation/);
  assert.equal(calls,2);
+});
+
+test('failed hosted job binds only an exact completed latency-only receipt, never cancellation or a generic failure',()=>{
+ const clients=Array.from({length:25},(_,i)=>({clientId:'c'+String(i).padStart(2,'0'),contextId:'context'+i}));const connected=clients.map((x,i)=>({clientId:x.clientId,connectionId:'physical'+i}));
+ const completed={...receipt,outcome:'LATENCY_FAILED',meta:{...receipt.meta,postWindowReloadVerified:true},clients,samples:Array.from({length:601},(_,i)=>({atMs:1000+i*1000,connected})),physical:{startMs:1000,endMs:601000,elapsedMs:600000,windowClosed:true,strictPass:true,saturated:false,interruptedClientsOrEpisodes:0},latency:clients.map(x=>({clientId:x.clientId,ms:2315})),logicalRecovery:[{clientId:clients[0].clientId,durationMs:5202,exactState:true}]};
+ const failed={...run,conclusion:'failure'};
+ assert.equal(bindHostedBrowserReceipt({...opts,run:failed,contents:()=>completed}).receipt.outcome,'LATENCY_FAILED');
+ for(const bad of [{run,contents:()=>completed},{run:{...run,conclusion:'cancelled'},contents:()=>completed},{run:{...failed,head_branch:'candidate/resource-efficient-use-20261208'},contents:()=>completed},{run:failed,contents:()=>receipt},{run:failed,contents:()=>({...completed,outcome:'FAIL'})},{run:failed,contents:()=>({...completed,latency:[]})},{run:failed,contents:()=>({...completed,physical:{...completed.physical,saturated:true}})}])assert.throws(()=>bindHostedBrowserReceipt({...opts,...bad}));
 });

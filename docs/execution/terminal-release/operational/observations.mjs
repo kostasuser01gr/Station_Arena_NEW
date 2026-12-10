@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {makeBrowserBudget,inspectWebSocketBudget} from '../transport/browser-budget.mjs';
 import {permitBytes} from '../transport/admission.mjs';
+import {qualifyBrowser,browserEvidenceMayContinue} from '../transport/boundary.mjs';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const check=(v,m)=>{if(!v)throw Error(m)};
@@ -48,7 +49,7 @@ export function bindHostedBrowserReceipt({transaction,run,artifact,artifactBytes
  check(r?.attempt===1&&run?.id===r.runId&&run.run_attempt===r.attempt&&run.head_sha===r.head&&run.workflow_id===r.workflowId&&
   run.path===r.workflowPath&&run.repository?.id===r.repositoryId&&run.head_repository?.id===r.repositoryId&&
   run.actor?.id===r.actorId&&run.triggering_actor?.id===r.triggeringActorId&&run.event==='push'&&
-  run.head_branch==='candidate/resource-efficient-use-20261208'&&run.status==='completed'&&run.conclusion==='success','hosted run does not match the authorized browser attempt');
+  r.ref==='refs/heads/candidate/device-first-20261209'&&run.head_branch===r.ref.slice(11)&&run.status==='completed'&&['success','failure'].includes(run.conclusion),'hosted run does not match the authorized browser attempt');
  check(Number.isSafeInteger(artifact?.id)&&artifact.id>0&&artifact.id!==r.readyArtifactId&&artifact.expired===false&&
   artifact.name==='arena-live-sanitized-'+r.runId+'-attempt-'+r.attempt&&artifact.workflow_run?.id===r.runId&&
   artifact.workflow_run?.head_sha===r.head&&artifact.workflow_run?.repository_id===r.repositoryId&&
@@ -60,10 +61,12 @@ export function bindHostedBrowserReceipt({transaction,run,artifact,artifactBytes
  check(!Object.hasOwn(z,'binding'),'public browser artifact contains private scope');
  const {bindingDigest,...receipt}=z;
  const binding={transaction:transaction.id,source:transaction.release.appSource,stagingVersion:transaction.managedVersion};
- check(z?.outcome==='PASS'&&z?.meta?.driverSha===run.head_sha&&z?.meta?.source===binding.source&&z?.meta?.providerTelemetry==='NOT_AVAILABLE'&&
+ check(((z?.outcome==='PASS'&&run.conclusion==='success')||(z?.outcome==='LATENCY_FAILED'&&run.conclusion==='failure'))&&z?.meta?.driverSha===run.head_sha&&z?.meta?.source===binding.source&&z?.meta?.providerTelemetry==='NOT_AVAILABLE'&&
   typeof bindingDigest==='string'&&sha.test(bindingDigest)&&bindingDigest===hash(JSON.stringify(binding)),'browser receipt and exact private binding differ');
  reconcileBrowserBudgetReceipt(transaction.budget?.browserBudget,receipt.requestBudget,transaction.runnerAdmission?.browserBudgetDigest);
- return {origin:transaction.intent.origin,runId:r.runId,attempt:r.attempt,artifactVerified:true,receipt:{...receipt,binding}};
+ const bound={...receipt,binding};
+ if(run.conclusion==='failure')check(browserEvidenceMayContinue(bound,qualifyBrowser(bound),{beforeProvider:true}),'failed browser receipt is not a complete latency-only result');
+ return {origin:transaction.intent.origin,runId:r.runId,attempt:r.attempt,artifactVerified:true,receipt:bound};
 }
 
 // The immutable preflight policy reserves time for cleanup. Its values must

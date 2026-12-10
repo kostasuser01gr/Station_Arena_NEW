@@ -27,7 +27,7 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
  const [short]=new URL(origin).hostname.split('.');
  assert.match(short,/^station-arena-isolated-[a-f0-9]{6,16}$/);
  const meta={mode:'isolated_cloudflare_browser',browser:'chromium',browserVersion:null,source:scope.release.appSource,driverSha:scope.run.head,providerTelemetry:'NOT_AVAILABLE'};
- let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[];
+ let browser,outcome='INCOMPLETE',windowOpen=false,physical=null,latency=[],logicalRecovery=[],latencyFailed=false;
  const contexts=[],participants=[], observed=[];
  const samplesPath=resolve(directory,'physical-samples.ndjson');writeFileSync(samplesPath,'',{flag:'wx',mode:0o600});
  let sampleCoverage=true;
@@ -114,9 +114,14 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   }));
   await Promise.all([button(p,'Άνοιγμα γύρου').click(),...samples]);
   assert.equal(latency.length,25);
-  assert(latencyStats(latency.map(x=>x.ms)).p95Ms<=2000,'initial browser synchronization exceeded p95');
+  const initialLatency=latencyStats(latency.map(x=>x.ms));assert(initialLatency,'latency samples invalid');
+  latencyFailed=initialLatency.p95Ms>2000;
+  if(latencyFailed)journal.append('observation',{atMs:time(),category:'LATENCY_THRESHOLD_FAILED'});
+  // Latency alone is not a security or continuity failure. Collect the rest
+  // only while the same admitted browser budget, state and deadline hold.
   assert(participants.slice(1).every((x,i)=>x.pushes>counts[i+1]),'expected invalidation frames not observed');
   await wait(()=>diagnostics.summarize().logical.clients.every(x=>x.verifiedHandshakes>=1),'independent handshake observations incomplete',5000);
+  assert(Date.now()+600000+5000<scope.expiresMs&&budget.healthy(),'insufficient authorized sustain window or request budget');
   budget.advance('sustain');
   const begin=now();assert.equal(diagnostics.beginWindow(),25);windowOpen=true;collectSample('start');journal.append('sustain-start',{atMs:time()});
   while(now()-begin<600000){
@@ -142,7 +147,7 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
   diagnostics.record(peer.clientId,'snapshot',{source:'runner',revision:persisted.revision});
   meta.postWindowReloadVerified=true;
   assert(budget.healthy(),'browser request admission exceeded budget');
-  outcome='PASS';
+  outcome=latencyFailed?'LATENCY_FAILED':'PASS';
  }catch(error){outcome='FAIL';journal.append('assertion-failed',{atMs:time(),category:'BROWSER_SCENARIO_FAILED'});throw Error('BROWSER_SCENARIO_FAILED; see sanitized diagnostic receipt');}
  finally{
   budget.stop();
@@ -153,10 +158,10 @@ export async function collectAuthorizedBrowserEvidence({liveHandle,chromium,exec
    clients:participants.filter(Boolean).map(x=>({clientId:x.clientId,contextId:'context-'+x.clientId})),
    disruptions:diagnostic.events.filter(x=>x.event==='close'&&x.source==='physical'&&x.channel==='lobby').map(x=>({kind:'socket_close',atMs:x.tMs}))};
   writeFileSync(resolve(directory,'browser.json'),JSON.stringify({...browserReceipt,browserGate:qualifyBrowser(browserReceipt)},null,2),{mode:0o600,flush:true});
-  journal.finish(outcome);
+  journal.finish(outcome==='LATENCY_FAILED'?'FAIL':outcome);
   } finally {
    await Promise.allSettled(contexts.map(c=>c.close()));await browser?.close();
   }
  }
- return {browserScenario:'PASS',receipt:browserReceipt,providerAdmission:'NOT_EVALUATED'};
+ return {browserScenario:outcome,receipt:browserReceipt,providerAdmission:'NOT_EVALUATED'};
 }

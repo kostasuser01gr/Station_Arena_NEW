@@ -60,3 +60,14 @@ test('live capture receipt is wired into the strict gate without minting provide
  assert(!qualifyBrowser(interrupted,{fixture:true,provider:synthetic}).pass);
  assert(!qualifyBrowser({...browser,outcome:'FAIL'},{fixture:true,provider:synthetic}).pass);
 });
+
+ test('latency-only completion stays failed but permits independent evidence collection; no other failure is waived',async()=>{
+ const {qualifyBrowser,browserEvidenceMayContinue}=await import('./boundary.mjs'),g=good();
+ const binding={transaction:'tx',source:'source',stagingVersion:'version'};
+ const b={...g,latency:g.latency.map(x=>({...x,ms:2315})),binding,outcome:'LATENCY_FAILED',meta:{postWindowReloadVerified:true},requestBudget:{failed:false},physical:{startMs:g.window.startMs,endMs:g.window.endMs,elapsedMs:600000,windowClosed:true,strictPass:true,saturated:false,interruptedClientsOrEpisodes:0}};
+ const p={...g.provider,...binding};
+ const report=qualifyBrowser(b,{fixture:true,provider:p});assert.deepEqual(report.failures,['LATENCY_THRESHOLD']);assert.equal(report.pass,false);assert(browserEvidenceMayContinue(b,report));
+ assert(browserEvidenceMayContinue(b,qualifyBrowser(b),{beforeProvider:true}));
+ for(const v of [{...b,outcome:'PASS'},{...b,outcome:'FAIL'},{...b,latency:g.latency},{...b,latency:[]},{...b,requestBudget:{failed:true}},{...b,meta:{}},{...b,physical:{...b.physical,saturated:true}},{...b,physical:{...b.physical,endMs:1000}},{...b,logicalRecovery:[]}])assert.equal(browserEvidenceMayContinue(v,qualifyBrowser(v),{beforeProvider:true}),false);
+ assert.equal(browserEvidenceMayContinue(b,qualifyBrowser(b)),false);
+ });

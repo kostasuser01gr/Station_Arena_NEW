@@ -16,31 +16,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
-      - name: Run existing isolated browser and Workerd harness with 25 clients and correlated clocks
+      - name: Test completed latency-only failure without provider access
         run: |
           set -euo pipefail
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
-          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
-          npx --yes pnpm@10.11.0 install --frozen-lockfile
-          npx --yes pnpm@10.11.0 run build
-          npm install --prefix "$RUNNER_TEMP/sa-latency" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta playwright@1.62.1
-          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-latency']})")"
-          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-latency/node_modules/playwright/index.mjs"
-          export SA_CHROME_PATH="$(command -v google-chrome)"
-          # Two counterbalanced pairs, AB then BA. Same runner, package versions,
-          # fresh ephemeral database/browser per trial, identical 2500ms operation window.
-          for trial in A1 B1 B2 A2; do
-            git show HEAD:src/features/MatchLobby.tsx > src/features/MatchLobby.tsx
-            if [[ "$trial" == B* ]]; then
-              node --input-type=module <<'JS'
-          import fs from 'node:fs';
-          const p='src/features/MatchLobby.tsx',c=fs.readFileSync(p,'utf8'),old='if(!dirtyAt)dirtyAt=Date.now()+100;';
-          if(c.split(old).length!==2)throw Error('exact debounce preimage missing');
-          fs.writeFileSync(p,c.replace(old,'if(!dirtyAt)dirtyAt=Date.now()+25;'));
-          JS
-            fi
-            npx --yes pnpm@10.11.0 run build
-            node integration/arena-latency-diagnostic.mjs "$trial"
-          done
-          git diff --exit-code -- src/features/MatchLobby.tsx
+          node --test docs/execution/terminal-release/transport/transport.test.mjs docs/execution/terminal-release/operational/observations.test.mjs docs/execution/terminal-release/operational/lifecycle.test.mjs docs/execution/terminal-release/operational/live-boundary.test.mjs docs/execution/terminal-release/operational/two-phase.test.mjs docs/execution/terminal-release/transport/browser-budget.test.mjs

@@ -53,6 +53,7 @@ try{
  assert.equal(new Set(logins.map(x=>x.cookie)).size,25);
  assert.equal(await scalar('SELECT COUNT(*) n FROM players'),26);
  assert.equal(await scalar('SELECT COUNT(*) n FROM sessions'),25);
+ assert.equal(await scalar('SELECT day_count n FROM v8_activation_budget'),250);
  assert.equal(await scalar('SELECT COUNT(*) n FROM v8_participant_aliases'),0);
  await call('v8/team/items/'+historicalId+'/participation',{operationId:randomUUID(),action:'join',expectedRevision:0,share:false},firstLogin.cookie,404);
  assert.equal((await call('v8/team',undefined,firstLogin.cookie)).data.items.length,0);

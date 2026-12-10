@@ -1,7 +1,7 @@
 {
   "scope": "isolated_candidate",
   "ref": "candidate/simplified-25-client-20261210",
-  "behavioral_source_digest": "7c2b46ecddaf7d0b3435109e5ebb61e9f953f1eac239e8a3a31229f809514f53",
+  "behavioral_source_digest": "6808fa13f128d506b80764208b190f0c1b93058e682064b891cc1cc7c5847a42",
   "release": {
     "status": "NO_GO",
     "production_authorized": false,

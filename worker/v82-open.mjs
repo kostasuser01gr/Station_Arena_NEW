@@ -63,6 +63,8 @@ export async function openRegistrationApi(request,env,scope='production'){
   const prior=await find();
   if(prior)return send(prior);
   // No daily registration ceiling. Preserve the existing short anonymous abuse guard.
+  // The legacy day_count column has a CHECK <= 250. Saturate the compatibility counter,
+  // never use it to deny admission, and retain the existing database schema.
   // All eligibility, identity, provenance and session writes commit together.
   // Only the request holding the winning random UUID can insert its dependent rows.
   const classification=scope==='synthetic'?'test':'real';
@@ -73,7 +75,7 @@ export async function openRegistrationApi(request,env,scope='production'){
    q(db,`INSERT INTO v8_activation_budget SELECT 1,?,?,1,1 FROM players WHERE id=? AND token_hash=?
     ON CONFLICT(singleton) DO UPDATE SET minute=excluded.minute,day=excluded.day,
     minute_count=CASE WHEN v8_activation_budget.minute=excluded.minute THEN minute_count+1 ELSE 1 END,
-    day_count=CASE WHEN v8_activation_budget.day=excluded.day THEN day_count+1 ELSE 1 END`,minute,day,id,stamp),
+    day_count=CASE WHEN v8_activation_budget.day=excluded.day THEN MIN(day_count+1,250) ELSE 1 END`,minute,day,id,stamp),
    q(db,"INSERT INTO v8_participant_registry(player_id,state,role,created_at,activated_at,evidence_ref) SELECT id,'active','member',?,?,? FROM players WHERE id=? AND token_hash=?",now,now,OPEN_MARKER,id,stamp),
    q(db,'INSERT INTO participant_provenance(player_id,classification,evidence_ref,recorded_at) SELECT id,?,?,? FROM players WHERE id=? AND token_hash=?',classification,OPEN_MARKER,now,id,stamp),
    q(db,'INSERT INTO sessions(id,player_id,expires) SELECT ?,id,? FROM players WHERE id=? AND token_hash=?',sid,now+OPEN_SESSION_AGE*1000,id,stamp),

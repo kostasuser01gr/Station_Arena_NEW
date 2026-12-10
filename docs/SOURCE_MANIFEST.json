@@ -55,7 +55,7 @@
   "integration/core-v8-enrollment-contract.mjs": "6aada73bd397570fa81c3d0040d10323412fb0602ca6be48c53da97b6b196ee7",
   "integration/core-v8-enrollment-hardening.mjs": "12112a206861f5b5bbd221061be80f2a95b1e313cdc97a3beeacca995073b863",
   "integration/core-v81-first-entry.mjs": "99357f6ddf8fe4eb6784ef0425f949e1b38e5ed59f5ef70b1722168398f540dd",
-  "integration/core-v82-open.mjs": "d23406bed64408944f9eafe3c786e76cc327f3bafd5092d3378016a4ce81e27e",
+  "integration/core-v82-open.mjs": "71a793edff14121b820e37d334884ecfe975fb6b075545bd59bc4b250a542ac8",
   "integration/live-browser-acceptance.mjs": "66fcb9f0508e6e8e214f3101fa6b9dcc02d18eb2217a6f9ce0168720c07e9e5d",
   "integration/live-educational-acceptance.mjs": "ba72110a8b33fe8cc12dfbf11d64f46f576319d5ba2b611a35ce991fe2bf1735",
   "integration/live-educational-browser.mjs": "545c1f5180ed0316886c57586bb50cbbfe2039c96d85675d6c3b954b390cdbfe",
@@ -208,6 +208,6 @@
   "worker/v81-eligibility.mjs": "2800a993178a2170f72d35607e483b5a36a692936630909863b070b78077dad0",
   "worker/v81-entry.mjs": "a459e476afb4848beba846073dfe410958cb8498429a47bfcd68094419ab2b1c",
   "worker/v81-realtime.mjs": "bce32f367f742b80b5fe6e235355bd0110da9e0382f850df24d7607741f10c35",
-  "worker/v82-open.mjs": "ad54c848a6f09b8508933b65befdee819abc4d6adbeb19e61688748923e6aba7",
+  "worker/v82-open.mjs": "36699c5d9f9847a7c4ecac88cf3ce6bd082287ff34c3c1683c52f0bcf2ec7682",
   "worker/v82-realtime.mjs": "0f24b29323fa87f55a00eac8f69bce966097f355cfc9450816842db0431a9882"
 }

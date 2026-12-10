@@ -39,11 +39,11 @@
       "invariant": "INV-LOBBY",
       "check": "UNIT",
       "test_path": "tests/arena-lobby-capacity-evidence.test.mjs",
-      "root_cause": "Membership confused with readiness",
-      "negative_control": "25 retained, 0 current leases, newcomer refused",
-      "positive_assertion": "Existing identity reuses membership and score scope",
+      "root_cause": "Permanent membership was incorrectly treated as a concurrent seat",
+      "negative_control": "Baseline rejects a valid newcomer when 25 historical memberships remain; invalid session must still be denied",
+      "positive_assertion": "25 new ready users can start a match after 25 historical members become inactive; all 50 memberships and old match history are preserved",
       "environment": "isolated fixtures / hosted CI",
-      "limitation": "No product evacuation policy change"
+      "limitation": "Synthetic regression; live 25-client and resource acceptance remain required."
     },
     {
       "id": "REG-FORCED-COLORS",

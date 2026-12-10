@@ -158,19 +158,19 @@
     {
       "id": "INV-LOBBY",
       "preconditions": "Authorized member or eligible newcomer",
-      "valid_states": "Persistent lobby, 25 retained memberships, member return",
-      "permitted_transitions": "Register under cap or rejoin by same identity",
-      "prohibited_transitions": "Evict inactive member or infer slot from none-ready",
-      "postconditions": "Stable room and code; count retained memberships separately",
-      "failure": "Reject newcomer at cap without disclosure",
+      "valid_states": "Persistent lobby, historical memberships independent of current active roster, member return",
+      "permitted_transitions": "Join with valid session or rejoin by same identity; start a match with 2–25 eligible ready participants",
+      "prohibited_transitions": "Evict or deny a member because past memberships reached 25; infer readiness from membership",
+      "postconditions": "Stable room and code; preserve historical memberships; only eligible ready participants enter the current match",
+      "failure": "Reject invalid sessions and unauthorized transitions without disclosure",
       "recovery": "Existing validated member may return, including after presence expiry",
-      "liveness": "Returning member not blocked by cap",
+      "liveness": "25 eligible simultaneous ready users may play regardless of the retained historical membership count",
       "verification": [
         "UNIT",
         "MANAGED-25",
         "MANAGED-BROWSER"
       ],
-      "limitations": "Recyclable active seats require separate policy."
+      "limitations": "25 active match participants is the verified target; this is not unlimited provider capacity."
     },
     {
       "id": "INV-PRESENCE",

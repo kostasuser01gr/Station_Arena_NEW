@@ -153,7 +153,7 @@ export async function joinLobby(db,{code,actorId,sessionId,now,details=false}){
  const [insert]=await db.batch([
   q(db,`INSERT OR IGNORE INTO arena_lobby_members(lobby_code,player_id)
    SELECT l.code,? FROM arena_lobbies l WHERE l.code=? AND l.state='open'
-   AND (SELECT COUNT(*) FROM arena_lobby_members m WHERE m.lobby_code=l.code)<25
+   -- Retained membership is history, not an active match seat.
    AND ${sessionFor('?')}`,actorId,code,sessionId,actorId,now),
   q(db,"UPDATE arena_lobbies SET revision=revision+1 WHERE code=? AND changes()=1",code)
  ]);

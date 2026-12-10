@@ -83,7 +83,7 @@ test('R23 admits historically evidenced Free limits and explicitly unknown DO us
 });
 
 test('direct metered GitHub start/receipt handoff preserves exact commit scope and consumes one private grant',async()=>{
- const id='SA-V2-LIVE-FIXTURE-ABC123',ref='refs/heads/candidate/device-first-20261209',branch=ref.slice(11),workflowPath='.github/workflows/arena-live-isolated.yml';
+ const id='SA-V2-LIVE-FIXTURE-ABC123',ref='refs/heads/candidate/simplified-25-client-20261210',branch=ref.slice(11),workflowPath='.github/workflows/arena-live-isolated.yml';
  const parent='1'.repeat(40),workflowId=445267989,repoId=1483780054,actorId=75499796;
  const budget={aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450,websocket:{connections:100,inbound:1000,outbound:1000,perClientConnections:4,perClientInbound:40,perClientOutbound:40}};
  const base={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'MANAGED_BOUND',authorizedUntil:now+1500000,cleanupDeadline:now+1500000,

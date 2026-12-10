@@ -9,9 +9,9 @@ import {LIVE_MAX_EXPOSURE_MS} from './two-phase.mjs';
 export const RELEASE_LIFECYCLE_COMPLETENESS='RELEASE_LIFECYCLE_COMPLETENESS';
 export const release=Object.freeze({
  appSource:frozenV2.source,
- behaviorDigest:'4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3',
- managedZip:'26d24161ec534895d8c8b3cbfb7c1788ed828eec2d8a03085f5dc53433f1ec21',
- rollbackZip:'e31218d74040874c7a214d985bf745824180e49922ea84e5dde55abc2398ad9b',
+ behaviorDigest:'1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915',
+ managedZip:'012415b8efe323a0a7bd5878c5c3fc5bfd72addea4a457ece0f895e688307333',
+ rollbackZip:'a7474c17eae07d5b2ca2f28488551e429be2d31a046bebb7af7db3d273bddfc5',
  assetDigest:'553f1f197b932ea4f75277c58a648bd6a1ed61579a9313e45b5d456f2d3e0ef9'
 });
 const sha=/^[a-f0-9]{40}$/;
@@ -43,7 +43,7 @@ export function inspectAuthorization(p,now){
  check(hex.test(q?.accountId??'')&&hex.test(q?.workerId??'')&&uuid.test(q?.d1Id??'')&&hex.test(q?.doId??'')&&
   uuid.test(q?.versionId??'')&&uuid.test(q?.deploymentId??'')&&tag.test(q?.historyDigest??''),'production baseline incomplete');
  check(w?.repositoryId===1483780054&&w.actorId===75499796&&w.workflowId===445267989&&
-  w.ref==='refs/heads/candidate/device-first-20261209'&&sha.test(w.reviewedHead??'')&&typeof w.workflowPath==='string'&&
+  w.ref==='refs/heads/candidate/simplified-25-client-20261210'&&sha.test(w.reviewedHead??'')&&typeof w.workflowPath==='string'&&
   w.workflowPath==='.github/workflows/arena-live-isolated.yml','unexpected live workflow');
  check(/^station-arena-isolated-[a-f0-9]{6,16}$/.test(n?.workerName??'')&&
   /^station-arena-synthetic-[a-f0-9]{6,16}$/.test(n?.d1Name??'')&&

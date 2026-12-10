@@ -1,7 +1,7 @@
 name: Arena live isolated browser handoff
 on:
   push:
-    branches: ['candidate/device-first-20261209']
+    branches: ['candidate/simplified-25-client-20261210']
     paths: ['.arena-live/start.json', '.github/workflows/arena-live-isolated.yml']
 permissions:
   contents: read

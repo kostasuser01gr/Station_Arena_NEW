@@ -160,7 +160,7 @@ export function bindLiveHandoff({github,readConnectorFile,observeStage,openIngre
  const names=['fetch','fetch_file','create_tree','create_commit','update_ref','fetch_commit_workflow_runs','fetch_workflow_run_artifacts','download_workflow_artifact'];
  check(github&&names.every(k=>typeof github[k]==='function')&&[readConnectorFile,observeStage,openIngress,closeIngress,verifyIngress,clock,wait].every(f=>typeof f==='function'),'authenticated private GitHub handoff transports unavailable');
  const repo='kostasuser01gr/Station_Arena_NEW',api='https://api.github.com/repos/'+repo;
- const ref='refs/heads/candidate/device-first-20261209',branch=ref.slice(11);
+ const ref='refs/heads/candidate/simplified-25-client-20261210',branch=ref.slice(11);
  const records=new Map(),startPath='.arena-live/start.json',receiptPath='.arena-live/receipt.json';
  const ports=new Set(['prepareRunner','activateOnce']);
  function guard(t,c,phase){

@@ -1,17 +1,17 @@
 {
   "schema": 1,
-  "source": "56af2b148a605f15bfa3193b2240fd64bd1b731c",
-  "behaviorDigest": "4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3",
+  "source": "fef1d2f5e4ee86df7793c1bab6fe0ebc941bc2d9",
+  "behaviorDigest": "1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915",
   "state": "CANDIDATE_VERIFIED",
   "transitions": [
     {
       "state": "CANDIDATE_VERIFIED",
       "provider": "github_actions",
       "evidenceScope": "exact hosted evidence",
-      "source": "56af2b148a605f15bfa3193b2240fd64bd1b731c",
-      "behaviorDigest": "4deacb6a5539947d53ea72df01568b2138c418a73de70e89c83f6b6e11bdc8d3",
+      "source": "fef1d2f5e4ee86df7793c1bab6fe0ebc941bc2d9",
+      "behaviorDigest": "1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915",
       "previous": null,
-      "observedAt": "2026-12-09T07:59:04Z",
+      "observedAt": "2026-12-10T07:17:33Z",
       "measurement": {
         "namedChecks": 17,
         "hostedExactSource": true,

@@ -130,5 +130,4 @@ async function testBrowser(label,extraArgs=[]){
   console.log('OBSERVATION_CONTROL '+JSON.stringify({label,rows:controlRows,gapLo:stats(controlRows.map(x=>x.gapLo)),gapHi:stats(controlRows.map(x=>x.gapHi))}));
  }finally{await browser?.close();await mf.dispose();}
 }
-await testBrowser('original-runner-flags');
-await testBrowser('core-runner-occlusion-flag',['--disable-backgrounding-occluded-windows']);
+await testBrowser(process.argv[2]??'baseline');

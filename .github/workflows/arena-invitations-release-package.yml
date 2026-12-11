@@ -1,0 +1,93 @@
+name: Arena invitations immutable release package
+on:
+  push:
+    branches: ['qa/arena-live-invitations-20261211']
+    paths: ['.github/workflows/arena-invitations-release-package.yml', 'docs/SOURCE_MANIFEST.json']
+permissions:
+  contents: read
+concurrency:
+  group: arena-invitations-package
+  cancel-in-progress: false
+jobs:
+  package:
+    if: github.repository_id == '1483780054' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Confirm accepted application parity and canonical hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {sourceDigest} from './docs/execution/constitution.mjs';
+          const manifest=JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json','utf8'));
+          for(const [p,h] of Object.entries(manifest)){
+            if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('Manifest drift: '+p);
+          }
+          const changed=execFileSync('git',['diff','--name-only','HEAD^','HEAD'],{encoding:'utf8'}).trim().split('\n');
+          if(changed.some(p=>!['docs/SOURCE_MANIFEST.json','.github/workflows/arena-invitations-release-package.yml'].includes(p)))throw Error('Unexpected package-only change');
+          console.log(JSON.stringify({scope:'RELEASE_SOURCE',source:process.env.GITHUB_SHA,behaviorDigest:sourceDigest(),applicationAcceptance:'48800581315',manifestEntries:Object.keys(manifest).length}));
+          JS
+      - name: Build exact managed Worker and static assets without provisioning
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/arena-release"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/arena-release"
+          cd "$RUNNER_TEMP/arena-release"
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          cp deployment/vite.config.ts vite.config.ts
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          test -s .cloudflare/output/v1/workers/default/bundle/index.js
+          test -s .cloudflare/output/v1/workers/default/assets/index.html
+          grep -q 'arena-invitations' .cloudflare/output/v1/workers/default/bundle/index.js
+      - name: Seal build output and migration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/arena-release"
+          mkdir -p "$RUNNER_TEMP/arena-package"
+          cp -R .cloudflare/output/v1/workers/default/bundle "$RUNNER_TEMP/arena-package/"
+          cp -R .cloudflare/output/v1/workers/default/assets "$RUNNER_TEMP/arena-package/"
+          cp .cloudflare/output/v1/workers/default/worker.config.json "$RUNNER_TEMP/arena-package/"
+          cp migrations/0014_arena_invitations.sql "$RUNNER_TEMP/arena-package/"
+          cd "$RUNNER_TEMP/arena-package"
+          find . -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.tmp
+          # The manifest must not hash its own temporary file.
+          sed '/  \.\/SHA256SUMS.tmp$/d' SHA256SUMS.tmp > SHA256SUMS
+          rm SHA256SUMS.tmp
+          sha256sum -c SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > SOURCE_COMMIT
+          echo "PACKAGE_COMPLETE"
+      - name: Upload public build package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-invitations-release
+          path: ${{ runner.temp }}/arena-package/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Check existing repository deployment credential availability only
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" || -n "$CF_API_TOKEN" ]]; then
+            echo "EXISTING_DEPLOY_CREDENTIAL_PRESENT"
+          else
+            echo "EXISTING_DEPLOY_CREDENTIAL_NOT_PRESENT"
+          fi

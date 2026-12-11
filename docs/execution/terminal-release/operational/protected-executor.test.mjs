@@ -83,12 +83,18 @@ test('adopted v2 baseline requires fresh receipt in the exact transaction scope'
   productionHistoryBaselineV2:{...v2,originalV1Digest:production.historyDigest}};
  const p=fixtureProvider(authorized.production),context={signal:new AbortController().signal,deadlineMs:now+30000,account:()=>{}};
  let observed=v2;
+ let observedTransaction=authorized.id;
  const baseline=bindProductionBaseline({...p,clock:()=>now,readHistoryDigest:async scope=>{
-  assert.deepEqual(scope,{accountId:production.accountId,databaseId:v2.databaseId,transaction:authorized.id,
+  assert.deepEqual(scope,{accountId:production.accountId,databaseId:v2.databaseId,transaction:observedTransaction,
    method:v2.method,cutoff:v2.cutoff,expectedCounts:v2.counts});
   return observed;
  }});
  assert.deepEqual(await baseline(authorized,context),authorized.production);
+ observedTransaction='SA-V2-LIVE-09451F14-20261211';
+ const successor={...authorized,id:observedTransaction};
+ assert.deepEqual(await baseline(successor,context),authorized.production);
+ await assert.rejects(baseline({...successor,productionHistoryBaselineV2:undefined},context),/adoption scope/);
+ observedTransaction=authorized.id;
  for(const mismatch of [{method:'legacy'},{cutoff:v2.cutoff-1},{counts:{...v2.counts,attempts:639}},{rowsWritten:1},{digest:production.historyDigest}]){
   observed={...v2,...mismatch};
   await assert.rejects(baseline(authorized,context),/historical scope/);

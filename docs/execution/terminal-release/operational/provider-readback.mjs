@@ -686,7 +686,7 @@ export function bindProductionBaseline({request,readHistoryDigest,clock=Date.now
    return {accountId:p.accountId,workerId:w[0].id,d1Id:d[0].uuid,doId:o[0].id,versionId:a[0].versions[0].versionId,deploymentId:a[0].deploymentId};
   };
   const v2=t.productionHistoryBaselineV2;
-  const usesV2=t.id==='SA-V2-LIVE-7F3BA2F5-20261210';
+  const usesV2=['SA-V2-LIVE-7F3BA2F5-20261210','SA-V2-LIVE-09451F14-20261211'].includes(t.id);
   function matchesV2Scope(receipt){
    const counts=receipt?.counts;
    return receipt?.method===historyBaselineMethod&&receipt.cutoff===historyCutoff&&

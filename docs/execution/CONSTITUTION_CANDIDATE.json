@@ -1,7 +1,7 @@
 {
   "scope": "isolated_candidate",
-  "ref": "candidate/arena-invitations-20261211",
-  "behavioral_source_digest": "cc9c8c5a59c16afaf06bd3d717ae59ae042c60afb14f9352b72385a9148cc14e",
+  "ref": "candidate/arena-reliability-20261211",
+  "behavioral_source_digest": "85ebfa36be63528ef6890af16347427392461cf021c6d95f594697fd072c17ad",
   "release": {
     "status": "NO_GO",
     "production_authorized": false,
@@ -38,9 +38,9 @@
   ],
   "hosted_evidence": [],
   "supersedes_candidate_for_review_only": {
-    "ref": "candidate/simplified-25-client-20261210",
-    "head": "54fc0d3053cfb9e5ad062194c1f1c38927c6b082",
-    "behavioral_source_digest": "6808fa13f128d506b80764208b190f0c1b93058e682064b891cc1cc7c5847a42"
+    "ref": "candidate/arena-invitations-20261211",
+    "head": "a17dfe7cd1ef4e5e258d1b774356535d863ee855",
+    "behavioral_source_digest": "cc9c8c5a59c16afaf06bd3d717ae59ae042c60afb14f9352b72385a9148cc14e"
   },
-  "change_scope": "Legacy candidate-only constitutional catalogue for the invitations source. Full catalogue attestation remains pending here; actual separately authorized native release and scoped acceptance are recorded in terminal-release/INVITATIONS_20261211.json. This record neither authorizes nor negates a separate native production release."
+  "change_scope": "Reliability candidate only. Prior active production and immutable invitation release are unchanged. Broader hosted test execution pending. No production admission from this catalogue."
 }

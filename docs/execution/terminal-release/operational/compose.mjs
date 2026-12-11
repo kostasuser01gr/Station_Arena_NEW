@@ -194,7 +194,7 @@ export async function bindPrivateExecution({docs,id,executorId,executorKey,verif
  // unbound or already leased record cannot dispatch even a preflight port.
  const current=await store.read(id);
  check(current.record.executor===null,'operational executor already held');
- const journal=makeDurableOperationalJournal({store,transaction,plan,executorId,executorKey});
+ const journal=makeDurableOperationalJournal({store,transaction,plan,executorId,executorKey,clock});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
  const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,clock});
  const allocator=bindCloudflareAllocation({request:cloudflareRequest,clock});
@@ -320,9 +320,9 @@ export function bindProtectedPreflight({request,protectedRuntime,cleanup,plan,cl
  return Object.freeze({verifyPreflight,readProductionBaseline});
 }
 
-// Independent recovery uses the same native private registry, journal,
-// settlement and cleanup coordinator. Only a terminated exact primary run
-// can transfer the lease, and a pending unknown operation is never adopted.
+// Cleanup uses the same private registry, journal and exact provider readback.
+// Single-controller takeover requires a settled journal. Legacy recovery
+// requires proof of primary termination and reconciliation of any pending allocation.
 // This intentionally does not resume normal release phases or award acceptance.
 export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDigest,observeRun,observeTermination,executorId:cleanupExecutorId,executorKey,auditRequest,clock=Date.now}){
  const native=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...native};

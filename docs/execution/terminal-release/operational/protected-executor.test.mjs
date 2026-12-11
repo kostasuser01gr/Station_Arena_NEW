@@ -7,7 +7,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {hash} from '../policy.mjs';
 import {boundedPortNames} from './bounded-operations.mjs';
-import {makeInitialOperationalRecord,githubExecutorIdentity,inspectRecoveryAllocation,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
+import {makeInitialOperationalRecord,githubExecutorIdentity,inspectRecoveryAllocation,makeDurableOperationalJournal,makePrivateOperationalStore} from './durable-operational-journal.mjs';
+import {makeNativeDocsTransport} from './native-docs-transport.mjs';
 import {recoverBoundStaging,bindProtectedPreflight,finalizePrimaryLease} from './compose.mjs';
 import {bindProductionBaseline} from './provider-readback.mjs';
 import {release} from './lifecycle.mjs';
@@ -130,6 +131,31 @@ test('killed primary process leaves durable exact IDs; independent recovery take
   assert.deepEqual(p.writes,['/accounts/'+production.accountId+'/workers/workers/'+wid,'/accounts/'+production.accountId+'/d1/database/'+did]);
   assert.equal(p.data.workers.length,1);assert.equal(p.data.d1.length,1);
  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('single-controller cleanup entry point takes over only settled provider operations',async()=>{
+ const singlePlan={...plan,cleanupMode:'single-controller'};
+ delete singlePlan.recovery;
+ const scope={...tx,budget:{...budget,operationalPlan:singlePlan}};
+ const f=fixtureDocs(scope,makeInitialOperationalRecord({transaction:scope,plan:singlePlan}));
+ const p=fixtureProvider();
+ const primaryId=hash('single primary'),cleanupId=hash('single cleanup');
+ const store=makePrivateOperationalStore({...f.docs,...makeNativeDocsTransport(f.docs)});
+ const journal=makeDurableOperationalJournal({store,transaction:scope,plan:singlePlan,executorId:primaryId,clock:()=>now});
+ await journal.claimExecutor();
+ const worker=op('stageWorker','CLAIMED','c'),database=op('stageDatabase','WORKER_BOUND','d');
+ await journal.reserveMutation(worker);
+ await journal.finish({...worker,state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{workerId:wid}});
+ await journal.reserveMutation(database);
+ const cleanup={...p,docs:f.docs,id,executorId:cleanupId,clock:()=>now};
+ await assert.rejects(recoverBoundStaging(cleanup),/unresolved provider outcome/);
+ assert.deepEqual(p.writes,[]);
+ assert.equal(f.read()[1].executor,primaryId);
+ await journal.finish({...database,state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{d1Id:did}});
+ assert.equal((await recoverBoundStaging(cleanup)).status,'CLEANED_AFTER_CAS_FENCE');
+ assert.equal(f.read()[0].phase,'CLEANED');
+ assert.equal(f.read()[1].executor,null);
+ assert.deepEqual(p.writes,['/accounts/'+production.accountId+'/workers/workers/'+wid,'/accounts/'+production.accountId+'/d1/database/'+did]);
 });
 
 test('primary cannot release a settled lease while lifecycle cleanup is incomplete',async()=>{

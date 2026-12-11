@@ -127,7 +127,39 @@ async function testBrowser(engineName,engine){
   await button(owner.page,'Έναρξη αγώνα').click();await button(owner.page,'Άνοιγμα γύρου').waitFor();
   await button(owner.page,'Άνοιγμα γύρου').click();
   await Promise.all(actors.map(a=>heading(a.page,'Γύρος 1').waitFor()));
+  // Independent room for race and revocation tests; never touch production.
+  const second=await request(other.page,'rooms/create',{operationId:randomUUID()});assert.equal(second.status,200);
+  const secondCode=second.data.id;assert.match(secondCode,/^[a-f0-9]{24}$/);assert.notEqual(secondCode,code);
+  assert.equal((await request(other.page,'v8/arena-lobbies/'+secondCode+'/adopt',{})).status,200);
+  await run('INSERT OR IGNORE INTO v8_preferences(player_id,share_contributions) VALUES(?,1)',offline.id);
+  await run('UPDATE v8_preferences SET share_contributions=1 WHERE player_id=?',offline.id);
+  const secondPath=base+'/room/'+secondCode,secondView=await request(other.page,secondPath);assert.equal(secondView.status,200);
+  const sent=await request(other.page,secondPath,{audience:'selected',epoch:secondView.data.epoch,recipients:[selected.id,offline.id]});
+  assert.equal(sent.status,200);assert.equal(sent.data.newInvitations,2);
+  const inviteFor=async a=>(await request(a.page,base)).data.items.find(x=>x.code===secondCode);
+  const firstInvite=await inviteFor(selected);assert.ok(firstInvite);
+  assert.equal((await request(selected.page,base+'/'+firstInvite.id+'/dismiss',{})).status,200);
+  assert.equal((await request(selected.page,base+'/'+firstInvite.id+'/accept',{})).status,404);
+  assert.equal((await first('SELECT count(*) n FROM arena_lobby_members WHERE lobby_code=? AND player_id=?',secondCode,selected.id)).n,0);
+  const raced=await inviteFor(offline);assert.ok(raced);
+  const concurrent=await Promise.all([request(offline.page,base+'/'+raced.id+'/accept',{}),request(offline.page,base+'/'+raced.id+'/dismiss',{})]);
+  assert.deepEqual(concurrent.map(x=>x.status).sort(),[200,404]);
+  const final=(await first('SELECT state FROM arena_invitations WHERE id=?',raced.id)).state;
+  assert.equal((await first('SELECT count(*) n FROM arena_lobby_members WHERE lobby_code=? AND player_id=?',secondCode,offline.id)).n,final==='accepted'?1:0);
+  assert.equal((await request(other.page,secondPath)).data.stats.sent,2);
+  // Raw socket remains open independently of React, proving server-side logout revocation.
+  const closed=await selected.page.evaluate(async()=>{
+   const u=new URL('/api/v8/arena-invitations/events',location.href);u.protocol='wss:';
+   const ws=new WebSocket(u);
+   await new Promise((ok,bad)=>{const t=setTimeout(()=>bad(Error('inbox open timeout')),5000);ws.onopen=()=>{clearTimeout(t);ok()};ws.onerror=()=>{clearTimeout(t);bad(Error('inbox open error'))}});
+   const completion=new Promise(resolve=>{ws.onclose=e=>resolve(e.code);setTimeout(()=>resolve(-1),10000)});
+   const response=await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+   return {http:response.status,close:await completion};
+  });
+  assert.equal(closed.http,200);assert.equal(closed.close,1008);
+  assert.equal((await request(selected.page,base)).status,401);
   assert.deepEqual(errors,[]);
+  emit('RELIABILITY',{acceptDismissAtomic:true,dismissalNoMembership:true,logoutInboxRevoked:true,production:false});
   emit('PASS',{participants:25,oneClickJoins:24,ready:25,firstRound:true,production:false});
  }finally{if(browser)await browser.close();await mf.dispose();}
 }

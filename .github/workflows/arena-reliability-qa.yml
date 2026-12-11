@@ -11,7 +11,7 @@ jobs:
   verify:
     if: github.repository_id == '1483780054' && github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -26,7 +26,7 @@ jobs:
           npx --yes pnpm@10.11.0 run build
       - name: Verify unit tests and manifest
         run: |
-          node --test tests/reliability-telemetry.test.mjs
+          node --test tests/reliability-*.test.mjs tests/v7-provenance-operator.test.mjs tests/v7-resource-report.test.mjs tests/v7-provider-observation.test.mjs
           node --input-type=module -e "import fs from 'node:fs'; import {createHash} from 'node:crypto'; for(const [p,h] of Object.entries(JSON.parse(fs.readFileSync('docs/SOURCE_MANIFEST.json','utf8')))){if(createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('Manifest drift: '+p)}"
       - name: Install existing pinned isolated runtime
         run: npm install --prefix "$RUNNER_TEMP/sa-qa" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta playwright@1.65.0
@@ -47,3 +47,35 @@ jobs:
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-qa/node_modules/playwright/index.mjs"
           export SA_CHROMIUM_PATH="$(command -v google-chrome)"
           SA_BROWSER_ENGINE=chromium node integration/arena-managed-browser.mjs
+      - name: Seal verified source and build without provisioning
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/arena-release" "$RUNNER_TEMP/arena-package"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/arena-release"
+          cd "$RUNNER_TEMP/arena-release"
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          cp deployment/vite.config.ts vite.config.ts
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          cp -R .cloudflare/output/v1/workers/default/bundle "$RUNNER_TEMP/arena-package/"
+          cp -R .cloudflare/output/v1/workers/default/assets "$RUNNER_TEMP/arena-package/"
+          cp .cloudflare/output/v1/workers/default/worker.config.json "$RUNNER_TEMP/arena-package/"
+          test -s "$RUNNER_TEMP/arena-package/bundle/index.js"
+          test -s "$RUNNER_TEMP/arena-package/assets/index.html"
+          cd "$RUNNER_TEMP/arena-package"
+          printf '%s\n' "$GITHUB_SHA" > SOURCE_COMMIT
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+          echo "RELIABILITY_PACKAGE_COMPLETE"
+      - name: Upload tested immutable release
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: arena-reliability-release
+          path: ${{ runner.temp }}/arena-package/
+          retention-days: 7
+          if-no-files-found: error

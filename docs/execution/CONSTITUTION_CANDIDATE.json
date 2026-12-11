@@ -349,5 +349,5 @@
     "head": "a17dfe7cd1ef4e5e258d1b774356535d863ee855",
     "behavioral_source_digest": "cc9c8c5a59c16afaf06bd3d717ae59ae042c60afb14f9352b72385a9148cc14e"
   },
-  "change_scope": "Reliability candidate only. All 17 mandatory hosted check steps passed on 416fcf7b; production admission remains NO_GO. Frozen package fffccc37 has identical application/build inputs by Git comparison; archive bytes and live provider acceptance not independently certified here. No production, billing, identity or main mutations."
+  "change_scope": "Reliability candidate only. All 17 mandatory hosted check steps passed on 416fcf7b; production admission remains NO_GO. Artifact 16539746488 downloaded and independently verified: archive SHA-256 403789258bc222fb28ec91ad2400a653825c3e38004dbc1d4ca5e7ed0f6cfdd5, 159498 bytes, all 16 internal checksum entries passed, source fffccc37; Git comparison confirms no runtime/build input changes to tested 416fcf7b (test and evidence only). This does not claim reproducible rebuild parity or live acceptance. Existing production version 0359fdc2 at 100% verified unchanged; subscription read HTTP 403; native upload API contract identified but provider write scopes, authenticated byte transfer and live acceptance not verified. No production, billing, identity or main mutations."
 }

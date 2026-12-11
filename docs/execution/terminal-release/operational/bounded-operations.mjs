@@ -104,7 +104,21 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
   ticket=await durable(p,signal=>journal.reserveCall({...op,signal}));
   check(ticket?.transaction===id&&ticket.operationId===op.operationId&&ticket.persisted===true&&resources.every(k=>Number.isSafeInteger(ticket.unitCaps?.[k])&&ticket.unitCaps[k]>=0),'durable call reservation not verified');
  };
- const context=(signal,timeoutMs)=>Object.freeze({signal,deadlineMs:Math.min(ends[p],clock()+timeoutMs),operationId:op.operationId,account:(kind,n=1)=>{check(!signal.aborted,'operation context closed');if(ticket){check(resources.includes(kind)&&integer(n)&&(spent[kind]??0)+n<=ticket.unitCaps[kind],'reserved per-call unit budget exhausted: '+kind);spent[kind]=(spent[kind]??0)+n;}return account(p,kind,n)}});
+ const context=(signal,timeoutMs)=>Object.freeze({
+  signal,deadlineMs:Math.min(ends[p],clock()+timeoutMs),operationId:op.operationId,
+  remaining(kind){
+   check(ticket&&resources.includes(kind)&&!signal.aborted,'operation reservation unavailable');
+   return Math.min(ticket.unitCaps[kind]-(spent[kind]??0),plan.units[kind][p]-units[kind][p]);
+  },
+  account(kind,n=1){
+   check(!signal.aborted,'operation context closed');
+   if(ticket){
+    check(resources.includes(kind)&&integer(n)&&(spent[kind]??0)+n<=ticket.unitCaps[kind],'reserved per-call unit budget exhausted: '+kind);
+    spent[kind]=(spent[kind]??0)+n;
+   }
+   return account(p,kind,n);
+  }
+ });
   if(!mutation){await reserveCall();return bounded(p,spec.timeoutMs,signal=>port[name](t,...args,context(signal,spec.timeoutMs)));}
   check(!seen.has(op.operationId)&&!mutationBusy&&activeMutations.size===0,'duplicate or concurrent mutation denied');
   mutationBusy=true;seen.add(op.operationId);

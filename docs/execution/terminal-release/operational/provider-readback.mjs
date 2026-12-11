@@ -159,12 +159,13 @@ export async function readDownloadedModuleHash(raw){
 // The caller supplies the existing authenticated request transport. There
 // are no credentials, retries, production mutation paths or synthetic
 // acceptance flags in this implementation.
-export function bindStagingProviderOperations({request,packages,fetcher,fetchAsset,clock=Date.now}){
+export function bindStagingProviderOperations({request,packages,fetcher,fetchAsset,executePairedUpload,clock=Date.now}){
  check(typeof request==='function'&&typeof clock==='function','authenticated provider request unavailable');
  const names=new Set(['uploadWorker','fence','releaseFence',...(packages?['initializeSynthetic']:[]),...(typeof fetcher==='function'?['runSuccessorScenarios','rollbackProbe','forwardProbe']:[])]);
  const usage=new Map();
  const schemaPlans=new Map();
- const pairedAssets=typeof packages?.read==='function'&&typeof fetchAsset==='function';
+ const nativePair=typeof executePairedUpload==='function';
+ const pairedAssets=typeof packages?.read==='function'&&(nativePair||typeof fetchAsset==='function');
  const preparations=new Map(),attachments=new Map();
  const prepKey=t=>t.id+':'+t.phase;
  function guard(t,c){
@@ -476,11 +477,45 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
  // bearer in the durable journal. The paired attachment is independently
  // checked by the existing active module/version/bindings observation.
  async function uploadPair(t,target,plan,c){
+  guard(t,c);
   const tag=workerUploadPhase[t.phase],role=fixedRole(tag),phase=tag==='managed'?'first-deploy':tag;
   check(pairedAssets&&tag&&plan?.phase===phase&&plan.role===role&&plan.versionTag===versionTag(t,tag)&&
    !preparations.has(prepKey(t)),'unrecognized or repeated paired asset upload');
   const a=await packages.read(role,c);
   check(a?.packageSha256===t.release[role==='managed'?'managedZip':'rollbackZip']&&a.source===frozenV2.source,'paired private archive differs');
+  if(nativePair){
+   const kinds=['cloudflareApi','d1Operations'];
+   const limits=Object.fromEntries(kinds.map(kind=>[kind,c.remaining(kind)]));
+   const prior=usage.get(t.id)??{rowsRead:0,rowsWritten:0};
+   const d1Budget={rowsRead:t.budget.d1RowsRead-prior.rowsRead,rowsWritten:t.budget.d1RowsWritten-prior.rowsWritten};
+   check(Number.isSafeInteger(d1Budget.rowsRead)&&d1Budget.rowsRead>0&&Number.isSafeInteger(d1Budget.rowsWritten)&&d1Budget.rowsWritten>0,
+    'native paired D1 budget exhausted');
+   const report=await executePairedUpload({transaction:t,target,plan,archive:a,deadlineMs:c.deadlineMs,limits,d1Budget},c.signal);
+   for(const kind of kinds){
+    const n=report?.used?.[kind];
+    check(Number.isSafeInteger(n)&&n>=0&&n<=limits[kind],'invalid paired provider usage receipt');
+    if(n)c.account(kind,n);
+   }
+   const {rowsRead,rowsWritten}=report?.d1Usage??{};
+   check(validRows(rowsRead)&&rowsRead<=d1Budget.rowsRead&&rowsWritten===0,'invalid native paired D1 usage');
+   usage.set(t.id,{rowsRead:prior.rowsRead+rowsRead,rowsWritten:prior.rowsWritten});
+   const statuses=report?.statuses;
+   check(report?.ok===true&&Array.isArray(statuses)&&statuses.length<=a.files.length&&
+    statuses.every((status,i)=>status===(i===statuses.length-1?201:202)),'native Cloudflare paired upload failed');
+   const {versionId,deploymentId,doId,assetAttachment}=report.receipt??{};
+   const proof=assetAttachment;
+   check(uuid.test(versionId??'')&&uuid.test(deploymentId??'')&&workerId.test(doId??'')&&
+    doId!==t.production.doId&&digest.test(proof?.completionDigest??'')&&
+    proof?.manifestDigest==='e88a89642d7a35a96f09b295683ba61a49880fa4d4f3c52d38243c0cf7bcdd40'&&
+    proof.workerId===t.workerId&&proof.role===role&&proof.phase===t.phase&&proof.versionId===versionId&&
+    proof.deploymentId===deploymentId&&proof.attachmentVerified===true&&proof.servedBytesStatus==='REQUIRES_HTTP_READBACK',
+    'native paired attachment receipt differs');
+   const attachment={role,manifestDigest:proof.manifestDigest,completionDigest:proof.completionDigest,workerId:t.workerId,
+    phase:t.phase,versionId,deploymentId,attachmentVerified:true,servedBytesStatus:'REQUIRES_HTTP_READBACK'};
+   preparations.set(prepKey(t),attachment);
+   attachments.set(prepKey(t),attachment);
+   return {versionId,deploymentId,doId,assetAttachment:attachment};
+  }
   const before=await readStaging(t,target,c);
   if(phase!=='first-deploy')check(before.historyDigest===plan.historicalDigest&&before.deploymentId===plan.priorDeploymentId&&before.writeFenceVerified===true,'paired baseline differs');
   const assetReceipt=await uploadExactAssetBuckets({transaction:t,target,files:a.files,expectedDigests:a.expectedDigests,request,fetchAsset,clock,operationContext:c,

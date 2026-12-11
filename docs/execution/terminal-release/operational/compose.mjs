@@ -57,8 +57,10 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
  const cache=packageCache??makePreflightPackageCache(packages);
  const reader=t=>t?.mode==='PROVIDER'?cache:packages;
  if(providerTransport){
-  const {request,fetchAsset,readOwner,fetcher,observe,queryD1}=providerTransport;
-  check([request,fetchAsset,readOwner,fetcher,observe,queryD1].every(f=>typeof f==='function'),'concrete provider transports missing');
+  const {request,fetchAsset,executePairedUpload,readOwner,fetcher,observe,queryD1}=providerTransport;
+  check([request,readOwner,fetcher,observe,queryD1].every(f=>typeof f==='function')&&
+   (typeof fetchAsset==='function'||typeof executePairedUpload==='function'&&operationControl?.stagingProvider?.pairedAssets===true),
+   'concrete provider transports missing');
   const probes=bindSuccessorProbes({fetcher,observe,queryD1,clock});
   port={...port,uploadAssets:async(t,target,role,context)=>{
    const a=await reader(t).read(role);
@@ -181,7 +183,7 @@ export function composeStagingOperators({port,packages,readArchive,clock=Date.no
 
 // Both records use the same private native document and revision guard. No
 // live journal is created here; its immutable admitted plan must already exist.
-export async function bindPrivateExecution({docs,id,executorId,executorKey,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,githubTransport,readProductionBaseline,protectedRuntime,clock=Date.now}){
+export async function bindPrivateExecution({docs,id,executorId,executorKey,verifyMutation,reconcilePending,cloudflareRequest,packages,fetcher,fetchAsset,executePairedUpload,githubTransport,readProductionBaseline,protectedRuntime,clock=Date.now}){
  const transport=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...transport};
  const registry=makePrivateRegistry(binding);
  const transaction=await registry.read(id);
@@ -196,7 +198,7 @@ export async function bindPrivateExecution({docs,id,executorId,executorKey,verif
  check(current.record.executor===null,'operational executor already held');
  const journal=makeDurableOperationalJournal({store,transaction,plan,executorId,executorKey,clock});
  const settlement=bindCloudflareSettlement({request:cloudflareRequest});
- const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,clock});
+ const stagingProvider=bindStagingProviderOperations({request:cloudflareRequest,packages,fetcher,fetchAsset,executePairedUpload,clock});
  const allocator=bindCloudflareAllocation({request:cloudflareRequest,clock});
  const allocation={stageWorker:allocator.stageWorker,stageDatabase:allocator.stageDatabase,async observe(t,context){
   // Read the independently settled exact ID from the same existing journal,
@@ -249,7 +251,7 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
   return (async()=>{
    const packageReader=packages??createReviewedPackageReader(readArchive);
    const packageCache=makePreflightPackageCache(packageReader);
-   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request,packages:packageCache,fetcher:providerTransport.fetcher,fetchAsset:providerTransport.fetchAsset,githubTransport,readProductionBaseline:port.readProductionBaseline});
+   const bound=await bindPrivateExecution({...privateExecution,id,clock,cloudflareRequest:providerTransport.request,packages:packageCache,fetcher:providerTransport.fetcher,fetchAsset:providerTransport.fetchAsset,executePairedUpload:providerTransport.executePairedUpload,githubTransport,readProductionBaseline:port.readProductionBaseline});
    const ops=composeStagingOperators({port,packages:packageReader,packageCache,clock,operationControl:bound.operationControl,providerTransport});
    await bound.operationControl.journal.claimExecutor();
    let result,primary;

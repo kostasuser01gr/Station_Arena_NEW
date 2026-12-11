@@ -242,22 +242,23 @@ test('fenced runtime ports never open ingress with missing exposure reserve or f
  await assert.rejects(ops.forwardProbe({...t,phase:'ROLLBACK_VERIFIED'},{versionId:uid('2'),historyDigest:'a'.repeat(64)},context),/exposure reserve/);
 });
 
-test('paired asset settlement uses one existing Worker intent and independently checks attachment on actual archives',{skip:!packageRoot},async()=>{
+for(const delegated of [false,true])test('paired asset settlement checks exact attachment on actual archives '+(delegated?'with a delegated native upload':'with local upload'),{skip:!packageRoot},async()=>{
  const {release}=await import('./lifecycle.mjs');
  const {extname}=await import('node:path');
  const id='SA-V2-LIVE-FIXTURE-ABC123',tag=id.toLowerCase(),wn=expected.name;
  const t={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,phase:'D1_BOUND',revision:'fixture',release,production,workerId:expected.workerId,d1Id:expected.d1Id,
+  budget:{d1RowsRead:100,d1RowsWritten:100},
   intent:{workerName:wn,d1Name:'station-arena-synthetic-123abc',origin:'https://'+wn+'.kostasfoskolakis19.workers.dev',transactionTag:tag},startedAt:1,cleanupDeadline:100000,authorizedUntil:100000};
  const type={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'};
  const a={role:'managed',source:release.appSource,packageSha256:release.managedZip,moduleBytes:readPkg('managed','bundle/index.js'),headersBytes:readPkg('managed','assets/_headers'),
   expectedDigests:frozenV2ServedAssets,files:Object.keys(frozenV2ServedAssets).map(p=>p==='/'?'/index.html':p).map(path=>({path,mime:type[extname(path)],base64:readPkg('managed','assets'+path).toString('base64')}))};
- let puts=0,uploads=0,sessions=0,charges=0,requests=0,open=false,workerCalls=0,workerCharges=0;
+ let puts=0,uploads=0,sessions=0,charges=0,requests=0,open=false,workerCalls=0,workerCharges=0,remoteCharges=0;
  const iw={id:t.workerId,name:wn,tags:[tag],created_on:new Date(2).toISOString(),deployed_on:null,subdomain:{enabled:false,previews_enabled:false}};
  const objects=[{id:production.doId,script:'station-arena-new'}];
  const inv={workers:[{id:production.workerId,name:'station-arena-new'},iw],d1:[{uuid:production.d1Id,name:'prod'},{uuid:t.d1Id,name:t.intent.d1Name,created_at:new Date(2).toISOString()}],objects,domains:[]};
- const context={deadlineMs:100000,account:(k,n=1)=>{if(k==='cloudflareApi')charges+=n;else if(k==='workerHttp')workerCharges+=n;else assert.fail(k);}};
+ const context={deadlineMs:100000,remaining:k=>k==='cloudflareApi'?200:0,account:(k,n=1)=>{if(k==='cloudflareApi')charges+=n;else if(k==='workerHttp')workerCharges+=n;else assert.fail(k);}};
  const request=async q=>{
-  requests++;assert.ok(requests+uploads<=charges);
+  requests++;assert.ok(requests+uploads<=charges+remoteCharges);
   if(q.path.endsWith('/assets-upload-session')){sessions++;assert.equal(Object.keys(q.body.manifest).length,9);return {success:true,result:{jwt:'aaa.bbb.ccc',buckets:[Object.values(q.body.manifest).map(x=>x.hash)]}};}
   if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:open,previews_enabled:false}};
   if(q.path.endsWith('/deployments'))return {success:true,result:{deployments:puts?[{id:uid('7'),versions:[{version_id:uid('8'),percentage:100}]}]:[]}};
@@ -272,7 +273,19 @@ test('paired asset settlement uses one existing Worker intent and independently 
  const fetchAsset=async(url,init)=>{uploads++;assert.equal(init.headers.Authorization,'Bearer aaa.bbb.ccc');assert.equal([...init.body].length,9);return {status:201,redirected:false,url,json:async()=>({success:true,result:{jwt:'xyz.abc.def'}})};};
  const fetcher=async(url,init)=>{workerCalls++;assert.equal(workerCalls,workerCharges);const path=new URL(url).pathname;
   return {status:200,url,redirected:false,arrayBuffer:async()=>readPkg('managed','assets'+(path==='/'?'/index.html':path))};};
- const ops=bindStagingProviderOperations({request,fetchAsset,fetcher,packages:{read:async()=>a},clock:()=>10});
+ const executePairedUpload=delegated?async({transaction,target,plan,archive,deadlineMs,limits,d1Budget})=>{
+  assert.equal(archive,a);
+  assert.deepEqual(d1Budget,{rowsRead:100,rowsWritten:100});
+  const statuses=[];
+  const remote=bindStagingProviderOperations({request,packages:{read:async()=>archive},clock:()=>10,
+   fetchAsset:async(...args)=>{const response=await fetchAsset(...args);statuses.push(response.status);return response;}});
+  const {versionId,deploymentId,doId,assetAttachment}=await remote.uploadPair(transaction,target,plan,{deadlineMs,
+   account(kind,n=1){assert.equal(kind,'cloudflareApi');remoteCharges+=n;assert.ok(remoteCharges<=limits[kind]);}});
+  const used={cloudflareApi:remoteCharges,d1Operations:0};
+  remoteCharges=0;
+  return {ok:true,used,statuses,d1Usage:{rowsRead:0,rowsWritten:0},receipt:{versionId,deploymentId,doId,assetAttachment}};
+ }:undefined;
+ const ops=bindStagingProviderOperations({request,fetchAsset:delegated?undefined:fetchAsset,fetcher,executePairedUpload,packages:{read:async()=>a},clock:()=>10});
  const target={...expected,doId:undefined};
  const receipt=await ops.uploadPair(t,target,{phase:'first-deploy',role:'managed',versionTag:'sa-v2-123abc-managed'},context);
  assert.equal(puts,1);assert.equal(sessions,1);assert.equal(uploads,1);assert.equal(receipt.assetAttachment.attachmentVerified,true);

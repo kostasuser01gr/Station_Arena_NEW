@@ -16,7 +16,7 @@ test('retention preserves history, operation receipts and unidentified profiles;
   const practice=sqlite.prepare('INSERT INTO practice VALUES(?,?,?,?,?)');
   practice.run('safe',a,'q',old-100,old);practice.run('history',a,'q',old-100,old);practice.run('receipt',a,'q',old-100,old);practice.run('recent',a,'q',now-200,now-100);
   sqlite.prepare('INSERT INTO attempts(id,player_id,question_id,answer,correct,points,created) VALUES(?,?,?,?,?,?,?)').run('history',a,'q','a',1,120,old-1);
-  sqlite.prepare('INSERT INTO v8_practice_operations VALUES(?,?,?,?)').run(a,'operation','a'.repeat(64),'receipt');
+  sqlite.prepare('INSERT INTO v8_practice_operations VALUES(?,?,?,?,?)').run(a,'operation','a'.repeat(64),'receipt',old);
   sqlite.prepare('INSERT INTO sessions VALUES(?,?,?)').run('expired',a,old);sqlite.prepare('INSERT INTO sessions VALUES(?,?,?)').run('current',a,now+1000);
   const db={prepare:sql=>({bind:(...args)=>({first:async()=>sqlite.prepare(sql).get(...args)??null,all:async()=>({results:sqlite.prepare(sql).all(...args)}),run:async()=>sqlite.prepare(sql).run(...args)})})};
   const r=await inspectMaintenance(db,now);assert.equal(r.stats.unclassified,1);assert.equal(r.stats.unclassifiedWithAttempts,1);assert.equal(r.stats.eligiblePractice,1);assert.equal(r.stats.eligibleSessions,1);

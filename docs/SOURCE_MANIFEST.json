@@ -163,7 +163,7 @@
   "tests/preference-receipt.test.mjs": "9cf7e65f6ceaad9781dc51e11daafac4b52f8bdcaadb05d08838bf2a56742c63",
   "tests/private-content-import.test.mjs": "ab6c61bd9ee34d17e70334493733358e23f58f587ee75204572300c2ff4e6ce2",
   "tests/production-smoke.test.mjs": "e707e80457bc92dd8d9e6013ae578a33d9a6a5363714442a431b4f9eee894c85",
-  "tests/reliability-maintenance.test.mjs": "3fa7b04e8f5d168c04fb4af3371a87466e4514718c0ee9926b45b982a2bb91ec",
+  "tests/reliability-maintenance.test.mjs": "420d389f51b853831205a7e176f7efbdca3e100923d38a6f8c50a70c58a1d4fd",
   "tests/reliability-provider.test.mjs": "1c2d22ca43af9b70d03104297e99e336e799634d221b28eda765cbfd23f80e8c",
   "tests/reliability-telemetry.test.mjs": "669937b9d0d9ea229783649366b68792dad56664c67995f74d43d12cfbcaa6aa",
   "tests/settings-forced-colors.e2e.mjs": "e591539138f86afbbf1394cdf64926d313f7531daa57045230565cfb7109f55a",

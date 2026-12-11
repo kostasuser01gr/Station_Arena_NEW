@@ -1,5 +1,6 @@
 // Candidate entry point only; the accepted normal Worker entrypoint is unchanged.
 import {openGateway,StationArenaRoomEvents as LegacyRoomEvents} from './v82-realtime.mjs';
+import {observedGateway} from './reliability-telemetry.mjs';
 import {arenaLobbyApi,guardManagedMatchMutation} from './arena-lobby-api.mjs';
 import {transitionMatchRound} from './arena-match-store.mjs';
 import {notifyManagedLobby} from './arena-lobby-events.mjs';
@@ -48,4 +49,4 @@ export function createArenaGateway(scope='production'){const standard=openGatewa
  }
  return (await guardManagedMatchMutation(r,env))??standard.fetch(r,env,ctx);
 }}}
-export default createArenaGateway();
+export default observedGateway(createArenaGateway());

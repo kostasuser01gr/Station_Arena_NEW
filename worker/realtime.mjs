@@ -290,7 +290,7 @@ export class StationArenaRoomEvents extends DurableObject {
   for(const pending of this.pendingUpgrades.get(session)??[])pending.revoked=true;
   return this.serial(async()=>{
   for(const ws of this.sockets())if(ws.deserializeAttachment()?.session===session)close(ws,1008,'Session ended');
-  if(!this.sockets().some(ws=>ws.deserializeAttachment()?.managedLobby))await this.schedule();
+  if(!this.sockets().some(ws=>{const a=ws.deserializeAttachment();return a?.managedLobby||a?.invitePlayer}))await this.schedule();
  })}
  webSocketMessage(ws){close(ws,1008,'Read-only event stream')}
  webSocketClose(ws,code){const id=ws.deserializeAttachment()?.room;close(ws,code===1006?1011:code,'Closed');if(validId(id))this.ctx.waitUntil(this.publish(id))}
@@ -301,16 +301,19 @@ export async function coordinatedLogout(request,env,perform){
  const token=cookie(request);
  if(!token||!env.ROOM_EVENTS||request.headers.get('Origin')!==new URL(request.url).origin)return perform();
  const session=await hash(token);
- let rooms=[],lobbies=[];
+ let rooms=[],lobbies=[],inboxPlayer=null;
  try{
   await verifyDatabase(env.DB);
   rooms=await read(env.DB,`SELECT r.id FROM rooms r JOIN members m ON m.room_id=r.id
     WHERE m.player_id=(SELECT player_id FROM sessions WHERE id=?) AND r.status<>'finished' AND ${liveRoomSql("r.")}`,
     session,Date.now()-ROOM_IDLE_MS);
-  if(env.SA_ARENA_MODEL==='1')lobbies=await read(env.DB,`SELECT m.lobby_code code FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open' WHERE m.player_id=(SELECT player_id FROM sessions WHERE id=?)`,session);
+  if(env.SA_ARENA_MODEL==='1'){
+   inboxPlayer=(await read(env.DB,'SELECT player_id FROM sessions WHERE id=?',session))[0]?.player_id??null;
+   lobbies=await read(env.DB,`SELECT m.lobby_code code FROM arena_lobby_members m JOIN arena_lobbies l ON l.code=m.lobby_code AND l.state='open' WHERE m.player_id=(SELECT player_id FROM sessions WHERE id=?)`,session);
+  }
  }catch{/* Logout must still invalidate the D1 session; each flush rechecks authorization. */}
  const response=await perform();
- if(response?.ok)await Promise.allSettled([...rooms.map(r=>r.id),...lobbies.map(r=>lobbySocketName(r.code))].map(id=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(id)).revoke(session)));
+ if(response?.ok)await Promise.allSettled([...rooms.map(r=>r.id),...lobbies.map(r=>lobbySocketName(r.code)),...(inboxPlayer?['arena-inbox:'+inboxPlayer]:[])].map(id=>env.ROOM_EVENTS.get(env.ROOM_EVENTS.idFromName(id)).revoke(session)));
  return response;
 }
 export default {async fetch(request,env){

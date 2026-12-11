@@ -102,7 +102,11 @@ async function testBrowser(engineName,engine){
   await button(selected.page,'Συμμετοχή').click();await heading(selected.page,'Δωμάτιο '+code).waitFor();
   assert.equal((await request(selected.page,base)).data.items.length,0);
   assert.equal((await first('SELECT count(*) n FROM arena_lobby_members WHERE lobby_code=?',code)).n,2);
-  emit('TARGETED',{selected:1,otherExcluded:true,oneClickJoin:true,unauthorizedDenied:true});
+  await owner.page.getByText('Στάλθηκαν: 1 · Συμμετοχές: 1 · Εκκρεμούν: 0 · Απορρίφθηκαν: 0',{exact:true}).waitFor();
+  assert.equal((await request(selected.page,'recovery/status')).data.enabled,false);
+  const recovery=await request(selected.page,'recovery/issue',{});assert.equal(recovery.status,200);assert.equal((await request(selected.page,'recovery/status')).data.enabled,true);
+  assert.equal((await request(selected.page,'recovery/revoke',{})).status,200);assert.equal((await request(selected.page,'recovery/status')).data.enabled,false);
+  emit('TARGETED',{selected:1,otherExcluded:true,oneClickJoin:true,unauthorizedDenied:true,automaticHostStatus:true,recoveryStatus:true});
   await offline.context.setOffline(true);
   await owner.page.getByRole('radio',{name:'Όλοι οι επιλέξιμοι συμμετέχοντες'}).check();
   await button(owner.page,'Αποστολή προσκλήσεων').click();
@@ -117,6 +121,7 @@ async function testBrowser(engineName,engine){
   await owner.page.getByText(/^Εγγεγραμμένα μέλη: 25 · Έτοιμοι τώρα: 0$/).waitFor({timeout:30000});
   assert.equal((await first('SELECT count(*) n FROM arena_lobby_members WHERE lobby_code=?',code)).n,25);
   assert.equal((await first("SELECT count(*) n FROM arena_invitations WHERE lobby_code=? AND state='accepted'",code)).n,24);
+  await owner.page.getByText('Στάλθηκαν: 24 · Συμμετοχές: 24 · Εκκρεμούν: 0 · Απορρίφθηκαν: 0',{exact:true}).waitFor();
   await Promise.all(actors.map(a=>button(a.page,'Είμαι έτοιμος/η').click()));
   await owner.page.getByText(/^Εγγεγραμμένα μέλη: 25 · Έτοιμοι τώρα: 25$/).waitFor();
   await button(owner.page,'Έναρξη αγώνα').click();await button(owner.page,'Άνοιγμα γύρου').waitFor();

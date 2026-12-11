@@ -1,6 +1,5 @@
 import {auth,body,cookie,hash,HttpError,json,verifyDatabase,httpErrorResponse,reserveAuthenticatedMutation} from './index.mjs';
 import {OPEN_MARKER} from './v82-open.mjs';
-import {joinLobby,lobbySnapshot} from './arena-match-store.mjs';
 import {notifyManagedLobby} from './arena-lobby-events.mjs';
 
 const root='/api/v8/arena-invitations';
@@ -45,9 +44,9 @@ async function hostView(db,code,p,m,now){
  const l=await ownerLobby(db,code,p.id);
  const directory=await rows(db,`SELECT p.id,p.name displayName FROM players p ${cohortJoins}
  WHERE ${cohortWhere} AND p.id<>? AND ${peerNameVisible} ORDER BY p.name COLLATE NOCASE,p.id LIMIT 251`,...cohortArgs(m),p.id);
- const stats=await one(db,`SELECT count(*) sent,coalesce(sum(i.state='pending'),0) pending,
+ const stats=await one(db,`SELECT count(*) sent,coalesce(sum(i.state='pending' AND NOT EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=i.lobby_code AND lm.player_id=i.recipient_id)),0) pending,
  coalesce(sum(i.state='accepted' OR EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=i.lobby_code AND lm.player_id=i.recipient_id)),0) joined,
- coalesce(sum(i.state='dismissed'),0) dismissed
+ coalesce(sum(i.state='dismissed' AND NOT EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=i.lobby_code AND lm.player_id=i.recipient_id)),0) dismissed
  FROM arena_invitations i WHERE i.lobby_code=? AND i.epoch=? AND i.expires_at>?`,code,l.epoch,now);
  return {directory,stats,epoch:l.epoch};
 }
@@ -100,18 +99,35 @@ export async function arenaInvitationsApi(request,env,ctx){
    const b=await body(request);if(Object.keys(b).length)fail(400,'Invalid invitation action');
    await reserveAuthenticatedMutation(db,p.id);
    const [_,id,op]=action;
-   const i=await one(db,`SELECT i.lobby_code code,i.epoch,i.state FROM arena_invitations i
+   // Membership and receipt commit in a single transaction. A concurrent
+   // dismissal, expired invitation or revoked session cannot create a join.
+   const i=await one(db,'SELECT lobby_code code,inviter_id inviter FROM arena_invitations WHERE id=? AND recipient_id=?',id,p.id);
+   if(!i)fail(404,'Invitation unavailable');
+   const guard=`SELECT 1 FROM arena_invitations i
     JOIN arena_lobbies l ON l.code=i.lobby_code AND l.state='open' AND l.ready_epoch=i.epoch
     JOIN players p ON p.id=i.inviter_id ${cohortJoins}
-    WHERE i.id=? AND i.recipient_id=? AND i.expires_at>? AND ${cohortWhere} AND ${waiting}`,id,p.id,now,...cohortArgs(m));
-   if(!i||i.state==='dismissed'||(op==='dismiss'&&i.state!=='pending'))fail(404,'Invitation unavailable');
+    WHERE i.id=? AND i.recipient_id=? AND i.expires_at>? AND ${cohortWhere} AND ${waiting}
+    AND ${sessionGuard}
+    AND EXISTS(SELECT 1 FROM v8_participant_registry rr JOIN participant_provenance vv ON vv.player_id=rr.player_id
+      WHERE rr.player_id=i.recipient_id AND rr.state='active' AND vv.classification=? AND (rr.evidence_ref=?)=?)`;
+   const args=[id,p.id,now,...cohortArgs(m),session,p.id,now,...cohortArgs(m)];
    if(op==='accept'){
-    const result=await joinLobby(db,{code:i.code,actorId:p.id,sessionId:session,now,details:true});
-    if(!result?.view)fail(409,'Room unavailable');
-    if(result.changed)await notifyManagedLobby(env,i.code,ctx);
+    const [insert,,receipt]=await db.batch([
+     q(db,`INSERT OR IGNORE INTO arena_lobby_members(lobby_code,player_id)
+       SELECT ?,? WHERE EXISTS(${guard} AND i.state IN ('pending','accepted'))`,i.code,p.id,...args),
+     q(db,"UPDATE arena_lobbies SET revision=revision+1 WHERE code=? AND changes()=1",i.code),
+     q(db,`UPDATE arena_invitations SET state='accepted' WHERE id=? AND recipient_id=? AND
+       EXISTS(${guard} AND i.state IN ('pending','accepted')) AND
+       EXISTS(SELECT 1 FROM arena_lobby_members lm WHERE lm.lobby_code=? AND lm.player_id=?) RETURNING state`,id,p.id,...args,i.code,p.id)
+    ]);
+    if(receipt.results?.[0]?.state!=='accepted')fail(404,'Invitation unavailable');
+    if(insert.meta?.changes)await notifyManagedLobby(env,i.code,ctx);
+   }else{
+    const receipt=await rows(db,`UPDATE arena_invitations SET state='dismissed' WHERE id=? AND recipient_id=? AND
+      EXISTS(${guard} AND i.state='pending') RETURNING state`,id,p.id,...args);
+    if(receipt[0]?.state!=='dismissed')fail(404,'Invitation unavailable');
    }
-   await q(db,`UPDATE arena_invitations SET state=? WHERE id=? AND recipient_id=? AND state='pending' AND ${sessionGuard}`,op==='accept'?'accepted':'dismissed',id,p.id,session,p.id,now).run();
-   await notify(env,[p.id],ctx);
+   await notify(env,[...new Set([p.id,i.inviter])],ctx);
    return json(op==='accept'?{accepted:true,code:i.code}:{dismissed:true});
   }
   return json({error:'Not found'},404);

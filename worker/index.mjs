@@ -268,6 +268,10 @@ export default {async fetch(r,env){try{
   await reserveAuthenticatedMutation(db,p.id);
  }
 
+ if(path==='/api/recovery/status'&&r.method==='GET'){
+  const enabled=!!await first(db,'SELECT 1 FROM recovery_credentials WHERE player_id=?',p.id);
+  return json({enabled});
+ }
  if(path==='/api/recovery/issue'&&r.method==='POST'){
   const b=await body(r);if(Object.keys(b).length)fail(400,'Invalid input');
   const code=random(),t=now(),sid=await hash(cookie(r)),verifier=await hash('station-arena-recovery-v1:'+code);

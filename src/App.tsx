@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { AppProvider, useApp } from "./app/AppContext";
 import { Button, EmptyState, Progress } from "./components/Ui";
 import { Icon } from "./design-system/Icon";
 import { learningPaths, missions } from "./data/content";
 import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
-import { CloudPractice } from "./features/CloudPlay";
-import { ArenaWorkspace } from "./features/ArenaWorkspace";
+const CloudPractice=lazy(()=>import("./features/CloudPlay").then(m=>({default:m.CloudPractice})));
+const ArenaWorkspace=lazy(()=>import("./features/ArenaWorkspace").then(m=>({default:m.ArenaWorkspace})));
 import { ArenaInbox } from "./features/ArenaInvitations";
 import { api, ApiError, type ProfileData } from "./services/api";
 import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
@@ -16,7 +16,7 @@ import {deviceRequestsDataSaving,optionalRefreshGovernor} from "./services/optio
 import { exportProgress } from "./services/storage";
 import { recommendations } from "./engines/recommendations";
 import {PersonalWorkspace,PersonalPreferences} from "./features/PersonalWorkspace";
-import {TeamHub} from "./features/TeamHub";
+const TeamHub=lazy(()=>import("./features/TeamHub").then(m=>({default:m.TeamHub})));
 import type {Preferences} from "./domain/models";
 
 const copy = {
@@ -84,6 +84,7 @@ function PlayerEntry({ onSessionCreated }: { onSessionCreated: () => void }) {
         {retryExpired&&<Button disabled={busy} type="button" variant="ghost" onClick={async()=>{setBusy(true);try{await serializeEntry(async()=>{await api('register/reset',{});pending.current=false;setLocal(pendingKey,null);setRetryExpired(false);setError('')})}catch{setError(el?'Δοκίμασε ξανά αργότερα.':'Try again later.')}finally{setBusy(false)}}}>{el?"Εγκατάλειψη προηγούμενης εγγραφής":"Discard earlier registration attempt"}</Button>}
         <p className="privacy-note">{el?"Το όνομα εμφανίζεται στα κοινόχρηστα μέρη όπου συμμετέχεις, αλλά δεν ανοίγει υπάρχον προφίλ. Η πρόοδος μένει στον διακομιστή.":"Your name is displayed in shared spaces you use, but it does not unlock an existing profile. Progress is kept on the server."}</p>
       </form>
+      <p className="privacy-note">{el?"Έχεις ήδη πρόοδο; Χρησιμοποίησε τον ίδιο browser ή τον προαιρετικό κωδικό ανάκτησης. Νέα εγγραφή δεν επαναφέρει παλαιό προφίλ.":"Already have progress? Use the same browser or your optional recovery code. A new registration does not restore an existing profile."}</p>
       <RecoveryEntry onSessionCreated={success}/>
     </section>
     <aside className="entry-visual" aria-hidden="true"><div className="arena-orbit orbit-one"/><div className="arena-orbit orbit-two"/><div className="entry-score"><span>{el?'ΗΜΕΡΗΣΙΟΣ ΣΤΟΧΟΣ':'DAILY OBJECTIVE'}</span><strong>+120 XP</strong><small>{el?'Η γνώση χτίζεται βήμα βήμα':'Knowledge compounds'}</small></div></aside>
@@ -142,6 +143,7 @@ function Shell() {
       </header>
       <ArenaInbox onJoin={code=>go("arena","managed:"+code)}/>
       <div className="route-content" ref={contentRef} tabIndex={-1} role="region" aria-label={t[state.route]}>
+        <Suspense fallback={<p role="status">{state.locale==="el"?"Φόρτωση ενότητας…":"Loading section…"}</p>}>
         {state.route === "home" && <Dashboard go={go}/>}
         {state.route === "profile" && <PersonalWorkspace go={go}/>}
         {state.route === "team" && <TeamHub/>}
@@ -151,6 +153,7 @@ function Shell() {
         {state.route === "manual" && <Manual/>}
         {state.route === "analytics" && <Analytics go={go}/>}
         {state.route === "settings" && <Settings/>}
+        </Suspense>
       </div>
     </div>
     <nav className="bottom-nav" aria-label={state.locale==="el"?"Πλοήγηση κινητού":"Mobile navigation"}>{nav.filter(([route])=>["home","profile","team","practice","arena"].includes(route)).map(([route, icon]) => <button key={route} className={state.route === route ? "active" : ""} aria-current={state.route===route?"page":undefined} onClick={() => go(route)}><Icon name={icon}/><span>{t[route]}</span></button>)}</nav>
@@ -170,6 +173,7 @@ function Dashboard({ go }: { go: (route: RouteId) => void }) {
   const accuracy = state.totals.attempts ? Math.round(correct / state.totals.attempts * 100) : null;
   return <main>
     <div className="page-heading"><div><p className="eyebrow">{t.station}</p><h1>{t.greeting}, {state.profile?.displayName.split(" ")[0]}.</h1><p>{state.locale === "el" ? "Κάθε μικρή επανάληψη χτίζει επιχειρησιακή αυτοπεποίθηση." : "Every focused repetition builds operational confidence."}</p></div></div>
+    <p className="privacy-note">{state.locale==="el"?"Προστάτεψε την πρόοδό σου με προαιρετικό κωδικό ανάκτησης.":"Protect your progress with an optional recovery code."} <Button variant="ghost" onClick={()=>go("settings")}>{state.locale==="el"?"Ρυθμίσεις ανάκτησης":"Recovery settings"}</Button></p>
     <section className="hero-grid">
       <article className="continue-card">
         <div className="continue-copy"><span className="card-kicker">{state.locale === "el" ? "ΠΡΟΤΕΙΝΟΜΕΝΗ ΕΝΕΡΓΕΙΑ" : "RECOMMENDED NEXT"}</span><h2>{state.attempts.length ? (state.locale === "el" ? "Συνέχισε την καθημερινή εξάσκηση" : "Continue your daily practice") : (state.locale === "el" ? "Ξεκίνα την πρώτη σου διαδρομή" : "Start your first learning path")}</h2><p>{state.locale === "el" ? "Μια σύντομη συνεδρία προσαρμοσμένη στις διαθέσιμες εγκεκριμένες ερωτήσεις." : "A short session based on the available approved questions."}</p><div className="continue-meta"><span><Icon name="bolt" size={16}/> {state.locale==='el'?'5–7 λεπτά':'5–7 min'}</span><span>•</span><span>{state.counts.reduce((sum,c)=>sum+c.n,0)} {t.question}</span></div><Button onClick={() => go("practice")} icon="arrow">{t.start}</Button></div>

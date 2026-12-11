@@ -1,0 +1,58 @@
+name: Materialize verified reliability rollback bytes
+on:
+  push:
+    branches: ['release-materialize/416fcf7b']
+    paths: ['.github/workflows/reliability-rollback-materialize.yml']
+permissions:
+  contents: read
+concurrency:
+  group: reliability-rollback-materialize-416fcf7b
+  cancel-in-progress: true
+jobs:
+  materialize:
+    if: github.repository_id == '1483780054' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: '416fcf7b939f767c495f21b44755a73912982b03'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Materialize previously verified rollback output only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "416fcf7b939f767c495f21b44755a73912982b03"
+          mkdir "$RUNNER_TEMP/rollback-build" "$RUNNER_TEMP/rollback-package"
+          git archive HEAD | tar -xf - -C "$RUNNER_TEMP/rollback-build"
+          cd "$RUNNER_TEMP/rollback-build"
+          echo 'a482419c4f0e6767fc4cf6741762100ef957b31eb301b20d6905cde1861512a2  deployment/package.json' | sha256sum -c -
+          echo '704a7383c1d6fca4107ae0eacd51d8d70d00e846ecf7c2ece0e39cbc26f49cab  deployment/pnpm-lock.yaml' | sha256sum -c -
+          cp deployment/package.json package.json
+          cp deployment/pnpm-lock.yaml pnpm-lock.yaml
+          cp deployment/vite.config.ts vite.config.ts
+          cp cloudflare.arena-candidate.config.ts cloudflare.config.ts
+          unset CLOUDFLARE_API_TOKEN CLOUDFLARE_API_KEY CLOUDFLARE_ACCOUNT_ID CF_API_TOKEN CF_API_KEY CF_ACCOUNT_ID
+          export SA_ARENA_NO_PROVISION=1 SA_ARENA_ROLLBACK_DRY_RUN=1
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 exec cf deploy --dry-run --no-provision
+          cd .cloudflare/output/v1/workers/default
+          echo 'e67abe0354f65af774b551d15d0c97e8b0422997599898c902b5bc6f65036503  bundle/index.js' | sha256sum -c -
+          echo 'fc50537c8c4ac38e42ad3a252a6bf99b08d24580a5087cee05879b348fd75a93  worker.config.json' | sha256sum -c -
+          grep -q MULTIPLAYER_READ_ONLY bundle/index.js
+          cp -R bundle assets worker.config.json "$RUNNER_TEMP/rollback-package/"
+          cd "$RUNNER_TEMP/rollback-package"
+          printf '%s\n' '416fcf7b939f767c495f21b44755a73912982b03' > SOURCE_COMMIT
+          test -z "$(find . -type l -print)"
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Upload rollback bytes verified against prior CI hashes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reliability-rollback-416fcf7b
+          path: ${{ runner.temp }}/rollback-package/
+          retention-days: 7
+          if-no-files-found: error

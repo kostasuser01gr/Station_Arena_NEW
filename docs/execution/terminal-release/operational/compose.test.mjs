@@ -2,11 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {composeStagingOperators,executeBoundStaging,bindPrivateExecution,makePreflightPackageCache} from './compose.mjs';
+import {composeStagingOperators,executeBoundStaging,bindPrivateExecution,makePreflightPackageCache,bindProtectedPreflight} from './compose.mjs';
 import {regressionNames,release} from './lifecycle.mjs';
 import {frozenV2} from './staging-upload.mjs';
 import {boundedPortNames} from './bounded-operations.mjs';
-import {makeInitialOperationalRecord} from './durable-operational-journal.mjs';
+import {makeInitialOperationalRecord,makeDurableOperationalJournal} from './durable-operational-journal.mjs';
 
 const hid=x=>x.repeat(32);
 const uid=x=>[8,4,4,4,12].map(n=>x.repeat(n)).join('-');
@@ -136,4 +136,46 @@ test('provider archive pair is loaded once only after the nested reservation, th
  await assert.rejects(cache.preload(context),/not admitted/);
  const bad=makePreflightPackageCache({read:assert.fail});await assert.rejects(bad.preload({account:()=>{throw Error('budget exhausted')}}),/budget exhausted/);
  await assert.rejects(bad.read('managed'),/not preflight-verified/);
+});
+
+function singleControllerFixture(){
+ const lanes=['normal','recovery','collection','cleanup'],resources=['cloudflareApi','githubApi','driveApi','workerHttp','websocketConnections','websocketMessages','d1Operations','doOperations'];
+ const plan={cleanupMode:'single-controller',lanes:Object.fromEntries(lanes.map(k=>[k,20])),ports:Object.fromEntries(boundedPortNames.map(k=>[k,{maxCalls:4,unitCaps:Object.fromEntries(resources.map(x=>[x,1]))}])),units:Object.fromEntries(resources.map(k=>[k,Object.fromEntries(lanes.map(p=>[p,100]))]))};
+ const tx={id,owner:'CHATGPT',mode:'PROVIDER',attempts:1,authorizedUntil:3000,cleanupDeadline:2800,plannedWorkflow:{reviewedHead:'a'.repeat(40)},production:{workerId:hid('e'),d1Id:uid('e'),doId:hid('f')},budget:{operationalPlan:plan}};
+ let record=makeInitialOperationalRecord({transaction:tx,plan}),rev=0;
+ const store={read:async()=>({revision:String(rev),record:structuredClone(record)}),compareAndSet:async(key,r,next)=>{if(key!==id||r!==String(rev))return false;record=structuredClone(next);rev++;return true}};
+ const create=x=>makeDurableOperationalJournal({store,transaction:tx,plan,executorId:dig(x),clock:()=>1000});
+ const op=(port,n,lane='normal',phase='CLAIMED')=>({transaction:id,operationId:dig(n),port,phase,lane,state:'INTENT'});
+ return {create,op,plan,store,tx};
+}
+test('single-controller cleanup fences the previous lease without a witness and retains exact allocation IDs',async()=>{
+ const x=singleControllerFixture(),a=x.create('a'),b=x.create('b');
+ await a.claimExecutor();const o=x.op('stageWorker','c');await a.reserveMutation(o);
+ await a.finish({...o,state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{workerId:hid('d')}});
+ const receipt=await b.claimRecoveryExecutor();assert.equal(receipt.identities.workerId,hid('d'));
+ await assert.rejects(a.reserveMutation(x.op('stageDatabase','e')),/lease/);
+ await assert.rejects(b.reserveMutation(x.op('stageDatabase','e')),/cleanup-only/);
+ const d=x.op('deleteExactWorker','f','cleanup','CLEANUP_PENDING');await b.reserveMutation(d);
+ await b.finish({...d,state:'VERIFIED',outcome:'APPLIED'});await b.releaseExecutor();
+ assert.equal((await x.store.read()).record.executor,null);
+});
+test('single-controller cleanup cannot adopt an unresolved provider mutation or orphan reservation',async()=>{
+ for(const orphan of [false,true]){
+  const x=singleControllerFixture(),a=x.create('a'),b=x.create('b');await a.claimExecutor();
+  const o=x.op('stageWorker','c');if(orphan)await a.reserveCall(o);else await a.reserveMutation(o);
+  await assert.rejects(b.claimRecoveryExecutor(),/unresolved mutation or allocation/);
+  assert.equal((await x.store.read()).record.executor,dig('a'));
+ }
+});
+test('single-controller cleanup takeover is exclusive under concurrent CAS',async()=>{
+ const x=singleControllerFixture();await x.create('a').claimExecutor();
+ const r=await Promise.allSettled([x.create('b').claimRecoveryExecutor(),x.create('c').claimRecoveryExecutor()]);
+ assert.equal(r.filter(v=>v.status==='fulfilled').length,1);assert.equal(r.filter(v=>v.status==='rejected').length,1);
+});
+test('single-controller preflight requires real cleanup adapters, not a third witness',()=>{
+ const {plan}=singleControllerFixture(),request=()=>{},protectedRuntime={readHistoryDigest:()=>{},observeRunner:()=>{},observeAdmission:()=>{}};
+ const cleanup=Object.fromEntries(['readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1'].map(k=>[k,()=>{}]));
+ assert.doesNotThrow(()=>bindProtectedPreflight({request,protectedRuntime,cleanup,plan}));
+ assert.throws(()=>bindProtectedPreflight({request,protectedRuntime,plan}),/exact cleanup adapters unavailable/);
+ assert.throws(()=>bindProtectedPreflight({request,protectedRuntime,cleanup}),/protected runtime observations unavailable/);
 });

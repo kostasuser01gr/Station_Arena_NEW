@@ -26,6 +26,7 @@ function controllerPin(t){
 // usage. No release/refund or automatic crashed-executor lease takeover.
 export function makeInitialOperationalRecord({transaction,plan}){
  check(validId.test(transaction?.id??'')&&transaction.mode==='PROVIDER'&&transaction.owner==='CHATGPT'&&transaction.budget?.operationalPlan&&equal(plan,transaction.budget.operationalPlan),'invalid immutable journal plan');
+ check(plan.cleanupMode===undefined||(plan.cleanupMode==='single-controller'&&!plan.recovery),'conflicting cleanup plan');
  check(keys(plan.ports,boundedPortNames)&&keys(plan.lanes,lanes)&&keys(plan.units,resources),'incomplete durable limits');
  for(const p of boundedPortNames){
   const c=plan.ports[p];
@@ -69,6 +70,7 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
  check(typeof store?.read==='function'&&typeof store?.compareAndSet==='function'&&hex.test(executorId??''),'durable journal or executor identity missing');
  const id=transaction.id;
  const local=plan.recovery?.kind==='local-primary'?plan.recovery:null;
+ const single=plan.cleanupMode==='single-controller'&&!plan.recovery;
  if(local){
   const identities=[local.primary,local.recovery];
   const selected=identities.find(pin=>localExecutorIdentity(pin)===executorId);
@@ -88,7 +90,7 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
   signal?.throwIfAborted();
   check(await store.compareAndSet(id,s.revision,r,signal)===true,'durable journal conflict; no automatic retry');
   const after=await read(signal);check(equal(after.record,r),'durable journal readback mismatch');return out;};
- const own=r=>check(r.executor===executorId&&(!local||clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil)),
+ const own=r=>check(r.executor===executorId&&(!(local||single)||clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil)),
   'executor lease differs or authorization expired');
  const exactOp=e=>check(e?.transaction===id&&hex.test(e.operationId??'')&&boundedPortNames.includes(e.port)&&lanes.includes(e.lane)&&typeof e.phase==='string','foreign or invalid operation');
  const pending=r=>Object.values(r.mutations).filter(e=>e.state==='INTENT');
@@ -114,9 +116,25 @@ export function makeDurableOperationalJournal({store,transaction,plan,executorId
  };
  return Object.freeze({
   async claimExecutor(){return mutate(r=>{check(r.executor===null&&!r.recovery,'executor already held or retired');
-   if(local)check(clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil),'local primary authorization expired');
+   if(local||single)check(clock()<Math.min(transaction.cleanupDeadline,transaction.authorizedUntil),'primary authorization expired');
    if(plan.recovery)check(executorId===recoveryExecutorIdentity(plan.recovery, 'primary'),'executor does not match pinned primary');r.executor=executorId;return true})},
   async claimRecoveryExecutor(){
+   // An owner-approved single-controller plan does not require separate
+   // cryptographic identities. A CAS transfers only a fully settled journal:
+   // the previous executor loses its lease before another mutation can begin.
+   // An unresolved reservation or provider outcome is never auto-adopted.
+   if(single){
+    const limit=Math.min(transaction.cleanupDeadline,transaction.authorizedUntil);
+    check(transaction.attempts===1&&clock()<limit,'single-controller cleanup unavailable or expired');
+    return mutate(r=>{
+     check(r.executor!==null&&r.executor!==executorId&&!r.recovery&&clock()<limit,'cleanup lease or deadline differs');
+     const projected=inspectRecoveryAllocation({transaction,record:r});
+     check(projected.cleanupEligible,'unresolved mutation or allocation; exact settlement required');
+     const primary=r.executor;r.executor=executorId;
+     r.recovery={kind:'single-controller',primary,recovery:executorId,claimedAt:clock()};
+     return projected;
+    });
+   }
    if(local){
     const limit=Math.min(transaction.cleanupDeadline,transaction.authorizedUntil);
     const primary=localExecutorIdentity(local.primary),recovery=localExecutorIdentity(local.recovery);

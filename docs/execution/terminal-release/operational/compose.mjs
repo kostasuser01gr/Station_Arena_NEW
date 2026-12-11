@@ -211,7 +211,7 @@ export async function bindPrivateExecution({docs,id,executorId,executorKey,verif
   return stagingProvider.observeBoundRuntime(t,context);
  }};
  const cleanup=typeof fetcher==='function'?bindCloudflareCleanup({request:cloudflareRequest,fetcher,clock}):null;
- const preflightPorts=protectedRuntime?bindProtectedPreflight({request:cloudflareRequest,protectedRuntime,clock}):null;
+ const preflightPorts=protectedRuntime?bindProtectedPreflight({request:cloudflareRequest,protectedRuntime,cleanup,plan,clock}):null;
  if(preflightPorts)readProductionBaseline=preflightPorts.readProductionBaseline;
  let preflight;
  const recordPreflight=(t,proof)=>{check(t.id===id,'preflight scope differs');preflight=structuredClone(proof)};
@@ -286,9 +286,11 @@ export function observeAdmittedProduction({expected,port,fetcher,source,fingerpr
 
 // Preparation-only host binding. All readiness observations must be obtained
 // from the actual protected runtime. This cannot grant the transaction.
-export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}){
+export function bindProtectedPreflight({request,protectedRuntime,cleanup,plan,clock=Date.now}){
  const {readHistoryDigest,observeRunner,observeRecovery,observeAdmission}=protectedRuntime??{};
- check([request,readHistoryDigest,observeRunner,observeRecovery,observeAdmission].every(f=>typeof f==='function'),'protected runtime observations unavailable');
+ const single=plan?.cleanupMode==='single-controller'&&!plan.recovery;
+ check([request,readHistoryDigest,observeRunner,observeAdmission].every(f=>typeof f==='function')&&(single||typeof observeRecovery==='function'),'protected runtime observations unavailable');
+ if(single)check(['readCleanupInventory','probeIngress','disableExactIngress','deleteExactWorker','deleteExactD1'].every(k=>typeof cleanup?.[k]==='function'),'exact cleanup adapters unavailable');
  const readProductionBaseline=bindProductionBaseline({request,readHistoryDigest,clock});
  async function verifyPreflight(t,managed,rollback,c){
   inspectAuthorization(t,clock());inspectOperationalPlan(t,t.budget.operationalPlan,clock());
@@ -297,13 +299,19 @@ export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}
    managed.source===release.appSource&&rollback.source===release.appSource,'private archive pair or reservation differs');
   const baseline=await readProductionBaseline(t,c);
   check(hash(baseline)===hash(t.production),'production baseline differs');
-  const r=await observeRunner(t,c),recovery=await observeRecovery(t,c),admission=await observeAdmission(t,c);
-  const w=t.plannedWorkflow,controllerSha=t.budget.operationalPlan.recovery?.primary?.head;
+  const admittedPlan=t.budget.operationalPlan;
+  check(!single||hash(admittedPlan)===hash(plan),'single-controller plan differs');
+  const r=await observeRunner(t,c);
+  const w=t.plannedWorkflow,controllerSha=single?w.reviewedHead:admittedPlan.recovery?.primary?.head;
   check(/^[a-f0-9]{40}$/.test(controllerSha??''),'protected controller SHA missing');
   check(r?.repositoryId===w.repositoryId&&r.workflowId===w.workflowId&&r.reviewedHead===w.reviewedHead&&r.workflowPath===w.workflowPath&&
    r.ref===w.ref&&r.active===true&&r.unarmed===true,'existing live browser runner unavailable');
-  check(recovery?.transaction===t.id&&recovery.controllerSha===controllerSha&&recovery.independent===true&&recovery.ready===true&&
-   recovery.deadlineMs===t.cleanupDeadline&&recovery.journalBound===true&&recovery.terminationVerified===true,'independent recovery admission missing');
+  if(!single){
+   const recovery=await observeRecovery(t,c);
+   check(recovery?.transaction===t.id&&recovery.controllerSha===controllerSha&&recovery.independent===true&&recovery.ready===true&&
+    recovery.deadlineMs===t.cleanupDeadline&&recovery.journalBound===true&&recovery.terminationVerified===true,'independent recovery admission missing');
+  }
+  const admission=await observeAdmission(t,c);
   check(admission?.transaction===t.id&&admission.controllerSha===controllerSha&&admission.planHash===hash(t.budget.operationalPlan)&&
    admission.resourceAdmitted===true&&admission.telemetryAdmitted===true&&admission.additionalEur===0&&admission.cleanupReserveVerified===true&&
    admission.transportsExecutable===true&&!c.signal.aborted&&clock()<c.deadlineMs,'resource, telemetry or transport admission unavailable');
@@ -316,7 +324,7 @@ export function bindProtectedPreflight({request,protectedRuntime,clock=Date.now}
 // settlement and cleanup coordinator. Only a terminated exact primary run
 // can transfer the lease, and a pending unknown operation is never adopted.
 // This intentionally does not resume normal release phases or award acceptance.
-export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDigest,observeRun,observeTermination,executorKey,auditRequest,clock=Date.now}){
+export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDigest,observeRun,observeTermination,executorId:cleanupExecutorId,executorKey,auditRequest,clock=Date.now}){
  const native=makeNativeDocsTransport(docs),binding={documentId:docs.documentId,tabId:docs.tabId,...native};
  const registry=makePrivateRegistry(binding),store=makePrivateOperationalStore(binding);
  let t=await registry.read(id);
@@ -326,7 +334,9 @@ export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDi
  check(t.attempts===1&&['CLAIMED','WORKER_BOUND','D1_BOUND','MANAGED_BOUND','BROWSER_BOUND','EXPOSURE_DECLARED','BROWSER_VERIFIED','REGRESSIONS_VERIFIED','INGRESS_DISABLED','ROLLBACK_VERIFIED','FORWARD_VERIFIED','TELEMETRY_OBSERVED','CLEANUP_PENDING'].includes(t.phase)&&
   clock()<Math.min(t.cleanupDeadline,t.authorizedUntil),'recovery transaction unavailable');
  const plan=t.budget.operationalPlan,p=plan.recovery;
- const executorId=recoveryExecutorIdentity(p,'recovery');
+ const single=plan.cleanupMode==='single-controller'&&!p;
+ const executorId=single?cleanupExecutorId:recoveryExecutorIdentity(p,'recovery');
+ check(hex.test(executorId??''),'cleanup invocation identity unavailable');
  const settlement=bindCloudflareSettlement({request}),cleanup=bindCloudflareCleanup({request,fetcher,clock});
  const baseline=bindProductionBaseline({request,readHistoryDigest,clock});
  const state=await store.read(id);
@@ -367,7 +377,7 @@ export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDi
  let fresh=await registry.read(id);
  check(hash(content(fresh))===hash(content(t)),'lifecycle changed during recovery takeover');
  t=fresh;
- const next={...t,...projected.identities,phase:'CLEANUP_PENDING',failure:'PRIMARY_TERMINATED'};
+ const next={...t,...projected.identities,phase:'CLEANUP_PENDING',failure:single?'PRIMARY_LEASE_FENCED':'PRIMARY_TERMINATED'};
  if(hash(content(next))!==hash(content(t))){
   const revision=await registry.compareAndSet(id,t.revision,next);check(revision,'recovery lifecycle CAS failed');
   fresh=await registry.read(id);check(fresh.revision===revision&&hash(content(fresh))===hash(content(next)),'recovery lifecycle readback differs');t=fresh;
@@ -393,5 +403,5 @@ export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDi
  const revision=await registry.compareAndSet(id,fresh.revision,done);check(revision,'recovery completion CAS failed');
  const confirmed=await registry.read(id);check(confirmed.revision===revision&&hash(content(confirmed))===hash(content(done)),'recovery completion readback differs');
  await journal.releaseExecutor();
- return {transaction:id,status:'CLEANED_AFTER_PRIMARY_TERMINATION',providerAdmission:false,productionAdmission:false};
+ return {transaction:id,status:single?'CLEANED_AFTER_CAS_FENCE':'CLEANED_AFTER_PRIMARY_TERMINATION',providerAdmission:false,productionAdmission:false};
 }

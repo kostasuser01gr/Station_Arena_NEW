@@ -166,7 +166,7 @@
   "tests/reliability-maintenance.test.mjs": "420d389f51b853831205a7e176f7efbdca3e100923d38a6f8c50a70c58a1d4fd",
   "tests/reliability-provider.test.mjs": "1c2d22ca43af9b70d03104297e99e336e799634d221b28eda765cbfd23f80e8c",
   "tests/reliability-telemetry.test.mjs": "669937b9d0d9ea229783649366b68792dad56664c67995f74d43d12cfbcaa6aa",
-  "tests/settings-forced-colors.e2e.mjs": "e591539138f86afbbf1394cdf64926d313f7531daa57045230565cfb7109f55a",
+  "tests/settings-forced-colors.e2e.mjs": "b386a7d424c2634973c2e1da6c0933b4826e4aa9bb05f248752b704be13d14ee",
   "tests/v7-incremental-totals.test.mjs": "2d2105b18a3d839bff55c4f32bc5d0d7aad79305e323b16a63562004963c20c3",
   "tests/v7-learning.test.mjs": "6abd4bd06723ce2b0ad67845808a27b4391062a690e65322c24bc7662b1277ea",
   "tests/v7-provenance-operator.test.mjs": "dd2acf77b4b40a609abc84f5cbd42453f354f976824dd968f443f3342b7aec4a",

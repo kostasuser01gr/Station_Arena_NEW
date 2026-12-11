@@ -53,7 +53,9 @@ try{
    assert.equal(sampled.active,true);
    assert.equal(sampled.dark,colorScheme==='dark');
    assert.equal(sampled.headings.length,5);
-   assert.equal(sampled.paragraphs.length,4);
+   // Recovery status is an additional visible paragraph and must meet the same contrast threshold.
+   assert.equal(await settings.locator('.recovery-panel > p[role="status"]').count(),1);
+   assert.equal(sampled.paragraphs.length,5);
    assert.ok([...sampled.headings,...sampled.paragraphs].every(value=>value>=4.5),JSON.stringify(sampled));
    const observed={};
    for(let i=0;i<36&&Object.keys(observed).length<2;i++){

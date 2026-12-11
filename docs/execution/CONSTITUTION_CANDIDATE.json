@@ -1,7 +1,7 @@
 {
   "scope": "isolated_candidate",
   "ref": "candidate/arena-reliability-20261211",
-  "behavioral_source_digest": "85ebfa36be63528ef6890af16347427392461cf021c6d95f594697fd072c17ad",
+  "behavioral_source_digest": "11c034a477c6b8bd5d755643728cd1ad1b89e333a2cf5d089eabb2b335398f3f",
   "release": {
     "status": "NO_GO",
     "production_authorized": false,

@@ -1,0 +1,41 @@
+name: Station Arena real production read-only audit
+on:
+  push:
+    branches: ['qa/live-production-readonly-20261211']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: station-arena-production-read-only-20261211
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.repository_id == '1483780054' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Fetch and verify exact already accepted package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/kostasuser01gr/Station_Arena_NEW/actions/artifacts/16530133702/zip > "$RUNNER_TEMP/arena-release.zip"
+          echo "b0ec77d9ac9b324398023adc01bd0c90070e1d61107428d6136fbc3bd6b9dd56  $RUNNER_TEMP/arena-release.zip" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/arena-package"
+          unzip -q "$RUNNER_TEMP/arena-release.zip" -d "$RUNNER_TEMP/arena-package"
+          cd "$RUNNER_TEMP/arena-package"
+          test "$(cat SOURCE_COMMIT)" = cf599f08ef4f494fee19416b51a4cbffd718b05f
+          sha256sum -c SHA256SUMS
+      - name: Install pinned browser driver
+        run: npm install --prefix "$RUNNER_TEMP/arena-audit" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.65.0
+      - name: Probe actual production with 25 anonymous browser contexts
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/arena-audit/node_modules/playwright/index.mjs"
+          export SA_CHROMIUM_PATH="$(command -v google-chrome)"
+          node qa/production-readonly-20261211.mjs "$RUNNER_TEMP/arena-package"

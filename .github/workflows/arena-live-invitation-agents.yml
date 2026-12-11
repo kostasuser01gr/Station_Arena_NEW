@@ -1,0 +1,28 @@
+name: Station Arena real authenticated invitation agents
+on:
+  push:
+    branches: ['qa/live-invitation-agents-20261211']
+permissions:
+  contents: read
+concurrency:
+  group: station-arena-live-invitation-agents-20261211
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.repository_id == '1483780054' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install pinned browser driver
+        run: npm install --prefix "$RUNNER_TEMP/arena-qa" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.65.0
+      - name: Exercise real authenticated invitations in exact private test cohort
+        run: |
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/arena-qa/node_modules/playwright/index.mjs"
+          export SA_CHROMIUM_PATH="$(command -v google-chrome)"
+          node qa/production-invitation-agents.mjs

@@ -8,6 +8,7 @@ on:
       - 'docs/execution/terminal-release/operational/live-boundary.test.mjs'
       - 'docs/execution/terminal-release/operational/two-phase.mjs'
       - 'docs/execution/terminal-release/transport/driver.mjs'
+      - 'docs/execution/terminal-release/native-release-source.mjs'
       - 'docs/execution/terminal-release/transport/browser-budget*.mjs'
 permissions:
   contents: read
@@ -19,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -31,7 +33,11 @@ jobs:
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           node --check docs/execution/terminal-release/operational/hosted-live.mjs
-          node docs/execution/constitution.mjs --print-source-digest | grep -Fx 1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915
+          if [[ "$GITHUB_REF_NAME" == main ]]; then
+            node docs/execution/terminal-release/native-release-source.mjs
+          else
+            node docs/execution/constitution.mjs --print-source-digest | grep -Fx 1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915
+          fi
       - name: Verify installed Chromium and install pinned loopback test driver
         shell: bash
         run: |

@@ -29,12 +29,15 @@ jobs:
           node --input-type=module <<'JS'
           import {readFileSync} from 'node:fs';
           import {verifyConstitution} from './docs/execution/constitution.mjs';
+          import {verifyNativeReleaseSource} from './docs/execution/terminal-release/native-release-source.mjs';
           import {verifyRepositoryRelease,readJournal} from './docs/execution/terminal-release/policy.mjs';
           const cwd=process.cwd();
           const candidate=JSON.parse(readFileSync('docs/execution/CONSTITUTION_CANDIDATE.json','utf8'));
           const branch=process.env.GITHUB_HEAD_REF||process.env.GITHUB_REF_NAME;
           const journal=readJournal(cwd);
-          if(branch===candidate.ref&&branch.startsWith('candidate/')&&candidate.dimensions.test_execution==='PENDING'&&candidate.behavioral_source_digest!==journal.behaviorDigest){
+          if(branch==='main'){
+            console.log(JSON.stringify(verifyNativeReleaseSource({cwd})));
+          }else if(branch===candidate.ref&&branch.startsWith('candidate/')&&candidate.dimensions.test_execution==='PENDING'&&candidate.behavioral_source_digest!==journal.behaviorDigest){
             const result=await verifyConstitution({cwd,hosted:false});
             if(result.hosted!=='PENDING'||result.release_admission!=='NO_GO'||candidate.hosted_evidence.length!==0||candidate.release.production_authorized!==false||candidate.release.main_merge_authorized!==false)throw Error('pending candidate must remain unadmitted');
             console.log(JSON.stringify({state:'CANDIDATE_PENDING',release_admission:'NO_GO',hosted:'PENDING',historicalJournal:journal.source,validation:result}));

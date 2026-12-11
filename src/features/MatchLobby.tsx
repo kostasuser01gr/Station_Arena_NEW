@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useApp} from '../app/AppContext';
 import {Button} from '../components/Ui';
+import {ArenaInviteHost} from './ArenaInvitations';
 import {api,ApiError} from '../services/api';
 
 type Snapshot={
@@ -237,5 +238,6 @@ function LobbyView({code,onBack,onPlay,onRoomState}:Props){
     {onPlay&&((finished&&resultMatchId)||(!finished&&value.phase==='open'&&seconds!==0&&value.matchId&&value.canPlay))&&<Button variant="secondary" disabled={busy||!synchronized} onClick={()=>{const matchId=finished?resultMatchId:value.matchId;if(matchId)onPlay(matchId,value.generation??0,finished)}}>{finished?t('Προβολή αποτελεσμάτων','View results'):t('Προβολή αγώνα','Open match')}</Button>}
    </>}
   </section>}
+  {value?.owner&&!closed&&!value.legacyBusy&&(!value.matchId||finished)&&<ArenaInviteHost code={code} epoch={value.readyEpoch}/>}
  </main>;
 }

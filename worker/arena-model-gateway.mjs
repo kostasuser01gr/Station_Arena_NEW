@@ -3,7 +3,10 @@ import {openGateway,StationArenaRoomEvents as LegacyRoomEvents} from './v82-real
 import {arenaLobbyApi,guardManagedMatchMutation} from './arena-lobby-api.mjs';
 import {transitionMatchRound} from './arena-match-store.mjs';
 import {notifyManagedLobby} from './arena-lobby-events.mjs';
+import {arenaInvitationsApi,upgradeArenaInbox,invalidateArenaInbox} from './arena-invitations.mjs';
 export class StationArenaRoomEvents extends LegacyRoomEvents {
+ async fetch(request){if(new URL(request.url).pathname==='/api/v8/arena-invitations/events')return upgradeArenaInbox(this,request);return super.fetch(request)}
+ async invalidateArenaInbox(id){return invalidateArenaInbox(this,id)}
  async syncManagedRoom(id){return this.publish(id)}
  async coordinate(id,room,live){
   if(this.env.SA_ARENA_MODEL!=='1')return super.coordinate(id,room,live);
@@ -31,6 +34,7 @@ export class StationArenaRoomEvents extends LegacyRoomEvents {
  }
 }
 export function createArenaGateway(scope='production'){const standard=openGateway(scope);return {async fetch(r,env,ctx){
+ const invitation=await arenaInvitationsApi(r,env,ctx);if(invitation)return invitation;
  const response=await arenaLobbyApi(r,env,ctx);
  if(response){
   if(response.ok&&r.method==='POST'&&env.ROOM_EVENTS&&new URL(r.url).pathname.endsWith('/round')){

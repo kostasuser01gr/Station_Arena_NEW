@@ -1,0 +1,45 @@
+name: Arena live invitations acceptance (isolated)
+on:
+  push:
+    branches: ['qa/arena-live-invitations-20261211']
+permissions:
+  contents: read
+concurrency:
+  group: arena-invitations-isolated
+  cancel-in-progress: true
+jobs:
+  verify:
+    if: github.repository_id == '1483780054' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Typecheck and build real application
+        run: |
+          npx --yes pnpm@10.11.0 install --frozen-lockfile
+          npx --yes pnpm@10.11.0 run typecheck
+          npx --yes pnpm@10.11.0 run build
+      - name: Install existing pinned isolated runtime
+        run: npm install --prefix "$RUNNER_TEMP/sa-qa" --no-audit --no-fund --save-exact miniflare@5.20261201.0-beta playwright@1.65.0
+      - name: Verify invitations with 25 real Chromium contexts
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-qa']})")"
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-qa/node_modules/playwright/index.mjs"
+          export SA_CHROMIUM_PATH="$(command -v google-chrome)"
+          node --check worker/arena-invitations.mjs
+          node qa/arena-invitations.mjs
+      - name: Verify previous managed browser workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          export SA_MINIFLARE_MODULE="$(node -p "require.resolve('miniflare',{paths:[process.env.RUNNER_TEMP+'/sa-qa']})")"
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/sa-qa/node_modules/playwright/index.mjs"
+          export SA_CHROMIUM_PATH="$(command -v google-chrome)"
+          SA_BROWSER_ENGINE=chromium node integration/arena-managed-browser.mjs

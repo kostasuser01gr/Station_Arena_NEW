@@ -7,6 +7,7 @@ import type { RouteId } from "./domain/models";
 import { levelFromXp, masteryFor, missionProgress, normalizeSearch } from "./engines/learning";
 import { CloudPractice } from "./features/CloudPlay";
 import { ArenaWorkspace } from "./features/ArenaWorkspace";
+import { ArenaInbox } from "./features/ArenaInvitations";
 import { api, ApiError, type ProfileData } from "./services/api";
 import { lastRoomViewed, rememberRoomViewed } from "./services/room-resume";
 import { stationDay, useStationDay } from "./services/station-clock";
@@ -139,6 +140,7 @@ function Shell() {
         <button className="command-trigger" aria-haspopup="dialog" aria-expanded={palette} onClick={() => setPalette(true)}><Icon name="search" size={18}/><span>{t.search}</span><kbd>⌘ K</kbd></button>
         <div className="top-actions"><span className="status-pill" role="status"><Icon name="wifi" size={15}/>{online?(state.locale==="el"?"Σε σύνδεση":"Online"):(state.locale==="el"?"Εκτός σύνδεσης":"Offline")}</span><button aria-label={state.locale==="el"?"Ρυθμίσεις εμφάνισης":"Appearance settings"} onClick={() => go("settings")}><Icon name="sun"/></button><button className="avatar" aria-label={state.locale==="el"?"Ρυθμίσεις προφίλ":"Profile settings"} onClick={() => go("settings")}>{state.profile?.displayName.slice(0, 1).toUpperCase()}</button></div>
       </header>
+      <ArenaInbox onJoin={code=>go("arena","managed:"+code)}/>
       <div className="route-content" ref={contentRef} tabIndex={-1} role="region" aria-label={t[state.route]}>
         {state.route === "home" && <Dashboard go={go}/>}
         {state.route === "profile" && <PersonalWorkspace go={go}/>}

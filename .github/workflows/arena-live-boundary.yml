@@ -33,7 +33,7 @@ jobs:
           test ! -f .arena-live/start.json
           test ! -f .arena-live/receipt.json
           node --check docs/execution/terminal-release/operational/hosted-live.mjs
-          if [[ "$GITHUB_REF_NAME" == main ]]; then
+          if [[ "$GITHUB_REF_NAME" == main || "$GITHUB_REF_NAME" == candidate/arena-invitations-20261211 ]]; then
             node docs/execution/terminal-release/native-release-source.mjs
           else
             node docs/execution/constitution.mjs --print-source-digest | grep -Fx 1550e0ad83c35d528f7da77af3a8f79eb8e68871376fa26855c7256b412f2915

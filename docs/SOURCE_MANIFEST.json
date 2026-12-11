@@ -1,6 +1,6 @@
 {
   ".github/workflows/arena-invitations-qa.yml": "46b76c54bd6383cd404a69500df050f6c9a1c0563cd0960b43c1c6729e04d515",
-  ".github/workflows/arena-invitations-release-package.yml": "e71226b41d00a95920a0cdf4c734b210cdf74b08313820a8a1bb2cdae4d8e19a",
+  ".github/workflows/arena-invitations-release-package.yml": "cebc46c3b319b337c73031553efa9eb4ff474c0ca85fd81c3db5a4526e1b5b71",
   ".github/workflows/ci.yml": "d85da4acff0b4d2d5ff57febb2888de6b2c6a4dcc7db5177ca3f50fd6f587d66",
   ".github/workflows/deployment-preflight.yml": "8fb51868101d6460354148d828feaf00e8885bb4f4a50ed684350f0a3f6eda70",
   ".github/workflows/v7-candidate.yml": "4722888445211a452eab351cef687414460f01e105a10dfe357e291db58ee42a",

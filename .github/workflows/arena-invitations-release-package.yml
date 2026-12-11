@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -33,7 +34,7 @@ jobs:
           for(const [p,h] of Object.entries(manifest)){
             if(crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')!==h)throw Error('Manifest drift: '+p);
           }
-          const changed=execFileSync('git',['diff','--name-only','HEAD^','HEAD'],{encoding:'utf8'}).trim().split('\n');
+          const changed=execFileSync('git',['diff','--name-only','d606c0424d705b33082a2cec7ce09ac2be4bb407','HEAD'],{encoding:'utf8'}).trim().split('\n');
           if(changed.some(p=>!['docs/SOURCE_MANIFEST.json','.github/workflows/arena-invitations-release-package.yml'].includes(p)))throw Error('Unexpected package-only change');
           console.log(JSON.stringify({scope:'RELEASE_SOURCE',source:process.env.GITHUB_SHA,behaviorDigest:sourceDigest(),applicationAcceptance:'48800581315',manifestEntries:Object.keys(manifest).length}));
           JS

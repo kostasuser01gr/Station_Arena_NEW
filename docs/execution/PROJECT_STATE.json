@@ -558,9 +558,15 @@
     }
   },
   "original_record_scope": "All pre-existing top-level records are historical V6 snapshots unless explicitly named otherwise. Current release status is exclusively current_incident_reconciliation; historical NO_GO/status fields are not current.",
+  "current_native_invitations_release": {
+    "record": "docs/execution/terminal-release/INVITATIONS_20261211.json",
+    "source": "cf599f08ef4f494fee19416b51a4cbffd718b05f",
+    "production_version": "0359fdc2-3660-4c5b-8c05-2acbc9aa4eef",
+    "scope": "Native deployed release, independently read-back; historical records retained; final tag and main CI require verification"
+  },
   "constitutional_candidate": {
     "record": "docs/execution/CONSTITUTION_CANDIDATE.json",
-    "ref": "candidate/simplified-25-client-20261210",
+    "ref": "candidate/arena-invitations-20261211",
     "release_admission": "NO_GO",
     "historical_records_are_not_current_admission": true
   },

@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-11",
+  "scope": "Arena Live Invitations release",
+  "source": "cf599f08ef4f494fee19416b51a4cbffd718b05f",
+  "behaviorDigest": "cc9c8c5a59c16afaf06bd3d717ae59ae042c60afb14f9352b72385a9148cc14e",
+  "previousRelease": {
+    "source": "56d829661fa538cbbf15848d24667910ee3de735",
+    "tag": "station-arena-2026-12-11",
+    "version": "49c300cf-ba25-463e-8c86-96099405674d"
+  },
+  "releaseTag": "station-arena-invitations-2026-12-11",
+  "package": {
+    "run": 48802751507,
+    "artifact": 16530133702,
+    "sha256": "b0ec77d9ac9b324398023adc01bd0c90070e1d61107428d6136fbc3bd6b9dd56",
+    "manifestEntries": 217
+  },
+  "acceptance": {
+    "run": 48802751838,
+    "scope": "isolated Workerd Chromium",
+    "participants": 25,
+    "oneClickJoins": 24,
+    "offlineRecovery": true,
+    "dedup": true,
+    "unauthorizedDenied": true,
+    "regression": "PASS"
+  },
+  "production": {
+    "worker": "station-arena-new",
+    "deployment": "ce21728a-5459-46d3-8960-8d43ef1ec1fe",
+    "version": "0359fdc2-3660-4c5b-8c05-2acbc9aa4eef",
+    "traffic": 100,
+    "migration": "0014_arena_invitations.sql",
+    "bindingIdentity": "VERIFIED",
+    "providerReadback": "VERIFIED",
+    "localOwnerSmoke": {
+      "result": "PASS",
+      "assets": 9,
+      "apiChecks": 3,
+      "failures": 0
+    }
+  },
+  "limitations": [
+    "25-client invitation acceptance was isolated, not 25 real production participants.",
+    "Production smoke was read-only; authenticated live invitation actions were not executed.",
+    "Independent billing and full historical digest not re-audited.",
+    "New tag and general main CI must be independently checked."
+  ]
+}

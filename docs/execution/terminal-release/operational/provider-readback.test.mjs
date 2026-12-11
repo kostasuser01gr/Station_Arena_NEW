@@ -217,6 +217,7 @@ test('direct initial upload and initialization use exact private archives, real 
     return {success:true,results,meta:{served_by_primary:true,rows_read:1,rows_written:/^(INSERT|UPDATE|CREATE|ALTER)/i.test(x.sql)?1:0,changes:0}};});
    return {success:true,result};
   }
+  if(q.path==='/zones')return {success:true,result:[],result_info:{page:1,per_page:50,count:0,total_count:0}};
   const k=q.path.endsWith('/workers/workers')?'workers':q.path.endsWith('/d1/database')?'d1':q.path.endsWith('/namespaces')?'objects':'domains',result=inv[k];return {success:true,result,result_info:{page:1,per_page:30,count:result.length,total_count:result.length}};
  };
  try{
@@ -252,13 +253,18 @@ for(const delegated of [false,true])test('paired asset settlement checks exact a
  const type={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'};
  const a={role:'managed',source:release.appSource,packageSha256:release.managedZip,moduleBytes:readPkg('managed','bundle/index.js'),headersBytes:readPkg('managed','assets/_headers'),
   expectedDigests:frozenV2ServedAssets,files:Object.keys(frozenV2ServedAssets).map(p=>p==='/'?'/index.html':p).map(path=>({path,mime:type[extname(path)],base64:readPkg('managed','assets'+path).toString('base64')}))};
- let puts=0,uploads=0,sessions=0,charges=0,requests=0,open=false,workerCalls=0,workerCharges=0,remoteCharges=0;
+ let puts=0,uploads=0,sessions=0,charges=0,requests=0,open=false,workerCalls=0,workerCharges=0,remoteCharges=0,routeAttached=false;
  const iw={id:t.workerId,name:wn,tags:[tag],created_on:new Date(2).toISOString(),deployed_on:null,subdomain:{enabled:false,previews_enabled:false}};
  const objects=[{id:production.doId,script:'station-arena-new'}];
  const inv={workers:[{id:production.workerId,name:'station-arena-new'},iw],d1:[{uuid:production.d1Id,name:'prod'},{uuid:t.d1Id,name:t.intent.d1Name,created_at:new Date(2).toISOString()}],objects,domains:[]};
  const context={deadlineMs:100000,remaining:k=>k==='cloudflareApi'?200:0,account:(k,n=1)=>{if(k==='cloudflareApi')charges+=n;else if(k==='workerHttp')workerCharges+=n;else assert.fail(k);}};
  const request=async q=>{
   requests++;assert.ok(requests+uploads<=charges+remoteCharges);
+  if(q.path==='/zones'){
+   const result=routeAttached?[{id:wid('9'),account:{id:production.accountId}}]:[];
+   return {success:true,result,result_info:{page:1,per_page:50,count:result.length,total_count:result.length}};
+  }
+  if(q.path==='/zones/'+wid('9')+'/workers/routes')return {success:true,result:[{id:wid('8'),pattern:'fixture.invalid/*',script:wn}]};
   if(q.path.endsWith('/assets-upload-session')){sessions++;assert.equal(Object.keys(q.body.manifest).length,9);return {success:true,result:{jwt:'aaa.bbb.ccc',buckets:[Object.values(q.body.manifest).map(x=>x.hash)]}};}
   if(q.path.endsWith('/subdomain'))return {success:true,result:{enabled:open,previews_enabled:false}};
   if(q.path.endsWith('/deployments'))return {success:true,result:{deployments:puts?[{id:uid('7'),versions:[{version_id:uid('8'),percentage:100}]}]:[]}};
@@ -291,7 +297,19 @@ for(const delegated of [false,true])test('paired asset settlement checks exact a
  assert.equal(puts,1);assert.equal(sessions,1);assert.equal(uploads,1);assert.equal(receipt.assetAttachment.attachmentVerified,true);
  assert.equal(receipt.assetAttachment.servedBytesStatus,'REQUIRES_HTTP_READBACK');assert.ok(!JSON.stringify(receipt).includes('xyz.abc.def'));
  const op={transaction:id,operationId:'pair',phase:'D1_BOUND',port:'uploadWorker'};
- assert.equal((await ops.verifyMutation(op,receipt,{...context,transaction:t})).outcome,'APPLIED');
+ const settled=await ops.verifyMutation(op,receipt,{...context,transaction:t});
+ assert.equal(settled.outcome,'APPLIED');
+ assert.equal(settled.managedObservation.moduleHash,frozenV2.managed);
+ assert.equal(settled.managedObservation.doId,receipt.doId);
+ assert.equal(settled.managedObservation.deploymentId,receipt.deploymentId);
+ assert.equal(settled.managedObservation.hostnameEnabled,false);
+ routeAttached=true;
+ const routed=await ops.verifyMutation(op,receipt,{...context,transaction:t});
+ assert.equal(routed.outcome,'APPLIED');
+ assert.equal(routed.allocationReceipt.doId,receipt.doId);
+ assert.equal(routed.managedObservation.noOtherIngress,false);
+ assert.match(routed.managedObservationFailure.message,/unexpected active staging zone route/);
+ routeAttached=false;
  await assert.rejects(ops.verifyMutation(op,{...receipt,assetAttachment:{...receipt.assetAttachment,manifestDigest:'a'.repeat(64)}},{...context,transaction:t}),/attachment receipt differs/);
  await assert.rejects(ops.uploadPair(t,target,{phase:'first-deploy',role:'managed',versionTag:'sa-v2-123abc-managed'},context),/repeated/);assert.equal(puts,1);
  open=true;iw.subdomain.enabled=true;

@@ -136,7 +136,8 @@ test('killed primary process leaves durable exact IDs; independent recovery take
 test('single-controller cleanup entry point takes over only settled provider operations',async()=>{
  const singlePlan={...plan,cleanupMode:'single-controller'};
  delete singlePlan.recovery;
- const scope={...tx,budget:{...budget,operationalPlan:singlePlan}};
+ const primaryFailure={phase:'D1_BOUND',checkpoint:'MANAGED_BOUND',name:'Error',message:'managed checkpoint interrupted'};
+ const scope={...tx,budget:{...budget,operationalPlan:singlePlan},failure:'STAGING_PHASE_FAILED',primaryFailure};
  const f=fixtureDocs(scope,makeInitialOperationalRecord({transaction:scope,plan:singlePlan}));
  const p=fixtureProvider();
  const primaryId=hash('single primary'),cleanupId=hash('single cleanup');
@@ -154,6 +155,9 @@ test('single-controller cleanup entry point takes over only settled provider ope
  await journal.finish({...database,state:'VERIFIED',outcome:'APPLIED',allocationReceipt:{d1Id:did}});
  assert.equal((await recoverBoundStaging(cleanup)).status,'CLEANED_AFTER_CAS_FENCE');
  assert.equal(f.read()[0].phase,'CLEANED');
+ assert.equal(f.read()[0].recoveryStatus,'PRIMARY_LEASE_FENCED');
+ assert.equal(f.read()[0].failure,'STAGING_PHASE_FAILED');
+ assert.deepEqual(f.read()[0].primaryFailure,primaryFailure);
  assert.equal(f.read()[1].executor,null);
  assert.deepEqual(p.writes,['/accounts/'+production.accountId+'/workers/workers/'+wid,'/accounts/'+production.accountId+'/d1/database/'+did]);
 });

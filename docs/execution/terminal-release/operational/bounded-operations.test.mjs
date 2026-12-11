@@ -39,6 +39,19 @@ test('controller counts operations and units; durable intent and independent rec
  assert.equal([...x.entries.values()][0].state,'VERIFIED');
  await assert.rejects(x.port.stageWorker(tx),/duplicate/);
 });
+test('initial managed upload exposes only the independent observation after durable settlement',async()=>{
+ const t={...tx,phase:'D1_BOUND'};
+ const managedObservation={doId:'independent'};
+ const uploadWorker=async()=>({versionId:'uploaded',managedObservation:{doId:'unverified'}});
+ const verify=async op=>({operationId:op.operationId,transaction:t.id,independent:true,settled:true,outcome:'APPLIED',managedObservation});
+ const x=fixture({overrides:{uploadWorker},verify});
+ assert.deepEqual(await x.port.uploadWorker(t),{versionId:'uploaded',managedObservation});
+ assert.equal([...x.entries.values()][0].state,'VERIFIED');
+ const failed=fixture({overrides:{uploadWorker},verify});
+ failed.journal.finish=async()=>{throw Error('journal timeout after upload');};
+ await assert.rejects(failed.port.uploadWorker(t),/journal timeout after upload/);
+ assert.equal([...failed.entries.values()][0].state,'INTENT');
+});
 test('read budget exhausted without another external call',async()=>{
  let n=0;const x=fixture({record:()=>n++});for(let i=0;i<4;i++)await x.port.observe(tx);
  await assert.rejects(x.port.observe(tx),/count exhausted/);assert.equal(n,4);

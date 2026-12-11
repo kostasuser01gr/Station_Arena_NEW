@@ -59,10 +59,10 @@ export function inspectAuthorization(p,now){
  return true;
 }
 
-function identity(p,s,{full=false,closed=true}={}){
+function identity(p,s,{full=false,closed=true,requireNoRoutes=true}={}){
  check(s?.transaction===p.id&&s.accountId===p.production.accountId&&s.workerName===p.intent.workerName&&
   s.workerTag===p.intent.transactionTag&&hex.test(s.workerId??'')&&s.workerId!==p.production.workerId&&
-  (!p.workerId||s.workerId===p.workerId)&&s.noOtherIngress===true&&s.previewsEnabled===false,'Worker identity, owner or ingress differs');
+  (!p.workerId||s.workerId===p.workerId)&&(!requireNoRoutes||s.noOtherIngress===true)&&s.previewsEnabled===false,'Worker identity, owner or ingress differs');
  if(closed)check(s.hostnameEnabled===false,'expected closed staging ingress');
  if(p.d1Id||full)check(p.d1Id===s.d1Id&&uuid.test(s.d1Id??'')&&s.d1Id!==p.production.d1Id&&
   s.d1Name===p.intent.d1Name&&s.syntheticOnly===true,'D1 identity or provenance differs');
@@ -142,7 +142,7 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
  check(pre?.mode===row.mode&&flags(pre,['admitted','archivePairVerified','baselineVerified','cleanupReady','runnerAvailable','adaptersExecutable']), 'operational preflight incomplete');
  inspectAuthorization(row,clock());
  await step(stages[0],{attempts:1,startedAt:clock()}); // CAS, before any provider mutation.
- let failure, cleanup, metrics, browser, processor,latencyFailed=false;
+ let failure, primaryFailure, cleanupFailure, cleanup, metrics, browser, processor,latencyFailed=false;
  // Keep exact, independently observed identities until the durable write is
  // read back; a failed write must not erase the only same-turn cleanup scope.
  const allocation={};
@@ -160,10 +160,12 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   allocation.d1Id=d.d1Id;
   await step(stages[2],{d1Id:d.d1Id});
   distant(1000);const uploaded=await call('deployManaged');
-  const s=identity(row,await call('observe'),{full:true});
+  const observationFailure=uploaded?.managedObservation&&uploaded.managedObservationFailure;
+  const s=identity(row,uploaded?.managedObservation??await call('observe'),{full:true,requireNoRoutes:!observationFailure});
   check(s.moduleHash===frozenV2.managed&&s.versionId===uploaded?.versionId&&s.deploymentId===uploaded?.deploymentId&&
     s.initializations===1&&s.migrationTag==='sa-arena-staging-sqlite-v1','initial managed deployment not independently verified');
   allocation.doId=s.doId;
+  if(observationFailure)throw observationFailure;
   await step(stages[3],{doId:s.doId,managedVersion:s.versionId,managedDeployment:s.deploymentId});
   distant(1000);const fixtures=await call('initializeSynthetic');
   bindEvidence(row,fixtures,'fixture');
@@ -223,7 +225,11 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
   check(Object.entries(used).every(([k,v])=>Number.isFinite(v)&&v>=0&&Number.isFinite(metrics.aggregate?.[k])&&metrics.aggregate[k]>=v&&metrics.aggregate[k]<=row.budget[k])&&
    browserEvidenceMayContinue(browser.receipt,qualifyBrowser(browser.receipt,{provider:processor})),'full provider evidence or budget failed');
   await step(stages[11],{telemetryHash:hash(metrics)});
- }catch(e){failure=e;}
+ }catch(e){
+  failure=e;
+  primaryFailure={phase:row.phase,...(pendingStep?{checkpoint:pendingStep.phase}:{}),
+   name:e?.name??'Error',message:String(e?.message??e).slice(0,1024)};
+ }
  finally{
   // Cleanup must run even when registry persistence fails. The adapter recovers
   // any partial allocation from independent exact inventory and the durable intent.
@@ -245,9 +251,10 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
      admitted=true;break;
     }
     try{
-     await step(stages[12],{...allocation,failure:failure?'STAGING_PHASE_FAILED':latencyFailed?'LATENCY_THRESHOLD':null});
+     await step(stages[12],{...allocation,failure:primaryFailure?'STAGING_PHASE_FAILED':latencyFailed?'LATENCY_THRESHOLD':null,
+      ...(primaryFailure?{primaryFailure}:{})});
      admitted=true;break;
-    }catch(e){failure??=e;}
+    }catch(e){cleanupFailure??=e;}
    }
    check(admitted,'cleanup checkpoint could not be reconciled');
    cleanup=await ops.cleanup(input());
@@ -256,9 +263,15 @@ export async function executeStagingLifecycle({registry,ops,clock=Date.now},id){
    const p=await call('observeProduction');
    check(eq(row.production,p),'production differs from verified baseline');
    await step(stages[13],{cleanupHash:hash(cleanup),cleanedAt:cleanup.verifiedAt});
-  }catch(e){failure??=e;}
+  }catch(e){cleanupFailure=e;}
  }
- if(failure||row.phase!==stages[13])return {transaction:id,phase:row.phase,providerAdmission:false,error:failure?.message??'cleanup not verified'};
+ if(primaryFailure||cleanupFailure||row.phase!==stages[13]){
+  const result={transaction:id,phase:row.phase,providerAdmission:false,
+   error:failure?.message??primaryFailure?.message??cleanupFailure?.message??'cleanup not verified',
+   ...(primaryFailure?{primaryFailure}:{}),...(cleanupFailure?{cleanupError:cleanupFailure.message}:{})};
+  if(failure)Object.defineProperty(result,'cause',{value:failure});
+  return result;
+ }
  const t=assessTransactionTelemetry({...metrics,cleanupVerified:true,deletedAt:cleanup.verifiedAt},{transaction:id,namespaceId:row.doId,versionId:row.managedVersion});
  check(t.pass,'provider measurement and cleanup time do not reconcile');
  if(latencyFailed)return {transaction:id,phase:row.phase,providerAdmission:false,error:'LATENCY_THRESHOLD',latencyP95Ms:row.browserLatencyP95Ms};

@@ -140,7 +140,7 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
    // Provider execution and independent settlement share the existing
    // operation reservation and actual deadline. A Docs journal timeout is
    // not an appropriate separate limit for multi-request provider readback.
-   let allocationReceipt;
+   let allocationReceipt,managedObservation,managedObservationFailure;
    const result=await bounded(p,spec.timeoutMs,signal=>{
     invoked=true;const c=context(signal,spec.timeoutMs);
     return Promise.resolve().then(async()=>{
@@ -148,11 +148,20 @@ export function makeBoundedOperations({transaction,plan,port,journal,verifyMutat
      const proof=await verifyMutation(op,r,{...c,transaction:t});
      check(proof?.operationId===op.operationId&&proof.transaction===id&&proof.independent===true&&proof.settled===true&&proof.outcome==='APPLIED','mutation independently unverified');
      allocationReceipt=proof.allocationReceipt;
+     if(name==='uploadWorker'&&t.phase==='D1_BOUND'){
+      managedObservation=proof.managedObservation;
+      managedObservationFailure=proof.managedObservationFailure;
+     }
      return r;
     }).finally(()=>activeMutations.delete(op.operationId));
    });
    const finished=await durable(p,signal=>journal.finish({...op,state:'VERIFIED',outcome:'APPLIED',...(allocationReceipt?{allocationReceipt}:{}),signal}));
    check(receipt(op,'VERIFIED',finished),'mutation verification not durable');
+   if(name==='uploadWorker'&&t.phase==='D1_BOUND'&&result&&(
+    managedObservation||Object.hasOwn(result,'managedObservation')||Object.hasOwn(result,'managedObservationFailure'))){
+    const {managedObservation:_unverified,managedObservationFailure:_unverifiedError,...upload}=result;
+    return {...upload,...(managedObservation?{managedObservation}:{}),...(managedObservationFailure?{managedObservationFailure}:{})};
+   }
    return result;
   }catch(error){
    poisoned=true;unknown++;

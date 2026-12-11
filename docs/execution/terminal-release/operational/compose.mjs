@@ -257,7 +257,11 @@ export function executeBoundStaging({registry,port,packages,readArchive,clock,op
    let result,primary;
    try{result=await executeStagingLifecycle({registry:bound.registry,ops,clock},id)}catch(error){primary=error}
    try{await finalizePrimaryLease({registry:bound.registry,journal:bound.operationControl.journal,id})}catch(error){
-    if(primary)throw new AggregateError([primary,error],'execution failed and private lease retained');
+    const failure=primary??result?.cause??(result?.primaryFailure?new Error(result.error):null);
+    if(failure){
+     const errors=[failure,...(result?.cleanupError?[new Error(result.cleanupError)]:[]),error];
+     throw new AggregateError(errors,failure.message,{cause:failure});
+    }
     throw error;
    }
    if(primary)throw primary;
@@ -379,7 +383,7 @@ export async function recoverBoundStaging({docs,id,request,fetcher,readHistoryDi
  let fresh=await registry.read(id);
  check(hash(content(fresh))===hash(content(t)),'lifecycle changed during recovery takeover');
  t=fresh;
- const next={...t,...projected.identities,phase:'CLEANUP_PENDING',failure:single?'PRIMARY_LEASE_FENCED':'PRIMARY_TERMINATED'};
+ const next={...t,...projected.identities,phase:'CLEANUP_PENDING',recoveryStatus:single?'PRIMARY_LEASE_FENCED':'PRIMARY_TERMINATED'};
  if(hash(content(next))!==hash(content(t))){
   const revision=await registry.compareAndSet(id,t.revision,next);check(revision,'recovery lifecycle CAS failed');
   fresh=await registry.read(id);check(fresh.revision===revision&&hash(content(fresh))===hash(content(next)),'recovery lifecycle readback differs');t=fresh;

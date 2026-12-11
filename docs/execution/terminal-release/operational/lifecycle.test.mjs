@@ -14,11 +14,15 @@ const t=2_000_000;
 const origin='https://station-arena-isolated-567abc.kostasfoskolakis19.workers.dev';
 const id='SA-V2-LIVE-FIXTURE-ABC123';
 const auth={id,owner:'CHATGPT',ownerApproval:'fixture-only',revision:'0',phase:'AUTHORIZED',attempts:0,authorizedTransactions:1,maxAdditionalEur:0,residualCleanupRiskAccepted:true,exposureTargetMs:1200000,authorizedUntil:t+1900000,cleanupDeadline:t+1900000,mode:'FIXTURE',release,production:{accountId:ids('1'),workerId:ids('2'),d1Id:uid('2'),doId:ids('3'),deploymentId:uid('4'),versionId:uid('5'),historyDigest:H('2')},intent:{workerName:'station-arena-isolated-567abc',d1Name:'station-arena-synthetic-567abc',origin,transactionTag:id.toLowerCase()},plannedWorkflow:{repositoryId:1483780054,actorId:75499796,workflowId:445267989,workflowPath:'.github/workflows/arena-live-isolated.yml',ref:'refs/heads/candidate/simplified-25-client-20261210',reviewedHead:'a'.repeat(40)},quota:{provider:'cloudflare_graphql',namespaceFilterVerified:true,authenticationVerified:true,requestDataset:'durableObjectsInvocationsAdaptiveGroups',durationDataset:'durableObjectsPeriodicGroups',durationUnit:'GB*s',samplingQualified:true,delayQualified:true,boundedCollectionPlan:true,quotaHeadroomVerified:true,collectionPlan:{runtimeDeadlineMs:t+1500000,collectionDeadlineMs:t+1650000,cleanupReserveMs:250000,minLagMs:1000,maxReadMs:10000}},budget:{workerRequests:2800,d1RowsRead:100000,d1RowsWritten:2000,doRequests:1000,doGbSeconds:1000,browserBudget:{aggregate:2800,setup:450,sustain:1000,verification:200,nonBrowser:700,reserve:450,websocket:{connections:100,inbound:1000,outbound:1000,perClientConnections:4,perClientInbound:40,perClientOutbound:40}}}};
-function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,browserLatencyFail=false,overBudget=false, failRegistryAt=null, liveController=null, onLiveActivate=null, cleanupFault=null, strictCleanup=false}={}){
+function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTelemetry=false,forgedSwitch=false,cleanupFail=false,browserGap=false,browserLatencyFail=false,overBudget=false, failRegistryAt=null, liveController=null, onLiveActivate=null, cleanupFault=null, strictCleanup=false, settledManaged=false, managedCheckpointFault=null}={}){
  let entry={...structuredClone(auth),phase,...change},calls=[],clock=t,stage={transaction:id,accountId:auth.production.accountId,workerName:auth.intent.workerName,workerTag:auth.intent.transactionTag,noOtherIngress:true,previewsEnabled:false,hostnameEnabled:false,d1Name:auth.intent.d1Name,syntheticOnly:true,sqliteClass:'StationArenaRoomEvents',trafficPercent:100,independentOwnerAndBindings:true};
  const at=n=>{clock+=n};const get=()=>structuredClone(entry);
  let cleanupAttempts=0;
- const registry={read:async()=>get(),compareAndSet:async(id,revision,next)=>{
+ let failManagedReadback=false;
+ const registry={read:async()=>{
+  if(failManagedReadback){failManagedReadback=false;throw Error('managed registry readback failed');}
+  return get();
+ },compareAndSet:async(id,revision,next)=>{
   if(entry.revision!==revision||id!==entry.id||next.phase===failRegistryAt)return null;
   if(next.phase==='CLEANUP_PENDING'){
    const action=cleanupFault?.(++cleanupAttempts);
@@ -31,6 +35,15 @@ function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTel
   }
   entry={...structuredClone(next),revision:String(Number(revision)+1)};return entry.revision;
  }};
+ const cas=registry.compareAndSet;
+ registry.compareAndSet=async(id,revision,next)=>{
+  const result=await cas(id,revision,next);
+  if(result&&next.phase==='MANAGED_BOUND'){
+   if(managedCheckpointFault==='timeout')throw Error('managed registry acknowledgement timed out');
+   if(managedCheckpointFault==='readback')failManagedReadback=true;
+  }
+  return result;
+ };
  const recall={fence:true,runs:0};
  const bind=(row)=>({transaction:id,appSource:row.release.appSource,workerId:stage.workerId,d1Id:stage.d1Id,doId:stage.doId,versionId:row.managedVersion});
  const activateVersion=(versionId,deploymentId,moduleHash)=>Object.assign(stage,{versionId,deploymentId,moduleHash});
@@ -40,7 +53,7 @@ function harness({fail='',change={},phase='AUTHORIZED',onReadback=()=>{},omitTel
   stageWorker:record('stageWorker',()=>{stage.workerId=ids('6');return {...stage};}),
   observe:record('observe',row=>{const s=structuredClone(stage);onReadback(s,row);return s;}),
   stageDatabase:record('stageDatabase',()=>{stage.d1Id=uid('7');return {...stage};}),
-  deployManaged:record('deployManaged',()=>{Object.assign(stage,{doId:ids('8'),initializations:1,migrationTag:'sa-arena-staging-sqlite-v1'});activateVersion(uid('a'),uid('a'),frozenV2.managed);return {...stage};}),
+  deployManaged:record('deployManaged',()=>{Object.assign(stage,{doId:ids('8'),initializations:1,migrationTag:'sa-arena-staging-sqlite-v1'});activateVersion(uid('a'),uid('a'),frozenV2.managed);return {...stage,...(settledManaged?{managedObservation:{...stage}}:{})};}),
   initializeSynthetic:record('initializeSynthetic',row=>({...bind(row),syntheticOnly:true,fixtureQuestionCount:8})),
   prepareRunner:record('prepareRunner',row=>({...row.plannedWorkflow,source:'github_actions',parent:row.plannedWorkflow.reviewedHead,head:'b'.repeat(40),runId:12,readyArtifactId:18,readyArtifactHash:H('3'),triggeringActorId:75499796,attempt:1,soleAddedPath:'.arena-live/start.json',transaction:id,...(liveController?{controllerKey:liveController.publicKey}:{})})),
   activateOnce:record('activateOnce',async(row,registry)=>{assert.equal(++recall.runs,1);if(onLiveActivate)await onLiveActivate(row,registry);stage.hostnameEnabled=true}),
@@ -141,6 +154,64 @@ test('a failed private allocation checkpoint still passes independently observed
    assert.match(r.error,/registry conflict/);
    assert.equal(x.calls.filter(k=>k==='cleanup').length,1);
  }
+});
+
+test('a settled managed upload supplies the checkpoint without a duplicate provider observation',async()=>{
+ const x=harness({settledManaged:true,onReadback(_stage,row){
+  if(row.phase==='D1_BOUND')assert.fail('duplicate managed provider read');
+ }});
+ const initialize=x.ops.initializeSynthetic;
+ x.ops.initializeSynthetic=(row)=>{
+  assert.equal(row.phase,'MANAGED_BOUND');
+  assert.equal(row.doId,ids('8'));
+  assert.equal(row.managedVersion,uid('a'));
+  assert.equal(row.managedDeployment,uid('a'));
+  return initialize(row);
+ };
+ assert.equal((await x.run()).phase,'CLEANED');
+});
+
+test('managed checkpoint timeout and readback failure retain the primary diagnostic through exact cleanup',async()=>{
+ for(const [fault,message] of [['timeout','managed registry acknowledgement timed out'],['readback','managed registry readback failed']]){
+  const x=harness({settledManaged:true,managedCheckpointFault:fault,strictCleanup:true});
+  const result=await x.run();
+  assert.equal(result.phase,'CLEANED');
+  assert.equal(result.error,message);
+  assert.deepEqual(result.primaryFailure,{phase:'D1_BOUND',checkpoint:'MANAGED_BOUND',name:'Error',message});
+  assert.deepEqual(x.get().primaryFailure,result.primaryFailure);
+  assert.equal(x.calls.includes('initializeSynthetic'),false);
+  assert.equal(x.calls.filter(k=>k==='guarded-delete-worker').length,1);
+  assert.equal(x.calls.filter(k=>k==='guarded-delete-d1').length,1);
+ }
+});
+
+test('a failed independent managed read keeps its exception distinct from cleanup failure',async()=>{
+ const message='independent managed provider read failed';
+ const original=new TypeError(message);
+ const x=harness({onReadback(_stage,row){if(row.phase==='D1_BOUND')throw original;}});
+ x.ops.cleanup=async()=>{throw Error('exact cleanup receipt unavailable');};
+ const result=await x.run();
+ assert.equal(result.phase,'CLEANUP_PENDING');
+ assert.equal(result.error,message);
+ assert.equal(result.cleanupError,'exact cleanup receipt unavailable');
+ assert.equal(result.cause,original);
+ assert.deepEqual(x.get().primaryFailure,{phase:'D1_BOUND',name:'TypeError',message});
+});
+
+test('a managed ingress read failure blocks the checkpoint while retaining the settled namespace for cleanup',async()=>{
+ const error=Error('managed zone route read timed out');
+ const x=harness({settledManaged:true,strictCleanup:true});
+ const upload=x.ops.deployManaged;
+ x.ops.deployManaged=async row=>{
+  const result=await upload(row);
+  return {...result,managedObservation:{...result.managedObservation,noOtherIngress:false},managedObservationFailure:error};
+ };
+ const result=await x.run();
+ assert.equal(result.cause,error);
+ assert.equal(result.phase,'CLEANED');
+ assert.equal(x.get().doId,ids('8'));
+ assert.equal(x.calls.includes('initializeSynthetic'),false);
+ assert.equal(x.calls.filter(k=>k==='guarded-delete-worker').length,1);
 });
 
 test('actual cleanupExact with phase-checked adapter recovers rejected, unrelated and uncertain journal writes',async()=>{

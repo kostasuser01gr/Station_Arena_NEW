@@ -413,6 +413,9 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   const roles={D1_BOUND:'managed',EXPOSURE_DECLARED:'managed',REGRESSIONS_VERIFIED:'managed',INGRESS_DISABLED:'rollback',ROLLBACK_VERIFIED:'forward'};
   const tag=roles[t?.phase];check(tag,'unexpected runtime observation phase');
   const a=await active(t,c,tag,tag==='managed'?t.managedVersion:undefined,{open:t.phase==='EXPOSURE_DECLARED'});
+  return runtimeObservation(t,a);
+ }
+ function runtimeObservation(t,a){
   return {transaction:t.id,accountId:t.production.accountId,workerName:t.intent.workerName,workerTag:t.intent.transactionTag,
    workerId:t.workerId,d1Id:t.d1Id,d1Name:t.intent.d1Name,syntheticOnly:true,noOtherIngress:true,previewsEnabled:false,
    hostnameEnabled:t.phase==='EXPOSURE_DECLARED',doId:a.doId,sqliteClass:klass,versionId:a.versionId,deploymentId:a.deploymentId,
@@ -607,6 +610,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
   const t=c?.transaction;
   guard(t,c);
   check(op?.transaction===t.id&&names.has(op.port),'unrecognized provider settlement');
+  let managedObservation,managedObservationFailure;
   if(op.port==='uploadWorker'){
    const tag=workerUploadPhase[op.phase];check(tag,'unknown upload intent phase');
    const a=await active(t,c,tag,result?.versionId);
@@ -616,6 +620,18 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
     const proof=preparations.get(prepKey(t)),attachment=attachments.get(prepKey(t));
     check(proof&&proof.workerId===t.workerId&&proof.phase===op.phase&&a.bindings.some(x=>x.name==='ASSETS'&&x.type==='assets'),'paired upload preparation or attachment unverified');
     if(result)check(attachment&&JSON.stringify(result.assetAttachment)===JSON.stringify(attachment)&&attachment.versionId===a.versionId&&attachment.deploymentId===a.deploymentId,'paired attachment receipt differs');
+   }
+   if(op.phase==='D1_BOUND'&&result){
+    managedObservation=runtimeObservation(t,a);
+    try {
+     const routes=await readWorkerRoutes({accountId:t.production.accountId,request,operationContext:c});
+     check(routes.every(r=>r.script!==t.intent.workerName),'unexpected active staging zone route');
+    }catch(error){
+     // The upload and exact allocation were observed. Ingress qualification
+     // may fail the lifecycle checkpoint without discarding the cleanup ID.
+     managedObservation.noOtherIngress=false;
+     managedObservationFailure=error;
+    }
    }
   }else if(op.port==='runSuccessorScenarios'){
    check(probes,'successor settlement transport unavailable');
@@ -638,7 +654,7 @@ export function bindStagingProviderOperations({request,packages,fetcher,fetchAss
    if(!freeze)check(hd===t.rollbackStateHash,'reopened history differs');
   }
   return {transaction:t.id,operationId:op.operationId,independent:true,settled:true,outcome:'APPLIED',
-   ...(op.port==='uploadWorker'&&op.phase==='D1_BOUND'&&result?{allocationReceipt:{doId:result.doId}}:{})};
+   ...(managedObservation?{allocationReceipt:{doId:managedObservation.doId},managedObservation,managedObservationFailure}:{})};
  }
  return Object.freeze({uploadWorker,uploadPair,pairedAssets,verifyServedAssets,observeActivation,openActivation,closeActivation,verifyActivation,fence,releaseFence,initializeSynthetic,readStaging,observeBoundRuntime,readDeploymentIntervals,disableIngress,runSuccessorScenarios,rollbackProbe,forwardProbe,supports:name=>names.has(name),verifyMutation:settle,
   reconcilePending:(op,c)=>settle(op,null,c),observedDirectD1Usage:id=>({...usage.get(id)})});

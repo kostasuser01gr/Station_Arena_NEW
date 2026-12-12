@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-12",
+  "scope": "Authorized reliability release, isolated synthetic acceptance plus read-only production verification",
+  "source": "416fcf7b939f767c495f21b44755a73912982b03",
+  "behaviorDigest": "11c034a477c6b8bd5d755643728cd1ad1b89e333a2cf5d089eabb2b335398f3f",
+  "releaseTag": "station-arena-reliability-2026-12-12",
+  "candidate": "295996525c126c1422bdb0895c10475a5c9f4013",
+  "previousRelease": {
+    "source": "cf599f08ef4f494fee19416b51a4cbffd718b05f",
+    "tag": "station-arena-invitations-2026-12-11",
+    "version": "0359fdc2-3660-4c5b-8c05-2acbc9aa4eef"
+  },
+  "package": {
+    "artifact": 16539746488,
+    "sha256": "403789258bc222fb28ec91ad2400a653825c3e38004dbc1d4ca5e7ed0f6cfdd5",
+    "moduleSha256": "1f295a562e49fb755c07908e00478d6625bf500e5fd8a611a0e0b91a8e3326b3"
+  },
+  "acceptance": {
+    "hostedMandatoryChecks": 17,
+    "hostedRuns": [
+      48821216188,
+      48821216460,
+      48821216128,
+      48821216424
+    ],
+    "scope": "isolated synthetic Cloudflare",
+    "receiptSha256": "2b875a3c8d9acb1f23bd57f17bfbbe5071434bf8899901f8a00816117b2ad9f7",
+    "clients": 25,
+    "minimumVerifiedSessions": 25,
+    "sessionChecks": 200,
+    "probes": 8,
+    "sustainedMs": 600000,
+    "p95Ms": 1316,
+    "networkFailures": 0,
+    "socketFailures": 0,
+    "cleanup": "VERIFIED",
+    "successorRegressions": "8/8 PASS; reused prior same-release receipt",
+    "priorReceiptSha256": "70ffe2d7eeceae38a8511313033dd6e1f701cfeb2bda24b30f46899156020213",
+    "priorFailure": "Preserved; single fetch failure not reproduced, original cause undetermined"
+  },
+  "production": {
+    "worker": "station-arena-new",
+    "deployment": "e9610558-c257-4797-ab2b-bfbfef9f815a",
+    "version": "8b5def9a-2661-42ae-b91d-a6461c2cc705",
+    "number": 27,
+    "traffic": 100,
+    "migrationsExecuted": 0,
+    "directD1Writes": 0,
+    "newResourcesRequested": 0,
+    "billingChanges": 0,
+    "providerReadback": "VERIFIED_ACTIVE_VERSION_MODULE_HASH_BINDINGS_EXPORT_ASSETS_CONFIG",
+    "localOwnerSmoke": {
+      "result": "PASS",
+      "assets": 12,
+      "apiChecks": 3,
+      "rootHtmlAndHeaders": true,
+      "readOnlyAnonymous": true
+    },
+    "history": "SCOPED_SHA256_MATCH_IN_NATIVE_RECEIPT",
+    "foreignKeyViolations": 0,
+    "rollbackTargetStillAvailable": true,
+    "observabilityEnabled": false
+  },
+  "governance": {
+    "authorization": "Explicit source-specific production promotion and main/tag authorization",
+    "candidateRecord": "Historical candidate admission remains NO_GO at its original scope; superseded by later separate live and production authorization.",
+    "sourceParity": "Only documentation and native source verifier differ from tested behavioral source.",
+    "mainAndTag": "Require separate ref readback; not claimed by this record"
+  },
+  "limitations": [
+    "Staging tests were synthetic, not 25 real production participants. Production smoke was anonymous read-only.",
+    "Historical digest covers protected historical rows, questions and V8 registry/aliases, not all mutable live data. Historical identity reconciliation remains separate.",
+    "Account billing independently unverified; no billing or paid settings changed. Optional observability remains disabled.",
+    "Production rollback availability verified; actual production rollback not exercised.",
+    "No new test run claimed at documentation commit."
+  ]
+}

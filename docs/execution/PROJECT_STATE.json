@@ -557,7 +557,7 @@
       "native_AT": "NOT_PERFORMED"
     }
   },
-  "original_record_scope": "All pre-existing top-level records are historical V6 snapshots unless explicitly named otherwise. Current release status is exclusively current_incident_reconciliation; historical NO_GO/status fields are not current.",
+  "original_record_scope": "Pre-existing V6 and earlier Core/invitation records remain historical snapshots; current native reliability production evidence is current_native_reliability_release. Candidate NO_GO describes its earlier authorization boundary, not a current deployment claim.",
   "current_native_invitations_release": {
     "record": "docs/execution/terminal-release/INVITATIONS_20261211.json",
     "source": "cf599f08ef4f494fee19416b51a4cbffd718b05f",
@@ -580,5 +580,21 @@
     "retired_staging": true,
     "diagnostics_asset": "docs/execution/terminal-release/transport/REGRESSION_ASSET.json",
     "next_live_transaction": "NOT_AUTHORIZED"
+  },
+  "current_native_reliability_release": {
+    "record": "docs/execution/terminal-release/RELIABILITY_20261212.json",
+    "source": "416fcf7b939f767c495f21b44755a73912982b03",
+    "candidate": "295996525c126c1422bdb0895c10475a5c9f4013",
+    "production_version": "8b5def9a-2661-42ae-b91d-a6461c2cc705",
+    "production_deployment": "e9610558-c257-4797-ab2b-bfbfef9f815a",
+    "traffic": 100,
+    "release_tag": "station-arena-reliability-2026-12-12",
+    "scope": "Verified isolated capacity and read-only production parity; main/tag require separate readback",
+    "status": "PRODUCTION_NATIVE_PASS",
+    "historical_candidate_preserved": true,
+    "independent_open_items": [
+      "Historical identity reconciliation",
+      "Optional observability financial admission"
+    ]
   }
 }
